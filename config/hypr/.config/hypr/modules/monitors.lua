@@ -102,7 +102,7 @@ function apply_displays()
     end
     -- any other screen: beside the others (Settings > Displays > New screens), or showing the laptop panel's picture
     local new = option("newScreen", "right")
-    local fallback = { output = "", mode = option("preferHighRefresh", true) and "highrr" or "preferred", scale = "auto",
+    local fallback = { output = "", mode = option("preferHighRefresh", true) and "highres" or "preferred", scale = "auto",
                        position = ({ right = "auto-right", left = "auto-left", above = "auto-up", below = "auto-down" })[new] or "auto" }
     if new == "mirror" and HW.display.internal and HW.display.internal ~= "" then fallback.mirror = HW.display.internal end
     hl.monitor(fallback)
