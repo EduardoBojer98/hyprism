@@ -99,7 +99,7 @@ update() {
 
 # Channels: stable follows the branch main (released and tested), dev follows develop (where work lands first;
 # it can break). The channel is simply the branch this copy has checked out.
-channel_branch() { case $1 in stable) echo main ;; dev) echo develop ;; *) return 1 ;; esac }
+channel_branch() { case $1 in stable) echo main ;; dev) echo develop ;; *) return 1 ;; esac; }
 channel_now() {
     case $(git -C "$REPO" rev-parse --abbrev-ref HEAD 2>/dev/null) in
         main) echo stable ;;

@@ -189,7 +189,7 @@ m_swap() {
     [[ -n $total && $total -gt 0 ]] && printf '"swap":{"used":%s,"total":%s,"pct":%s}' $(((total - free) / 1024)) $((total / 1024)) $((100 * (total - free) / total))
     return 0
 }
-m_disk() {                  # every real filesystem: where it is mounted, GB used and total
+m_disk() { # every real filesystem: where it is mounted, GB used and total
     [[ -z $R ]] || return 0 # df reads the real computer
     local out t
     t=$(now_ms)
