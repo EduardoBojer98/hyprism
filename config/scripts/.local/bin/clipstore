@@ -125,7 +125,8 @@ list() {
     printf ']\n'
 }
 
-press_paste() { # $1 = 1 for terminals (Ctrl+Shift+V)
+# $1 = 1 for terminals (Ctrl+Shift+V)
+press_paste() {
     command -v wtype >/dev/null || return 0 # no wtype: the entry stays on the clipboard for Ctrl+V
     sleep 0.25                              # let the popup close and focus return
     if [[ "${1:-0}" == 1 ]]; then
