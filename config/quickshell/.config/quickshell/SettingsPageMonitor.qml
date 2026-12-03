@@ -59,7 +59,7 @@ ColumnLayout {
         if (enabled && (!out || !mine || !other)) { status = "Pick the monitor and both inputs first"; return }
         if (enabled && mine === other) { status = "The two inputs must differ"; return }
         if (enabled && more.some(m => m.thisInput === m.otherInput)) { status = "Each monitor's two inputs must differ"; return }
-        if (new Set([out].concat(more.map(m => m.output))).size !== more.length + 1) { status = "Pick a different monitor for each row"; return }
+        if (enabled && new Set([out].concat(more.map(m => m.output))).size !== more.length + 1) { status = "Pick a different monitor for each row"; return }
         // Config.set checks each value (plain names, input codes, a mode like 1920x1080@60) and says why not
         const c = { enabled: enabled, output: out, thisInput: mine, otherInput: other, mirror: mirror, mirrorMode: mirrorMode.trim(), more: more }
         for (const k of Object.keys(c)) { const err = Config.set("monitorShare", k, c[k]); if (err) { status = "Couldn't save: " + err; return } }
@@ -75,8 +75,8 @@ ColumnLayout {
     }
     Component.onCompleted: load()
 
-    Process {   // which monitors answer DDC/CI and what inputs each one offers; run once when the page opens
-        running: true
+    Process {   // which monitors answer DDC/CI and what inputs each one offers; run when the page opens with sharing on
+        running: page.enabled   // off: no slow DDC probe of every monitor
         command: ["monswitch", "inputs"]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -102,14 +102,13 @@ ColumnLayout {
         SettingRow {
             label: "Share a monitor with another computer"
             hint: "Adds a monitor button to the Control Center and follows switches you make with the monitor's own buttons"
-            Toggle { checked: page.enabled; onToggled: c => page.enabled = c }
+            Toggle { checked: page.enabled; onToggled: c => { page.enabled = c; if (!c) page.save() } }   // off takes effect at once
         }
     }
 
     SettingGroup {
         title: "Monitor and inputs"
-        opacity: page.enabled ? 1 : 0.5
-        enabled: page.enabled
+        visible: page.enabled
         SettingRow {
             label: "Monitor"
             Dropdown { width: 200; options: page.outputs; current: page.out; onPicked: v => page.out = v }
@@ -139,8 +138,7 @@ ColumnLayout {
     // more monitors on the same two computers: they switch with the one above (it decides which side is showing)
     SettingGroup {
         title: "Also switch"
-        opacity: page.enabled ? 1 : 0.5
-        enabled: page.enabled
+        visible: page.enabled
         Repeater {
             model: page.more.length
             SettingRow {
@@ -174,6 +172,7 @@ ColumnLayout {
     }
 
     RowLayout {
+        visible: page.enabled || page.dirty
         Layout.fillWidth: true
         Text {
             Layout.fillWidth: true
@@ -192,6 +191,7 @@ ColumnLayout {
     }
 
     Text {
+        visible: page.enabled
         Layout.fillWidth: true
         text: "Needs DDC/CI turned on in the monitor's menu. Input numbers are the monitor's own (VCP 60); the usual ones are listed, and Detect reads the current one."
         color: Theme.subtext

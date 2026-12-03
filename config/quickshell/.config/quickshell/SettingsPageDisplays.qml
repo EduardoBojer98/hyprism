@@ -382,7 +382,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Prefer the highest refresh rate"
-            hint: "A screen you plug in for the first time starts at its fastest mode instead of its default"
+            hint: "A screen you plug in for the first time starts at its full resolution and the fastest refresh rate for it, instead of its default"
             ConfigToggle { section: "displays"; key: "preferHighRefresh" }
         }
         SettingRow {

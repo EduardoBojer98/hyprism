@@ -391,7 +391,7 @@ JsonAdapter {
         property bool sendContentType: false     // tell the screen what is playing (some screens blank briefly when it changes)
         property bool xwaylandNativeScale: true  // old X11 apps draw sharp but small, instead of stretched
         property string vrr: "off"               // adaptive sync: off | on | fullscreen
-        property bool preferHighRefresh: true    // new screens start at their highest refresh rate
+        property bool preferHighRefresh: true    // new screens start at their highest resolution, at its fastest refresh rate
         property string newScreen: "right"       // a screen with no saved layout: right | left | above | below (of the others) | mirror
         property string main: ""                 // the main screen (key as in layout): notifications, OSD, workspace 1 and the pointer start there; "" = the screen you work on
         property bool barOnMainOnly: false       // the menu bar only on the main screen

@@ -444,7 +444,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `sendContentType` | `bool` | `false` | tell the screen what is playing (some screens blank briefly when it changes) |
 | `xwaylandNativeScale` | `bool` | `true` | old X11 apps draw sharp but small, instead of stretched |
 | `vrr` | `string` | `"off"` | adaptive sync: off \| on \| fullscreen |
-| `preferHighRefresh` | `bool` | `true` | new screens start at their highest resolution, at the fastest refresh rate it supports |
+| `preferHighRefresh` | `bool` | `true` | new screens start at their highest resolution, at its fastest refresh rate |
 | `newScreen` | `string` | `"right"` | a screen with no saved layout: right \| left \| above \| below (of the others) \| mirror |
 | `main` | `string` | `""` | the main screen (key as in layout): notifications, OSD, workspace 1 and the pointer start there; "" = the screen you work on |
 | `barOnMainOnly` | `bool` | `false` | the menu bar only on the main screen |
