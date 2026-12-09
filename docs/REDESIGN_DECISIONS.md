@@ -1,0 +1,82 @@
+# Redesign decisions
+
+One entry per decision: options, recommendation, the owner's choice, what it implies, status.
+Asked once; later sessions read this instead of asking again.
+
+## D1. What happens to the menu bar's contents
+
+The owner's live bar holds controls, workspaces, the dock (inside the bar), tray, sysinfo, locks, keyboard layout,
+status, notifications, weather and clock. A centred island can't hold all of that, and the tray (an SNI host)
+needs a permanent home.
+
+| Option | For | Against |
+|---|---|---|
+| A. Island only. Tray, keyboard, locks move into the island's control-center widget; dock goes to its own edge | purest look, least chrome | tray apps lose one-click access; the dock leaves the bar |
+| B. **Island + optional side "satellites"** on the same top surface: left = workspaces, right = tray + status. Each satellite is a mod (on/off, contents) | keeps daily tools one click away; still one surface and one state machine; satellites can be switched off for pure island | more layout work; must stay visually subordinate to the island |
+| C. Keep the classic bar as a mod, island as default | zero loss | keeps the old bar architecture alive, the thing the brief wants gone |
+
+**Recommendation: B.** It replaces the bar's *experience* without dropping the tray, workspaces or dock, and the
+satellites are part of the island surface, not a second bar. The dock moves out of the bar to the bottom edge.
+Bar item folders' data code is reused by island indicators; the bar's edge / vertical / segmented variants go.
+
+**Owner's choice (2026-12-10):** B, island + satellites. **Status:** decided.
+
+## D2. Poster and Monolith looks
+
+Their identity lives in style enums (bento / HUD Control Center, ASCII and numeral OSD, block power menu,
+boot-style lock screen, reticle focus, inverse selection, bracket decor). Monolith was the owner's live theme for
+a while and had several design rounds.
+
+| Option | For | Against |
+|---|---|---|
+| A. **Drop all variant branches**; one implementation per component. Their *values* (sharp radius, mono font, high contrast, hard shadows) survive as presets | leanest code, one identity, the brief's goal | the HUD / ASCII looks are gone |
+| B. Keep a few as style mods (e.g. OSD style, focus style, Control Center layout) | keeps loved details | every kept enum is a second implementation to maintain and test |
+| C. Keep everything as mods | nothing lost | the three themes survive under another name |
+
+**Recommendation: A**, with presets "Sharp", "High Contrast" and a "Terminal" mod set (mono font, square corners,
+hard shadow, high-contrast palette) carrying Monolith's and Poster's spirit through values, not code.
+
+**Owner's choice (2026-12-10):** A, drop the branches, keep the spirit as presets. **Status:** decided.
+
+## D3. Where the work lands
+
+`develop` is stow-linked into `~`: each commit there is live on the owner's desktop, and a half-built island
+would replace the working bar.
+
+| Option | For | Against |
+|---|---|---|
+| A. **`redesign` branch in a worktree**, test in `tests/nested.sh`, merge to develop at milestones (island usable, mods usable, migration done) | the live desktop keeps working; reviewable milestones | merges from develop if it moves meanwhile |
+| B. Commit to develop behind a setting (island off by default) | one branch | half-done code goes live; old and new run side by side |
+
+**Recommendation: A.** Overrides the standing "commit to develop" rule for this program only.
+
+**Owner's choice (2026-12-10):** A, `redesign` branch in a worktree. **Status:** decided.
+
+## D4. Settings navigation
+
+Today: 13 groups, 42 pages, all for features that exist. The brief proposes a full restructure.
+
+| Option | For | Against |
+|---|---|---|
+| A. **Replace the Appearance group with "Appearance & Mods"** (Overview, Colours, Transparency & Blur, Shapes & Spacing, Type, Shadows & Effects, Motion, Presets), **add a "Dynamic Island" group**, add Customization (My Mods, Import/Export, Reset) to System; other groups stay | small, safe; page ids and `qs ipc call settings open <page>` keep working | navigation is not fully the brief's layout |
+| B. Brief's full structure (Appearance / Island / Desktop / System / Customization) | matches the brief | moves 42 pages; breaks deep links and muscle memory for little gain |
+
+**Recommendation: A.**
+
+**Owner's choice (2026-12-10):** neither as offered: "redo the whole settings app so it works nicely".
+The Settings app gets a full redesign (navigation, layout, page design, live previews), not only a new
+Appearance group. Constraint kept: page ids and `qs ipc call settings open <page>` keep working through an alias
+map, and no page is dropped for a feature that exists. The new layout is shown as a prototype at checkpoint 6
+before pages move. **Status:** decided; design pending (phase 2/7).
+
+## Decided without asking (routine engineering)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Persistence | `appearance.mods` in settings.json, validated by one schema file; presets as JSON in `~/.config/hyprism/presets/` (shipped ones in the repo) | one source of truth, file-watch live reload, export = copy a file |
+| Base design | Lumen's tokens (glass, rounded, one blue, spring) become the default design | closest to the brief's glass / premium direction; it is the live theme |
+| Light / dark | kept as a mod (`mode`), both halves in the one design | already works and is migrated |
+| Island implementation | one fixed layer surface per screen + `mask: Region` + `HyprlandFocusGrab` | see REDESIGN_PROGRESS constraints; Dock.qml proves the pattern |
+| Prototype medium | real QML in the test desktop, screenshots and recordings shown at checkpoints | animation quality and cost can only be judged in Qt |
+| CLI | `hyprism appearance|mods|island …` dispatched by the `hyprism` wrapper to a new script; everything else still goes to install.sh; `theme NAME` prints a deprecation note and applies the matching preset | no broken commands |
+| Personal calendar events | not supported (no CalDAV source); the widget says so | no fake data |
