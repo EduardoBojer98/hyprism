@@ -116,9 +116,10 @@ Singleton {
     }
     property bool fromClick: false   // opened by clicking a bar item: then it stays beside that item
     readonly property var look: Object.assign({}, Config.launcher, {
-        placement: pad ? "fullscreen" : Config.launcher.position === "center" ? "center" : pointer ? "cursor" : rl.placement,
+        // with the island it drops from the top edge as one black sheet, like every other panel there (D19)
+        placement: pad ? "fullscreen" : Theme.island && !pointer ? "top" : Config.launcher.position === "center" ? "center" : pointer ? "cursor" : rl.placement,
         // one sheet with the search field in it; only a style that asks for it (Spotlight, Launchpad) splits them
-        style: preset?.split ? "split" : "unified",
+        style: preset?.split && !Theme.island ? "split" : "unified",
         width: pad ? Math.min(rl.width * size, screenW - 80) : pointer ? Math.min((rl.width > 0 ? rl.width : 680) * size, 1100, screenW - Theme.spaceL * 2) : rl.placement === "strip" ? screenW - Theme.reserveLeft - Theme.reserveRight
              : rl.placement === "half" ? Math.round((screenW - Theme.reserveRight) / 2)
              : rl.placement === "fullscreen" ? Math.min(rl.width * size, screenW - 80)
@@ -303,7 +304,7 @@ Singleton {
             width: parent.width
             height: popup.boxHeight
             radius: root.corner
-            color: root.surface
+            color: hung ? "transparent" : root.surface   // hanging from the top edge: the notch is the card
             Rectangle {
                 visible: panel.visible
                 anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: pill.height }
