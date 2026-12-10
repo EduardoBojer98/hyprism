@@ -118,8 +118,10 @@ Singleton {
     // Alpha stays above the blur layer rule's ignore_alpha (0.5) or the blur behind it is lost.
     readonly property bool island: true                      // shortcut: always on in this prototype; a mod in phase 4
     readonly property int islandHeight: 36                   // collapsed pill and the satellites
-    readonly property color islandGround: Qt.rgba(0.055, 0.058, 0.07, 0.80)
-    readonly property color islandRim: Qt.rgba(1, 1, 1, 0.09)   // hairline around the object
+    readonly property color islandGround: Qt.rgba(0.032, 0.040, 0.037, 0.84)   // deep charcoal, a breath of green
+    readonly property color islandRim: Qt.rgba(1, 1, 1, 0.075)   // hairline around the object
+    readonly property color islandRimTop: Qt.rgba(1, 1, 1, 0.16)  // the same hairline where light catches the top edge
+    readonly property color islandGlow: Qt.alpha(islandAccent, 0.11)   // accent light washing in from the top of an open view
     readonly property color islandInk: "#f5f5f7"
     readonly property color islandDim: Qt.rgba(0.96, 0.96, 0.97, 0.58)
     readonly property color islandFaint: Qt.rgba(0.96, 0.96, 0.97, 0.36)
@@ -127,17 +129,17 @@ Singleton {
     readonly property color islandAccent: !light ? accent : (current.alt?.colour?.accent ?? accent)
     readonly property color islandAccentText: Themes.textOn(islandAccent, c)
     readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
-    readonly property color islandFill: Qt.rgba(1, 1, 1, 0.07)        // hover, tracks
+    readonly property color islandFill: Qt.rgba(1, 1, 1, 0.075)       // hover, tracks
     readonly property color islandFillStrong: Qt.rgba(1, 1, 1, 0.13)  // pressed
-    readonly property int islandRadius: 26                   // expanded corners; collapsed is a capsule
-    readonly property int islandPad: 22                      // expanded edge to content
+    readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
+    readonly property int islandPad: 18                      // expanded edge to content
     // the one spring every part of the island moves on (Qt SpringAnimation); reduced motion: a stiff, fully damped
     // spring (a quick settle, no overshoot); off: no Behavior at all
     readonly property real islandSpring: moves ? 3.6 : 12
     readonly property real islandDamping: moves ? 0.3 : 1
     readonly property real islandMass: 1
     readonly property int islandFadeIn: moves ? 220 : animate ? 120 : 0
-    readonly property int islandFadeOut: animate ? 90 : 0
+    readonly property int islandFadeOut: animate ? 60 : 0
     readonly property int islandStagger: moves ? 35 : 0
 
     // ---- the bar: the theme's own, with Settings > Menu Bar on top -------------------------------------

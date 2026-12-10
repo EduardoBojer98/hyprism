@@ -1,6 +1,6 @@
 {
   "name": "Lumen",
-  "about": "Light through frosted glass: translucent panels over a soft colour field, generous rounded corners, one clear blue, motion with a little spring",
+  "about": "Light through smoked and frosted glass: translucent panels over a soft colour field, rounded corners, one emerald accent, motion with a little spring",
   "order": 1,
   "dark": false,
   "colour": {
@@ -11,9 +11,9 @@
     "text": "#1c1d21",
     "muted": "#4f535c",
     "faint": "#646973",
-    "accent": "#0a62d0",
+    "accent": "#0b7a52",
     "onAccent": "#ffffff",
-    "accent2": "#6a3fd0",
+    "accent2": "#0e7383",
     "ok": "#17703c",
     "warn": "#7d5300",
     "err": "#b3271f"
@@ -55,16 +55,16 @@
       "text": "#f2f3f5",
       "muted": "#b4b8c2",
       "faint": "#959aa5",
-      "accent": "#5aa5ff",
-      "onAccent": "#0a1628",
-      "accent2": "#b195ff",
+      "accent": "#3fd69a",
+      "onAccent": "#03140c",
+      "accent2": "#5fcfe0",
       "ok": "#6fdc96",
       "warn": "#f0c463",
       "err": "#ff7d74"
     },
     "hypr": {
       "active": [
-        "5aa5ff80"
+        "3fd69a80"
       ],
       "inactive": "3b3e4699"
     }
@@ -167,7 +167,7 @@
     "border": 1,
     "rounding": 20,
     "active": [
-      "0a62d066"
+      "0b7a5266"
     ],
     "inactive": "cfd4dd99",
     "shadow": "soft",

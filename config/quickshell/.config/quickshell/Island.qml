@@ -123,10 +123,10 @@ Scope {
             RectangularShadow {
                 anchors.fill: bg
                 radius: bg.radius
-                blur: 30
-                offset.y: 10
-                spread: -4
-                color: Qt.rgba(0, 0, 0, pill.open ? 0.42 : 0.26)
+                blur: pill.open ? 34 : 18
+                offset.y: pill.open ? 12 : 4
+                spread: -6
+                color: Qt.rgba(0, 0, 0, pill.open ? 0.34 : 0.22)
                 Behavior on color { ColorAnimation { duration: 240 } }
             }
             Rectangle {
@@ -137,13 +137,35 @@ Scope {
                 radius: Math.min(pill.corner, height / 2, width / 2)
                 color: Theme.islandGround
                 border { width: 1; color: Theme.islandRim }
-                // light on the top edge: a sheen that fades within the first rows
+                // accent light washing in from the top while a view is open
+                Rectangle {
+                    anchors { fill: parent; margins: 1 }
+                    radius: Math.max(0, parent.radius - 1)
+                    opacity: pill.open ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Theme.islandGlow }
+                        GradientStop { position: 0.55; color: "transparent" }
+                    }
+                }
+                // light on the top edge: a sheen within the first rows, and a brighter hairline where it meets the rim
                 Rectangle {
                     anchors { fill: parent; margins: 1 }
                     radius: Math.max(0, parent.radius - 1)
                     gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.07) }
-                        GradientStop { position: Math.min(0.5, 30 / Math.max(1, bg.height)); color: "transparent" }
+                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.055) }
+                        GradientStop { position: Math.min(0.5, 22 / Math.max(1, bg.height)); color: "transparent" }
+                    }
+                }
+                Rectangle {
+                    anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+                    width: Math.max(0, parent.width - parent.radius * 2); height: 1
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "transparent" }
+                        GradientStop { position: 0.5; color: Theme.islandRimTop }
+                        GradientStop { position: 1; color: "transparent" }
                     }
                 }
             }
@@ -153,26 +175,30 @@ Scope {
                 anchors.fill: bg
                 clip: true
 
-                // ---- collapsed: the media indicator (when something plays) and the clock ----------------------------
+                // ---- collapsed: [cover title ≋ | date time], the media part only while a player exists ------------
                 Item {
                     id: collapsed
                     readonly property bool hasMedia: Sys.player !== null
+                    readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
                     // where the shared elements sit while collapsed, from this box's left edge
-                    readonly property real artX: 4 + 7 + 11
+                    readonly property real artX: mediaInd.x + 5 + 12
                     readonly property real timeX: clockInd.x + timePlace.x + timePlace.width / 2
-                    implicitWidth: (hasMedia ? mediaInd.width : 0) + clockInd.width + 8
+                    implicitWidth: 3 + (hasMedia ? mediaInd.width + sep.width : 0) + clockInd.width + 3
                     width: implicitWidth
                     height: Theme.islandHeight
                     anchors.horizontalCenter: parent.horizontalCenter
-                    opacity: shown ? 1 : 0
+                    // out at once, back once the island has nearly shrunk. Timed by hand: a Behavior reads a bound
+                    // pause before the binding has caught up, so the content came back while the island was still big
                     visible: opacity > 0
-                    Behavior on opacity {
-                        enabled: Theme.animate
-                        SequentialAnimation {
-                            PauseAnimation { duration: collapsed.shown ? 120 : 0 }
-                            NumberAnimation { duration: collapsed.shown ? 200 : 80; easing.type: Easing.OutCubic }
-                        }
+                    NumberAnimation { id: fadeIn; target: collapsed; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
+                    NumberAnimation { id: fadeOut; target: collapsed; property: "opacity"; to: 0; duration: 45 }
+                    Timer { id: revealLater; interval: 230; onTriggered: { fadeOut.stop(); fadeIn.start() } }
+                    onShownChanged: {
+                        revealLater.stop(); fadeIn.stop(); fadeOut.stop()
+                        if (!Theme.animate) opacity = shown ? 1 : 0
+                        else if (shown) revealLater.restart()
+                        else fadeOut.start()
                     }
 
                     component Indicator: Item {
@@ -181,7 +207,7 @@ Scope {
                         default property alias content: inner.data
                         height: Theme.islandHeight
                         Rectangle {
-                            anchors { fill: parent; margins: 4 }
+                            anchors { fill: parent; margins: 3 }
                             radius: height / 2
                             color: area.pressed ? Theme.islandFillStrong : area.containsMouse ? Theme.islandFill : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -203,33 +229,64 @@ Scope {
                         id: mediaInd
                         opens: "media"
                         visible: collapsed.hasMedia
-                        x: 4
-                        width: 7 + 22 + 9 + trackText.width + 14
+                        x: 3
+                        width: 5 + 24 + 9 + trackText.width + 9 + wave.width + 10
                         Text {
                             id: trackText
-                            x: 7 + 22 + 9
+                            x: 5 + 24 + 9
                             anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(implicitWidth, 168)
+                            width: Math.min(implicitWidth, 150)
                             text: Sys.player?.trackTitle || Sys.player?.identity || ""
-                            color: Theme.islandDim
+                            color: Theme.islandInk
                             elide: Text.ElideRight
                             font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
                         }
+                        // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
+                        Item {
+                            id: wave
+                            x: trackText.x + trackText.width + 9
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 4 * 2 + 3 * 2; height: 14
+                            property real t: 0
+                            NumberAnimation on t {
+                                running: collapsed.playing && collapsed.shown && Theme.moves
+                                from: 0; to: 1; duration: 1400; loops: Animation.Infinite
+                            }
+                            Repeater {
+                                model: 4
+                                Rectangle {
+                                    required property int index
+                                    readonly property real amp: collapsed.playing ? 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 2 * (wave.t + index * 0.27) + index)) : 0.2
+                                    x: index * 4; width: 2; radius: 1
+                                    height: Math.max(3, wave.height * amp)
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: collapsed.playing ? Theme.islandAccent : Theme.islandFaint
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        id: sep
+                        visible: collapsed.hasMedia
+                        x: mediaInd.x + mediaInd.width
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 1; height: 14
+                        color: Theme.islandFillStrong
                     }
                     Indicator {
                         id: clockInd
                         opens: "calendar"
-                        x: collapsed.hasMedia ? mediaInd.x + mediaInd.width : 4
-                        width: 14 + dateText.implicitWidth + 8 + timePlace.width + 14
+                        x: collapsed.hasMedia ? sep.x + sep.width : 3
+                        width: 11 + dateText.implicitWidth + 7 + timePlace.width + 12
                         Text {
                             id: dateText
-                            x: 14
+                            x: 11
                             anchors.verticalCenter: parent.verticalCenter
                             text: Qt.formatDate(Sys.now, "ddd d MMM")
                             color: Theme.islandDim
                             font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
                         }
-                        Item { id: timePlace; x: dateText.x + dateText.implicitWidth + 8; width: time.implicitWidth; height: parent.height }
+                        Item { id: timePlace; x: dateText.x + dateText.implicitWidth + 7; width: time.implicitWidth; height: parent.height }
                     }
                 }
 
@@ -274,19 +331,41 @@ Scope {
                     id: cover
                     opens: "media"
                     readonly property string st: root.view === "media" ? "hero" : root.view === "calendar" ? "chip" : "pill"
-                    cx: st === "hero" ? media.pad + 70 - media.width / 2
+                    cx: st === "hero" ? media.artSlot.x + media.artSlot.width / 2 - media.width / 2
                         : st === "chip" ? calendar.artChip.x + 13 - calendar.width / 2
                         : collapsed.artX - collapsed.width / 2
-                    cy: st === "hero" ? media.pad + 70 : st === "chip" ? calendar.artChip.y + 13 : Theme.islandHeight / 2
-                    size: st === "hero" ? 140 : st === "chip" ? 26 : 22
+                    cy: st === "hero" ? media.artSlot.y + media.artSlot.height / 2 : st === "chip" ? calendar.artChip.y + 13 : Theme.islandHeight / 2
+                    size: st === "hero" ? media.artSlot.width : st === "chip" ? 26 : 24
                     chip: st === "chip"
                     width: size; height: size
                     x: stage.width / 2 + cx - size / 2
                     y: cy - size / 2
                     opacity: collapsed.hasMedia ? 1 : 0
+                    // the cover's own colours glowing softly under it, as the player's hero only. Fixed at the hero's
+                    // size, so the blur is drawn once, not on every frame of the morph
+                    MultiEffect {
+                        readonly property real hero: media.artSlot.width
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 10
+                        width: hero * 0.9; height: hero * 0.9
+                        source: art
+                        visible: opacity > 0 && art.status === Image.Ready
+                        opacity: cover.st === "hero" ? 0.55 : 0
+                        Behavior on opacity {
+                            SequentialAnimation {
+                                PauseAnimation { duration: cover.st === "hero" ? 160 : 0 }
+                                NumberAnimation { duration: cover.st === "hero" ? 360 : 80; easing.type: Easing.OutCubic }
+                            }
+                        }
+                        blurEnabled: true
+                        blur: 1
+                        blurMax: 40
+                        saturation: 0.3
+                        autoPaddingEnabled: true
+                    }
                     ClippingRectangle {
                         anchors.fill: parent
-                        radius: Math.max(5, cover.size * 0.15)
+                        radius: Math.max(6, cover.size * 0.14)
                         color: Theme.islandFillStrong
                         Text {   // no cover: a note on the plate
                             anchors.centerIn: parent
@@ -299,7 +378,7 @@ Scope {
                             id: art
                             anchors.fill: parent
                             source: Sys.player?.trackArtUrl ?? ""
-                            sourceSize { width: 280; height: 280 }   // the hero at 2x: sharp at every step of the morph
+                            sourceSize { width: 256; height: 256 }   // the hero at 2x: sharp at every step of the morph
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             smooth: true
@@ -315,7 +394,7 @@ Scope {
                     id: timeEl
                     opens: "calendar"
                     readonly property string st: root.view === "calendar" ? "hero" : root.view === "media" ? "chip" : "pill"
-                    readonly property real big: 40 / 14
+                    readonly property real big: calendar.bigTime / 14
                     cx: st === "hero" ? calendar.timeSlot.x + time.implicitWidth * big / 2 - calendar.width / 2
                         : st === "chip" ? media.timeChip.x + media.timeChip.width - time.implicitWidth / 2 - media.width / 2
                         : collapsed.timeX - collapsed.width / 2
@@ -331,7 +410,7 @@ Scope {
                         scale: timeEl.size
                         text: Sys.time()
                         color: timeEl.st === "chip" ? Theme.islandDim : Theme.islandInk
-                        font { family: Theme.displayFont; pixelSize: 14; weight: Font.DemiBold; features: { "tnum": 1 } }
+                        font { family: Theme.displayFont; pixelSize: 14; weight: Font.Medium; letterSpacing: 0.2; features: { "tnum": 1 } }
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
                 }

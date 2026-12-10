@@ -2,30 +2,36 @@ import QtQuick
 
 // One piece of an island view. It arrives in turn, `order` × Theme.islandStagger after the island starts to
 // open (a fade and a short rise), and leaves at once and faster than it came. Reduced motion: the fade only.
+// Timed by hand rather than with a Behavior: a Behavior read the bound delay before it had changed, so pieces
+// left with their arrival delay and lingered over the next view.
 Item {
     id: part
     property bool shown: false
     property int order: 0
-    readonly property int delay: shown ? 70 + order * Theme.islandStagger : 0
-    readonly property int duration: shown ? Theme.islandFadeIn : Theme.islandFadeOut
+    property real rise: 0
 
-    opacity: shown ? 1 : 0
+    opacity: 0
     visible: opacity > 0
-    property real rise: shown || !Theme.moves ? 0 : 8
     transform: Translate { y: part.rise }
 
-    Behavior on opacity {
-        enabled: Theme.animate
+    ParallelAnimation {
+        id: arrive
         SequentialAnimation {
-            PauseAnimation { duration: part.delay }
-            NumberAnimation { duration: part.duration; easing.type: Easing.OutCubic }
+            PauseAnimation { duration: 100 + part.order * Theme.islandStagger }
+            ParallelAnimation {
+                NumberAnimation { target: part; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Easing.OutCubic }
+                NumberAnimation { target: part; property: "rise"; to: 0; duration: Theme.islandFadeIn + 60; easing.type: Easing.OutQuint }
+            }
         }
     }
-    Behavior on rise {
-        enabled: Theme.animate
-        SequentialAnimation {
-            PauseAnimation { duration: part.delay }
-            NumberAnimation { duration: part.duration + 60; easing.type: Easing.OutQuint }
-        }
+    NumberAnimation { id: leave; target: part; property: "opacity"; to: 0; duration: Theme.islandFadeOut }
+
+    function settle() {
+        arrive.stop(); leave.stop()
+        if (!Theme.animate) { opacity = shown ? 1 : 0; rise = 0; return }
+        if (shown) { rise = Theme.moves ? 8 : 0; arrive.start() }
+        else leave.start()
     }
+    onShownChanged: settle()
+    Component.onCompleted: { opacity = shown ? 1 : 0 }
 }
