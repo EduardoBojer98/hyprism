@@ -18,7 +18,7 @@ ColumnLayout {
             visible: Theme.island
             Layout.fillWidth: true
             Layout.margins: 16
-            text: "The island in the middle shows the time, what's playing and your notifications. The items here go in the pills at each end of the top edge; clock, date, media and notifications are left out there."
+            text: "The island in the middle shows the time, what's playing and your notifications. Below are the two pills at each end of the top edge: what you add, remove or move here changes them at once. Clock, date, media and notifications live in the island, so they aren't listed."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }

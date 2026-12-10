@@ -28,8 +28,7 @@ Scope {
 
     // the satellites: your bar layout without what the island itself shows
     readonly property var layout: Theme.barLayoutFor(name)
-    readonly property var own: ["clock", "date", "media", "notifications"]
-    function keep(list) { return list.filter(i => !own.includes(BarItems.base(i))) }
+    function keep(list) { return list.filter(i => !Theme.islandOwn.includes(BarItems.base(i))) }
     readonly property var leftItems: keep(layout.start)
     readonly property var rightItems: keep(layout.center.concat(layout.end))
 
