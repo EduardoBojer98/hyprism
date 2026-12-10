@@ -146,3 +146,12 @@ Known problems: see SESSION_HANDOFF.md "Not working / open".
 - HyprlandFocusGrab started in the same frame as the island's keyboard focus change is cleared at once by Hyprland; it starts 60 ms later (Island.qml).
 - `sed -i` on a QML file stops qs's file watching (restart qs in the test session).
 - Media test data: a generated silent track with a cover, played by VLC (real MPRIS) inside the test session.
+
+## 2026-12-10, owner feedback round (D12–D19)
+
+Notch-style island and pills, one theme (Lumen in black and emerald, Poster/Monolith removed, migration 0008),
+one notification widget (the island's bell), compact island (player only while playing), every panel under the
+top edge hangs from it on the island spring (CursorPopup `hangs`), the dock as the bottom notch, the launcher as
+one black sheet from the top. Tested in tests/nested.sh with real clicks; lint, no-hardcode, settings-coverage and
+themes pass. Live on develop. Open: the inert Poster/Monolith code paths (phase 8), OSD and power menu not
+restyled beyond the palette, README screenshots of the theme halves are from before the recolour.
