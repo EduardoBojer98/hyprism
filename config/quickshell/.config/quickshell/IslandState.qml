@@ -11,7 +11,13 @@ import QtQuick
 // `qs ipc call island open media|calendar`, `close`, `toggle <view>`, `state`.
 Singleton {
     id: root
-    readonly property var views: ["media", "calendar"]   // grows with each widget (phase 6)
+    // the player shows only while something plays (owner, D18), held a moment past a pause or a track change so
+    // the island doesn't flicker
+    readonly property bool playing: Sys.player?.isPlaying ?? false
+    onPlayingChanged: if (!playing) hold.restart()
+    Timer { id: hold; interval: Theme.islandMediaHold }
+    readonly property bool media: playing || hold.running
+    readonly property var views: media ? ["media", "calendar"] : ["calendar"]   // grows with each widget (phase 6)
     property string view: ""
     property string screen: ""
     readonly property bool expanded: view !== ""

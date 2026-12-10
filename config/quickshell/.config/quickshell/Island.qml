@@ -143,7 +143,7 @@ Scope {
                 // ---- collapsed: [cover ≋   time   bell], each part only as wide as it needs ------------------------
                 Item {
                     id: collapsed
-                    readonly property bool hasMedia: Sys.player !== null
+                    readonly property bool hasMedia: IslandState.media
                     readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
                     // with a player both wings match, so the time sits on the screen's centre line; without one the
@@ -314,7 +314,7 @@ Scope {
                     width: size; height: size
                     x: stage.width / 2 + cx - size / 2
                     y: cy - size / 2
-                    opacity: collapsed.hasMedia ? 1 : 0
+                    opacity: Sys.player && (collapsed.hasMedia || root.view === "media") ? 1 : 0
                     // the cover's own colours glowing softly under it, as the player's hero only. Fixed at the hero's
                     // size, so the blur is drawn once, not on every frame of the morph
                     MultiEffect {

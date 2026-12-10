@@ -137,6 +137,7 @@ Singleton {
     readonly property int islandNotch: barMargin + islandHeight   // collapsed height = the room the bar reserves
     readonly property int islandEar: 12                      // the concave fillet into the screen edge, px
     readonly property int islandNotchRadius: 18              // collapsed bottom corners
+    readonly property int islandMediaHold: 4000              // ms the player stays in the island after it stops
     readonly property int islandWingPad: 12                  // wing content to the notch's side
     readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
     readonly property int islandPad: 18                      // expanded edge to content
