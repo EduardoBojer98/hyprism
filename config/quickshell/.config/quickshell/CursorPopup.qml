@@ -248,7 +248,8 @@ Scope {
 
         Item {
             id: box
-            width: popup.boxWidth
+            // hanging from a pill wider than the panel: as wide as the pill, so the two read as one shape (D21)
+            width: popup.seg ? Math.max(popup.boxWidth, Math.round(popup.seg[1])) : popup.boxWidth
             readonly property var at: popup.frame(width, popup.boxHeight, win.width, win.height)
             x: at[0]
             y: at[1]
