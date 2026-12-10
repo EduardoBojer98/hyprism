@@ -12,7 +12,8 @@ Rectangle {
 
     radius: Theme.radius
     color: hung ? "transparent" : flat ? Theme.fill : strong ? Theme.glassStrong : Theme.glass
-    border { color: Theme.stroke; width: flat || hung ? 0 : Theme.line }
+    // the colour too, so a panel that sets its own border width still loses the edge while it hangs
+    border { color: hung ? "transparent" : Theme.stroke; width: flat || hung ? 0 : Theme.line }
 
     // glass: light catches the top edge (a sheen fading down) and the rim (a hairline brighter at the top)
     Rectangle {

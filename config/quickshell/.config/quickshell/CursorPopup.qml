@@ -71,16 +71,18 @@ Scope {
     // side; where the shape reaches past the panel, ears join them; the shape's own bottom corners are squared.
     function outline(w, h, pl, pr) {
         const rp = Theme.islandNotchRadius, e = Theme.islandEar
+        // the pill's corner is filled by a flatter arc than its own, so the two overlap: no hairline where they meet
+        const rw = rp * 1.35
         const r = Math.max(0, Math.min(box.radius, w / 2, h / 2))
         const f = v => Math.round(v * 100) / 100
         let d = "", end = ""
         if (pl > 0) {
             const t = Math.max(0, Math.min(e, pl / 2, h - r)), ee = Math.max(0, Math.min(e, rp, pl - t))
             d = `M 0 ${f(t)} A ${f(t)} ${f(t)} 0 0 1 ${f(t)} 0 L ${f(pl - ee)} 0 A ${f(ee)} ${f(ee)} 0 0 0 ${f(pl)} ${f(-ee)} `
-              + `L ${f(pl)} ${f(-rp)} A ${rp} ${rp} 0 0 0 ${f(pl + rp)} 0 `
+              + `L ${f(pl)} ${f(-rp)} A ${rw} ${rw} 0 0 0 ${f(pl + rp)} 0 `
             end = `L 0 ${f(t)} Z`
         } else if (pl > -rp) {
-            d = `M ${f(pl)} 0 L ${f(pl)} ${f(-rp)} A ${rp} ${rp} 0 0 0 ${f(pl + rp)} 0 `
+            d = `M ${f(pl)} 0 L ${f(pl)} ${f(-rp)} A ${rw} ${rw} 0 0 0 ${f(pl + rp)} 0 `
             end = "L 0 0 Z"
         } else {
             const ee = Math.max(0, Math.min(e, -pl - rp))
@@ -89,10 +91,10 @@ Scope {
         }
         if (pr < w) {
             const t = Math.max(0, Math.min(e, (w - pr) / 2, h - r)), ee = Math.max(0, Math.min(e, rp, w - pr - t))
-            d += `L ${f(pr - rp)} 0 A ${rp} ${rp} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} ${f(-ee)} A ${f(ee)} ${f(ee)} 0 0 0 ${f(pr + ee)} 0 `
+            d += `L ${f(pr - rp)} 0 A ${rw} ${rw} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} ${f(-ee)} A ${f(ee)} ${f(ee)} 0 0 0 ${f(pr + ee)} 0 `
                + `L ${f(w - t)} 0 A ${f(t)} ${f(t)} 0 0 1 ${f(w)} ${f(t)} `
         } else if (pr < w + rp) {
-            d += `L ${f(pr - rp)} 0 A ${rp} ${rp} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} 0 L ${f(w)} 0 `
+            d += `L ${f(pr - rp)} 0 A ${rw} ${rw} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} 0 L ${f(w)} 0 `
         } else {
             const ee = Math.max(0, Math.min(e, pr - rp - w))
             d += `L ${f(w + ee)} 0 A ${f(ee)} ${f(ee)} 0 0 0 ${f(w)} ${f(ee)} `
@@ -142,7 +144,14 @@ Scope {
     function frame(w, h, W, H) {
         if (hangs) {   // from the bottom of its pill or island (or the very top), down to the dock
             h = Math.min(h, H - Theme.reserveBottom - edge - hangY)
-            return [Math.max(0, Math.min(place(w, h, W, H)[0], W - w)), hangY, h]
+            // flush with its pill: under the right pill the right edges line up, under the left pill the left ones,
+            // under the island it is centred, so the panel continues the pill's side instead of stepping past it
+            let x = place(w, h, W, H)[0]
+            if (seg) {
+                const mid = seg[0] + seg[1] / 2
+                x = mid > W * 0.6 ? seg[0] + seg[1] - w : mid < W * 0.4 ? seg[0] : mid - w / 2
+            }
+            return [Math.max(0, Math.min(x, W - w)), hangY, h]
         }
         const flush = ["strip", "half", "column", "fullscreen"].includes(placement)   // edge-to-edge layouts
         // opened from a bottom bar it sits popupGap above the bar, not edge: the cap must leave it that room
