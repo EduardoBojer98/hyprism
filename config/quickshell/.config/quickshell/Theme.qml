@@ -246,7 +246,8 @@ Singleton {
     readonly property string dockEdge: dockInBar ? barEdge : dockMode
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"
     readonly property int dockPad: ({ compact: 5, regular: 8, roomy: 12 })[Config.dock.size] ?? 8
-    readonly property int dockLift: dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
+    // with the island the dock is its mirror, flush on the bottom edge (Dock.qml `hung`)
+    readonly property int dockLift: island && dockEdge === "bottom" ? 0 : dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
     readonly property int dockThickness: Config.dock.iconSize + dockPad * 2 + 8                      // icon + padding + marks
     readonly property var dockWidgets: ({   // dock.widgets ids, in the order Settings lists the unused ones
         clock: { name: "Clock", about: "An analogue clock; click for the calendar" },

@@ -240,6 +240,13 @@ PanelWindow {
     Glass {
         id: island
         flat: root.look === "none"   // no glass sheen or rim: only the icons
+        // with the island: the island's notch turned over, rising from the bottom edge, black like the top edge
+        hung: Theme.island && root.edge === "bottom" && root.look === "theme"
+        Notch {
+            visible: island.hung
+            z: -1
+            transform: Scale { yScale: -1; origin.y: island.height / 2 }
+        }
         // along the dock: centred; across: at the edge, or just past it while hidden. The hide is a
         // translate (no layout), out of the way towards the edge, faster out than in.
         readonly property real across: root.vertical ? width : height
@@ -257,15 +264,15 @@ PanelWindow {
         width: root.vertical ? Theme.dockThickness : row.implicitWidth + pad * 2 + (root.shape === "pill" ? 8 : 0) + grown
         height: root.vertical ? row.implicitHeight + pad * 2 + (root.shape === "pill" ? 8 : 0) + grown : Theme.dockThickness
         radius: root.shape === "pill" ? across / 2 : root.shape === "tile" ? Theme.radiusPanel : Theme.radius
-        color: root.look === "theme" ? (({ glass: Theme.glass, surface: Theme.surfaceColor, ink: Theme.text })[root.ds.fill] ?? Theme.glass)
+        color: hung ? "transparent" : root.look === "theme" ? (({ glass: Theme.glass, surface: Theme.surfaceColor, ink: Theme.text })[root.ds.fill] ?? Theme.glass)
              : root.look === "clear" ? Qt.alpha(root.tintBase, root.tint) : "transparent"   // frosted: the overlay is on the blur layer
-        border { width: root.look === "none" ? 0 : Theme.line
+        border { width: root.look === "none" || hung ? 0 : Theme.line
                  color: root.look === "frosted" ? Qt.alpha(Theme.light ? "#ffffff" : Theme.text, Theme.light ? 0.55 : 0.14)   // palette: a glass rim
                       : root.ds.fill === "ink" ? Theme.text : Theme.stroke }
 
         // the theme's depth: a soft shadow (glass themes) or a hard offset block (Poster), under the island
         RectangularShadow {
-            visible: ((Theme.depth === "soft" || Theme.depth === "glow") && root.look === "theme") || root.look === "frosted"
+            visible: !island.hung && (((Theme.depth === "soft" || Theme.depth === "glow") && root.look === "theme") || root.look === "frosted")
             z: -1
             anchors.fill: parent
             offset.y: Theme.depth === "glow" ? 0 : 6
