@@ -10,7 +10,7 @@ This is a multi-session program. Nothing is marked done until it ran in `tests/n
 |---|---|---|---|---|
 | 1 | Repository audit, assessment, plan | done (2026-12-10) | – | – |
 | 1 | Blocking decisions D1–D4 | done (2026-12-10) | – | – |
-| 2 | Island prototype (collapsed → media → calendar → collapse) as real QML: Island.qml, IslandState.qml, IslandMedia.qml, IslandCalendar.qml, IslandPart.qml, IslandButton.qml; satellites; dock at bottom | in progress: views render with live data (shots in docs/redesign/); still to do: recording, click/Escape checks, spring tuning, checks run | D1–D4 | nested.sh shots |
+| 2 | Island prototype (collapsed → media → calendar → collapse), charcoal + emerald redesign | **ready for the owner's visual review** (2026-12-10); see `docs/redesign/SESSION_HANDOFF.md` | D1–D4, D5–D11 | real clicks + keys in nested.sh, recording, lint, no-hardcode, settings-coverage, tests/all.sh |
 | 3 | Architecture doc: tokens, mods schema, presets, island state machine, widget API, migration | not started | 2 | – |
 | 4 | Unified tokens + Mods engine + presets (Theme.qml fed by one design + mods) | not started | 3 | themes.py → mods test, no-hardcode.sh |
 | 5 | Island foundation + prototype loop (media → calendar → outside click) | not started | 4 | nested.sh ipc + shots |
@@ -115,6 +115,25 @@ no user-authored themes to migrate (other users may have some; the migration kee
 
 - `graphify` is not on PATH in this shell (`uv tool install graphifyy` to restore the project's graph rule).
 - `develop` is stow-linked into `~`: every QML edit in this checkout applies to the live desktop (decision D3).
+
+## Phase 2 status (2026-12-10, latest commits b91a022, 23da6cb)
+
+Done and tested in the test desktop with real pointer clicks and key presses:
+- collapsed island `[cover · title · audio bars │ date · time]`, hover plates, press feedback
+- click media indicator → player; click the time chip → calendar (time grows, cover flies to a chip); click the
+  cover chip → player; Left / Right step views; Escape and outside click collapse; clicking inside stays open
+- satellites: your bar layout's items (workspaces left; tray, updates, status, bell right) in ink on smoked glass
+- dock at the bottom edge; the island reserves the top
+- emerald accent from the base palette (D6), all island timings and sizes are Theme tokens
+
+Files: `Island.qml`, `IslandState.qml`, `IslandMedia.qml`, `IslandCalendar.qml`, `IslandPart.qml`,
+`IslandButton.qml`, `Theme.qml` (island tokens, bar follows the island), `shell.qml` (Island instead of Bar),
+`BarWs.qml` + launcher/controls items (accent/ink on the island), Lumen `theme.json` + `look.lua` (emerald).
+
+Deliverables in `docs/redesign/`: `island-collapsed.png`, `island-media.png`, `island-calendar.png`,
+`desktop-full-layout.png`, `island-sequence-collapsed-media-calendar-collapsed.mp4` (10 s, 60 fps).
+
+Known problems: see SESSION_HANDOFF.md "Not working / open".
 
 ## Phase 2 notes (2026-12-10)
 

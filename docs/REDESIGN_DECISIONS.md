@@ -80,3 +80,19 @@ before pages move. **Status:** decided; design pending (phase 2/7).
 | Prototype medium | real QML in the test desktop, screenshots and recordings shown at checkpoints | animation quality and cost can only be judged in Qt |
 | CLI | `hyprism appearance|mods|island …` dispatched by the `hyprism` wrapper to a new script; everything else still goes to install.sh; `theme NAME` prints a deprecation note and applies the matching preset | no broken commands |
 | Personal calendar events | not supported (no CalDAV source); the widget says so | no fake data |
+
+## Phase 2 decisions made while the owner was away (2026-12-10)
+
+The owner asked for autonomous work, a charcoal / black / emerald direction and attached reference images.
+**The images did not arrive in the session** (no attachment was present), so these choices follow the written
+direction only. Revisit them against the images at the checkpoint.
+
+| # | Decision | Alternatives | Chosen, and why |
+|---|---|---|---|
+| D5 | Island surface | follow light/dark mode; always dark | **Always dark smoked glass** (`Theme.islandGround`, alpha 0.84, a breath of green): one recognizable object on any wallpaper, content contrast stays fixed. Alpha stays above the 0.5 blur floor. |
+| D6 | Where the emerald lives | hardcode in island; a mod default | **In the base design's palette** (Lumen's theme.json: light `#0a7049`, dark `#3fd69a`, accent2 teal). The island reads `Theme.islandAccent` (the dark-half accent), so the per-theme accent adjustment (today's Mods layer) still overrides it. Light value darkened to pass the 4.5:1 lint on raised surfaces. |
+| D7 | Green dosage | green surfaces / glows; accent only | **Accent only**: today's date, the live dot, audio bars, holiday dots, workspace number, a faint wash from the top of open views (`islandGlow`, 11%). Satellite icons are ink, not accent. |
+| D8 | How to switch views while expanded | tab strip; back button; shared chips | **Shared chips**: the time sits as a small chip in the player, the cover as a chip beside the calendar; clicking one morphs into its view. No extra chrome, and the shared elements become the navigation. |
+| D9 | Collapsed composition | everything; minimal | `[cover · title · audio bars │ date · time]`, the media half only while a player exists; hairline separator instead of a gap. |
+| D10 | Fade timing implementation | QML Behavior with bound delays; explicit animations | **Explicit animations + timers** (IslandPart, collapsed content): a Behavior read the bound delay before it updated, so content lingered or returned early (seen in the recording). |
+| D11 | Personal events | hide silently; say so | **Say so**, one faint line under the calendar: "Personal calendars aren't supported yet". |
