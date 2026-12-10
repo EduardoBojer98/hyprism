@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
+import QtQuick.Shapes
 
 // The one popup framework: a floating panel that opens right beside the bar or dock item that was
 // clicked (Anchor), or, from a keyboard shortcut, in its usual place on the monitor the pointer is
@@ -53,6 +54,52 @@ Scope {
     // grows down on the island's spring, instead of floating below the bar
     readonly property bool hangs: Theme.island && (anchorRect ? anchorEdge === "top" && !["strip", "half", "column", "fullscreen"].includes(placement)
                                                               : barEdge === "top" && ["top", "topLeft", "topRight"].includes(placement))
+    // the black shape it hangs from: the pill or island holding the clicked item, or for a shortcut the one on its
+    // side ([x, width] on the screen, Anchor.edges). It grows out of that shape's bottom, leaving it in view
+    readonly property var seg: {
+        if (!hangs) return null
+        const list = Anchor.edges[targetScreen?.name ?? ""] ?? []
+        if (!list.length) return null
+        const W = targetScreen?.width ?? 0
+        const ax = anchorRect ? anchorRect.x + anchorRect.width / 2 : placement === "topLeft" ? 0 : placement === "topRight" ? W : W / 2
+        return list.find(s => ax >= s[0] && ax <= s[0] + s[1])
+            ?? (placement === "topLeft" ? list[0] : placement === "topRight" ? list[list.length - 1] : list.find(s => Math.abs(s[0] + s[1] / 2 - W / 2) < 2) ?? null)
+    }
+    readonly property real hangY: seg ? Theme.islandNotch : 0
+    // The outline of a panel hanging under a shape spanning pl..pr (in the panel's x): y = 0 is the shape's bottom.
+    // Where the panel reaches past the shape, its top corners round off and a concave fillet joins it to the shape's
+    // side; where the shape reaches past the panel, ears join them; the shape's own bottom corners are squared.
+    function outline(w, h, pl, pr) {
+        const rp = Theme.islandNotchRadius, e = Theme.islandEar
+        const r = Math.max(0, Math.min(box.radius, w / 2, h / 2))
+        const f = v => Math.round(v * 100) / 100
+        let d = "", end = ""
+        if (pl > 0) {
+            const t = Math.max(0, Math.min(e, pl / 2, h - r)), ee = Math.max(0, Math.min(e, rp, pl - t))
+            d = `M 0 ${f(t)} A ${f(t)} ${f(t)} 0 0 1 ${f(t)} 0 L ${f(pl - ee)} 0 A ${f(ee)} ${f(ee)} 0 0 0 ${f(pl)} ${f(-ee)} `
+              + `L ${f(pl)} ${f(-rp)} A ${rp} ${rp} 0 0 0 ${f(pl + rp)} 0 `
+            end = `L 0 ${f(t)} Z`
+        } else if (pl > -rp) {
+            d = `M ${f(pl)} 0 L ${f(pl)} ${f(-rp)} A ${rp} ${rp} 0 0 0 ${f(pl + rp)} 0 `
+            end = "L 0 0 Z"
+        } else {
+            const ee = Math.max(0, Math.min(e, -pl - rp))
+            d = `M ${f(-ee)} 0 `
+            end = `L 0 ${f(ee)} A ${f(ee)} ${f(ee)} 0 0 0 ${f(-ee)} 0 Z`
+        }
+        if (pr < w) {
+            const t = Math.max(0, Math.min(e, (w - pr) / 2, h - r)), ee = Math.max(0, Math.min(e, rp, w - pr - t))
+            d += `L ${f(pr - rp)} 0 A ${rp} ${rp} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} ${f(-ee)} A ${f(ee)} ${f(ee)} 0 0 0 ${f(pr + ee)} 0 `
+               + `L ${f(w - t)} 0 A ${f(t)} ${f(t)} 0 0 1 ${f(w)} ${f(t)} `
+        } else if (pr < w + rp) {
+            d += `L ${f(pr - rp)} 0 A ${rp} ${rp} 0 0 0 ${f(pr)} ${f(-rp)} L ${f(pr)} 0 L ${f(w)} 0 `
+        } else {
+            const ee = Math.max(0, Math.min(e, pr - rp - w))
+            d += `L ${f(w + ee)} 0 A ${f(ee)} ${f(ee)} 0 0 0 ${f(w)} ${f(ee)} `
+        }
+        d += `L ${f(w)} ${f(h - r)} A ${f(r)} ${f(r)} 0 0 1 ${f(w - r)} ${f(h)} L ${f(r)} ${f(h)} A ${f(r)} ${f(r)} 0 0 1 0 ${f(h - r)} `
+        return d + end
+    }
     // tallest a panel can be on its screen, between the bar and dock. Callers needn't cap boxHeight with it:
     // a taller panel scrolls inside its frame (scroll bar, a fade at the cut edge, the focused control kept in view)
     readonly property int maxHeight: (targetScreen?.height ?? 1000) - Theme.reserveTop - Theme.reserveBottom - edge * 2
@@ -93,9 +140,9 @@ Scope {
 
     // [x, y, height]: place() for a height capped to the room between bar and dock, kept on the screen
     function frame(w, h, W, H) {
-        if (hangs) {   // from the very top of the screen, down to the dock
-            h = Math.min(h, H - Theme.reserveBottom - edge)
-            return [Math.max(0, Math.min(place(w, h, W, H)[0], W - w)), 0, h]
+        if (hangs) {   // from the bottom of its pill or island (or the very top), down to the dock
+            h = Math.min(h, H - Theme.reserveBottom - edge - hangY)
+            return [Math.max(0, Math.min(place(w, h, W, H)[0], W - w)), hangY, h]
         }
         const flush = ["strip", "half", "column", "fullscreen"].includes(placement)   // edge-to-edge layouts
         // opened from a bottom bar it sits popupGap above the bar, not edge: the cap must leave it that room
@@ -214,7 +261,7 @@ Scope {
                 enabled: box.hangs && Theme.animate
                 SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.12); mass: Theme.islandMass; epsilon: 0.002 }
             }
-            readonly property real shown: Math.max(Theme.islandNotch, height * grow)
+            readonly property real shown: popup.seg ? height * grow : Math.max(Theme.islandNotch, height * grow)
             Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? Math.min(Theme.enter, 150) : Math.min(Theme.exit, 110))
                                                         : popup.open ? Theme.enter : Theme.exit
                                               easing.type: popup.open ? Easing.BezierSpline : Theme.easing
@@ -244,7 +291,17 @@ Scope {
                 blur: 34; offset.y: 12; spread: -6
                 color: Qt.rgba(0, 0, 0, 0.38)
             }
-            Notch { visible: box.hangs; z: -1; h: box.shown; r: box.radius }
+            Notch { visible: box.hangs && !popup.seg; z: -1; h: box.shown; r: box.radius }
+            Shape {   // hanging from a pill: grown out of its bottom
+                visible: box.hangs && popup.seg !== null
+                z: -1
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: Theme.islandGround
+                    PathSvg { path: popup.seg ? popup.outline(box.width, box.shown, popup.seg[0] - box.x, popup.seg[0] + popup.seg[1] - box.x) : "" }
+                }
+            }
 
             Item {
                 anchors { left: parent.left; right: parent.right; top: parent.top }

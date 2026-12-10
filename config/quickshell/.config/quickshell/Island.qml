@@ -98,6 +98,10 @@ Scope {
         }
         Satellite { id: left; x: Theme.barMargin + Theme.islandEar; items: root.leftItems }
         Satellite { id: right; x: win.width - width - Theme.barMargin - Theme.islandEar; items: root.rightItems }
+        readonly property var edges: [left.visible ? [left.x, left.width] : null, [pill.x, pill.width],
+                                      right.visible ? [right.x, right.width] : null].filter(s => s)
+        onEdgesChanged: Anchor.setEdges(root.name, edges)
+        Component.onCompleted: Anchor.setEdges(root.name, edges)
 
         // ---- the island ----------------------------------------------------------------------------------------
         Item {

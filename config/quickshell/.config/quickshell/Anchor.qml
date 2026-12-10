@@ -8,6 +8,11 @@ import QtQuick
 //              shortcut still appears beside its own item on the pointer's monitor (CursorPopup: find()).
 Singleton {
     id: root
+    // where the top edge's black shapes are on each screen: name -> [[x, width], ...] (left pill, island, right
+    // pill; Island.qml), so a panel can hang from the one it belongs to (CursorPopup.seg). Here, not in IslandState,
+    // which needs Sys: CursorPopup reading that made the singletons recurse
+    property var edges: ({})
+    function setEdges(name, list) { const e = Object.assign({}, edges); e[name] = list; edges = e }
     property var screen: null
     property rect rect: Qt.rect(0, 0, 0, 0)    // the clicked item, in the screen's logical pixels
     property string edge: "top"                // which screen edge the item sits on
