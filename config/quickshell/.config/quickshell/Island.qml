@@ -69,19 +69,42 @@ Scope {
             }
         }
 
-        // ---- satellites ----------------------------------------------------------------------------------------
+        // ---- the notch: flush with the top edge, joined to it by two concave ears, rounded below ------------------
+        // Drawn across the parent's box; the ears reach out past its sides.
+        component Notch: Shape {
+            id: notch
+            property real r: Theme.islandNotchRadius
+            readonly property real e: Theme.islandEar
+            readonly property real w: parent.width
+            readonly property real h: parent.height
+            readonly property real rr: Math.min(r, h / 2, w / 2)
+            x: -e
+            width: w + 2 * e; height: h
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                fillColor: Theme.islandGround
+                startX: 0; startY: 0
+                PathLine { x: notch.w + 2 * notch.e; y: 0 }
+                PathArc { x: notch.w + notch.e; y: notch.e; radiusX: notch.e; radiusY: notch.e; direction: PathArc.Counterclockwise }
+                PathLine { x: notch.w + notch.e; y: notch.h - notch.rr }
+                PathArc { x: notch.w + notch.e - notch.rr; y: notch.h; radiusX: notch.rr; radiusY: notch.rr }
+                PathLine { x: notch.e + notch.rr; y: notch.h }
+                PathArc { x: notch.e; y: notch.h - notch.rr; radiusX: notch.rr; radiusY: notch.rr }
+                PathLine { x: notch.e; y: notch.e }
+                PathArc { x: 0; y: 0; radiusX: notch.e; radiusY: notch.e; direction: PathArc.Counterclockwise }
+            }
+        }
+
+        // ---- satellites: the same notch at each end of the top edge ---------------------------------------------
         component Satellite: Item {
             id: sat
             property var items: []
             visible: items.length > 0
-            y: Theme.barMargin
-            width: row.implicitWidth + 12
-            height: Theme.islandHeight
-            Rectangle {
-                anchors.fill: parent
-                radius: height / 2
-                color: Theme.islandGround
-            }
+            y: 0
+            width: row.implicitWidth + 2 * Theme.islandWingPad
+            height: Theme.islandNotch
+            Notch {}
             Row {
                 id: row
                 anchors.centerIn: parent
@@ -100,8 +123,8 @@ Scope {
                 }
             }
         }
-        Satellite { id: left; x: Theme.barMargin; items: root.leftItems }
-        Satellite { id: right; x: win.width - width - Theme.barMargin; items: root.rightItems }
+        Satellite { id: left; x: Theme.barMargin + Theme.islandEar; items: root.leftItems }
+        Satellite { id: right; x: win.width - width - Theme.barMargin - Theme.islandEar; items: root.rightItems }
 
         // ---- the island ----------------------------------------------------------------------------------------
         Item {
@@ -136,25 +159,7 @@ Scope {
                 width: Math.max(Theme.islandNotch, parent.width)
                 height: Math.max(Theme.islandNotch * 0.8, parent.height)
                 readonly property real r: Math.min(pill.corner, height / 2, width / 2)
-                readonly property real e: Theme.islandEar
-                Shape {
-                    x: -bg.e
-                    width: bg.width + 2 * bg.e; height: bg.height
-                    preferredRendererType: Shape.CurveRenderer
-                    ShapePath {
-                        strokeWidth: -1
-                        fillColor: Theme.islandGround
-                        startX: 0; startY: 0
-                        PathLine { x: bg.width + 2 * bg.e; y: 0 }
-                        PathArc { x: bg.width + bg.e; y: bg.e; radiusX: bg.e; radiusY: bg.e; direction: PathArc.Counterclockwise }
-                        PathLine { x: bg.width + bg.e; y: bg.height - bg.r }
-                        PathArc { x: bg.width + bg.e - bg.r; y: bg.height; radiusX: bg.r; radiusY: bg.r }
-                        PathLine { x: bg.e + bg.r; y: bg.height }
-                        PathArc { x: bg.e; y: bg.height - bg.r; radiusX: bg.r; radiusY: bg.r }
-                        PathLine { x: bg.e; y: bg.e }
-                        PathArc { x: 0; y: 0; radiusX: bg.e; radiusY: bg.e; direction: PathArc.Counterclockwise }
-                    }
-                }
+                Notch { r: pill.corner }
             }
 
             Item {
