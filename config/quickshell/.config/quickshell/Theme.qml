@@ -113,13 +113,40 @@ Singleton {
     readonly property int hit: Inputs.tablet ? 40 : 0   // smallest touch target in tablet mode (0: none, desktop sizes)
     readonly property int popupGap: 8
 
+    // ---- the Dynamic Island (redesign D1): it replaces the bar; the bar's reserve, edge and ink follow it -----------
+    // One smoked-glass object in light and dark mode alike, so it reads as the same thing on any wallpaper.
+    // Alpha stays above the blur layer rule's ignore_alpha (0.5) or the blur behind it is lost.
+    readonly property bool island: true                      // shortcut: always on in this prototype; a mod in phase 4
+    readonly property int islandHeight: 36                   // collapsed pill and the satellites
+    readonly property color islandGround: Qt.rgba(0.055, 0.058, 0.07, 0.80)
+    readonly property color islandRim: Qt.rgba(1, 1, 1, 0.09)   // hairline around the object
+    readonly property color islandInk: "#f5f5f7"
+    readonly property color islandDim: Qt.rgba(0.96, 0.96, 0.97, 0.58)
+    readonly property color islandFaint: Qt.rgba(0.96, 0.96, 0.97, 0.36)
+    // the accent as it reads on a dark ground: a light theme's own dark-half accent
+    readonly property color islandAccent: !light ? accent : (current.alt?.colour?.accent ?? accent)
+    readonly property color islandAccentText: Themes.textOn(islandAccent, c)
+    readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
+    readonly property color islandFill: Qt.rgba(1, 1, 1, 0.07)        // hover, tracks
+    readonly property color islandFillStrong: Qt.rgba(1, 1, 1, 0.13)  // pressed
+    readonly property int islandRadius: 26                   // expanded corners; collapsed is a capsule
+    readonly property int islandPad: 22                      // expanded edge to content
+    // the one spring every part of the island moves on (Qt SpringAnimation); reduced motion: a stiff, fully damped
+    // spring (a quick settle, no overshoot); off: no Behavior at all
+    readonly property real islandSpring: moves ? 3.6 : 12
+    readonly property real islandDamping: moves ? 0.3 : 1
+    readonly property real islandMass: 1
+    readonly property int islandFadeIn: moves ? 220 : animate ? 120 : 0
+    readonly property int islandFadeOut: animate ? 90 : 0
+    readonly property int islandStagger: moves ? 35 : 0
+
     // ---- the bar: the theme's own, with Settings > Menu Bar on top -------------------------------------
     readonly property var cb: Config.bar
     readonly property var barStyle: current.bar                             // fill, line, voice, ws, clock, decor …
-    readonly property string barEdge: barStyle.edge                         // per theme: Themes.resolve applies Settings
+    readonly property string barEdge: island ? "top" : barStyle.edge       // per theme: Themes.resolve applies Settings
     readonly property bool barVertical: barEdge === "left" || barEdge === "right"
-    readonly property int barSize: barStyle.size
-    readonly property bool barFloating: barStyle.floating
+    readonly property int barSize: island ? islandHeight : barStyle.size
+    readonly property bool barFloating: island || barStyle.floating
     readonly property int barMargin: barFloating ? cb.margin : 0            // gap to the screen edge (and along it)
     // the dock inside the bar is its "apps" item: in the middle unless placed, and only while the dock is there
     function withDock(l) {
@@ -173,8 +200,8 @@ Singleton {
         Config.set("bar", "layout", {})
     }
     readonly property int barHeight: barSize + barMargin                   // room the bar takes from the screen
-    readonly property color barInk: barStyle.fill === "ink" ? base : text    // text on the bar's own ground
-    readonly property color barDim: barStyle.fill === "ink" ? Qt.alpha(base, 0.62) : subtext   // secondary text on it
+    readonly property color barInk: island ? islandInk : barStyle.fill === "ink" ? base : text    // text on the bar's own ground
+    readonly property color barDim: island ? islandDim : barStyle.fill === "ink" ? Qt.alpha(base, 0.62) : subtext   // secondary text on it
     function barShownOn(screen) {
         if (screen && Config.displays.barOnMainOnly && Displays.mainScreen) return screen === Displays.mainScreen
         return !(screen && cb.hiddenOn.some(k => Displays.matches(k, screen)))
@@ -183,7 +210,7 @@ Singleton {
     // ---- the dock: every theme has one; Settings > Dock places it ----------------------------------------
     readonly property var dockStyle: current.dock
     // where it goes: the theme's own edge by default, and inside the bar when that is the bar's edge too
-    readonly property string dockMode: dockStyle.edge === barEdge ? "bar" : dockStyle.edge
+    readonly property string dockMode: island ? "bottom" : dockStyle.edge === barEdge ? "bar" : dockStyle.edge
     readonly property bool dockInBar: dockMode === "bar" && Config.dock.enabled
     readonly property string dockEdge: dockInBar ? barEdge : dockMode
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"

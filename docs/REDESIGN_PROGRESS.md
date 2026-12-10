@@ -10,7 +10,7 @@ This is a multi-session program. Nothing is marked done until it ran in `tests/n
 |---|---|---|---|---|
 | 1 | Repository audit, assessment, plan | done (2026-12-10) | – | – |
 | 1 | Blocking decisions D1–D4 | done (2026-12-10) | – | – |
-| 2 | Design exploration: island collapsed / media / calendar, Mods page, as QML in the test desktop | not started | D1–D4 | nested.sh screenshots |
+| 2 | Island prototype (collapsed → media → calendar → collapse) as real QML: Island.qml, IslandState.qml, IslandMedia.qml, IslandCalendar.qml, IslandPart.qml, IslandButton.qml; satellites; dock at bottom | in progress: views render with live data (shots in docs/redesign/); still to do: recording, click/Escape checks, spring tuning, checks run | D1–D4 | nested.sh shots |
 | 3 | Architecture doc: tokens, mods schema, presets, island state machine, widget API, migration | not started | 2 | – |
 | 4 | Unified tokens + Mods engine + presets (Theme.qml fed by one design + mods) | not started | 3 | themes.py → mods test, no-hardcode.sh |
 | 5 | Island foundation + prototype loop (media → calendar → outside click) | not started | 4 | nested.sh ipc + shots |
@@ -115,3 +115,9 @@ no user-authored themes to migrate (other users may have some; the migration kee
 
 - `graphify` is not on PATH in this shell (`uv tool install graphifyy` to restore the project's graph rule).
 - `develop` is stow-linked into `~`: every QML edit in this checkout applies to the live desktop (decision D3).
+
+## Phase 2 notes (2026-12-10)
+
+- HyprlandFocusGrab started in the same frame as the island's keyboard focus change is cleared at once by Hyprland; it starts 60 ms later (Island.qml).
+- `sed -i` on a QML file stops qs's file watching (restart qs in the test session).
+- Media test data: a generated silent track with a cover, played by VLC (real MPRIS) inside the test session.

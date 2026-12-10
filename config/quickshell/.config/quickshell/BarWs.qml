@@ -45,7 +45,7 @@ Item {
         visible: ws.style === "text"
         anchors.centerIn: parent
         text: (ws.vertical ? "" : "WS ") + String(ws.list[ws.current]?.id ?? 0).padStart(2, "0")
-        color: Theme.accent
+        color: Theme.barAccent
         font { family: Theme.monoFont; pixelSize: Theme.fontLabel; letterSpacing: 1 }
         MouseArea { anchors.fill: parent; onWheel: w => ws.step(w.angleDelta.y); Accessible.ignored: true }
     }
@@ -108,7 +108,7 @@ Item {
                     anchors.fill: parent
                     radius: cell.s === "dots" || cell.s === "numbers" || cell.s === "capsule" ? Math.min(width, height) / 2 : 0
                     visible: cell.s !== "capsule" || (area.containsMouse && !cell.on)
-                    color: cell.s === "capsule" ? Qt.alpha(ws.tone, 0.07) : cell.on ? (cell.s === "reticle" ? Qt.alpha(Theme.accent, 0.14) : Theme.accent)
+                    color: cell.s === "capsule" ? Qt.alpha(ws.tone, 0.07) : cell.on ? (cell.s === "reticle" ? Qt.alpha(Theme.barAccent, 0.14) : Theme.barAccent)
                          : cell.s === "dots" ? (cell.busy ? ws.dim : Qt.alpha(ws.dim, 0.45))
                          : area.containsMouse ? Qt.alpha(ws.tone, 0.11) : "transparent"
                     border { color: cell.s === "squares" && !cell.on ? ws.tone : "transparent"; width: cell.s === "squares" ? 2 : 0 }
@@ -132,8 +132,8 @@ Item {
                             x: atRight ? marks.width - width : 0
                             y: atLow ? marks.height - height : 0
                             width: 5; height: 5
-                            Rectangle { width: 5; height: 1; y: corner.atLow ? 4 : 0; color: Theme.accent }
-                            Rectangle { width: 1; height: 5; x: corner.atRight ? 4 : 0; color: Theme.accent }
+                            Rectangle { width: 5; height: 1; y: corner.atLow ? 4 : 0; color: Theme.barAccent }
+                            Rectangle { width: 1; height: 5; x: corner.atRight ? 4 : 0; color: Theme.barAccent }
                         }
                     }
                 }
@@ -145,7 +145,7 @@ Item {
                     textFormat: cell.s === "tabs" ? Text.StyledText : Text.PlainText
                     text: cell.s === "tabs" && !cell.on && ws.app(cell.modelData) !== "" && !ws.vertical
                           ? `<font color="${ws.dim}">${cell.modelData.id}</font> ${ws.app(cell.modelData)}` : ws.label(cell.modelData)
-                    color: cell.on ? (cell.s === "reticle" || cell.s === "capsule" ? Theme.accent : Theme.accentText)
+                    color: cell.on ? (cell.s === "reticle" || cell.s === "capsule" ? Theme.barAccent : Theme.accentText)
                          : cell.modelData.urgent ? Theme.warning : cell.busy || area.containsMouse ? ws.tone : ws.dim
                     font {
                         family: cell.s === "blocks" ? Theme.displayFont : cell.s === "filled" || cell.s === "tabs" || cell.s === "reticle" ? Theme.monoFont : Theme.font
