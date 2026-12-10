@@ -133,6 +133,12 @@ Files: `Island.qml`, `IslandState.qml`, `IslandMedia.qml`, `IslandCalendar.qml`,
 Deliverables in `docs/redesign/`: `island-collapsed.png`, `island-media.png`, `island-calendar.png`,
 `desktop-full-layout.png`, `island-sequence-collapsed-media-calendar-collapsed.mp4` (10 s, 60 fps).
 
+**tests/all.sh (2026-12-10, on 23da6cb):** install-arch, install-fedora, update-arch, update-fedora, system: ok.
+Lint job: fails only on shellcheck SC2337 (a rule new in the Arch container's shellcheck: `cmd | grep -q` under
+pipefail) in 6 files this branch never touched (`hypr-plugins`, `tests/container-test.sh`, `performance.sh`,
+`scripts.sh`, `shell-files.sh`). It fails on develop too; not caused by the redesign. Local `tests/lint.sh`
+(this machine's shellcheck) passes.
+
 Known problems: see SESSION_HANDOFF.md "Not working / open".
 
 ## Phase 2 notes (2026-12-10)

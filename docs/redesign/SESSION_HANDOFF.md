@@ -37,7 +37,13 @@ Branch `redesign`, worktree `.claude/worktrees/redesign`. Nothing merged to deve
 | hover on indicators / chips / buttons | plates appear |
 
 Checks: `tests/lint.sh` ok, `tests/no-hardcode.sh` ok, `python3 tests/settings-coverage.py` ok (299 options,
-0 gaps). `tests/all.sh`: see section 3 / the progress file for the result of this session's run.
+0 gaps). `tests/all.sh`: install, update and system jobs ok; lint job fails on a pre-existing shellcheck rule (section 3).
+
+**tests/all.sh (2026-12-10, on 23da6cb):** install-arch, install-fedora, update-arch, update-fedora, system: ok.
+Lint job: fails only on shellcheck SC2337 (a rule new in the Arch container's shellcheck: `cmd | grep -q` under
+pipefail) in 6 files this branch never touched (`hypr-plugins`, `tests/container-test.sh`, `performance.sh`,
+`scripts.sh`, `shell-files.sh`). It fails on develop too; not caused by the redesign. Local `tests/lint.sh`
+(this machine's shellcheck) passes.
 
 ## 3. Not working / open
 
