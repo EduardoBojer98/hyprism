@@ -17,7 +17,7 @@ Rectangle {
 
     // glass: light catches the top edge (a sheen fading down) and the rim (a hairline brighter at the top)
     Rectangle {
-        visible: Theme.glassy && !surface.flat && !surface.hung
+        visible: Theme.glassy && !surface.flat && !surface.hung && !Theme.islandDark   // flat black like the top bar
         anchors { fill: parent; margins: 1 }
         radius: Math.max(0, parent.radius - 1)
         gradient: Gradient {

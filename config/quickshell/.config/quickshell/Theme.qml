@@ -39,11 +39,13 @@ Singleton {
     readonly property bool glassy: material === "glass"
     readonly property color surfaceColor: c.surface
     // glass stays above the blur layer rule's ignore_alpha (0.5, modules/rules.lua) or it loses its blur
-    readonly property color glass: glassy ? Qt.alpha(c.surface, light ? 0.56 : 0.62) : c.surface         // bar items, dock, OSD
-    readonly property color glassStrong: glassy ? Qt.alpha(c.surface, light ? 0.72 : 0.78) : c.surface   // panels with text
+    // dark with the island: every surface is the top bar's own black (owner, D22), not tinted glass
+    readonly property bool islandDark: island && !light
+    readonly property color glass: islandDark ? islandGround : glassy ? Qt.alpha(c.surface, light ? 0.56 : 0.62) : c.surface         // bar items, dock, OSD
+    readonly property color glassStrong: islandDark ? islandGround : glassy ? Qt.alpha(c.surface, light ? 0.72 : 0.78) : c.surface   // panels with text
     readonly property color menu: glassy ? glassStrong : c.surface                                         // menus, lists
     readonly property color raised: c.raised
-    readonly property color sidebar: Qt.alpha("#000000", light ? 0.035 : 0.18)
+    readonly property color sidebar: islandDark ? Qt.alpha("#ffffff", 0.03) : Qt.alpha("#000000", light ? 0.035 : 0.18)
     readonly property color stroke: c.line
     readonly property color strokeStrong: light ? Qt.darker(c.line, 1.25) : Qt.lighter(c.line, 1.5)
     readonly property color highlight: glassy ? Qt.rgba(1, 1, 1, 0.06) : "transparent"   // inner top rim on glass
