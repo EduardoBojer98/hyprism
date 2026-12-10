@@ -116,8 +116,8 @@ Singleton {
     // Appearance: a theme folder is an action the moment it exists; the bar layouts are Config.bar.presets
     readonly property var appearance: {
         const ap = (id, name, words, icon, f) => a(id, "Appearance", name, words, icon, fn(f))
-        const out = [ap("themes", "Themes…", "themes appearance look design wallpaper", "\u{F03D8}", () => SettingsApp.show("appearance"))]
-        for (const t of Themes.list) out.push(ap("theme-" + t.id, "Theme: " + t.name, "theme look design " + t.id, "\u{F03D8}", () => Config.set("appearance", "theme", t.id)))
+        const out = [ap("themes", "Appearance…", "themes appearance look design wallpaper", "\u{F03D8}", () => SettingsApp.show("appearance"))]
+        if (Themes.list.length > 1) for (const t of Themes.list) out.push(ap("theme-" + t.id, "Theme: " + t.name, "theme look design " + t.id, "\u{F03D8}", () => Config.set("appearance", "theme", t.id)))
         out.push(ap("mode-light", "Light mode", "light mode day bright appearance", "\u{F03D8}", () => Config.set("appearance", "mode", "light")),
                  ap("mode-dark", "Dark mode", "dark mode night appearance", "\u{F03D8}", () => Config.set("appearance", "mode", "dark")),
                  ap("mode-theme", "Theme's own light/dark", "theme default own light dark mode appearance auto", "\u{F03D8}", () => Config.set("appearance", "mode", "theme")),

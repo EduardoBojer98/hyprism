@@ -56,8 +56,8 @@ for dir in themes/*/; do
     done
 done
 
-# Features: Monolith dark
-$n ipc config set appearance theme monolith >/dev/null
+# Features: dark
+$n ipc config set appearance theme lumen >/dev/null
 $n ipc config set appearance mode dark >/dev/null
 sleep 3
 

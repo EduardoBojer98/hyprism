@@ -14,6 +14,15 @@ ColumnLayout {
     // ---- items: a copy of the bar to drag them around on ------------------------------------------------
     SettingGroup {
         title: "Items"
+        Text {   // the island (Island.qml) owns the middle of the top edge
+            visible: Theme.island
+            Layout.fillWidth: true
+            Layout.margins: 16
+            text: "The island in the middle shows the time, what's playing and your notifications. The items here go in the pills at each end of the top edge; clock, date, media and notifications are left out there."
+            color: Theme.subtext
+            wrapMode: Text.Wrap
+            font { family: Theme.font; pixelSize: Theme.fontLabel }
+        }
         BarEditor {
             id: barEditor
             Layout.fillWidth: true
@@ -30,7 +39,8 @@ ColumnLayout {
 
     SettingsBarItem { editor: barEditor }
 
-    SettingGroup {
+    SettingGroup {   // the island fixes the top edge's place, size and shape
+        visible: !Theme.island
         title: "Place"
         DesktopPreview { show: "bar"; Layout.fillWidth: true; Layout.topMargin: 4 }
         SettingRow {
@@ -73,7 +83,8 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
+    SettingGroup {   // the island and its pills are always solid black
+        visible: !Theme.island
         title: "See-through"
         SettingRow {
             label: "Transparent bar"

@@ -13,7 +13,7 @@ Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install comman
 
 [Themes](#themes) · [Features](#features) · [Settings](#settings) · [Quick start](#quick-start) · [Keys](#keys) · [Recovery](#uninstall-and-recovery) · [Docs](docs/README.md)
 
-<img src="docs/screenshots/themes/lumen-light.webp" alt="Hyprism with the Lumen theme: frosted glass panels over a soft colour field, a clear blue accent and the launcher open" width="100%">
+<img src="docs/redesign/desktop-full-layout.png" alt="Hyprism: the black Dynamic Island hanging from the top edge, workspaces and status at each end, the dock below" width="100%">
 
 </div>
 
@@ -36,37 +36,21 @@ Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install comman
 
 ## Themes
 
-Switch with **Settings → Appearance → Themes**, the menu, or `theme lumen` in a terminal (`theme` lists them).
-The left picture is each theme's own default mode.
+One theme, **Lumen**: black and charcoal with one emerald accent, the look of the Dynamic Island at the top of the
+screen. Every menu, panel, notification and the dock share it. Dark is its own half; a light half is there for
+those who want it (Control Center or Settings → Appearance).
 
-| Theme | The idea | Bar | Motion |
-|---|---|---|---|
-| **Lumen** (default) | light through frosted glass: translucent panels, generous rounded corners, one clear blue | a slim glass strip at the top, date and time on the right; a glass dock whose icons grow | a little spring |
-| **Poster** | loud and graphic: paper and ink, red, cobalt and yellow, heavy type, hard shadows | a tall paper bar with big workspace blocks and a display clock | slams in |
-| **Monolith** | a neon terminal HUD: mono type, blue-black, acid lime and an electric-blue second colour, corner brackets instead of shadows | a slim floating status line: workspace reticles, your apps, media in the middle | near-instant |
+| Dark (default) | Light |
+|---|---|
+| <img src="docs/screenshots/themes/lumen-dark.webp" alt="Lumen, dark"> | <img src="docs/screenshots/themes/lumen-light.webp" alt="Lumen, light"> |
 
-<table>
-  <tr>
-    <th>Lumen</th>
-    <th>Poster</th>
-    <th>Monolith</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/themes/lumen-light.webp" alt="Lumen, light"><br><img src="docs/screenshots/themes/lumen-dark.webp" alt="Lumen, dark"></td>
-    <td><img src="docs/screenshots/themes/poster-light.webp" alt="Poster, light"><br><img src="docs/screenshots/themes/poster-dark.webp" alt="Poster, dark"></td>
-    <td><img src="docs/screenshots/themes/monolith-dark.webp" alt="Monolith, dark"><br><img src="docs/screenshots/themes/monolith-light.webp" alt="Monolith, light"></td>
-  </tr>
-</table>
+What you can change on top of it:
 
-What you can change on top of a theme, kept separately for each theme:
-
-- **Light or dark:** the theme's own, Light or Dark for every theme (also a Control Center button).
+- **Light or dark:** dark by default, light if you prefer (also a Control Center button).
 - **Adjust:** accent and second colour, corners, gaps between windows and at the screen edge, window frame, font,
   text size, window motion, window shadow, blur behind windows and terminal colours. **Reset** puts it back.
 - **Animations:** Full, Reduced (short fades, nothing moves) or Off.
-- **Bar shape:** edge, size, floating or attached and the dock's place follow the theme you are on.
-- **Icons and cursor:** each theme brings a matching pack (Lumen: Breeze and Capitaine; Poster and Monolith:
-  Papirus with a Breeze cursor). Settings → Appearance → Icons / Cursor picks another or adds your own.
+- **Icons and cursor:** Breeze and Capitaine by default. Settings → Appearance → Icons / Cursor picks another or adds your own.
 - **Colours from the wallpaper** (Settings → Appearance → Themes or Wallpaper, off by default): the accents follow
   your own picture; Light or dark → Wallpaper picks the light or dark half by how bright it is (Light or dark → Mixed: the desktop in one half, apps in the other, like Windows' Custom mode), and Settings → Lock
   Screen → Colours from its picture gives the lock screen accents from the picture behind it.

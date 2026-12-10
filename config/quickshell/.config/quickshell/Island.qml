@@ -28,7 +28,7 @@ Scope {
 
     // the satellites: your bar layout without what the island itself shows
     readonly property var layout: Theme.barLayoutFor(name)
-    readonly property var own: ["clock", "date", "media"]
+    readonly property var own: ["clock", "date", "media", "notifications"]
     function keep(list) { return list.filter(i => !own.includes(BarItems.base(i))) }
     readonly property var leftItems: keep(layout.start)
     readonly property var rightItems: keep(layout.center.concat(layout.end))
@@ -167,19 +167,20 @@ Scope {
                 anchors.fill: bg
                 clip: true
 
-                // ---- collapsed: [cover ≋   time   bell note | date], equal wings keep the time on the centre line --
+                // ---- collapsed: [cover ≋   time   bell], each part only as wide as it needs ------------------------
                 Item {
                     id: collapsed
                     readonly property bool hasMedia: Sys.player !== null
                     readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
-                    readonly property var note: Notifications.unread > 0 ? (Notifications.history[0] ?? null) : null
-                    readonly property real wing: Math.max(leftWing.implicitWidth, rightWing.implicitWidth, Theme.islandWing)
-                    readonly property real gap: 14
+                    // with a player both wings match, so the time sits on the screen's centre line; without one the
+                    // island doesn't keep an empty side just for symmetry
+                    readonly property real leftW: hasMedia ? Math.max(leftWing.implicitWidth, rightWing.implicitWidth) : Theme.islandWingPad
+                    readonly property real rightW: hasMedia ? leftW : rightWing.implicitWidth
                     // where the shared elements sit while collapsed, from this box's left edge
                     readonly property real artX: leftWing.x + 12 + 11
-                    readonly property real timeX: width / 2
-                    implicitWidth: wing * 2 + gap * 2 + time.implicitWidth + 12
+                    readonly property real timeX: leftW + Theme.islandWingPad + time.implicitWidth / 2
+                    implicitWidth: leftW + time.implicitWidth + 2 * Theme.islandWingPad + rightW
                     width: implicitWidth
                     height: Theme.islandNotch
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -227,7 +228,7 @@ Scope {
                         label: "Media player"
                         visible: collapsed.hasMedia
                         implicitWidth: collapsed.hasMedia ? 12 + 22 + 10 + wave.width + 12 : 0
-                        x: 0; width: collapsed.wing
+                        x: 0; width: collapsed.leftW
                         onActivated: IslandState.toggle("media", root.name)
                         // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
                         Item {
@@ -256,37 +257,35 @@ Scope {
                     // centre: the time (drawn by the shared timeEl); a plate here opens the calendar
                     Indicator {
                         label: "Calendar"
-                        x: collapsed.wing + collapsed.gap - 6
-                        width: time.implicitWidth + 24
+                        x: collapsed.leftW
+                        width: time.implicitWidth + 2 * Theme.islandWingPad
                         onActivated: IslandState.toggle("calendar", root.name)
                     }
-                    // right wing: the newest unread notification, or the date
+                    // right wing: notifications, the one bell of the top edge. Filled when there are some, crossed out in
+                    // Do Not Disturb, a Focus mode's icon while one is on; the unread count beside it. Opens the centre
                     Indicator {
                         id: rightWing
-                        label: collapsed.note ? "Notifications" : "Calendar"
-                        implicitWidth: 12 + (collapsed.note ? bell.implicitWidth + 7 : 0) + noteText.width + 12
-                        width: collapsed.wing
+                        label: Notifications.unread > 0 ? Notifications.unread + " unread notifications" : "Notifications"
+                        implicitWidth: Theme.islandWingPad + bells.implicitWidth + Theme.islandWingPad
+                        width: collapsed.rightW
                         x: collapsed.width - width
-                        onActivated: collapsed.note ? NotificationCenter.toggle() : IslandState.toggle("calendar", root.name)
+                        onActivated: NotificationCenter.toggle()
                         Row {
-                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                            spacing: 7
+                            id: bells
+                            anchors { right: parent.right; rightMargin: Theme.islandWingPad; verticalCenter: parent.verticalCenter }
+                            spacing: 5
                             Text {
-                                id: bell
-                                visible: collapsed.note !== null
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "\u{F009A}"
-                                color: Theme.islandAccent
-                                font { family: Theme.iconFont; pixelSize: Theme.islandLabel }
+                                text: Focus.mode ? (Focus.mode.icon || "\u{F0594}") : Notifications.dnd ? "\u{F009B}" : Notifications.history.length ? "\u{F009A}" : "\u{F009C}"
+                                color: Notifications.unread > 0 && !Notifications.dnd ? Theme.islandAccent : Theme.islandDim
+                                font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
                             }
                             Text {
-                                id: noteText
+                                visible: Notifications.unread > 0 && !Notifications.dnd
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth, 160)
-                                text: collapsed.note ? (collapsed.note.summary || collapsed.note.appName || "") : Qt.formatDate(Sys.now, "ddd d MMM")
-                                color: Theme.islandDim
-                                elide: Text.ElideRight
-                                font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
+                                text: Notifications.unread > 9 ? "9+" : Notifications.unread
+                                color: Theme.islandAccent
+                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.DemiBold; features: { "tnum": 1 } }
                             }
                         }
                     }

@@ -28,7 +28,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "notifications"
-        placement: "topRight"
+        placement: "top"   // drops from the island, where its bell is
         boxWidth: Math.max(Notifications.cardWidth, header.implicitWidth) + Theme.spaceM * 2   // the header never clips
         boxHeight: column.implicitHeight + Theme.spaceM * 2
         focusItem: column

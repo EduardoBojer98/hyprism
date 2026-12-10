@@ -118,15 +118,17 @@ Singleton {
     // Alpha stays above the blur layer rule's ignore_alpha (0.5) or the blur behind it is lost.
     readonly property bool island: true                      // shortcut: always on in this prototype; a mod in phase 4
     readonly property int islandHeight: 36                   // collapsed pill and the satellites
-    readonly property color islandGround: Qt.rgba(0, 0, 0, 0.97)   // black, like the screen's own edge it hangs from
+    // the island is always the theme's dark half, whatever the mode: one object on any wallpaper
+    readonly property var islandColour: !light ? c : (current.alt?.colour ?? c)
+    readonly property color islandGround: Qt.alpha(islandColour.ground, 0.97)   // black, like the screen's own edge it hangs from
     readonly property color islandRim: Qt.rgba(1, 1, 1, 0.075)   // hairline around the object
     readonly property color islandRimTop: Qt.rgba(1, 1, 1, 0.16)  // the same hairline where light catches the top edge
     readonly property color islandGlow: Qt.alpha(islandAccent, 0.11)   // accent light washing in from the top of an open view
-    readonly property color islandInk: "#f5f5f7"
+    readonly property color islandInk: islandColour.text
     readonly property color islandDim: Qt.rgba(0.96, 0.96, 0.97, 0.58)
     readonly property color islandFaint: Qt.rgba(0.96, 0.96, 0.97, 0.36)
     // the accent as it reads on a dark ground: a light theme's own dark-half accent
-    readonly property color islandAccent: !light ? accent : (current.alt?.colour?.accent ?? accent)
+    readonly property color islandAccent: !light ? accent : islandColour.accent
     readonly property color islandAccentText: Themes.textOn(islandAccent, c)
     readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
     readonly property color islandFill: Qt.rgba(1, 1, 1, 0.075)       // hover, tracks
@@ -135,7 +137,6 @@ Singleton {
     readonly property int islandNotch: barMargin + islandHeight   // collapsed height = the room the bar reserves
     readonly property int islandEar: 12                      // the concave fillet into the screen edge, px
     readonly property int islandNotchRadius: 18              // collapsed bottom corners
-    readonly property int islandWing: 104                    // least width of each side of the collapsed time
     readonly property int islandWingPad: 12                  // wing content to the notch's side
     readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
     readonly property int islandPad: 18                      // expanded edge to content

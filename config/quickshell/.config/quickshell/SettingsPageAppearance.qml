@@ -65,14 +65,14 @@ ColumnLayout {
     // the previews show each theme's wallpaper: draw the missing ones once, in the background
     Component.onCompleted: Quickshell.execDetached(["theme-wallpaper", "--all"])
     SettingGroup {
-        title: "Theme"
+        title: "Look"
         SettingRow {
             label: "Light or dark"
-            hint: page.a.mode === "theme" ? "Follows the theme: " + page.base.name + " starts " + (page.base.dark ? "dark" : "light") + ". Every theme has a light and a dark version."
+            hint: page.a.mode === "theme" ? page.base.name + " is " + (page.base.dark ? "dark" : "light") + " by default, like the island; a " + (page.base.dark ? "light" : "dark") + " version is there too. The island stays dark in both"
                 : page.a.mode === "mixed" ? "The desktop in one version, apps in the other, as Windows' Custom mode does"
                 : page.a.mode === "wallpaper" ? (WallpaperColours.bright < 0 ? "Works with a picture of your own; with the theme's picture the theme decides"
                     : "Your wallpaper is " + (Theme.light ? "bright, so the light" : "dark, so the dark") + " version shows; it changes with the picture")
-                : "Every theme in its " + page.a.mode + " version; windows, apps, terminal and wallpaper follow"
+                : "The " + page.a.mode + " version; windows, apps, terminal and wallpaper follow"
             ConfigChoice { section: "appearance"; key: "mode"; values: ["theme", "light", "dark", "wallpaper", "mixed"]; labels: ["Default", "Light", "Dark", "Wallpaper", "Mixed"] }
         }
         SettingRow {
@@ -89,7 +89,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Accent colours from the wallpaper"
-            hint: "The accents follow your own picture, in every theme. Off: the theme's own"
+            hint: "The accents follow your own picture. Off: emerald"
             ConfigToggle { section: "appearance"; key: "wallpaperColours" }
         }
         Text {
@@ -100,8 +100,9 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
         }
-        GridLayout {
+        GridLayout {   // only once there is more than one theme to pick (one ships: Lumen)
             id: gallery
+            visible: Themes.list.length > 1
             Layout.fillWidth: true
             Layout.margins: 12
             columns: Math.max(2, Math.floor((width + columnSpacing) / (178 + columnSpacing)))
@@ -119,7 +120,7 @@ ColumnLayout {
             }
         }
         SettingRow {   // your bar layout outlives a theme switch; this offers the new theme's own
-            visible: Theme.hasLayout
+            visible: Theme.hasLayout && !Theme.island   // the island owns the top edge's shape
             label: "Use " + page.base.name + "'s own bar"
             hint: "Your bar items are kept when you switch theme; its place, size and shape are each theme's own"
             PillButton { text: "Use the theme's"; onClicked: Theme.useThemeLayout() }

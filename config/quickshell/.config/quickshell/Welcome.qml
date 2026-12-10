@@ -97,9 +97,10 @@ Singleton {
                     font { family: Theme.font; pixelSize: Theme.fontSize }
                 }
 
-                Label { text: "Pick a look"; Layout.topMargin: Theme.spaceS }
+                Label { text: "Pick a look"; visible: gallery.visible; Layout.topMargin: Theme.spaceS }
                 GridLayout {
                     id: gallery
+                    visible: Themes.list.length > 1   // one theme ships: nothing to pick
                     Layout.fillWidth: true
                     columns: Math.min(Themes.list.length, Math.max(2, Math.floor((width + columnSpacing) / (100 + columnSpacing))))   // all in one row where they fit
                     columnSpacing: Theme.spaceS

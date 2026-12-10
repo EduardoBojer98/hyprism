@@ -12,7 +12,7 @@ A one-line way to set a key from a terminal: `qs ipc call config set SECTION KEY
 
 ## Look
 
-**The theme.** Settings → Appearance → Themes. Or `theme` (lists them) and `theme poster`. File: `appearance.theme`.
+**The theme.** One ships, Lumen (black and emerald). Light or dark: Settings → Appearance or the Control Center. File: `appearance.theme`, `appearance.mode`.
 
 **Light or dark.** Settings → Appearance → Themes → Light or dark. File: `appearance.mode` = `"theme"` (each theme's
 own), `"light"` or `"dark"`.

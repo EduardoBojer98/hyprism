@@ -3,19 +3,11 @@
 A theme is a whole desktop design: colours, fonts, corners, spacing, the bar and dock look, how panels open, the lock
 screen, the terminal colours and the wallpaper. Every theme has a dark and a light half.
 
-Three ship: **Lumen** (calm, light through frosted glass, the default for new installs), **Poster** (loud) and **Monolith** (terminal). Atlas,
-Console, Glass, Reactor and Pebble were removed; if you used one, you get its successor (pebble and glass to Lumen, atlas to Poster,
-console and reactor to Monolith) with your adjustments moved over.
+One ships: **Lumen**, black and charcoal with one emerald accent, the Dynamic Island's look (2026-12-10). Atlas,
+Console, Glass, Reactor, Pebble, Poster and Monolith were removed; if you used one, you are moved to Lumen with your
+adjustments kept (Config.qml `renamedThemes`, migrations 0006 and 0008).
 
-## Switch
-
-```bash
-theme
-```
-
-lists them. `theme poster` switches. Or Settings → Appearance → Themes, which shows a preview of each. It applies
-at once, with no logout: Hyprland's borders and gaps, the bar and dock, menus, notifications, the lock screen,
-GTK apps, the terminal and the wallpaper all follow.
+The format below still describes a whole theme, so you can add your own: copy `themes/_template/`.
 
 Settings → Appearance → **Adjust** changes one theme's accent, corners, gaps, font and motion without touching
 its files. **Light or dark** picks each theme's own default, or one mode for all.

@@ -18,6 +18,6 @@ What is left, newest decisions first. Done work moves to `CHANGELOG.md`; the rea
   - Every popup in every theme, light and dark, side by side from `tests/nested.sh`: spacing, alignment and the
     type scale the same across the system panel, Control Center, calendar, weather, power, launcher and
     notifications; nothing clipped or elided at 12 px caption / 13 px label.
-  - Wide display fonts (Poster, Monolith): the system panel shrinks big numbers and halves stat grids; check
+  - Wide display fonts (custom themes): the system panel shrinks big numbers and halves stat grids; check
     the other popups for the same squeeze (calendar header, weather, Control Center tile labels).
   - Choose: one theme reworked in depth first, or a polish pass over all three. Not started; needs your pick.

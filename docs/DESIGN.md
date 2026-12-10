@@ -39,6 +39,9 @@ animation level) into tokens. No component knows which theme is on.
 
 ## The themes
 
+> **2026-12-10:** one theme now: Lumen in the island's black and emerald (dark base, light alt). Poster and Monolith
+> were removed (migration 0008); this section records how the three differed, and their code paths stay until phase 8.
+
 Three audiences: Lumen is calm and light (the default for new installs), Poster is loud, Monolith lives in the terminal.
 Atlas, Console, Glass, Reactor and Pebble are gone; an old id maps on its own (`Config.qml` `renamedThemes`: pebble and
 glass to Lumen, atlas to Poster, console and reactor to Monolith) and migration 0006 removes their links.

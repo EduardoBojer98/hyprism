@@ -5,11 +5,11 @@ local ok, saved = pcall(require, "settings.theme")
 THEME = ok and type(saved) == "table" and saved or {}
 local defaults = {
     theme = "lumen", gaps_in = 6, gaps_out = 12, border_size = 1, rounding = 20,
-    active = { "0a704966" }, border_loop = false, border_speed = 5, inactive = "cfd4dd99",
-    shadow = "soft", blur = true, motion = "spring", accent = "0a7049", accent2 = "0c6876",
+    active = { "3fd69a80" }, border_loop = false, border_speed = 5, inactive = "2c2c2e99",
+    shadow = "soft", blur = true, motion = "spring", accent = "3fd69a", accent2 = "5fcfe0",
     border_angle = 45, glow = "",
     -- title bars (plugins.lua): Lumen's surface, text, secondary text and raised tone; height from its density
-    bar = "f8f9fbff", bar_text = "1c1d21ff", bar_text_dim = "4f535cff", bar_buttons_dim = "e1e5ecff",
+    bar = "141416ff", bar_text = "f5f5f7ff", bar_text_dim = "aeaeb2ff", bar_buttons_dim = "1c1c1eff",
     bar_font = "Inter", bar_height = 31, bar_blur = false,
 }
 for k, v in pairs(defaults) do if THEME[k] == nil then THEME[k] = v end end
