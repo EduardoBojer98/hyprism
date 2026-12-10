@@ -127,7 +127,7 @@ Scope {
                 offset.y: pill.open ? 12 : 4
                 spread: -6
                 color: Qt.rgba(0, 0, 0, pill.open ? 0.34 : 0.22)
-                Behavior on color { ColorAnimation { duration: 240 } }
+                Behavior on color { ColorAnimation { duration: Theme.islandDepth } }
             }
             Rectangle {
                 id: bg
@@ -143,7 +143,7 @@ Scope {
                     radius: Math.max(0, parent.radius - 1)
                     opacity: pill.open ? 1 : 0
                     visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+                    Behavior on opacity { NumberAnimation { duration: Theme.islandGlowIn; easing.type: Theme.easing } }
                     gradient: Gradient {
                         GradientStop { position: 0; color: Theme.islandGlow }
                         GradientStop { position: 0.55; color: "transparent" }
@@ -191,9 +191,9 @@ Scope {
                     // out at once, back once the island has nearly shrunk. Timed by hand: a Behavior reads a bound
                     // pause before the binding has caught up, so the content came back while the island was still big
                     visible: opacity > 0
-                    NumberAnimation { id: fadeIn; target: collapsed; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
-                    NumberAnimation { id: fadeOut; target: collapsed; property: "opacity"; to: 0; duration: 45 }
-                    Timer { id: revealLater; interval: 230; onTriggered: { fadeOut.stop(); fadeIn.start() } }
+                    NumberAnimation { id: fadeIn; target: collapsed; property: "opacity"; to: 1; duration: Theme.islandRevealIn; easing.type: Theme.easing }
+                    NumberAnimation { id: fadeOut; target: collapsed; property: "opacity"; to: 0; duration: Theme.islandHide }
+                    Timer { id: revealLater; interval: Theme.islandReveal; onTriggered: { fadeOut.stop(); fadeIn.start() } }
                     onShownChanged: {
                         revealLater.stop(); fadeIn.stop(); fadeOut.stop()
                         if (!Theme.animate) opacity = shown ? 1 : 0
@@ -239,7 +239,7 @@ Scope {
                             text: Sys.player?.trackTitle || Sys.player?.identity || ""
                             color: Theme.islandInk
                             elide: Text.ElideRight
-                            font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
+                            font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
                         }
                         // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
                         Item {
@@ -250,7 +250,7 @@ Scope {
                             property real t: 0
                             NumberAnimation on t {
                                 running: collapsed.playing && collapsed.shown && Theme.moves
-                                from: 0; to: 1; duration: 1400; loops: Animation.Infinite
+                                from: 0; to: 1; duration: Theme.islandWave; loops: Animation.Infinite
                             }
                             Repeater {
                                 model: 4
@@ -284,7 +284,7 @@ Scope {
                             anchors.verticalCenter: parent.verticalCenter
                             text: Qt.formatDate(Sys.now, "ddd d MMM")
                             color: Theme.islandDim
-                            font { family: Theme.font; pixelSize: 13; weight: Font.Medium }
+                            font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
                         }
                         Item { id: timePlace; x: dateText.x + dateText.implicitWidth + 7; width: time.implicitWidth; height: parent.height }
                     }
@@ -354,7 +354,7 @@ Scope {
                         Behavior on opacity {
                             SequentialAnimation {
                                 PauseAnimation { duration: cover.st === "hero" ? 160 : 0 }
-                                NumberAnimation { duration: cover.st === "hero" ? 360 : 80; easing.type: Easing.OutCubic }
+                                NumberAnimation { duration: cover.st === "hero" ? Theme.islandHeroGlow : Theme.islandFadeOut; easing.type: Theme.easing }
                             }
                         }
                         blurEnabled: true
@@ -384,7 +384,7 @@ Scope {
                             smooth: true
                             mipmap: true
                             opacity: status === Image.Ready ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                            Behavior on opacity { NumberAnimation { duration: Theme.islandArtFade } }
                         }
                     }
                 }
@@ -394,7 +394,7 @@ Scope {
                     id: timeEl
                     opens: "calendar"
                     readonly property string st: root.view === "calendar" ? "hero" : root.view === "media" ? "chip" : "pill"
-                    readonly property real big: calendar.bigTime / 14
+                    readonly property real big: calendar.bigTime / Theme.islandTime
                     cx: st === "hero" ? calendar.timeSlot.x + time.implicitWidth * big / 2 - calendar.width / 2
                         : st === "chip" ? media.timeChip.x + media.timeChip.width - time.implicitWidth / 2 - media.width / 2
                         : collapsed.timeX - collapsed.width / 2
@@ -410,8 +410,8 @@ Scope {
                         scale: timeEl.size
                         text: Sys.time()
                         color: timeEl.st === "chip" ? Theme.islandDim : Theme.islandInk
-                        font { family: Theme.displayFont; pixelSize: 14; weight: Font.Medium; letterSpacing: 0.2; features: { "tnum": 1 } }
-                        Behavior on color { ColorAnimation { duration: 200 } }
+                        font { family: Theme.displayFont; pixelSize: Theme.islandTime; weight: Font.Medium; letterSpacing: 0.2; features: { "tnum": 1 } }
+                        Behavior on color { ColorAnimation { duration: Theme.islandTint } }
                     }
                 }
             }

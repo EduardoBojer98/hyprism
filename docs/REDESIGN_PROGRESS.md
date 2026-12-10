@@ -18,7 +18,7 @@ This is a multi-session program. Nothing is marked done until it ran in `tests/n
 | 7 | Settings app full redesign (D4), incl. Appearance & Mods and Dynamic Island | not started | 4, 5 | settings-coverage.py |
 | 8 | Migration (settings format 9 + migrations/0008), theme removal, cleanup | not started | 4–7 | update-test.sh, settings-roundtrip.sh |
 | 9 | Test and polish: multi-monitor, scaling, reduced motion, update, rollback | not started | 8 | tests/all.sh |
-| 10 | Docs, `docs/REPOSITORY_CLEANUP.md`, final review | not started | 9 | docs.sh |
+| 10 | Docs, the repository cleanup report, final review | not started | 9 | docs.sh |
 
 ## Phase 1 assessment (2026-12-10)
 

@@ -141,6 +141,27 @@ Singleton {
     readonly property int islandFadeIn: moves ? 220 : animate ? 120 : 0
     readonly property int islandFadeOut: animate ? 60 : 0
     readonly property int islandStagger: moves ? 35 : 0
+    // island timings, ms (motion off: Theme.animate false skips them)
+    readonly property int islandPartDelay: 100       // a view's first part waits this long for the island to grow
+    readonly property int islandReveal: 230          // the collapsed content comes back once the island has nearly shrunk
+    readonly property int islandRevealIn: 200
+    readonly property int islandHide: 45             // the collapsed content leaving
+    readonly property int islandPressIn: 90
+    readonly property int islandPressOut: 160
+    readonly property int islandTint: 200            // colour changes: the time going from ink to dim
+    readonly property int islandDepth: 240           // the shadow deepening as it opens
+    readonly property int islandGlowIn: 320          // the accent wash on an open view
+    readonly property int islandHeroGlow: 360        // the cover's colour glow under the player's hero
+    readonly property int islandArtFade: 160         // a new cover fading in
+    readonly property int islandWave: 1400           // one cycle of the audio bars
+    // island type, px: one scale for all its text (the time is drawn at islandTime and scaled to the calendar's size)
+    readonly property int islandMicro: 10            // the player's source line, in capitals
+    readonly property int islandSmall: 11            // times, weekday initials, notes
+    readonly property int islandLabel: 12
+    readonly property int islandBody: 13
+    readonly property int islandEmph: 14
+    readonly property int islandTitle: 16
+    readonly property int islandTime: 14
 
     // ---- the bar: the theme's own, with Settings > Menu Bar on top -------------------------------------
     readonly property var cb: Config.bar

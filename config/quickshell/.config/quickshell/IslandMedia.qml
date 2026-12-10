@@ -55,7 +55,7 @@ Item {
                 color: Theme.islandFaint
                 width: Math.min(implicitWidth, v.colW - chip.width - 24)
                 elide: Text.ElideRight
-                font { family: Theme.font; pixelSize: 10; weight: Font.DemiBold; letterSpacing: 1.1 }
+                font { family: Theme.font; pixelSize: Theme.islandMicro; weight: Font.DemiBold; letterSpacing: 1.1 }
             }
         }
     }
@@ -68,7 +68,7 @@ Item {
             text: v.p?.trackTitle || "Nothing playing"
             color: Theme.islandInk
             elide: Text.ElideRight
-            font { family: Theme.displayFont; pixelSize: 16; weight: Font.DemiBold; letterSpacing: -0.15 }
+            font { family: Theme.displayFont; pixelSize: Theme.islandTitle; weight: Font.DemiBold; letterSpacing: -0.15 }
         }
         Text {
             anchors { top: title.bottom; topMargin: 2 }
@@ -76,7 +76,7 @@ Item {
             text: v.p?.trackArtist || v.p?.trackAlbum || ""
             color: Theme.islandDim
             elide: Text.ElideRight
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.islandBody }
         }
     }
     // progress, times either side: click or drag to seek where the player allows it
@@ -92,7 +92,7 @@ Item {
             width: 34
             text: v.clock(v.p?.position ?? 0)
             color: Theme.islandDim
-            font { family: Theme.font; pixelSize: 11; features: { "tnum": 1 } }
+            font { family: Theme.font; pixelSize: Theme.islandSmall; features: { "tnum": 1 } }
         }
         Text {
             id: leftText
@@ -101,7 +101,7 @@ Item {
             horizontalAlignment: Text.AlignRight
             text: "−" + v.clock((v.p?.length ?? 0) - (v.p?.position ?? 0))
             color: Theme.islandFaint
-            font { family: Theme.font; pixelSize: 11; features: { "tnum": 1 } }
+            font { family: Theme.font; pixelSize: Theme.islandSmall; features: { "tnum": 1 } }
         }
         Item {
             anchors { left: posText.right; right: leftText.left; leftMargin: 4; rightMargin: 4; verticalCenter: parent.verticalCenter }

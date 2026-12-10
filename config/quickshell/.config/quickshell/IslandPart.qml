@@ -17,10 +17,10 @@ Item {
     ParallelAnimation {
         id: arrive
         SequentialAnimation {
-            PauseAnimation { duration: 100 + part.order * Theme.islandStagger }
+            PauseAnimation { duration: Theme.islandPartDelay + part.order * Theme.islandStagger }
             ParallelAnimation {
-                NumberAnimation { target: part; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Easing.OutCubic }
-                NumberAnimation { target: part; property: "rise"; to: 0; duration: Theme.islandFadeIn + 60; easing.type: Easing.OutQuint }
+                NumberAnimation { target: part; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Theme.easing }
+                NumberAnimation { target: part; property: "rise"; to: 0; duration: Theme.islandFadeIn + Theme.islandStagger; easing.type: Easing.OutQuint }
             }
         }
     }

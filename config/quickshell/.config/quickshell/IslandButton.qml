@@ -15,7 +15,7 @@ Item {
     implicitHeight: size
     opacity: enabled ? 1 : 0.35
     scale: area.pressed && Theme.moves ? 0.9 : 1
-    Behavior on scale { NumberAnimation { duration: area.pressed ? 90 : 160; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: area.pressed ? Theme.islandPressIn : Theme.islandPressOut; easing.type: Theme.easing } }
 
     Accessible.role: Accessible.Button
     Accessible.name: label

@@ -5,8 +5,8 @@ local ok, saved = pcall(require, "settings.theme")
 THEME = ok and type(saved) == "table" and saved or {}
 local defaults = {
     theme = "lumen", gaps_in = 6, gaps_out = 12, border_size = 1, rounding = 20,
-    active = { "0a62d066" }, border_loop = false, border_speed = 5, inactive = "cfd4dd99",
-    shadow = "soft", blur = true, motion = "spring", accent = "0a62d0", accent2 = "7b4fe0",
+    active = { "0a704966" }, border_loop = false, border_speed = 5, inactive = "cfd4dd99",
+    shadow = "soft", blur = true, motion = "spring", accent = "0a7049", accent2 = "0c6876",
     border_angle = 45, glow = "",
     -- title bars (plugins.lua): Lumen's surface, text, secondary text and raised tone; height from its density
     bar = "f8f9fbff", bar_text = "1c1d21ff", bar_text_dim = "4f535cff", bar_buttons_dim = "e1e5ecff",

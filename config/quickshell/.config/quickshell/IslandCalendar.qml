@@ -36,13 +36,13 @@ Item {
             id: weekday
             text: Qt.formatDate(Sys.now, "dddd")
             color: Theme.islandInk
-            font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
+            font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.DemiBold }
         }
         Text {
             anchors { left: weekday.right; leftMargin: 6; baseline: weekday.baseline }
             text: Qt.formatDate(Sys.now, "d MMMM yyyy")
             color: Theme.islandDim
-            font { family: Theme.font; pixelSize: 13 }
+            font { family: Theme.font; pixelSize: Theme.islandBody }
         }
     }
     // a hairline between today and the month
@@ -61,13 +61,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: Qt.formatDate(v.cal.month, "MMMM")
             color: Theme.islandInk
-            font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
+            font { family: Theme.font; pixelSize: Theme.islandEmph; weight: Font.DemiBold }
         }
         Text {
             anchors { left: monthName.right; leftMargin: 5; baseline: monthName.baseline }
             text: Qt.formatDate(v.cal.month, "yyyy")
             color: Theme.islandFaint
-            font { family: Theme.font; pixelSize: 14 }
+            font { family: Theme.font; pixelSize: Theme.islandEmph }
         }
         Row {
             anchors { right: parent.right; rightMargin: -6; verticalCenter: parent.verticalCenter }
@@ -79,7 +79,10 @@ Item {
                 width: todayText.implicitWidth + 18; height: 24; radius: 12
                 color: todayArea.containsMouse ? Theme.islandFillStrong : Theme.islandFill
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                Text { id: todayText; anchors.centerIn: parent; text: "Today"; color: Theme.islandAccent; font { family: Theme.font; pixelSize: 12; weight: Font.DemiBold } }
+                Text { id: todayText; anchors.centerIn: parent; text: "Today"; color: Theme.islandAccent; font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.DemiBold } }
+                Accessible.role: Accessible.Button
+                Accessible.name: "Back to this month"
+                Accessible.onPressAction: v.cal.goToday()
                 MouseArea { id: todayArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: v.cal.goToday() }
             }
             IslandButton { size: 28; glyphSize: Theme.glyph; glyph: "\u{F0141}"; label: "Previous month"; onClicked: v.cal.shift(-1) }
@@ -99,7 +102,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 text: v.cal.locale.dayName(dow, Locale.ShortFormat).slice(0, 1)
                 color: dow === 0 || dow === 6 ? Theme.islandFaint : Theme.islandDim
-                font { family: Theme.font; pixelSize: 11; weight: Font.DemiBold }
+                font { family: Theme.font; pixelSize: Theme.islandSmall; weight: Font.DemiBold }
             }
         }
     }
@@ -131,7 +134,7 @@ Item {
                     anchors.centerIn: parent
                     text: day.d.getDate()
                     color: day.today ? Theme.islandAccentText : !day.inMonth ? Qt.rgba(0.96, 0.96, 0.97, 0.2) : day.weekend ? Theme.islandDim : Theme.islandInk
-                    font { family: Theme.font; pixelSize: 13; weight: day.today ? Font.Bold : Font.Normal; features: { "tnum": 1 } }
+                    font { family: Theme.font; pixelSize: Theme.islandBody; weight: day.today ? Font.Bold : Font.Normal; features: { "tnum": 1 } }
                 }
                 Rectangle {   // a holiday or observance that day
                     visible: day.marked && !day.today
@@ -139,6 +142,9 @@ Item {
                     width: 3; height: 3; radius: 1.5
                     color: day.inMonth ? Theme.islandAccent : Qt.alpha(Theme.islandAccent, 0.4)
                 }
+                Accessible.role: Accessible.Button
+                Accessible.name: Qt.formatDate(day.d, "dddd d MMMM yyyy")
+                Accessible.onPressAction: v.cal.selected = day.d
                 MouseArea { id: dayArea; anchors.fill: parent; hoverEnabled: true; onClicked: v.cal.selected = day.d }
             }
         }
@@ -162,13 +168,13 @@ Item {
                   + (v.dayEvents.length ? v.dayEvents.map(e => e.title).join(", ")
                                         : "Week " + v.cal.weekOf(d) + "  ·  Day " + ofYear + " of " + yearLen)
             color: Theme.islandDim
-            font { family: Theme.font; pixelSize: 12 }
+            font { family: Theme.font; pixelSize: Theme.islandLabel }
         }
         Text {
             anchors { top: dayLine.bottom; topMargin: 3 }
             text: "Personal calendars aren't supported yet"
             color: Theme.islandFaint
-            font { family: Theme.font; pixelSize: 11 }
+            font { family: Theme.font; pixelSize: Theme.islandSmall }
         }
     }
 }

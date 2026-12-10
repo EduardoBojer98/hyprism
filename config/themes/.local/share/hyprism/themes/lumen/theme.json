@@ -11,9 +11,9 @@
     "text": "#1c1d21",
     "muted": "#4f535c",
     "faint": "#646973",
-    "accent": "#0b7a52",
+    "accent": "#0a7049",
     "onAccent": "#ffffff",
-    "accent2": "#0e7383",
+    "accent2": "#0c6876",
     "ok": "#17703c",
     "warn": "#7d5300",
     "err": "#b3271f"
@@ -167,7 +167,7 @@
     "border": 1,
     "rounding": 20,
     "active": [
-      "0b7a5266"
+      "0a704966"
     ],
     "inactive": "cfd4dd99",
     "shadow": "soft",
