@@ -118,7 +118,7 @@ Singleton {
     // Alpha stays above the blur layer rule's ignore_alpha (0.5) or the blur behind it is lost.
     readonly property bool island: true                      // shortcut: always on in this prototype; a mod in phase 4
     readonly property int islandHeight: 36                   // collapsed pill and the satellites
-    readonly property color islandGround: Qt.rgba(0.032, 0.040, 0.037, 0.84)   // deep charcoal, a breath of green
+    readonly property color islandGround: Qt.rgba(0, 0, 0, 0.97)   // black, like the screen's own edge it hangs from
     readonly property color islandRim: Qt.rgba(1, 1, 1, 0.075)   // hairline around the object
     readonly property color islandRimTop: Qt.rgba(1, 1, 1, 0.16)  // the same hairline where light catches the top edge
     readonly property color islandGlow: Qt.alpha(islandAccent, 0.11)   // accent light washing in from the top of an open view
@@ -131,6 +131,12 @@ Singleton {
     readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
     readonly property color islandFill: Qt.rgba(1, 1, 1, 0.075)       // hover, tracks
     readonly property color islandFillStrong: Qt.rgba(1, 1, 1, 0.13)  // pressed
+    // a notch: the island hangs from the top edge (no gap), joined to it by two concave ears, rounded below
+    readonly property int islandNotch: barMargin + islandHeight   // collapsed height = the room the bar reserves
+    readonly property int islandEar: 12                      // the concave fillet into the screen edge, px
+    readonly property int islandNotchRadius: 18              // collapsed bottom corners
+    readonly property int islandWing: 104                    // least width of each side of the collapsed time
+    readonly property int islandWingPad: 12                  // wing content to the notch's side
     readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
     readonly property int islandPad: 18                      // expanded edge to content
     // the one spring every part of the island moves on (Qt SpringAnimation); reduced motion: a stiff, fully damped
@@ -161,7 +167,7 @@ Singleton {
     readonly property int islandBody: 13
     readonly property int islandEmph: 14
     readonly property int islandTitle: 16
-    readonly property int islandTime: 14
+    readonly property int islandTime: 15
 
     // ---- the bar: the theme's own, with Settings > Menu Bar on top -------------------------------------
     readonly property var cb: Config.bar

@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 
 // The Dynamic Island of one screen (redesign D1): one persistent layer surface along the top holding the island,
 // a smoked-glass object at the top centre, and its satellites, small pills with the bar items of your layout
@@ -80,7 +81,6 @@ Scope {
                 anchors.fill: parent
                 radius: height / 2
                 color: Theme.islandGround
-                border { width: 1; color: Theme.islandRim }
             }
             Row {
                 id: row
@@ -109,10 +109,10 @@ Scope {
             readonly property bool open: root.view !== ""
             readonly property Item target: root.view === "media" ? media : root.view === "calendar" ? calendar : collapsed
             width: open ? target.implicitWidth : collapsed.implicitWidth
-            height: open ? target.implicitHeight : Theme.islandHeight
+            height: open ? target.implicitHeight : Theme.islandNotch
             x: (win.width - width) / 2
-            y: Theme.barMargin
-            property real corner: open ? Theme.islandRadius : Theme.islandHeight / 2
+            y: 0
+            property real corner: open ? Theme.islandRadius : Theme.islandNotchRadius
 
             // collapsing is firmer than opening: it settles without bouncing below its own size
             readonly property real damping: open ? Theme.islandDamping : Math.min(1, Theme.islandDamping + 0.22)
@@ -122,50 +122,37 @@ Scope {
 
             RectangularShadow {
                 anchors.fill: bg
-                radius: bg.radius
-                blur: pill.open ? 34 : 18
-                offset.y: pill.open ? 12 : 4
+                radius: bg.r
+                blur: 34
+                offset.y: 12
                 spread: -6
-                color: Qt.rgba(0, 0, 0, pill.open ? 0.34 : 0.22)
+                color: Qt.rgba(0, 0, 0, pill.open ? 0.38 : 0)
                 Behavior on color { ColorAnimation { duration: Theme.islandDepth } }
             }
-            Rectangle {
+            // the notch: flush with the top edge, joined to it by two concave ears, rounded below
+            Item {
                 id: bg
-                anchors.centerIn: parent
-                width: Math.max(Theme.islandHeight, parent.width)
-                height: Math.max(Theme.islandHeight * 0.8, parent.height)
-                radius: Math.min(pill.corner, height / 2, width / 2)
-                color: Theme.islandGround
-                border { width: 1; color: Theme.islandRim }
-                // accent light washing in from the top while a view is open
-                Rectangle {
-                    anchors { fill: parent; margins: 1 }
-                    radius: Math.max(0, parent.radius - 1)
-                    opacity: pill.open ? 1 : 0
-                    visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.islandGlowIn; easing.type: Theme.easing } }
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Theme.islandGlow }
-                        GradientStop { position: 0.55; color: "transparent" }
-                    }
-                }
-                // light on the top edge: a sheen within the first rows, and a brighter hairline where it meets the rim
-                Rectangle {
-                    anchors { fill: parent; margins: 1 }
-                    radius: Math.max(0, parent.radius - 1)
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 0.055) }
-                        GradientStop { position: Math.min(0.5, 22 / Math.max(1, bg.height)); color: "transparent" }
-                    }
-                }
-                Rectangle {
-                    anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
-                    width: Math.max(0, parent.width - parent.radius * 2); height: 1
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "transparent" }
-                        GradientStop { position: 0.5; color: Theme.islandRimTop }
-                        GradientStop { position: 1; color: "transparent" }
+                anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
+                width: Math.max(Theme.islandNotch, parent.width)
+                height: Math.max(Theme.islandNotch * 0.8, parent.height)
+                readonly property real r: Math.min(pill.corner, height / 2, width / 2)
+                readonly property real e: Theme.islandEar
+                Shape {
+                    x: -bg.e
+                    width: bg.width + 2 * bg.e; height: bg.height
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: -1
+                        fillColor: Theme.islandGround
+                        startX: 0; startY: 0
+                        PathLine { x: bg.width + 2 * bg.e; y: 0 }
+                        PathArc { x: bg.width + bg.e; y: bg.e; radiusX: bg.e; radiusY: bg.e; direction: PathArc.Counterclockwise }
+                        PathLine { x: bg.width + bg.e; y: bg.height - bg.r }
+                        PathArc { x: bg.width + bg.e - bg.r; y: bg.height; radiusX: bg.r; radiusY: bg.r }
+                        PathLine { x: bg.e + bg.r; y: bg.height }
+                        PathArc { x: bg.e; y: bg.height - bg.r; radiusX: bg.r; radiusY: bg.r }
+                        PathLine { x: bg.e; y: bg.e }
+                        PathArc { x: 0; y: 0; radiusX: bg.e; radiusY: bg.e; direction: PathArc.Counterclockwise }
                     }
                 }
             }
@@ -175,18 +162,21 @@ Scope {
                 anchors.fill: bg
                 clip: true
 
-                // ---- collapsed: [cover title ≋ | date time], the media part only while a player exists ------------
+                // ---- collapsed: [cover ≋   time   bell note | date], equal wings keep the time on the centre line --
                 Item {
                     id: collapsed
                     readonly property bool hasMedia: Sys.player !== null
                     readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
+                    readonly property var note: Notifications.unread > 0 ? (Notifications.history[0] ?? null) : null
+                    readonly property real wing: Math.max(leftWing.implicitWidth, rightWing.implicitWidth, Theme.islandWing)
+                    readonly property real gap: 14
                     // where the shared elements sit while collapsed, from this box's left edge
-                    readonly property real artX: mediaInd.x + 5 + 12
-                    readonly property real timeX: clockInd.x + timePlace.x + timePlace.width / 2
-                    implicitWidth: 3 + (hasMedia ? mediaInd.width + sep.width : 0) + clockInd.width + 3
+                    readonly property real artX: leftWing.x + 12 + 11
+                    readonly property real timeX: width / 2
+                    implicitWidth: wing * 2 + gap * 2 + time.implicitWidth + 12
                     width: implicitWidth
-                    height: Theme.islandHeight
+                    height: Theme.islandNotch
                     anchors.horizontalCenter: parent.horizontalCenter
                     // out at once, back once the island has nearly shrunk. Timed by hand: a Behavior reads a bound
                     // pause before the binding has caught up, so the content came back while the island was still big
@@ -203,11 +193,12 @@ Scope {
 
                     component Indicator: Item {
                         id: ind
-                        property string opens
+                        property string label
+                        signal activated()
                         default property alias content: inner.data
-                        height: Theme.islandHeight
+                        height: collapsed.height
                         Rectangle {
-                            anchors { fill: parent; margins: 3 }
+                            anchors { fill: parent; topMargin: 6; bottomMargin: 6 }
                             radius: height / 2
                             color: area.pressed ? Theme.islandFillStrong : area.containsMouse ? Theme.islandFill : "transparent"
                             Behavior on color { ColorAnimation { duration: Theme.animFast } }
@@ -219,32 +210,24 @@ Scope {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             enabled: collapsed.shown
-                            onClicked: IslandState.toggle(ind.opens, root.name)
+                            onClicked: ind.activated()
                         }
                         Accessible.role: Accessible.Button
-                        Accessible.name: ind.opens === "media" ? "Media player" : "Calendar"
-                        Accessible.onPressAction: IslandState.toggle(ind.opens, root.name)
+                        Accessible.name: ind.label
+                        Accessible.onPressAction: ind.activated()
                     }
+                    // left wing: the player's cover and its audio bars
                     Indicator {
-                        id: mediaInd
-                        opens: "media"
+                        id: leftWing
+                        label: "Media player"
                         visible: collapsed.hasMedia
-                        x: 3
-                        width: 5 + 24 + 9 + trackText.width + 9 + wave.width + 10
-                        Text {
-                            id: trackText
-                            x: 5 + 24 + 9
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.min(implicitWidth, 150)
-                            text: Sys.player?.trackTitle || Sys.player?.identity || ""
-                            color: Theme.islandInk
-                            elide: Text.ElideRight
-                            font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
-                        }
+                        implicitWidth: collapsed.hasMedia ? 12 + 22 + 10 + wave.width + 12 : 0
+                        x: 0; width: collapsed.wing
+                        onActivated: IslandState.toggle("media", root.name)
                         // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
                         Item {
                             id: wave
-                            x: trackText.x + trackText.width + 9
+                            x: 12 + 22 + 10
                             anchors.verticalCenter: parent.verticalCenter
                             width: 4 * 2 + 3 * 2; height: 14
                             property real t: 0
@@ -260,33 +243,47 @@ Scope {
                                     x: index * 4; width: 2; radius: 1
                                     height: Math.max(3, wave.height * amp)
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: collapsed.playing ? Theme.islandAccent : Theme.islandFaint
+                                    color: collapsed.playing ? Theme.islandInk : Theme.islandFaint
                                 }
                             }
                         }
                     }
-                    Rectangle {
-                        id: sep
-                        visible: collapsed.hasMedia
-                        x: mediaInd.x + mediaInd.width
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 1; height: 14
-                        color: Theme.islandFillStrong
-                    }
+                    // centre: the time (drawn by the shared timeEl); a plate here opens the calendar
                     Indicator {
-                        id: clockInd
-                        opens: "calendar"
-                        x: collapsed.hasMedia ? sep.x + sep.width : 3
-                        width: 11 + dateText.implicitWidth + 7 + timePlace.width + 12
-                        Text {
-                            id: dateText
-                            x: 11
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: Qt.formatDate(Sys.now, "ddd d MMM")
-                            color: Theme.islandDim
-                            font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
+                        label: "Calendar"
+                        x: collapsed.wing + collapsed.gap - 6
+                        width: time.implicitWidth + 24
+                        onActivated: IslandState.toggle("calendar", root.name)
+                    }
+                    // right wing: the newest unread notification, or the date
+                    Indicator {
+                        id: rightWing
+                        label: collapsed.note ? "Notifications" : "Calendar"
+                        implicitWidth: 12 + (collapsed.note ? bell.implicitWidth + 7 : 0) + noteText.width + 12
+                        width: collapsed.wing
+                        x: collapsed.width - width
+                        onActivated: collapsed.note ? NotificationCenter.toggle() : IslandState.toggle("calendar", root.name)
+                        Row {
+                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            spacing: 7
+                            Text {
+                                id: bell
+                                visible: collapsed.note !== null
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "\u{F009A}"
+                                color: Theme.islandAccent
+                                font { family: Theme.iconFont; pixelSize: Theme.islandLabel }
+                            }
+                            Text {
+                                id: noteText
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, 160)
+                                text: collapsed.note ? (collapsed.note.summary || collapsed.note.appName || "") : Qt.formatDate(Sys.now, "ddd d MMM")
+                                color: Theme.islandDim
+                                elide: Text.ElideRight
+                                font { family: Theme.font; pixelSize: Theme.islandBody; weight: Font.Medium }
+                            }
                         }
-                        Item { id: timePlace; x: dateText.x + dateText.implicitWidth + 7; width: time.implicitWidth; height: parent.height }
                     }
                 }
 
@@ -334,8 +331,8 @@ Scope {
                     cx: st === "hero" ? media.artSlot.x + media.artSlot.width / 2 - media.width / 2
                         : st === "chip" ? calendar.artChip.x + 13 - calendar.width / 2
                         : collapsed.artX - collapsed.width / 2
-                    cy: st === "hero" ? media.artSlot.y + media.artSlot.height / 2 : st === "chip" ? calendar.artChip.y + 13 : Theme.islandHeight / 2
-                    size: st === "hero" ? media.artSlot.width : st === "chip" ? 26 : 24
+                    cy: st === "hero" ? media.artSlot.y + media.artSlot.height / 2 : st === "chip" ? calendar.artChip.y + 13 : Theme.islandNotch / 2
+                    size: st === "hero" ? media.artSlot.width : st === "chip" ? 26 : 22
                     chip: st === "chip"
                     width: size; height: size
                     x: stage.width / 2 + cx - size / 2
@@ -398,7 +395,7 @@ Scope {
                     cx: st === "hero" ? calendar.timeSlot.x + time.implicitWidth * big / 2 - calendar.width / 2
                         : st === "chip" ? media.timeChip.x + media.timeChip.width - time.implicitWidth / 2 - media.width / 2
                         : collapsed.timeX - collapsed.width / 2
-                    cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? media.timeChip.y + media.timeChip.height / 2 : Theme.islandHeight / 2
+                    cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? media.timeChip.y + media.timeChip.height / 2 : Theme.islandNotch / 2
                     size: st === "hero" ? big : 1
                     chip: st === "chip"
                     width: time.implicitWidth; height: time.implicitHeight
