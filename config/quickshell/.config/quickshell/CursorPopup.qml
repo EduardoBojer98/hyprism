@@ -49,6 +49,10 @@ Scope {
     property var anchorRect: null
     property string anchorEdge: barEdge
     readonly property string fromEdge: anchorRect ? anchorEdge : barEdge   // the side it moves out of
+    // with the island (redesign D17): a panel under the top edge hangs from it as one black notch with the island and
+    // grows down on the island's spring, instead of floating below the bar
+    readonly property bool hangs: Theme.island && (anchorRect ? anchorEdge === "top" && !["strip", "half", "column", "fullscreen"].includes(placement)
+                                                              : barEdge === "top" && ["top", "topLeft", "topRight"].includes(placement))
     // tallest a panel can be on its screen, between the bar and dock. Callers needn't cap boxHeight with it:
     // a taller panel scrolls inside its frame (scroll bar, a fade at the cut edge, the focused control kept in view)
     readonly property int maxHeight: (targetScreen?.height ?? 1000) - Theme.reserveTop - Theme.reserveBottom - edge * 2
@@ -89,6 +93,10 @@ Scope {
 
     // [x, y, height]: place() for a height capped to the room between bar and dock, kept on the screen
     function frame(w, h, W, H) {
+        if (hangs) {   // from the very top of the screen, down to the dock
+            h = Math.min(h, H - Theme.reserveBottom - edge)
+            return [Math.max(0, Math.min(place(w, h, W, H)[0], W - w)), 0, h]
+        }
         const flush = ["strip", "half", "column", "fullscreen"].includes(placement)   // edge-to-edge layouts
         // opened from a bottom bar it sits popupGap above the bar, not edge: the cap must leave it that room
         const below = flush ? 0 : anchorRect && anchorEdge === "bottom" ? Theme.popupGap : edge
@@ -117,9 +125,12 @@ Scope {
     function hide() { locating = false; if (open) { open = false; closed() } }
     onOpenChanged: {
         if (open) Anchor.opened(name, targetScreen); else Anchor.closed(name)
-        if (open) { scroll.contentY = 0; takeFocus() }
+        if (open) { scroll.contentY = 0; hang(); takeFocus() }
     }
     function takeFocus() { (focusItem ?? box).forceActiveFocus() }
+    // the panel's own surface (its first child, a Glass) steps aside for the notch while it hangs
+    function hang() { const g = scroll.contentItem.children[0]; if (g && g.hung !== undefined) g.hung = hangs }
+    onHangsChanged: hang()
     onTargetScreenChanged: if (open) Anchor.opened(name, targetScreen)
     function toggle() { if (open || locating) hide(); else show() }
 
@@ -196,13 +207,21 @@ Scope {
             // opened from a keyboard shortcut (no clicked item): it's used too often to wait for, so only a quick
             // fade and a slight grow in place, no travel; motion off still means none
             readonly property bool keyed: !popup.anchorRect
+            readonly property bool hangs: popup.hangs
+            // hanging: the notch grows down over the content like the island opening; out quicker and without bounce
+            property real grow: popup.open ? 1 : 0
+            Behavior on grow {
+                enabled: box.hangs && Theme.animate
+                SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.12); mass: Theme.islandMass; epsilon: 0.002 }
+            }
+            readonly property real shown: Math.max(Theme.islandNotch, height * grow)
             Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? Math.min(Theme.enter, 150) : Math.min(Theme.exit, 110))
                                                         : popup.open ? Theme.enter : Theme.exit
                                               easing.type: popup.open ? Easing.BezierSpline : Theme.easing
                                               easing.bezierCurve: Theme.curve } }
-            opacity: Math.min(1, t * 1.6)
-            readonly property real off: keyed ? 0 : (1 - t) * Theme.travel
-            readonly property real sc: keyed ? (Theme.moves ? 0.97 + 0.03 * t : 1) : Theme.startScale + (1 - Theme.startScale) * t
+            opacity: hangs && popup.open ? 1 : Math.min(1, t * 1.6)
+            readonly property real off: keyed || hangs ? 0 : (1 - t) * Theme.travel
+            readonly property real sc: hangs ? 1 : keyed ? (Theme.moves ? 0.97 + 0.03 * t : 1) : Theme.startScale + (1 - Theme.startScale) * t
             transform: [
                 Scale {
                     origin.x: popup.fromEdge === "left" ? 0 : popup.fromEdge === "right" ? box.width : box.width / 2
@@ -216,10 +235,23 @@ Scope {
             ]
 
             MouseArea { anchors.fill: parent; z: -2 }   // clicks inside don't close
-            PopupDepth { anchors.fill: parent; z: -1; radius: box.radius }
+            PopupDepth { visible: !box.hangs; anchors.fill: parent; z: -1; radius: box.radius }
+            RectangularShadow {   // hanging: a soft shadow under the notch, none above (it is the screen's edge)
+                visible: box.hangs
+                z: -1
+                width: box.width; height: box.shown
+                radius: box.radius
+                blur: 34; offset.y: 12; spread: -6
+                color: Qt.rgba(0, 0, 0, 0.38)
+            }
+            Notch { visible: box.hangs; z: -1; h: box.shown; r: box.radius }
 
             Item {
-                anchors.fill: parent
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: box.hangs ? box.shown : parent.height
+                clip: box.hangs
+                // hanging: the content shows once the notch has opened most of the way
+                opacity: box.hangs ? Math.max(0, (box.t - 0.3) / 0.7) : 1
                 // cut to the panel's rounded shape while it scrolls (a plain clip would square the corners)
                 layer.enabled: box.overflow && box.radius > 0
                 layer.effect: MultiEffect { maskEnabled: true; maskSource: shape; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
@@ -252,7 +284,7 @@ Scope {
                 color: "transparent"
                 border { color: Theme.stroke; width: Theme.line }
             }
-            PopupDepth { anchors.fill: parent; z: 10; over: true }
+            PopupDepth { visible: !box.hangs; anchors.fill: parent; z: 10; over: true }
 
             // keep the keyboard's place in view: Tab or the arrows into a row below the cut scroll to it
             readonly property Item focused: Window.activeFocusItem

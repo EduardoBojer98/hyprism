@@ -8,14 +8,15 @@ Rectangle {
     id: surface
     property bool strong: false    // panels with text: more opaque glass
     property bool flat: false      // a tile on another panel: plain fill, no edge
+    property bool hung: false      // a panel dropping from the top edge (CursorPopup.hangs): the notch behind it is the surface
 
     radius: Theme.radius
-    color: flat ? Theme.fill : strong ? Theme.glassStrong : Theme.glass
-    border { color: Theme.stroke; width: flat ? 0 : Theme.line }
+    color: hung ? "transparent" : flat ? Theme.fill : strong ? Theme.glassStrong : Theme.glass
+    border { color: Theme.stroke; width: flat || hung ? 0 : Theme.line }
 
     // glass: light catches the top edge (a sheen fading down) and the rim (a hairline brighter at the top)
     Rectangle {
-        visible: Theme.glassy && !surface.flat
+        visible: Theme.glassy && !surface.flat && !surface.hung
         anchors { fill: parent; margins: 1 }
         radius: Math.max(0, parent.radius - 1)
         gradient: Gradient {
@@ -24,7 +25,7 @@ Rectangle {
         }
     }
     Rectangle {
-        visible: Theme.glassy && !surface.flat
+        visible: Theme.glassy && !surface.flat && !surface.hung
         anchors.fill: parent
         radius: parent.radius
         color: "transparent"
