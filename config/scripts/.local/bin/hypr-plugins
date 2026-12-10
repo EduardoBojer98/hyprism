@@ -32,7 +32,7 @@ release_for() {
 load() {
     local so=$out/$1.so
     [[ -f $so && ! /usr/bin/Hyprland -nt $so ]] || return 1
-    hyprctl plugin list | grep -q "^Plugin $1 " || hyprctl plugin load "$so" >/dev/null
+    grep -q "^Plugin $1 " < <(hyprctl plugin list) || hyprctl plugin load "$so" >/dev/null
 }
 
 # build NAME SOURCES... : g++ into $out/NAME.so when missing or older than its sources or Hyprland
@@ -52,7 +52,7 @@ build() {
         mv "$so.tmp" "$so"
         hyprctl plugin unload "$so" >/dev/null 2>&1
     fi
-    hyprctl plugin list | grep -q "^Plugin $name " || hyprctl plugin load "$so" >/dev/null
+    grep -q "^Plugin $name " < <(hyprctl plugin list) || hyprctl plugin load "$so" >/dev/null
 }
 
 for src in "$repo"/plugins/*/main.cpp; do

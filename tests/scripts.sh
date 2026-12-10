@@ -39,7 +39,7 @@ for f in "$bin"/*; do
     n=${f##*/}
     [[ $n == nv ]] && continue
     sh=bash
-    head -1 "$f" | grep -q python && sh=python3
+    grep -q python < <(head -1 "$f") && sh=python3
     # shellcheck disable=SC2034  # read inside check's condition
     help=$(env -u HYPRLAND_INSTANCE_SIGNATURE XDG_CONFIG_HOME="$t/cfg" XDG_STATE_HOME="$t/state" "$sh" "$f" --help 2>&1)
     # shellcheck disable=SC2034  # read inside check's condition

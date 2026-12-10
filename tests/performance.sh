@@ -23,7 +23,7 @@ sleep 20
 . "${XDG_RUNTIME_DIR:?}/hyprism-nested-p/env" # sets T, the test home
 pid=
 for p in $(pgrep qs || true); do
-    if tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null | grep -qx "HOME=$T"; then
+    if grep -qx "HOME=$T" < <(tr '\0' '\n' <"/proc/$p/environ" 2>/dev/null); then
         pid=$p
         break
     fi

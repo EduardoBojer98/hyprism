@@ -89,7 +89,7 @@ grep -qE 'nvidia-open-dkms|akmod-nvidia ' <<<"$opt" || {
 echo "ok: nvidia driver planned"
 # --no-trust: no AUR build, COPR, RPM Fusion or docker group, even with --yes
 cautious=$(as desktop-nvidia './install.sh --dry-run --yes --no-trust --with dev 2>&1')
-if grep -E 'would (run|ask):' <<<"$cautious" | grep -qiE 'copr enable|rpmfusion|AUR|docker group'; then
+if grep -qiE 'copr enable|rpmfusion|AUR|docker group' < <(grep -E 'would (run|ask):' <<<"$cautious"); then
     echo "xx --no-trust still offers a third-party source or the docker group"
     exit 1
 fi
