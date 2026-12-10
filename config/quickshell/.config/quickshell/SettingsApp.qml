@@ -44,7 +44,7 @@ Singleton {
 
     // Pages: what each SettingsPage<Id>.qml is called, and the words search finds it by (Spotlight searches these too)
     readonly property var allSections: [
-        { id: "appearance",    name: "Themes",              glyph: "\u{F03D8}", keys: "theme look colour accent font text size corners gaps shadow blur animations motion reduce dark light mode night day border frame window gaps rounding color colors gray grey" },
+        { id: "appearance",    name: "Look",              glyph: "\u{F03D8}", keys: "theme look colour accent font text size corners gaps shadow blur animations motion reduce dark light mode night day border frame window gaps rounding color colors gray grey" },
         { id: "wallpaper",     name: "Wallpaper",           glyph: "\u{F02E9}", keys: "background picture slideshow blur folder colours accent follow wallpaper" },
         { id: "icons",         name: "Icons",               glyph: "\u{F0BC1}", keys: "icon theme papirus" },
         { id: "cursor",        name: "Cursor",              glyph: "\u{F01BF}", keys: "pointer mouse size" },

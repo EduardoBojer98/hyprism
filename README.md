@@ -348,7 +348,6 @@ The top level of this repo:
 | `tests/` | the checks (`tests/lint.sh`, `tests/all.sh`); `tests/nested.sh` runs a test desktop in a window |
 | `themes` | a shortcut link to `config/themes/.local/share/hyprism/themes`: one folder per theme |
 
-- **A new theme:** copy `themes/_template` to `~/.config/hyprism/themes/<id>`, edit `theme.json`, run `theme <id>`.
   See [docs/THEMES.md](docs/THEMES.md).
 - **A new module:** [docs/modules.md](docs/modules.md). **A new bar item:** [docs/bar.md](docs/bar.md).
 - **Another distro:** `distros/<id>.sh` and `packages/<id>.txt`.

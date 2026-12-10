@@ -108,3 +108,4 @@ direction only. Revisit them against the images at the checkpoint.
 | D21 | Panel width under a pill (owner) | own width; at least the pill | **At least the pill's width**, so pill and panel are one shape. |
 | D22 | Settings and panels in dark (owner) | tinted glass; the bar's black | **The bar's black** (`Theme.glass/glassStrong = islandGround` in dark), no sheen. |
 | D23 | Island, pills and dock colours (owner) | always the dark half; the active half | **Follow the theme**: the active half, the accent and its adjustments; light mode uses the light surface. |
+| D24 | Themes in Settings (owner) | a gallery + "Adjust Lumen" + Reset; one look | **One look**: Appearance groups Mode, Colours, Shape, Text, Windows; no gallery, reset or `theme` command; custom accents are kept readable per half and the second colour follows the accent. Storage unchanged (`appearance.custom.lumen`). |

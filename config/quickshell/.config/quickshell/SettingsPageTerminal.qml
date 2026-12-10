@@ -13,7 +13,7 @@ ColumnLayout {
         TerminalPreview { Layout.fillWidth: true; Layout.margins: 12 }
         SettingRow {
             label: "Theme colours"
-            hint: "Ghostty switches to the theme's palette and font, live"
+            hint: "Ghostty takes the desktop's palette and font, live"
             ConfigToggle { section: "appearance"; key: "terminal" }
         }
         SettingRow {

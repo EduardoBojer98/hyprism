@@ -180,15 +180,29 @@ Singleton {
                                  ["motion", v => ["instant", "crisp", "snappy", "slam", "ease", "spring", "fade"].includes(v)],
                                  ["shadow", v => ["none", "soft", "paper", "hard"].includes(v)], ["blur", v => typeof v === "boolean"]])
             if (ok(o[k]) && !test(o[k])) delete o[k]   // a bad value is ignored, the theme's own stays
+        // your colours stay readable in the half you're on: nudged lighter on dark, darker on light, to 3:1 on panels
+        const readable = hex => {
+            let c = Qt.color(hex)
+            for (let i = 0; i < 24 && contrast(c.toString(), r.colour.surface) < 3; i++)
+                c = Qt.hsla(Math.max(0, c.hslHue), c.hslSaturation, Math.min(1, Math.max(0, c.hslLightness + (r.dark ? 0.03 : -0.03))), 1)
+            return c.toString().slice(0, 7)
+        }
         if (ok(o.accent)) {
-            r.colour.accent = o.accent
-            r.colour.onAccent = textOn(o.accent, r.colour)
+            const acc = readable(o.accent)
+            r.colour.accent = acc
+            r.colour.onAccent = textOn(acc, r.colour)
             const alpha = r.hypr.active[0].length === 8 ? r.hypr.active[0].slice(6) : "ff"
-            r.hypr.active = [o.accent.slice(1, 7) + alpha].concat(r.hypr.active.slice(1))
+            r.hypr.active = [acc.slice(1, 7) + alpha].concat(r.hypr.active.slice(1))
+            // no second colour of your own: a partner a little further round the colour wheel, so it goes with your accent
+            if (!ok(o.accent2)) {
+                const c = Qt.color(acc)
+                o.accent2 = c.hslHue < 0 ? acc : Qt.hsla((c.hslHue + 0.09) % 1, c.hslSaturation, c.hslLightness, 1).toString().slice(0, 7)
+            }
         }
         if (ok(o.accent2)) {
-            r.colour.accent2 = o.accent2
-            if (r.hypr.active.length > 1) r.hypr.active[1] = o.accent2.slice(1, 7) + r.hypr.active[1].slice(6)
+            const acc2 = readable(o.accent2)
+            r.colour.accent2 = acc2
+            if (r.hypr.active.length > 1) r.hypr.active[1] = acc2.slice(1, 7) + r.hypr.active[1].slice(6)
         }
         if (ok(o.radius)) { r.shape.radius = o.radius; r.shape.radiusSmall = Math.round(o.radius * 0.65); r.hypr.rounding = o.radius }
         if (ok(o.gapsIn)) r.hypr.gapsIn = o.gapsIn

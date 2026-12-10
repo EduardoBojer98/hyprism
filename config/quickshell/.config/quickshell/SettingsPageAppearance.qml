@@ -1,11 +1,9 @@
-import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
-// Themes: pick the whole desktop design, then adjust it. Every theme (Themes.qml) brings its own
-// layout, type, shape, colours, motion, lock screen, terminal and wallpaper (the terminal's own page: Terminal); the Adjust group lays
-// your changes over the active one (saved per theme in Config.appearance.custom, so switching away
-// and back keeps them). Same as `theme NAME` in a terminal.
+// Appearance: the desktop's one look (Lumen, Themes.qml) and your changes to it: light or dark, colours, shape,
+// text and window motion. Changes are saved in Config.appearance.custom and apply everywhere at once; each
+// control's first choice is the default.
 ColumnLayout {
     id: page
     spacing: 20
@@ -29,7 +27,7 @@ ColumnLayout {
 
     function adjust(key, value) { return Themes.adjust(key, value) }
 
-    // the theme's own colour first (marked), then the palette; picking the first goes back to the theme's
+    // the default colour first (marked), then the palette; picking the first goes back to the default
     component Swatches: Flow {
         id: sws
         property string key
@@ -51,7 +49,7 @@ ColumnLayout {
                 border { color: chosen ? Theme.text : Theme.stroke; width: chosen ? 2 : 1 }
                 Text { visible: sw.index === 0; anchors.centerIn: parent; text: "\u{F0674}"; color: Themes.textOn(sw.modelData, page.base.colour); font { family: Theme.iconFont; pixelSize: Theme.glyphXs } }
                 MouseArea { id: swArea; Accessible.role: Accessible.Button; Accessible.name: sws.name + " " + (sw.index === 0 ? "default" : sw.modelData); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.adjust(sws.key, sw.index === 0 ? undefined : sw.modelData) }
-                ToolTipText { shown: swArea.containsMouse; text: sw.index === 0 ? "The theme's own" : sw.modelData }
+                ToolTipText { shown: swArea.containsMouse; text: sw.index === 0 ? "Default (" + sws.own + ")" : sw.modelData }
             }
         }
     }
@@ -61,16 +59,13 @@ ColumnLayout {
         return /^[0-9a-fA-F]{6}$/.test(h) ? "#" + h.toLowerCase() : ""
     }
 
-    // ---- the gallery --------------------------------------------------------------------------------
-    // the previews show each theme's wallpaper: draw the missing ones once, in the background
-    Component.onCompleted: Quickshell.execDetached(["theme-wallpaper", "--all"])
     SettingGroup {
-        title: "Look"
+        title: "Mode"
         SettingRow {
             label: "Light or dark"
-            hint: page.a.mode === "theme" ? page.base.name + " is " + (page.base.dark ? "dark" : "light") + " by default, like the island; a " + (page.base.dark ? "light" : "dark") + " version is there too; the island, its pills and the dock follow"
+            hint: page.a.mode === "theme" ? "Dark by default; the light version is there too. Everything follows: the island, its pills, the dock, panels, apps and the terminal"
                 : page.a.mode === "mixed" ? "The desktop in one version, apps in the other, as Windows' Custom mode does"
-                : page.a.mode === "wallpaper" ? (WallpaperColours.bright < 0 ? "Works with a picture of your own; with the theme's picture the theme decides"
+                : page.a.mode === "wallpaper" ? (WallpaperColours.bright < 0 ? "Works with a picture of your own; with the default picture it stays dark"
                     : "Your wallpaper is " + (Theme.light ? "bright, so the light" : "dark, so the dark") + " version shows; it changes with the picture")
                 : "The " + page.a.mode + " version; windows, apps, terminal and wallpaper follow"
             ConfigChoice { section: "appearance"; key: "mode"; values: ["theme", "light", "dark", "wallpaper", "mixed"]; labels: ["Default", "Light", "Dark", "Wallpaper", "Mixed"] }
@@ -88,88 +83,79 @@ ColumnLayout {
             ConfigChoice { section: "appearance"; key: "appMode"; values: ["light", "dark"]; labels: ["Light", "Dark"] }
         }
         SettingRow {
-            label: "Accent colours from the wallpaper"
-            hint: "The accents follow your own picture. Off: emerald"
-            ConfigToggle { section: "appearance"; key: "wallpaperColours" }
-        }
-        Text {
-            Layout.fillWidth: true
-            Layout.margins: 16
-            text: page.base.name + ": " + page.base.about
-            color: Theme.subtext
-            wrapMode: Text.Wrap
-            font { family: Theme.font; pixelSize: Theme.fontLabel }
-        }
-        GridLayout {   // only once there is more than one theme to pick (one ships: Lumen)
-            id: gallery
-            visible: Themes.list.length > 1
-            Layout.fillWidth: true
-            Layout.margins: 12
-            columns: Math.max(2, Math.floor((width + columnSpacing) / (178 + columnSpacing)))
-            columnSpacing: 12
-            rowSpacing: 12
-            Repeater {
-                model: Themes.list
-                ThemePreview {
-                    required property var modelData
-                    theme: Themes.resolve(modelData.id, {}, Theme.mode)   // each in the light or dark half you picked
-                    chosen: page.a.theme === modelData.id
-                    Layout.fillWidth: true
-                    onPicked: Config.set("appearance", "theme", modelData.id)
-                }
-            }
-        }
-        SettingRow {   // your bar layout outlives a theme switch; this offers the new theme's own
-            visible: Theme.hasLayout && !Theme.island   // the island owns the top edge's shape
-            label: "Use " + page.base.name + "'s own bar"
-            hint: "Your bar items are kept when you switch theme; its place, size and shape are each theme's own"
-            PillButton { text: "Use the theme's"; onClicked: Theme.useThemeLayout() }
+            label: "Default wallpaper"
+            hint: "The Lumen picture, in light or dark; off keeps yours. Picking one on the Wallpaper page turns this off"
+            ConfigToggle { section: "appearance"; key: "wallpaper" }
         }
     }
 
-    // ---- adjust the active theme ---------------------------------------------------------------------
     SettingGroup {
-        title: "Adjust " + page.base.name
-
+        title: "Colours"
         SettingRow {
-            label: "Accent colour"
-            hint: "Workspaces, selection, toggles and the window frame"
+            label: "From the wallpaper"
+            hint: page.a.wallpaperColours ? "The accent and second colour are taken from your picture; the choices below wait until this is off"
+                                          : "Off: the colours below"
+            ConfigToggle { section: "appearance"; key: "wallpaperColours" }
+        }
+        SettingRow {
+            enabled: !page.a.wallpaperColours
+            opacity: enabled ? 1 : 0.45
+            label: "Accent"
+            hint: "Toggles, selection, the active workspace, the bell and the window frame. Kept readable in light and dark"
             Swatches { key: "accent"; name: "Accent colour"; own: page.base.colour.accent; current: Theme.accent; colours: page.swatches }
             TextField {
                 width: 88
                 placeholder: "#hex"
                 text: page.mine.accent ?? ""
                 invalid: text !== "" && page.hex(text) === ""
-                // empty: back to the theme's; a bad value is refused (the field stays red), never saved
+                // empty: back to the default; a bad value is refused (the field stays red), never saved
                 onAccepted: { if (text.trim() === "") page.adjust("accent", undefined); else if (page.hex(text) !== "") page.adjust("accent", page.hex(text)) }
             }
         }
         SettingRow {
+            enabled: !page.a.wallpaperColours
+            opacity: enabled ? 1 : 0.45
             label: "Second colour"
-            hint: "Window frame gradients, glows and highlights (" + page.base.colour.accent2 + " by default)"
+            hint: page.mine.accent2 ? "Window frame gradients, glows and highlights" : page.mine.accent ? "Follows your accent; pick one to set it yourself" : "Window frame gradients, glows and highlights"
             Swatches { key: "accent2"; name: "Second colour"; own: page.base.colour.accent2; current: Theme.accent2; colours: page.swatches2 }
             TextField {
                 width: 88
                 placeholder: "#hex"
                 text: page.mine.accent2 ?? ""
                 invalid: text !== "" && page.hex(text) === ""
-                // empty: back to the theme's; a bad value is refused (the field stays red), never saved
                 onAccepted: { if (text.trim() === "") page.adjust("accent2", undefined); else if (page.hex(text) !== "") page.adjust("accent2", page.hex(text)) }
             }
         }
+    }
+
+    SettingGroup {
+        title: "Shape"
         AdjustSlider { label: "Corners"; hint: "Panels, menus and windows"; key: "radius"; value: page.r.shape.radius; from: 0; to: 28; unit: " px" }
         AdjustSlider { label: "Gaps between windows"; key: "gapsIn"; value: page.r.hypr.gapsIn; from: 0; to: 24; unit: " px" }
         AdjustSlider { label: "Gaps at the screen edge"; key: "gapsOut"; value: page.r.hypr.gapsOut; from: 0; to: 48; unit: " px" }
         AdjustSlider { label: "Window frame"; hint: "0 hides it"; key: "border"; value: page.r.hypr.border; from: 0; to: 6; unit: " px" }
-        AdjustSlider { label: "Text size"; hint: "Body text in the shell; the rest scales from it"; key: "size"; value: page.r.font.size; from: 11; to: 18; unit: " px" }
+    }
+
+    SettingGroup {
+        title: "Text"
         SettingRow {
             label: "Font"
-            hint: "The theme's own is " + page.base.font.ui
+            hint: "Default: " + page.base.font.ui
             Dropdown { width: 200; options: page.fonts; current: page.r.font.ui; onPicked: v => page.adjust("font", v === page.base.font.ui ? undefined : v) }
         }
+        AdjustSlider { label: "Text size"; hint: "Body text in the shell; the rest scales from it"; key: "size"; value: page.r.font.size; from: 11; to: 18; unit: " px" }
+        SettingRow {
+            label: "Scale all text"
+            hint: "On top of the text size, on every screen"
+            ConfigSlider { section: "appearance"; key: "fontScale"; from: 0.85; to: 1.25; step: 0.05; format: v => Math.round(v * 100) + "%" }
+        }
+    }
+
+    SettingGroup {
+        title: "Windows"
         SettingRow {
             label: "Window motion"
-            hint: page.a.motionStyle === "theme" ? "How windows and workspaces move in this theme" : "Used when Motion below is " + page.r.name + "'s own (it is " + Theme.m.name + " now)"
+            hint: page.a.motionStyle === "theme" ? "How windows and workspaces move" : "Used when Motion below is the default (it is " + Theme.m.name + " now)"
             Choice {
                 readonly property var values: ["instant", "crisp", "snappy", "ease", "spring", "slam", "fade"]
                 options: ["Instant", "Crisp", "Snappy", "Ease", "Spring", "Slam", "Fade"]
@@ -191,29 +177,9 @@ ColumnLayout {
             hint: "Translucent apps show a blurred desktop"
             Toggle { checked: page.r.hypr.blur; onToggled: c => page.adjust("blur", c === page.base.hypr.blur ? undefined : c) }
         }
-        SettingRow {
-            label: "Reset " + page.base.name
-            hint: Object.keys(page.mine).length ? Object.keys(page.mine).length + (Object.keys(page.mine).length === 1 ? " change" : " changes") + " from the original" : "No changes"
-            PillButton { text: "Reset"; enabled: Object.keys(page.mine).length > 0; onClicked: Config.set("appearance", "custom", Object.fromEntries(Object.entries(page.a.custom ?? {}).filter(([k]) => k !== page.a.theme))) }
-        }
     }
 
-    // ---- personal: kept whatever the theme ---------------------------------------------------------
-    SettingGroup {
-        title: "Everywhere"
-        SettingRow {
-            label: "Theme wallpaper"
-            hint: "Each theme brings its own picture; off keeps yours. Picking one on the Wallpaper page turns this off"
-            ConfigToggle { section: "appearance"; key: "wallpaper" }
-        }
-        SettingRow {
-            label: "Scale all text"
-            hint: "On top of the theme's text size, on every screen"
-            ConfigSlider { section: "appearance"; key: "fontScale"; from: 0.85; to: 1.25; step: 0.05; format: v => Math.round(v * 100) + "%" }
-        }
-    }
-
-    // ---- motion: one look for panels and windows, kept whatever the theme -------------------------------
+    // ---- motion: one look for panels and windows ---------------------------------------------------
     SettingGroup {
         title: "Motion"
         SettingRow {
@@ -254,7 +220,7 @@ ColumnLayout {
         }
     }
 
-    // a slider for one numeric adjustment; letting go on the theme's own value removes the override
+    // a slider for one numeric adjustment; letting go on the default value removes the override
     component AdjustSlider: SettingRow {
         id: as
         property string key

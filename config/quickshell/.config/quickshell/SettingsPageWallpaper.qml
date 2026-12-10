@@ -388,7 +388,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Colours from the wallpaper"
-            hint: "The accent colours follow your own picture. Off: the theme's own colours."
+            hint: "The accent colours follow your own picture. Off: the colours set in Appearance."
             ConfigToggle { section: "appearance"; key: "wallpaperColours" }
         }
     }

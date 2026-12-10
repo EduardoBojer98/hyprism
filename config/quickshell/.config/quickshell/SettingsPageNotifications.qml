@@ -196,7 +196,7 @@ ColumnLayout {
                     required property string modelData
                     readonly property string kind: modelData === "theme" ? Theme.current.notify.kind : modelData
                     chosen: page.c.style === modelData
-                    name: modelData === "theme" ? "The theme's (" + (page.styles[kind]?.name ?? kind) + ")" : page.styles[modelData].name
+                    name: modelData === "theme" ? "Default (" + (page.styles[kind]?.name ?? kind) + ")" : page.styles[modelData].name
                     about: modelData === "theme" ? "Changes with the theme" : page.styles[modelData].about
                     patchHeight: sampleCard.height * sampleCard.scale + Theme.spaceM * 2
                     onPicked: Config.set("notifications", "style", modelData)
@@ -253,7 +253,7 @@ ColumnLayout {
         title: "Where and how many"
         SettingRow {
             label: "Position"
-            hint: page.c.position === "theme" ? "The theme's place. Click a spot on the screen to choose your own." : "Click a spot on the screen to move them."
+            hint: page.c.position === "theme" ? "The default place. Click a spot on the screen to choose your own." : "Click a spot on the screen to move them."
             Column {
                 spacing: Theme.spaceS
                 Rectangle {   // the screen, its bar, and the six places a popup can go
@@ -311,7 +311,7 @@ ColumnLayout {
                 }
                 PillButton {
                     visible: page.c.position !== "theme"
-                    text: "Use the theme's place"
+                    text: "Back to the default place"
                     onClicked: Config.set("notifications", "position", "theme")
                 }
             }
@@ -469,7 +469,7 @@ ColumnLayout {
                     readonly property string shown: modelData === "theme" ? themeLook : modelData
                     readonly property var names: ({ bar: "Bar", numeral: "Numeral", ascii: "Meter" })
                     chosen: Config.osd.style === modelData
-                    name: modelData === "theme" ? "The theme's (" + names[themeLook] + ")" : names[modelData]
+                    name: modelData === "theme" ? "Default (" + names[themeLook] + ")" : names[modelData]
                     about: ({ theme: "Changes with the theme", bar: "A thin level bar and the number", numeral: "A big number over ten blocks",
                               ascii: "A terminal meter in the mono font" })[modelData]
                     patchHeight: osdSample.height * osdSample.scale + Theme.spaceM * 2

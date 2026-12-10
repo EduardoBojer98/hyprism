@@ -90,13 +90,6 @@ Needs the `tablet` module and a tablet-mode switch in `hardware.toml` (`input.ta
 The `logitech` module is on only when a Logitech device or receiver is plugged in when the installer looks.
 Plug it in, then `./install.sh detect`, or force it: `./install.sh --with logitech`. Solaar starts hidden in the tray.
 
-## A theme I made does not show up
-
-It must be a folder `~/.config/hyprism/themes/<id>/` with a `theme.json`, and an id that does not start with `_`.
-`theme` reads the folders again each time: run it. Compare your file with `_template`. `python3 tests/themes.py`
-checks the shipped themes in the repo only. If no theme folder can be read at all, the shell shows a built-in "Safe
-mode" theme.
-
 ## A setting I typed into settings.json was ignored
 
 The shell checks every value. A bad one is replaced by the default and logged: `qs log` says

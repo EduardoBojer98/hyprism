@@ -11,7 +11,7 @@ ColumnLayout {
     readonly property var all: PowerMenu.allActions
     readonly property string themeStyle: Theme.current.power?.style ?? "tiles"
     readonly property var layouts: [
-        { id: "theme",  name: "Theme's own", hint: "Whatever the theme draws: " + ({ tiles: "tiles", row: "a row", blocks: "blocks", list: "a list" })[themeStyle] },
+        { id: "theme",  name: "Default", hint: "The default: " + ({ tiles: "tiles", row: "a row", blocks: "blocks", list: "a list" })[themeStyle] },
         { id: "tiles",  name: "Tiles",       hint: "Icon tiles in a grid; compact rows on a narrow screen" },
         { id: "row",    name: "Row",         hint: "One line of round buttons, each named under it" },
         { id: "blocks", name: "Blocks",      hint: "Big blocks with their key, hard shadows" },

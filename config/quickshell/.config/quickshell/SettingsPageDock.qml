@@ -80,7 +80,7 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled
             label: "Position"
-            hint: (Theme.dockInBar ? "Inside the menu bar" : "At the " + Theme.dockEdge + " of the screen") + "; saved with the menu bar layout, for every theme"
+            hint: (Theme.dockInBar ? "Inside the menu bar" : "At the " + Theme.dockEdge + " of the screen") + "; saved with the menu bar layout"
             Choice {
                 readonly property var values: ["bar", "bottom", "left", "right", "top"]
                 options: ["In the bar", "Bottom", "Left", "Right", "Top"]
@@ -137,11 +137,11 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled && !page.inBar
             label: "Look"
-            hint: ({ theme: "The theme's own " + ({ glass: "glass", surface: "panel", ink: "ink block" })[Theme.dockStyle.fill] ?? "fill",
+            hint: ({ theme: "The default " + ({ glass: "glass", surface: "panel", ink: "ink block" })[Theme.dockStyle.fill] ?? "fill",
                      clear: "An even overlay, or nothing at all at 0%",
                      frosted: "Frosted glass: what's behind the dock blurred, a light rim and a soft shadow",
                      none: "No background: the icons float on their own" })[Config.dock.look] ?? ""
-            ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Theme's", "Clear", "Frosted", "None"] }
+            ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Default", "Clear", "Frosted", "None"] }
         }
         SettingRow {
             visible: Config.dock.enabled && !page.inBar && Config.dock.look !== "theme" && Config.dock.look !== "none"

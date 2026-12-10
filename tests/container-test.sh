@@ -154,7 +154,7 @@ broken() {
     as desktop-amd './install.sh --yes --only links >/dev/null 2>&1; rm -f ~/.config/hypr/stray.lua'
 }
 broken 'rm ~/.config/hypr/hyprland.lua' 'not linked'
-broken 'rm ~/.local/bin/theme && cp config/scripts/.local/bin/theme ~/.local/bin/theme' 'copy instead of link'
+broken 'rm ~/.local/bin/theme-wallpaper && cp config/scripts/.local/bin/theme-wallpaper ~/.local/bin/theme-wallpaper' 'copy instead of link'
 broken 'rm ~/.config/fuzzel/fuzzel.ini && echo changed > ~/.config/fuzzel/fuzzel.ini' 'differs from the repo'
 broken 'echo "-- mine" > ~/.config/hypr/stray.lua' "isn't from the repo"
 broken 'echo "{ not json" > ~/.config/quickshell/settings.json' "isn't valid JSON"

@@ -17,11 +17,8 @@ A one-line way to set a key from a terminal: `qs ipc call config set SECTION KEY
 **Light or dark.** Settings → Appearance → Themes → Light or dark. File: `appearance.mode` = `"theme"` (each theme's
 own), `"light"` or `"dark"`.
 
-**The accent colour.** Settings → Appearance → Themes → Adjust → Accent colour. File:
-`appearance.custom.<theme>.accent` = `"#ff9e7a"`. It is kept per theme.
-
-**My own theme.** Copy a folder:
-`cp -r ~/.local/share/hyprism/themes/_template ~/.config/hyprism/themes/mine`, edit `theme.json`, run `theme mine`.
+**The accent colour.** Settings → Appearance → Colours → Accent. File:
+`appearance.custom.lumen.accent` = `"#ff9e7a"`. Without a second colour of your own, the second follows it.
 See [THEMES.md](THEMES.md).
 
 **The wallpaper.** Settings → Appearance → Wallpaper (folders, slideshow, blur). File: `wallpaper.folders`

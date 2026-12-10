@@ -97,38 +97,12 @@ Singleton {
                     font { family: Theme.font; pixelSize: Theme.fontSize }
                 }
 
-                Label { text: "Pick a look"; visible: gallery.visible; Layout.topMargin: Theme.spaceS }
-                GridLayout {
-                    id: gallery
-                    visible: Themes.list.length > 1   // one theme ships: nothing to pick
-                    Layout.fillWidth: true
-                    columns: Math.min(Themes.list.length, Math.max(2, Math.floor((width + columnSpacing) / (100 + columnSpacing))))   // all in one row where they fit
-                    columnSpacing: Theme.spaceS
-                    rowSpacing: Theme.spaceM
-                    Repeater {
-                        model: root.open ? Themes.list : []   // previews only while shown: their wallpapers cost ~30 MB
-                        ThemePreview {
-                            required property var modelData
-                            theme: Themes.resolve(modelData.id, {}, Config.appearance.mode)   // in the light or dark half picked below
-                            chosen: Config.appearance.theme === modelData.id
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            onPicked: Config.set("appearance", "theme", modelData.id)
-                            activeFocusOnTab: true
-                            Keys.onReturnPressed: picked()
-                            Keys.onSpacePressed: picked()
-                            Accessible.name: "Theme " + modelData.name
-                            Accessible.role: Accessible.Button
-                            FocusRing {}
-                        }
-                    }
-                }
                 RowLayout {
                     spacing: Theme.spaceM
                     Text { text: "Light or dark"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize } }
                     ConfigChoice {
                         section: "appearance"; key: "mode"
-                        values: ["light", "dark", "theme"]; labels: ["Light", "Dark", "Theme's choice"]
+                        values: ["light", "dark", "theme"]; labels: ["Light", "Dark", "Default"]
                         Accessible.name: "Light or dark"
                         Accessible.role: Accessible.ComboBox
                     }
@@ -142,7 +116,7 @@ Singleton {
                         id: startFrom
                         readonly property var names: ["theme", "minimal", "full", "laptop", "external"]
                         property int chosen: Theme.hasLayout ? -1 : 0
-                        options: ["Theme's own", "Minimal", "Full", "Laptop", "External"]
+                        options: ["Default", "Minimal", "Full", "Laptop", "External"]
                         index: chosen
                         onPicked: i => {
                             chosen = i

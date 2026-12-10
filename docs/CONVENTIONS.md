@@ -107,7 +107,6 @@ A sub-agent's report is not proof. The lead reads the diff and runs the checks.
 | A package | a line in `packages/manifest.txt` (name, module, why), its real name in `packages/arch.txt` and `packages/fedora.txt` |
 | A setting | default in `ConfigData.qml`, rule in `Config.qml`'s schema, a row on its Settings page, a search word |
 | A hardware module | copy `modules/_template/`, write `detect` (exit 0 when the hardware is present), list packages, add a `doctor` |
-| A theme | copy `themes/_template/`, edit `theme.json`, add a wallpaper |
 | A bar item | copy `bar/items/_template/`, edit the three files |
 | A metric | one entry in `services/Metrics.qml`'s registry and a line in `docs/bar.md` |
 | A migration | next number in `migrations/`, safe to run twice, works under `--dry-run` |

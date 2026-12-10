@@ -78,7 +78,7 @@ ColumnLayout {
     SettingRow {
         visible: root.pending !== null
         label: "Move " + (root.pending?.name ?? "") + " to the Trash?"
-        hint: (root.pending?.dir ?? "").replace(Quickshell.env("HOME"), "~") + (root.chosen === root.pending?.name ? ". It's in use, so you go back to the theme's own." : ". You can restore it from the Trash.")
+        hint: (root.pending?.dir ?? "").replace(Quickshell.env("HOME"), "~") + (root.chosen === root.pending?.name ? ". It's in use, so you go back to the default." : ". You can restore it from the Trash.")
         PillButton { text: "Move to Trash"; primary: true; enabled: !remover.running; onClicked: { remover.target = root.pending; remover.command = ["gio", "trash", "--", root.pending.dir]; remover.running = true } }
         PillButton { text: "Cancel"; onClicked: root.pending = null }
     }
@@ -106,7 +106,7 @@ ColumnLayout {
         color: area.containsMouse ? Theme.fillHover : "transparent"
         border { color: card.chosen ? Theme.accent : area.containsMouse ? Theme.strokeStrong : Theme.stroke; width: card.chosen ? 2 : 1 }
         Accessible.role: Accessible.RadioButton
-        Accessible.name: card.modelData.own ? "Theme's own" : card.modelData.name
+        Accessible.name: card.modelData.own ? "Default" : card.modelData.name
         Accessible.checkable: true
         Accessible.checked: card.chosen
         Accessible.onPressAction: Config.set("appearance", root.key, card.modelData.name)
@@ -148,7 +148,7 @@ ColumnLayout {
                 }
                 Text {
                     width: parent.width - (card.chosen ? 22 : 0)
-                    text: card.modelData.own ? "Theme's own" : card.modelData.name
+                    text: card.modelData.own ? "Default" : card.modelData.name
                     color: card.chosen ? Theme.accent : Theme.text
                     elide: Text.ElideRight
                     font { family: Theme.font; pixelSize: Theme.fontLabel; weight: card.chosen ? Font.DemiBold : Font.Medium }

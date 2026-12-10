@@ -233,8 +233,8 @@ ColumnLayout {
         SettingRow {
             visible: page.w.titleBars
             label: "Size"
-            hint: "The theme's follows how roomy it is"
-            ConfigChoice { section: "windows"; key: "titleBarSize"; values: ["theme", "small", "medium", "large"]; labels: ["Theme's", "Small", "Medium", "Large"] }
+            hint: "Default follows how roomy the desktop is"
+            ConfigChoice { section: "windows"; key: "titleBarSize"; values: ["theme", "small", "medium", "large"]; labels: ["Default", "Small", "Medium", "Large"] }
         }
         SettingRow {
             visible: page.w.titleBars

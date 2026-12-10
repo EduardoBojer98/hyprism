@@ -45,7 +45,7 @@ ColumnLayout {
         DesktopPreview { show: "bar"; Layout.fillWidth: true; Layout.topMargin: 4 }
         SettingRow {
             label: "Position"
-            hint: "For " + Theme.current.name + " on every screen: each theme keeps its own place, size and shape"
+            hint: "On every screen"
             Choice {
                 readonly property var values: ["top", "bottom", "left", "right"]
                 options: ["Top", "Bottom", "Left", "Right"]
@@ -88,7 +88,7 @@ ColumnLayout {
         title: "See-through"
         SettingRow {
             label: "Transparent bar"
-            hint: ({ never: "Always on the theme's own ground",
+            hint: ({ never: "Always on its own ground",
                      always: "The wallpaper and windows show through it all the time",
                      notMaximised: "See-through on the desktop; solid once a window is maximised or fullscreen",
                      maximised: "Solid on the desktop; see-through over a maximised or fullscreen window" })[page.b.transparent] ?? ""

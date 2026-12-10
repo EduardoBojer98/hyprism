@@ -22,7 +22,6 @@ check "BarFocus has the bar focus handler" "grep -q 'target: \"bar\"' $qs/BarFoc
 # Files with a click target and no Accessible.* at all: information only, to be driven down.
 # allow: file, reason (one line each)
 allow="
-ThemePreview.qml:a picture of a theme, not a control
 DragItem.qml:a drag handle, the move up / down buttons are the accessible way
 SettingsPageAsus.qml:its MouseArea is a fan-curve drag handle; the clicks are PillButtons
 SettingsPageDisplays.qml:its MouseArea drags a screen rectangle; the clicks are PillButtons

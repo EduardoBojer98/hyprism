@@ -7,46 +7,19 @@ One ships: **Lumen**, black and charcoal with one emerald accent, the Dynamic Is
 Console, Glass, Reactor, Pebble, Poster and Monolith were removed; if you used one, you are moved to Lumen with your
 adjustments kept (Config.qml `renamedThemes`, migrations 0006 and 0008).
 
-The format below still describes a whole theme, so you can add your own: copy `themes/_template/`.
+There is one look and no theme switching. Settings → **Appearance** changes it for the whole desktop: light or
+dark, the accent and second colour (or colours from your wallpaper), corners, gaps, window frame, font, text size and
+window motion. Your changes are kept in `settings.json` (`appearance.custom.lumen`); each control's first choice is
+the default. A custom accent is nudged lighter or darker until it reads on the panels of the half you're on, and
+without a second colour of your own the second one follows your accent.
 
-Settings → Appearance → **Adjust** changes one theme's accent, corners, gaps, font and motion without touching
-its files. **Light or dark** picks each theme's own default, or one mode for all.
-
-## Where a theme lives
-
-Each theme is one folder:
+`themes/lumen/` holds the design itself:
 
 ```
 themes/lumen/
   theme.json      every value of the design
-  wallpaper.sh    how its two wallpapers are drawn (or pictures: lumen.png, lumen-dark.png)
+  wallpaper.sh    how its two wallpapers are drawn
 ```
-
-| Folder | Whose |
-|---|---|
-| `themes/<id>/` in the repo (linked to `~/.local/share/hyprism/themes/`) | the shipped themes |
-| `~/.config/hyprism/themes/<id>/` | yours; one with the same id as a shipped theme replaces it |
-
-Nothing else lists the themes. A folder with a `theme.json` is a theme.
-
-## Make your own
-
-```bash
-cp -r ~/.local/share/hyprism/themes/_template ~/.config/hyprism/themes/mine
-```
-
-Edit `~/.config/hyprism/themes/mine/theme.json`, then:
-
-```bash
-theme mine
-```
-
-`theme` reads the folders again each time, so edit and run it again to see a change. A part you leave out, or
-get wrong, falls back to a safe value instead of breaking the desktop. Text placed on your accent colour is
-corrected to stay readable.
-
-For a quick variation without files, use Settings → Appearance → Themes → Adjust. It changes one theme's accent,
-corners, gaps, font and motion and is kept in `settings.json`; there is no builder.
 
 ## What is in theme.json
 
