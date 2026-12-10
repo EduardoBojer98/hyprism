@@ -68,7 +68,7 @@ ColumnLayout {
         title: "Look"
         SettingRow {
             label: "Light or dark"
-            hint: page.a.mode === "theme" ? page.base.name + " is " + (page.base.dark ? "dark" : "light") + " by default, like the island; a " + (page.base.dark ? "light" : "dark") + " version is there too. The island stays dark in both"
+            hint: page.a.mode === "theme" ? page.base.name + " is " + (page.base.dark ? "dark" : "light") + " by default, like the island; a " + (page.base.dark ? "light" : "dark") + " version is there too; the island, its pills and the dock follow"
                 : page.a.mode === "mixed" ? "The desktop in one version, apps in the other, as Windows' Custom mode does"
                 : page.a.mode === "wallpaper" ? (WallpaperColours.bright < 0 ? "Works with a picture of your own; with the theme's picture the theme decides"
                     : "Your wallpaper is " + (Theme.light ? "bright, so the light" : "dark, so the dark") + " version shows; it changes with the picture")

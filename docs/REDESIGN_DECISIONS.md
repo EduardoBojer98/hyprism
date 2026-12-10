@@ -105,3 +105,6 @@ direction only. Revisit them against the images at the checkpoint.
 | D18 | Media in the island (owner) | whenever a player exists; while playing | **While playing**, held 4 s past a pause or track change (`Theme.islandMediaHold`); the player view leaves `IslandState.views` too. |
 | D19 | Launcher with the island (owner) | centred floating Spotlight; hang | **Hangs from the top edge** as one unified black sheet (split style off), opened by key or click; Launchpad and pointer placements unchanged. |
 | D20 | Panels and the top edge (owner) | cover the pill; grow out of it | **Grow out of the bottom of their pill or the island** (`Anchor.edges` from Island.qml, `CursorPopup.seg/outline`): the pill stays in view, its bottom corners square off, concave fillets join the two. Applies to every panel opened under the top edge. |
+| D21 | Panel width under a pill (owner) | own width; at least the pill | **At least the pill's width**, so pill and panel are one shape. |
+| D22 | Settings and panels in dark (owner) | tinted glass; the bar's black | **The bar's black** (`Theme.glass/glassStrong = islandGround` in dark), no sheen. |
+| D23 | Island, pills and dock colours (owner) | always the dark half; the active half | **Follow the theme**: the active half, the accent and its adjustments; light mode uses the light surface. |

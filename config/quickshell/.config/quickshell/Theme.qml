@@ -116,25 +116,25 @@ Singleton {
     readonly property int popupGap: 8
 
     // ---- the Dynamic Island (redesign D1): it replaces the bar; the bar's reserve, edge and ink follow it -----------
-    // One smoked-glass object in light and dark mode alike, so it reads as the same thing on any wallpaper.
+    // The island and the top edge's pills: solid shapes in the theme's own ground (black in dark, the light ground in light).
     // Alpha stays above the blur layer rule's ignore_alpha (0.5) or the blur behind it is lost.
     readonly property bool island: true                      // shortcut: always on in this prototype; a mod in phase 4
     readonly property int islandHeight: 36                   // collapsed pill and the satellites
-    // the island is always the theme's dark half, whatever the mode: one object on any wallpaper
-    readonly property var islandColour: !light ? c : (current.alt?.colour ?? c)
-    readonly property color islandGround: Qt.alpha(islandColour.ground, 0.97)   // black, like the screen's own edge it hangs from
-    readonly property color islandRim: Qt.rgba(1, 1, 1, 0.075)   // hairline around the object
-    readonly property color islandRimTop: Qt.rgba(1, 1, 1, 0.16)  // the same hairline where light catches the top edge
+    // the island, its pills and the dock follow the theme like everything else: the half you're on (light or dark),
+    // your accent and adjustments (owner, D23)
+    readonly property var islandColour: c
+    readonly property color islandGround: Qt.alpha(light ? islandColour.surface : islandColour.ground, 0.97)   // light: the whiter tone, so it stands off a light wallpaper   // black, like the screen's own edge it hangs from
+    readonly property color islandRim: Qt.alpha(islandInk, 0.075)   // hairline around the object
+    readonly property color islandRimTop: Qt.alpha(islandInk, 0.16)  // the same hairline where light catches the top edge
     readonly property color islandGlow: Qt.alpha(islandAccent, 0.11)   // accent light washing in from the top of an open view
     readonly property color islandInk: islandColour.text
-    readonly property color islandDim: Qt.rgba(0.96, 0.96, 0.97, 0.58)
-    readonly property color islandFaint: Qt.rgba(0.96, 0.96, 0.97, 0.36)
-    // the accent as it reads on a dark ground: a light theme's own dark-half accent
-    readonly property color islandAccent: !light ? accent : islandColour.accent
+    readonly property color islandDim: Qt.alpha(islandInk, 0.58)
+    readonly property color islandFaint: Qt.alpha(islandInk, 0.36)
+    readonly property color islandAccent: accent
     readonly property color islandAccentText: Themes.textOn(islandAccent, c)
     readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
-    readonly property color islandFill: Qt.rgba(1, 1, 1, 0.075)       // hover, tracks
-    readonly property color islandFillStrong: Qt.rgba(1, 1, 1, 0.13)  // pressed
+    readonly property color islandFill: Qt.alpha(islandInk, 0.075)       // hover, tracks
+    readonly property color islandFillStrong: Qt.alpha(islandInk, 0.13)  // pressed
     // a notch: the island hangs from the top edge (no gap), joined to it by two concave ears, rounded below
     readonly property int islandNotch: barMargin + islandHeight   // collapsed height = the room the bar reserves
     readonly property int islandEar: 12                      // the concave fillet into the screen edge, px

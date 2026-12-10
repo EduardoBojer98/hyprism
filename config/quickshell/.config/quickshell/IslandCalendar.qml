@@ -133,7 +133,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: day.d.getDate()
-                    color: day.today ? Theme.islandAccentText : !day.inMonth ? Qt.rgba(0.96, 0.96, 0.97, 0.2) : day.weekend ? Theme.islandDim : Theme.islandInk
+                    color: day.today ? Theme.islandAccentText : !day.inMonth ? Qt.alpha(Theme.islandInk, 0.2) : day.weekend ? Theme.islandDim : Theme.islandInk
                     font { family: Theme.font; pixelSize: Theme.islandBody; weight: day.today ? Font.Bold : Font.Normal; features: { "tnum": 1 } }
                 }
                 Rectangle {   // a holiday or observance that day

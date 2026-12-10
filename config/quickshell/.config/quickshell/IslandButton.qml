@@ -30,7 +30,7 @@ Item {
     Text {
         anchors.centerIn: parent
         text: b.glyph
-        color: b.filled ? Qt.rgba(0.07, 0.07, 0.08, 1) : Theme.islandInk
+        color: b.filled ? Theme.islandGround : Theme.islandInk
         font { family: Theme.iconFont; pixelSize: b.glyphSize }
     }
     MouseArea {
