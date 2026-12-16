@@ -68,7 +68,7 @@ Singleton {
     function re(s) { return s?.startsWith("(?i)") ? new RegExp(s.slice(4), "i") : new RegExp(s ?? "^$") }
     readonly property bool hasBar: bars.on === true && !re(bars.skipClass).test(win.class ?? "") && !re(bars.skipTitle).test(win.title ?? "")
 
-    // Float the window into part [fx, fy, fw, fh] of its screen's free area, keeping the same gaps
+    // Snap the window to part [fx, fy, fw, fh] of its screen; for a floating snap, its box in the free area with the same gaps
     // as tiling (gaps_out outside, gaps_in on each side between windows) and room for its title bar
     function snap(p) {
         const m = monitor
@@ -82,13 +82,10 @@ Singleton {
         let y0 = ay + p[1] * ah + (p[1] > 0 ? gi : 0)
         const y1 = ay + (p[1] + p[3]) * ah - (p[1] + p[3] < 0.999 ? gi : 0)
         if (hasBar) y0 += bars.height ?? 28
-        const steps = []
-        if ((win.fullscreen ?? 0) > 0)   // out of maximised or fullscreen first
-            steps.push(`hl.dsp.window.fullscreen({ action = "toggle", mode = "${win.fullscreen === 1 ? "maximized" : "fullscreen"}", window = "${addr}" })`)
-        steps.push(`hl.dsp.window.float({ action = "enable", window = "${addr}" })`,
-                   `hl.dsp.window.resize({ x = ${Math.round(x1 - x0)}, y = ${Math.round(y1 - y0)}, window = "${addr}" })`,
-                   `hl.dsp.window.move({ x = ${Math.round(x0)}, y = ${Math.round(y0)}, window = "${addr}" })`)
-        act(steps)
+        popup.hide()
+        if (!/^0x[0-9a-f]+$/.test(win.address ?? "")) return
+        // windows.lua snap_part(): a whole side tiles beside the other windows, any other part floats into this box
+        Quickshell.execDetached(["hyprctl", "eval", `snap_part("${win.address}", ${p.join(", ")}, ${Math.round(x0)}, ${Math.round(y0)}, ${Math.round(x1 - x0)}, ${Math.round(y1 - y0)})`])
     }
 
     CursorPopup {

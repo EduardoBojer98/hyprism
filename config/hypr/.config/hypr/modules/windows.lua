@@ -141,6 +141,60 @@ function float_toggle(addr)
     end
 end
 
+-- The window menu's Snap (Quickshell WindowMenu.qml): part {fx, fy, fw, fh} of the screen. A part that is a whole
+-- side (a full-height column or full-width row at an edge) tiles: the window takes that side of the dwindle layout
+-- and the other tiled windows share the rest, at the part's size. Quarters, the middle column, a window alone on its
+-- desktop and other layouts float into the box (x, y, w, h) the menu worked out, as there is no tiled shape for them.
+function snap_part(addr, fx, fy, fw, fh, x, y, w, h)
+    local function find(ad) for _, v in ipairs(hl.get_windows()) do if v.address == (ad or addr) then return v end end end
+    local a = find()
+    if not a or not a.workspace then return end
+    local win = "address:" .. addr
+    if (a.fullscreen or 0) > 0 then
+        hl.dispatch(hl.dsp.window.fullscreen({ action = "toggle", mode = a.fullscreen == 1 and "maximized" or "fullscreen", window = win }))
+    end
+    local cols = fh > 0.999 and (fx < 0.001 or fx + fw > 0.999)
+    local rows = fw > 0.999 and (fy < 0.001 or fy + fh > 0.999)
+    local others = {}
+    for _, v in ipairs(hl.get_windows()) do
+        if v.address ~= addr and not v.floating and v.workspace and v.workspace.id == a.workspace.id then others[#others + 1] = v end
+    end
+    if not (cols or rows) or #others == 0 or a.workspace.tiled_layout ~= "dwindle" then
+        hl.dispatch(hl.dsp.window.float({ action = "enable", window = win }))
+        hl.dispatch(hl.dsp.window.resize({ x = w, y = h, window = win }))
+        hl.dispatch(hl.dsp.window.move({ x = x, y = y, window = win }))
+        return
+    end
+    if a.floating then
+        float_spot[addr] = { x = a.at.x, y = a.at.y }   -- Maximise / Floating float it back here
+        hl.dispatch(hl.dsp.window.float({ action = "disable", window = win }))
+    end
+    hl.dispatch(hl.dsp.focus({ window = win }))   -- layout messages act on the focused window
+    hl.dispatch(hl.dsp.layout("movetoroot"))      -- one side of the screen is this window, the other the rest
+    -- geometry is live: read it after each step. k = the axis the part splits (x for columns, y for rows)
+    local k = cols and "x" or "y"
+    local function span(list)   -- where the windows sit along k: from, to
+        local lo, hi = math.huge, -math.huge
+        for _, v in ipairs(list) do lo = math.min(lo, v.at[k]); hi = math.max(hi, v.at[k] + v.size[k]) end
+        return lo, hi
+    end
+    local function fresh() local l = {} for _, v in ipairs(others) do l[#l + 1] = find(v.address) or v end return l end
+    a, others = find(), fresh()
+    local olo = span(others)
+    if math.abs(olo - a.at[k]) < 2 then   -- the rest sits beside it along the other axis: split the other way
+        hl.dispatch(hl.dsp.layout("togglesplit"))
+        a, others = find(), fresh()
+    end
+    local first = fx < 0.001 and fy < 0.001   -- the part is the left column or the top row
+    olo = span(others)
+    if (a.at[k] < olo) ~= first then hl.dispatch(hl.dsp.layout("swapsplit")); a, others = find(), fresh() end
+    -- its share of the room both sides take, the gap between them left out (half and half = the layout's own split)
+    local lo, hi = span(others)
+    local room = a.size[k] + (hi - lo)
+    local size = math.floor((cols and fw or fh) * room + 0.5)
+    hl.dispatch(hl.dsp.window.resize({ x = cols and size or a.size.x, y = cols and a.size.y or size, window = win }))
+end
+
 -- Chrome's tab drag closes a floating window and opens a new one where the tab is dropped (the minimize plugin
 -- calls this for it): floating again at its old size under the pointer, or snapped if dropped on an edge
 function tab_drop(addr, w, h, x, y)
