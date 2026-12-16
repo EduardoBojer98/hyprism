@@ -359,7 +359,7 @@ The top level of this repo:
 |---|---|
 | Dotfiles | `./install.sh uninstall` removes the links and puts back backed-up files (`./install.sh backups` lists them) |
 | The Hyprland session | Ctrl+Alt+F3 for a text console, then `desktop-reset` or `./install.sh uninstall` |
-| The shell (bar, dock) | `qs kill; qs &`; `qs log` shows errors; `desktop-reset shell` |
+| The shell (bar, dock) | `qs kill` (restarts by itself); `qs log` shows errors; `desktop-reset shell` |
 | A Settings choice | `desktop-reset` (puts your settings aside, nothing is deleted), or one page's **Reset to defaults** |
 | An update | `./install.sh rollback` |
 

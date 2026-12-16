@@ -34,7 +34,7 @@ files; `settings.json` being valid JSON; stray notification daemons. Each proble
 
 ## No bar after login
 
-Check `qs log` for the error. Restart the shell: `qs kill; qs &`. The doctor reports "the shell isn't running".
+Check `qs log` for the error. Restart the shell: `qs kill`; it starts again by itself within 3 seconds. The doctor reports "the shell isn't running".
 Still broken: `desktop-reset shell`. If notifications also stay silent, another daemon may have taken over
 (the doctor warns about `mako`, `dunst`, `swaync`): stop it.
 

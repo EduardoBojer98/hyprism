@@ -35,7 +35,7 @@ for f in "$repo"/config/hypr/.config/hypr/defaults/*.conf; do [[ -e $cfg/hypr/se
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
     hyprctl reload >/dev/null || true
     qs kill >/dev/null 2>&1 || true
-    setsid -f qs >/dev/null 2>&1
+    setsid -f qs -n >/dev/null 2>&1 # -n: the login loop (autostart.lua) may have started it already
 fi
 echo "desktop-reset: done. Your old files are in $keep"
 # a notification only in a running desktop session (not from tests or a text console)

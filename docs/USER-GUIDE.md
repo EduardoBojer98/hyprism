@@ -314,7 +314,7 @@ A broken setting or theme never needs a reinstall. More: [troubleshooting.md](tr
 | `settings.json` was damaged | The shell keeps it as `settings.json.broken` and starts on the defaults. Repair it and copy it back, or leave it. |
 | One part is wrong (keys, displays, input, idle) | Delete that file in `~/.config/hypr/settings/`; Settings writes it again. |
 | Hyprland shows a red error bar | `hyprctl configerrors` names the file and line. |
-| Bar or dock missing or frozen | `qs kill; qs &`, check `qs log`; still broken: `desktop-reset shell`. |
+| Bar or dock missing or frozen | `qs kill` (it starts again in 3 s), check `qs log`; still broken: `desktop-reset shell`. |
 | Notifications stop showing | Another daemon took over (for example `mako`): `pkill mako`. |
 | A shortcut does nothing | Settings → Keyboard Shortcuts shows what it is set to; `hyprctl configerrors`. |
 | No working screen at all | `Ctrl+Alt+F3` for a text console, log in, run `desktop-reset`, then `Ctrl+Alt+F1` (or reboot). |
