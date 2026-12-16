@@ -3,7 +3,8 @@
 # (hyprwm/hyprland-plugins). A plugin only loads into the exact Hyprland version it was built against.
 #
 #   hypr-plugins          load the plugins built for the running Hyprland (run at login). Builds this repo's
-#                         own plugins when stale. Never downloads: if the official ones aren't built, it says so.
+#                         own plugins when stale, and the official ones from a release already downloaded.
+#                         Never downloads: if none is, it says so.
 #   hypr-plugins build    download the newest hyprland-plugins release for the running Hyprland (its own tag,
 #                         or the newest earlier one of the same 0.X series when upstream has not tagged the
 #                         patch release), compile and load. ./install.sh update runs it; login never downloads.
@@ -20,11 +21,11 @@ mkdir -p "$out"
 UPSTREAM=(hyprbars) # title bars with buttons for windows that draw none (hypr/modules/plugins.lua)
 URL=https://github.com/hyprwm/hyprland-plugins
 
-# release_for TAG: the newest hyprland-plugins tag of TAG's 0.X series that is not newer than TAG
-release_for() {
+# newest_upto TAG: of the tags on stdin, the newest of TAG's 0.X series that is not newer than TAG
+newest_upto() {
     local t
-    git ls-remote --tags --refs "$URL" "${1%.*}.*" | sed 's#.*refs/tags/##' | while read -r t; do
-        [[ $(printf '%s\n' "$t" "$1" | sort -V | tail -1) == "$1" ]] && echo "$t"
+    while read -r t; do
+        [[ $t == "${1%.*}".* && $(printf '%s\n' "$t" "$1" | sort -V | tail -1) == "$1" ]] && echo "$t"
     done | sort -V | tail -1
 }
 
@@ -61,7 +62,7 @@ done
 
 tag=$(hyprctl version -j | jq -r .tag)
 if [[ $mode == build ]]; then
-    rel=$(release_for "$tag")
+    rel=$(git ls-remote --tags --refs "$URL" "${tag%.*}.*" | sed 's#.*refs/tags/##' | newest_upto "$tag")
     [[ -n $rel ]] || die "hyprland-plugins has no ${tag%.*} release yet (or offline): title-bar buttons stay off until it does"
     up=$out/src/hyprland-plugins-$rel
     if [[ ! -d $up ]]; then
@@ -72,8 +73,14 @@ if [[ $mode == build ]]; then
         [[ -d $up/$name ]] && build "$name" "$up/$name"/*.cpp
     done
 else
+    # a distro rebuild of the same Hyprland version makes the built plugin stale: rebuild it from the
+    # release already downloaded, so the title bars come back at login without a network fetch
+    rel=$(find "$out/src" -maxdepth 1 -name 'hyprland-plugins-*' -printf '%f\n' 2>/dev/null | sed 's/^hyprland-plugins-//' | newest_upto "$tag")
     loaded=false
-    for name in "${UPSTREAM[@]}"; do load "$name" && loaded=true; done
+    for name in "${UPSTREAM[@]}"; do
+        [[ -n $rel && -d $out/src/hyprland-plugins-$rel/$name ]] && build "$name" "$out/src/hyprland-plugins-$rel/$name"/*.cpp
+        load "$name" && loaded=true
+    done
     $loaded || notify-send -a Hyprland "Title-bar buttons are off" "Run hypr-plugins build (or ./install.sh update) to build them for Hyprland $tag"
 fi
 
