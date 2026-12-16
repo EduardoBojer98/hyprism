@@ -57,9 +57,10 @@ Singleton {
         }
     }
 
-    // Run Hyprland dispatchers (Lua) on this window, one after another
+    // Run Hyprland dispatchers (Lua) on this window in one eval: they land in the same frame, so the window
+    // animates once to where it ends up instead of floating mid-screen, resizing there and then moving
     function run(list) {
-        Quickshell.execDetached(["sh", "-c", 'for l; do hyprctl dispatch "$l" >/dev/null; done', "sh"].concat(list))   // each one an argument
+        Quickshell.execDetached(["hyprctl", "eval", list.map(l => `hl.dispatch(${l})`).join("\n")])
     }
     function act(list) { popup.hide(); run(list) }
 
