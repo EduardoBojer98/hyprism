@@ -123,11 +123,15 @@ Title bars (on apps that draw no buttons of their own) take the theme's surface,
 size, which side the buttons sit on and where the title goes. The buttons themselves keep one neutral look in every
 theme: the title-bar plugin can't recolour a button until Hyprland next starts, so they are solid discs that read on
 any bar. Unfocused windows' buttons turn to the theme's quiet tone. The maximise button (and a double click on a
-title bar, and an app's own button) floats a tiled window, centred, and fills the screen with a floating one, which
-the next click brings back; Super+T tiles it again. Window Look → Maximise button switches it to always filling the
-screen. Drag a floating window to the left or right edge of the screen to tile it on that side (it shares the
-screen with the other windows and grows when they close), or to the top edge to maximise it: an outline shows the
-side before you let go (Windows → Snap to screen edges). Chrome works the same, dragged by its tab strip or by a tab. A maximised
+title bar, and an app's own button) switches a window between tiled and floating: a floating window tiles beside the
+others on its screen, a tiled one floats back where it was (centred the first time), like Super+T. F11 or Super+F
+makes a window fullscreen. Window Look → Maximise button switches it to filling the screen instead. Drag a floating
+window to the left or right edge of the screen to tile it on that side: it takes that half and the other windows
+share the rest (alone on its desktop, it floats into that half). The top edge maximises it, and an outline shows
+the spot before you let go (Windows → Snap to screen edges). The window menu (⋯ on a title bar, or Super+Z) snaps
+the same way: a half, two thirds or one third on a side, or the top or bottom half, tiles the window there and the
+others make room; a quarter, the middle third and Big, centred float it into place. If the title bars are missing
+after a Hyprland update, they are rebuilt at the next login (about 20 s); `hypr-plugins build` does it now. Chrome works the same, dragged by its tab strip or by a tab. A maximised
 window keeps the gap at the screen edges. To have every new window open floating instead of tiled, use the Control
 Center's Floating tile, add the Floating windows item to the menu bar, or Windows → Open new windows floating.
 Spotlight opens in each style's own place (Settings → Search & Launcher → Adjust → Open: or the middle, or at the

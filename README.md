@@ -262,7 +262,7 @@ every one on screen**. Generated from `config/hypr/.config/hypr/modules/binds.lu
 |---|---|
 | `Super+W` | Mission Control |
 | `Super+Q` | Close window |
-| `Super+F` | Fullscreen |
+| `Super+F` / `F11` | Fullscreen |
 | `Super+Shift+F` | Maximise |
 | `Super+T` | Float / tile |
 | `Super+J` | Swap split direction |

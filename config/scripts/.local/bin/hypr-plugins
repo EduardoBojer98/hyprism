@@ -81,7 +81,7 @@ else
         [[ -n $rel && -d $out/src/hyprland-plugins-$rel/$name ]] && build "$name" "$out/src/hyprland-plugins-$rel/$name"/*.cpp
         load "$name" && loaded=true
     done
-    if ! $loaded; then   # a new Hyprland version: fetch its release and build, so the bars come back unasked
+    if ! $loaded; then # a new Hyprland version: fetch its release and build, so the bars come back unasked
         err=$("$0" build 2>&1 >/dev/null) ||
             notify-send -a Hyprland "Title-bar buttons are off" "${err#*: } Run hypr-plugins build to retry."
     fi
