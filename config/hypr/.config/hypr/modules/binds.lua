@@ -53,6 +53,7 @@ add("layout-next",   "Keyboard", "Next keyboard layout",      key("CTRL + Space"
 -- Windows
 add("close",      "Windows", "Close window",             key("Q"), hl.dsp.window.close())
 add("fullscreen", "Windows", "Fullscreen",               key("F"), hl.dsp.window.fullscreen({ action = "toggle" }))
+add("fullscreen-f11", "Windows", "Fullscreen",           "F11", hl.dsp.window.fullscreen({ action = "toggle" }))
 add("maximise",   "Windows", "Maximise",                 key("SHIFT + F"), hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
 add("float",      "Windows", "Float / tile",             key("T"), function() float_toggle() end)   -- windows.lua: back where it floated
 add("split",      "Windows", "Swap split direction",     key("J"), hl.dsp.layout("togglesplit"))

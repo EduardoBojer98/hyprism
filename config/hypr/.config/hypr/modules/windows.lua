@@ -15,10 +15,13 @@ if ok and type(saved) == "table" then for k, v in pairs(saved) do WINDOWS[k] = v
 -- Rules made from WINDOWS.apps; switched off before they are made again (Hyprland can't delete one)
 local app_rules = {}
 
+-- Where a floating window sat before it was tiled, so floating it again puts it back (float_toggle below)
+local float_spot = {}
+
 -- The maximise button: title bars (plugins.lua), a double click on one, and apps' own buttons (the minimize
--- plugin passes those on with the window's state). Settings > Windows > Maximise button: "float" floats a tiled
--- window, centred, like a normal desktop, maximises a floating one and brings it back on the next click
--- (Super+T or the window menu tile it again); "fill" fills the screen and back.
+-- plugin passes those on with the window's state). Settings > Windows > Maximise button: "float" switches
+-- between tiled and floating: a floating window tiles beside the others, a tiled one floats back where it was
+-- (centred the first time); "fill" fills the screen and back. Fullscreen is F11 / Super+F.
 function maximise_button(addr, floating, fullscreen)
     local a = hl.get_active_window()
     if addr == nil then
@@ -31,8 +34,10 @@ function maximise_button(addr, floating, fullscreen)
         hl.dispatch(hl.dsp.window.fullscreen({ action = "toggle", mode = fullscreen == 1 and "maximized" or "fullscreen", window = win }))
         return
     end
-    if WINDOWS.maxButton == "fill" or floating then   -- a floating window: maximised, the next click brings it back
+    if WINDOWS.maxButton == "fill" then   -- maximised, the next click brings it back
         hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = win }))
+    elseif floating or float_spot[addr] then   -- tile it (its spot remembered), or float it back to that spot
+        float_toggle(addr)
     else
         -- the size it had tiled, but never close to the whole screen: a window you can see around.
         -- Read before floating: `a` is live and floating gives it Hyprland's last floating size
@@ -116,7 +121,6 @@ end
 
 -- Super+T and the window menu's Floating: a window tiled and floated again comes back where you left it
 -- (Hyprland keeps its floating size but centres it). Another window than the focused one just toggles.
-local float_spot = {}
 function float_toggle(addr)
     local a = hl.get_active_window()
     if a and addr and a.address ~= addr then a = nil end

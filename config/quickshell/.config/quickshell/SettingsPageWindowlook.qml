@@ -244,8 +244,8 @@ ColumnLayout {
         }
         SettingRow {
             label: "Maximise button"
-            hint: "Float: a tiled window floats as a normal window, a floating one fills the screen and comes back on the next click. Apps' own buttons do the same"
-            ConfigChoice { section: "windows"; key: "maxButton"; values: ["float", "fill"]; labels: ["Float", "Fill the screen"] }
+            hint: "Tile / float: a floating window tiles beside the others, a tiled one floats back where it was. F11 makes a window fullscreen. Apps' own buttons do the same"
+            ConfigChoice { section: "windows"; key: "maxButton"; values: ["float", "fill"]; labels: ["Tile / float", "Fill the screen"] }
         }
         SettingRow {
             visible: page.w.titleBars

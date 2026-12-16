@@ -263,7 +263,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `titleBars` | `bool` | `true` | hyprbars: title bar with buttons on apps that draw none |
 | `titleBarSize` | `string` | `"theme"` | title bar height: theme (its density) \| small \| medium \| large |
 | `titleButtons` | `string` | `"right"` | title bar buttons on the right or left (close outermost) |
-| `maxButton` | `string` | `"float"` | title-bar and apps' maximise button: float, maximise a floating window; or fill the screen |
+| `maxButton` | `string` | `"float"` | title-bar and apps' maximise button: float, switch tiled / floating; or fill the screen |
 | `floatAll` | `bool` | `false` | new windows open floating instead of tiled |
 | `edgeSnap` | `bool` | `true` | a floating window dropped on the left or right screen edge tiles on that side, top: maximised |
 | `titleAlign` | `string` | `"center"` | window title in the bar: center \| left |

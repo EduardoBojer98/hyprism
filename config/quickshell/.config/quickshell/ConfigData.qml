@@ -223,7 +223,7 @@ JsonAdapter {
         property bool titleBars: true           // hyprbars: title bar with buttons on apps that draw none
         property string titleBarSize: "theme"   // title bar height: theme (its density) | small | medium | large
         property string titleButtons: "right"   // title bar buttons on the right or left (close outermost)
-        property string maxButton: "float"   // title-bar and apps' maximise button: float, maximise a floating window; or fill the screen
+        property string maxButton: "float"   // title-bar and apps' maximise button: float, switch tiled / floating; or fill the screen
         property bool floatAll: false           // new windows open floating instead of tiled
         property bool edgeSnap: true            // a floating window dropped on the left or right screen edge tiles on that side, top: maximised
         property string titleAlign: "center"    // window title in the bar: center | left

@@ -3,11 +3,11 @@
 # (hyprwm/hyprland-plugins). A plugin only loads into the exact Hyprland version it was built against.
 #
 #   hypr-plugins          load the plugins built for the running Hyprland (run at login). Builds this repo's
-#                         own plugins when stale, and the official ones from a release already downloaded.
-#                         Never downloads: if none is, it says so.
+#                         own plugins when stale, and the official ones from a release already downloaded;
+#                         with none for this Hyprland (a version bump) it runs `build`, and says so if that fails.
 #   hypr-plugins build    download the newest hyprland-plugins release for the running Hyprland (its own tag,
 #                         or the newest earlier one of the same 0.X series when upstream has not tagged the
-#                         patch release), compile and load. ./install.sh update runs it; login never downloads.
+#                         patch release), compile and load. ./install.sh update runs it.
 #
 # Both modes end by calling setup_plugins() (hypr/modules/plugins.lua), which configures what got loaded.
 set -uo pipefail # no -e: a failed build only skips that plugin
@@ -81,7 +81,10 @@ else
         [[ -n $rel && -d $out/src/hyprland-plugins-$rel/$name ]] && build "$name" "$out/src/hyprland-plugins-$rel/$name"/*.cpp
         load "$name" && loaded=true
     done
-    $loaded || notify-send -a Hyprland "Title-bar buttons are off" "Run hypr-plugins build (or ./install.sh update) to build them for Hyprland $tag"
+    if ! $loaded; then   # a new Hyprland version: fetch its release and build, so the bars come back unasked
+        err=$("$0" build 2>&1 >/dev/null) ||
+            notify-send -a Hyprland "Title-bar buttons are off" "${err#*: } Run hypr-plugins build to retry."
+    fi
 fi
 
 hyprctl eval "setup_plugins()" >/dev/null
