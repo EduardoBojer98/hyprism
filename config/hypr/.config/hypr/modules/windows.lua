@@ -52,7 +52,7 @@ function maximise_button(addr, floating, fullscreen)
 end
 
 -- Edge snap: a floating window dropped with the pointer on a screen's left or right outer edge tiles on that side
--- (it shares the screen and grows when the other window closes); on the top edge it is maximised. The minimize
+-- (snap_part below: it takes that half, the other windows share the rest); on the top edge it is maximised. The minimize
 -- plugin calls snap_preview() while such a window is dragged near an edge (Quickshell SnapPreview.qml shows the
 -- spot) and edge_snap() when it is dropped, with the pointer and the window's title bar height.
 -- Settings > Windows > Snap to screen edges.
@@ -114,9 +114,10 @@ function edge_snap(addr, x, y, bar)
         hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle", window = win }))
         return
     end
-    -- a side tiles it: the layout splits the window under the pointer on that side, so it shares the
-    -- screen with new windows and grows when the other one closes (a floating half would sit on top of them)
-    hl.dispatch(hl.dsp.window.float({ action = "disable", window = win }))
+    -- a side tiles it the same way as the window menu's Snap: it takes that whole side and the other windows
+    -- share the rest (alone on its desktop it floats into the half)
+    local p = SNAP_PARTS[name]
+    snap_part(addr, p[1], p[2], p[3], p[4], box.x, box.y + (bar or 0), box.w, box.h - (bar or 0))   -- box has the title bar
 end
 
 -- Super+T and the window menu's Floating: a window tiled and floated again comes back where you left it
