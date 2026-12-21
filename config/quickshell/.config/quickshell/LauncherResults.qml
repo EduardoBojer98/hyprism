@@ -6,9 +6,9 @@ import QtQuick
 // Used by LauncherPanel.qml; reads the panel's state from the Launcher singleton.
 ListView {
     id: results
-    visible: Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
+    visible: !Launcher.spot && Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
     clip: true
-    model: Launcher.open ? Launcher.listModel : []
+    model: Launcher.open && !Launcher.spot ? Launcher.listModel : []
     boundsBehavior: Flickable.StopAtBounds
     highlightMoveDuration: Theme.animFast
 

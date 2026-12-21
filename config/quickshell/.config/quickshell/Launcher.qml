@@ -28,7 +28,7 @@ Singleton {
     readonly property var styles: ({
         spotlight: { name: "Spotlight", about: "Like macOS: one search bar, your apps as a row of icons until you type",
                      placement: "center", view: "home", header: "none", width: 680, select: "inverse", prompt: "",
-                     split: true, corners: "round", field: 60, dim: 0, rows: "compact", iconHome: true,
+                     split: true, corners: "round", field: 64, dim: 0, rows: "compact", iconHome: true, spot: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Spotlight Search", queryLight: true },
         launchpad: { name: "Launchpad", about: "Every app as big icons over the whole darkened screen; typing filters them",
@@ -68,6 +68,11 @@ Singleton {
     // your adjustments over the style (Settings > Search & Launcher > Adjust)
     readonly property real size: (Config.launcher.size || 100) / 100
     readonly property string rows: Config.launcher.rows !== "style" ? Config.launcher.rows : rl.rows ?? (rl.prompt ? "compact" : "standard")
+    // Spotlight's own redesign: roomy two-line rows with a sliding highlight, a hero Top Hit, a detail pane
+    // and a labelled mode row (LauncherSpotResults, LauncherDetail); the other styles keep their lists
+    readonly property bool spot: preset?.spot ?? false
+    // the detail pane for the selected result: only beside results, never on the home view
+    readonly property bool pane: spot && ["search", "files", "actions"].includes(view) && listModel.length > 0
     // Launchpad: always the whole screen, apps straight on a dark scrim (every theme), typing filters them
     readonly property bool pad: preset?.bare ?? false
     readonly property bool bare: pad && view === "apps"
@@ -120,7 +125,7 @@ Singleton {
         placement: pad ? "fullscreen" : Theme.island && !pointer ? "top" : Config.launcher.position === "center" ? "center" : pointer ? "cursor" : rl.placement,
         // one sheet with the search field in it; only a style that asks for it (Spotlight, Launchpad) splits them
         style: preset?.split && !Theme.island ? "split" : "unified",
-        width: pad ? Math.min(rl.width * size, screenW - 80) : pointer ? Math.min((rl.width > 0 ? rl.width : 680) * size, 1100, screenW - Theme.spaceL * 2) : rl.placement === "strip" ? screenW - Theme.reserveLeft - Theme.reserveRight
+        width: pad ? Math.min(rl.width * size, screenW - 80) : pointer ? Math.min((rl.width > 0 ? rl.width : 680) * (pane ? 1.27 : 1) * size, 1100, screenW - Theme.spaceL * 2) : rl.placement === "strip" ? screenW - Theme.reserveLeft - Theme.reserveRight
              : rl.placement === "half" ? Math.round((screenW - Theme.reserveRight) / 2)
              : rl.placement === "fullscreen" ? Math.min(rl.width * size, screenW - 80)
              : Math.min(rl.width * size, screenW - Theme.spaceL * 2),
@@ -159,10 +164,10 @@ Singleton {
 
     // hint: the placeholder after the mode's token in the search field (LauncherHeader), so it can be short
     readonly property var modes: [
-        { id: "apps",    name: "Applications", glyph: "\u{F003B}", hint: "Filter apps" },
-        { id: "files",   name: "Files",        glyph: "\u{F024B}", hint: "A name, or a ~/path" },
-        { id: "actions", name: "Actions",      glyph: "\u{F0E7}",  hint: "Filter actions" },
-        { id: "clip",    name: "Clipboard",    glyph: "\u{F014C}", hint: "Filter the history" },
+        { id: "apps",    name: "Applications", short: "Apps", glyph: "\u{F003B}", hint: "Filter apps" },
+        { id: "files",   name: "Files",        short: "Files", glyph: "\u{F024B}", hint: "A name, or a ~/path" },
+        { id: "actions", name: "Actions",      short: "Actions", glyph: "\u{F0E7}",  hint: "Filter actions" },
+        { id: "clip",    name: "Clipboard",    short: "Clipboard", glyph: "\u{F014C}", hint: "Filter the history" },
     ]
     property string mode: "search"            // search | apps | files | actions | clip
     // What the panel shows: an empty search opens on suggestions or the apps grid (Config.launcher.startView)
@@ -179,10 +184,12 @@ Singleton {
     property alias results: panel.results
     property alias grid: panel.grid
     property alias clipView: panel.clipView
+    readonly property alias appMenu: menu   // the right-click menu, for the detail pane's "More"
 
     function show(m) {
         mode = m || "search"
         category = "All"
+        expanded = []
         field.text = ""
         homeIndex = 0
         Calendar.now = new Date()
@@ -258,14 +265,30 @@ Singleton {
         return out.concat(all.filter(e => !used.has(e.id)).map(e => ({ app: e })))
     }
 
+    // groups opened in place by "Show all N" (Spotlight)
+    property var expanded: []
+    readonly property int groupCap: 5
     readonly property var listModel: {
         if (mode === "files") return Search.fileResults(Search.query.trim().toLowerCase())
         if (mode === "actions") return Search.actionList(Search.query.trim())
-        return Search.results.slice(0, Config.launcher.maxResults)
+        const all = Search.results.slice(0, Config.launcher.maxResults)
+        if (!spot) return all
+        // Spotlight: at most groupCap rows a group (the top hit aside), then one "Show all N" row that opens the group
+        const g = r => Search.groupOf[r.kind] ?? r.kind, total = {}, seen = {}, out = []
+        all.forEach((r, i) => { if (i > 0) total[g(r)] = (total[g(r)] ?? 0) + 1 })
+        all.forEach((r, i) => {
+            const k = g(r)
+            if (i === 0 || expanded.includes(k) || total[k] <= groupCap) { out.push(r); return }
+            seen[k] = (seen[k] ?? 0) + 1
+            if (seen[k] <= groupCap) out.push(r)
+            if (seen[k] === groupCap) out.push({ key: "more:" + k, more: true, grp: k, kind: r.kind, title: "Show all " + total[k], subtitle: String(total[k] - groupCap) + " more" })
+        })
+        return out
     }
 
     function activate(r) {
         if (!r) return
+        if (r.more) { expanded = expanded.concat([r.grp]); return }
         if (r.confirm) { confirmFor = r; return }
         popup.hide()
         Search.activate(r)
@@ -273,6 +296,9 @@ Singleton {
     property var confirmFor: null          // an action marked "ask first"
     // Quick Look: the selected result's file or folder ("" for anything else); Space opens it once you've moved with the arrows
     property bool browsed: false
+    // the selected result (home or list), for the foot and the detail pane
+    readonly property var picked: view === "home" ? homeItems[homeIndex] ?? null
+        : ["search", "files", "actions"].includes(view) ? listModel[results.currentIndex] ?? null : null
     function selectedPath() {
         const r = view === "home" ? homeItems[homeIndex] : view === "search" || view === "files" ? listModel[results.currentIndex] : null
         return r?.key?.startsWith("file:") ? r.key.slice(5) : ""

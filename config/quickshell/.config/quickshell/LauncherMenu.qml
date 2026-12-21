@@ -21,6 +21,9 @@ Item {
     function done() { entry = null; Launcher.field.forceActiveFocus() }
     // close the menu, then act on the app it was for
     function pick(f) { const e = entry; done(); f(e) }
+    // the app actions the detail pane offers too (Launcher.pin / showInFiles), so there is one copy of the logic
+    function togglePin(e) { Config.set("dock", "pinned", Config.dock.pinned.filter(id => id !== e.id).concat(Config.dock.pinned.includes(e.id) ? [] : [e.id])) }
+    function showInFiles(e) { Launcher.close(); Quickshell.execDetached(["installed-apps", "show", e.id]) }
     function launch(f) { pick(e => { Launcher.close(); Search.remember("app:" + e.id); f(e) }) }
 
     // a click (or hover) anywhere else: the menu closes and the rows under it don't react
@@ -72,12 +75,9 @@ Item {
             MenuRow {
                 glyph: root.pinned ? "\u{F0931}" : "\u{F0403}"
                 label: root.pinned ? "Unpin from Dock" : "Pin to Dock"
-                onClicked: {
-                    const pin = !root.pinned
-                    root.pick(e => Config.set("dock", "pinned", Config.dock.pinned.filter(id => id !== e.id).concat(pin ? [e.id] : [])))
-                }
+                onClicked: root.pick(root.togglePin)
             }
-            MenuRow { glyph: "\u{F024B}"; label: "Show in Files"; onClicked: root.pick(e => { Launcher.close(); Quickshell.execDetached(["installed-apps", "show", e.id]) }) }
+            MenuRow { glyph: "\u{F024B}"; label: "Show in Files"; onClicked: root.pick(root.showInFiles) }
             MenuRow { glyph: "\u{F02FD}"; label: "App Info"; onClicked: root.pick(() => { Launcher.close(); SettingsApp.show("installed") }) }
             MenuDivider {}
             // packages: a terminal lists what goes and asks first; your own entries go to the Trash

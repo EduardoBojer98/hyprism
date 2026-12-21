@@ -112,18 +112,18 @@ Column {
                 required property int index
                 readonly property int at: Launcher.homeOffset(freq.section) + index
                 readonly property bool current: Launcher.homeIndex === at
-                width: freq.cell; height: 104   // room for a two-line name ("Visual Studio Code")
+                width: freq.cell; height: Launcher.spot ? 124 : 104   // room for a two-line name ("Visual Studio Code")
                 z: appArea.containsMouse ? 1 : 0
                 Rectangle {
                     anchors { fill: parent; margins: 3 }
                     radius: Launcher.corner === 0 ? 0 : Theme.radius
-                    color: appArea.containsMouse && !app.current ? Theme.fillHover : "transparent"
+                    color: appArea.containsMouse && !app.current ? Theme.fillHover : Launcher.spot && !app.current ? Theme.fill : "transparent"   // Spotlight: each app a tile
                     LauncherSelection { on: app.current; radius: parent.radius; wash: true }
                 }
                 Item {
                     id: freqIcon
                     anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.spaceM }
-                    width: Theme.iconApp; height: width
+                    width: Launcher.spot ? Math.round(Theme.iconApp * 1.25) : Theme.iconApp; height: width
                     IconImage {
                         anchors.fill: parent
                         visible: !!app.modelData.icon
