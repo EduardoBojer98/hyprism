@@ -31,13 +31,16 @@ links() {
         FAILED+=("GNU Stow is missing: ./install.sh --only core, then --only links")
         return 0
     fi
-    # links left behind by files or modules that no longer exist: dead, and pointing into this repo
-    local l
+    # links left behind by files or modules that no longer exist: dead, and pointing into this repo. Deep enough for
+    # the deepest linked file (~/.config/quickshell/bar/items/<id>/Item.qml is 5 below ~/.config), with room to spare
+    local l d
     while IFS= read -r l; do
         [[ $(readlink -m "$l") == "$REPO"/* ]] || continue
         say "Old link: ~/${l#"$HOME/"}"
         run rm "$l"
-    done < <(find "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/lib" "$HOME/.local/share/fonts" "$HOME/Pictures" -maxdepth 4 -xtype l 2>/dev/null || true) # a missing folder has no links
+        d=$(dirname "$l") # a folder that only held old links (a removed bar item) goes with them
+        $DRY || [[ -n $(ls -A "$d") ]] || run rmdir "$d"
+    done < <(find "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/lib" "$HOME/.local/share/fonts" "$HOME/Pictures" -maxdepth 10 -xtype l 2>/dev/null || true) # a missing folder has no links
 
     unlink_off_modules
 
