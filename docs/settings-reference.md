@@ -86,7 +86,6 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `layout` | `string` | `"theme"` | theme: the theme's own \| tiles \| row (round buttons) \| blocks \| list |
 | `actions` | `list<string>` | `["lock", "suspend", "hibernate", "logout", "reboot", "pow...` | shown, in order |
 | `confirm` | `bool` | `true` | Log out, Restart and Shut down ask for a second press |
 | `details` | `bool` | `true` | the computer's name and uptime under the title |
@@ -145,7 +144,6 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `size` | `int` | `100` | text and icons of popups and the notification centre, % |
 | `width` | `int` | `360` | popups and the notification centre's cards (px) |
 | `density` | `string` | `"compact"` | compact \| regular \| roomy: padding, icon size and lines of text before it cuts off |
-| `style` | `string` | `"theme"` | popup look: theme \| card \| bubble \| line \| block \| tag \| compact \| pill \| minimal |
 | `effect` | `string` | `"theme"` | how a popup comes and goes: theme (the style's own) \| slide \| fade \| scale \| none |
 | `position` | `string` | `"theme"` | theme \| top-left \| top \| top-right \| bottom-left \| bottom \| bottom-right |
 | `dndSchedule` | `bool` | `false` | Do Not Disturb every day between dndFrom and dndTo |
@@ -171,7 +169,6 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `capsLock` | `bool` | `true` | shows Caps Lock and Num Lock on/off (Hyprland's state, read when the key is pressed) |
 | `position` | `string` | `"bottom"` | bottom \| top \| center |
 | `screen` | `string` | `"main"` | main (Settings > Displays' main screen) \| cursor (the screen you work on) |
-| `style` | `string` | `"theme"` | theme (theme.json osd.style) \| bar \| numeral (a big number) \| ascii (a mono meter) |
 | `size` | `string` | `"regular"` | compact \| regular \| large |
 
 ## caffeine

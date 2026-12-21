@@ -61,7 +61,6 @@ JsonAdapter {
         property string windows: "all"          // all: every open window when it opens | desktop: only this workspace's
     }
     property JsonObject powerMenu: JsonObject {
-        property string layout: "theme"         // theme: the theme's own | tiles | row (round buttons) | blocks | list
         property list<string> actions: ["lock", "suspend", "hibernate", "logout", "reboot", "poweroff"]   // shown, in order
         property bool confirm: true             // Log out, Restart and Shut down ask for a second press
         property bool details: true             // the computer's name and uptime under the title
@@ -114,7 +113,6 @@ JsonAdapter {
         property int size: 100                           // text and icons of popups and the notification centre, %
         property int width: 360                          // popups and the notification centre's cards (px)
         property string density: "compact"               // compact | regular | roomy: padding, icon size and lines of text before it cuts off
-        property string style: "theme"                   // popup look: theme | card | bubble | line | block | tag | compact | pill | minimal
         property string effect: "theme"                  // how a popup comes and goes: theme (the style's own) | slide | fade | scale | none
         property string position: "theme"               // theme | top-left | top | top-right | bottom-left | bottom | bottom-right
         property bool dndSchedule: false                 // Do Not Disturb every day between dndFrom and dndTo
@@ -137,7 +135,6 @@ JsonAdapter {
         property bool capsLock: true            // shows Caps Lock and Num Lock on/off (Hyprland's state, read when the key is pressed)
         property string position: "bottom"      // bottom | top | center
         property string screen: "main"          // main (Settings > Displays' main screen) | cursor (the screen you work on)
-        property string style: "theme"          // theme (theme.json osd.style) | bar | numeral (a big number) | ascii (a mono meter)
         property string size: "regular"         // compact | regular | large
     }
     property JsonObject caffeine: JsonObject {
