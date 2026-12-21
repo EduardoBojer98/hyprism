@@ -202,10 +202,10 @@ PanelWindow {
     }
     property Item previewFor: null
     property bool previewOn: false
-    Timer { id: previewDelay; interval: 300; onTriggered: root.previewOn = root.previewFor !== null }
-    Timer { id: previewGrace; interval: 350; onTriggered: { if (!preview.pointerOn) { root.previewOn = false; root.previewFor = null } } }
-    Timer { id: tipDelay; interval: 350; onTriggered: root.tipReady = root.tipItem !== null }
-    Timer { id: tipGrace; interval: 200; onTriggered: { root.tipReady = false; tipDelay.stop() } }
+    Timer { id: previewDelay; interval: Theme.hoverDelay; onTriggered: root.previewOn = root.previewFor !== null }
+    Timer { id: previewGrace; interval: Theme.hoverGrace; onTriggered: { if (!preview.pointerOn) { root.previewOn = false; root.previewFor = null } } }
+    Timer { id: tipDelay; interval: Theme.hoverDelay; onTriggered: root.tipReady = root.tipItem !== null }
+    Timer { id: tipGrace; interval: Theme.hoverGrace; onTriggered: { root.tipReady = false; tipDelay.stop() } }
 
     // A fixed full-length strip along its edge: the surface never resizes when apps open or the menu
     // shows (resizing a layer surface made the dock jump and flicker); the input mask limits it to the
@@ -234,7 +234,7 @@ PanelWindow {
         id: hover
         onHoveredChanged: if (!hovered) hideTimer.restart()
     }
-    Timer { id: hideTimer; interval: 500 }
+    Timer { id: hideTimer; interval: Theme.hideDelay }
 
 
     Glass {

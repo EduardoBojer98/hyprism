@@ -33,7 +33,7 @@ PanelWindow {
         hideTimer.restart()
     }
 
-    Timer { running: true; interval: 2500; onTriggered: osd.armed = true }
+    Timer { running: true; interval: Theme.startQuiet; onTriggered: osd.armed = true }
 
     // Settings > Notifications > On-screen display > Screen: the main screen (Settings > Displays; else the one you
     // work on), or always the screen you work on (Hyprland's focused monitor, which follows the cursor)

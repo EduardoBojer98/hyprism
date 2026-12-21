@@ -15,6 +15,8 @@ Item {
     implicitWidth: 200
     implicitHeight: Math.max(28, Theme.hit)
     property bool open: false
+    function dismiss() { open = false }
+    onOpenChanged: if (open) Popups.claim(dd); else Popups.release(dd)
 
     // keyboard: Tab to it, Up / Down picks the one before or after, Space or Enter opens the list
     activeFocusOnTab: true
@@ -93,7 +95,7 @@ Item {
             color: Theme.menu
             opacity: dd.open ? 1 : 0
             // drops out of the field, the theme's way, never more than a few px
-            transform: Translate { y: dd.open ? 0 : -Math.min(6, Theme.travel); Behavior on y { NumberAnimation { duration: dd.open ? Theme.enter : Theme.exit; easing.type: Theme.easing } } }
+            transform: Translate { y: dd.open ? 0 : -Theme.travel; Behavior on y { NumberAnimation { duration: dd.open ? Theme.enter : Theme.exit; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve } } }
             Behavior on opacity { NumberAnimation { duration: dd.open ? Theme.enter : Theme.exit; easing.type: Theme.easing } }
             border { color: Theme.stroke; width: Theme.line }
             PopupDepth { id: depthUnder; anchors.fill: parent; z: -1; radius: box.radius }

@@ -32,7 +32,8 @@ PopupWindow {
     implicitHeight: Math.min(list.implicitHeight + Theme.spaceXs * 2, 560) + room * 2
     color: "transparent"
     onVisibleChanged: if (!visible) { open = false; stack = [] }
-    onOpenChanged: if (open) list.forceActiveFocus()
+    function dismiss() { open = false }
+    onOpenChanged: if (open) { Popups.claim(root); list.forceActiveFocus() } else Popups.release(root)
     onStackChanged: if (open) list.forceActiveFocus()
 
     QsMenuOpener { id: opener; menu: root.stack.length ? root.stack[root.stack.length - 1] : root.menu }

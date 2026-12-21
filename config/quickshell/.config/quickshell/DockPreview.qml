@@ -21,7 +21,11 @@ Glass {
     width: tiles.implicitWidth + 16
     height: tiles.implicitHeight + 16
     property bool open: false   // set a tick after showing, so the tiles arrive instead of appearing
-    onVisibleChanged: { open = false; if (visible) Qt.callLater(() => open = visible) }
+    onVisibleChanged: {
+        open = false
+        if (visible) { Qt.callLater(() => open = visible); Popups.claim(preview) } else Popups.release(preview)
+    }
+    function dismiss() { dock.previewOn = false }
     HoverHandler { id: previewHover; onHoveredChanged: dock.previewLeave(hovered) }
     Grid {
         id: tiles
@@ -41,7 +45,18 @@ Glass {
                 readonly property var modelData: slot.modelData
                 anchors.fill: parent
                 radius: Theme.radius
-                color: pvArea.containsMouse ? Theme.fillHover : "transparent"
+                color: pvArea.containsMouse || pv.activeFocus ? Theme.fillHover : "transparent"
+                // keys (when the dock has them): Left / Right (Up / Down on a vertical dock) between tiles, Enter brings one up, Esc closes
+                activeFocusOnTab: true
+                Keys.onPressed: e => {
+                    const next = dock.vertical ? Qt.Key_Down : Qt.Key_Right, prev = dock.vertical ? Qt.Key_Up : Qt.Key_Left
+                    if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) { dock.focus(pv.modelData); dock.previewOn = false }
+                    else if (e.key === Qt.Key_Escape) dock.previewOn = false
+                    else if (e.key === next) pv.nextItemInFocusChain(true).forceActiveFocus()
+                    else if (e.key === prev) pv.nextItemInFocusChain(false).forceActiveFocus()
+                    else return
+                    e.accepted = true
+                }
                 border { color: pv.modelData.activated ? Theme.accent : "transparent"; width: 2 }
                 Text {
                     anchors { left: parent.left; right: closeBtn.left; top: parent.top; margins: 6 }
