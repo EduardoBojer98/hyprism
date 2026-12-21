@@ -3,7 +3,7 @@ import Quickshell.Io
 // Defaults for every desktop option (Config.qml). A key missing from settings.json takes the
 // value here; Reset in the Settings app copies these back.
 JsonAdapter {
-    property int version: 8                     // settings format; Config.repair() upgrades older files
+    property int version: 9                     // settings format; Config.repair() upgrades older files
     property JsonObject appearance: JsonObject {
         property string theme: "lumen"         // the whole desktop design (Themes.qml): layout, type, shape, colour, motion
         property string mode: "theme"           // theme (each theme's own) | light | dark | wallpaper | mixed: every theme has both halves (Themes.qml alt)
@@ -282,8 +282,6 @@ JsonAdapter {
         property bool seconds: false            // seconds: the dock clock's hand, and a bar clock's until it has its own
         property string batteryPercent: "beside"  // the battery's percentage: inside (the icon) | beside | off
         property bool windowTitle: true          // the focused window's title after the app name
-        property bool islandDate: false          // the island shows the date beside the time (Mon 21 Dec)
-        property bool islandWeather: false       // the weather sits in the island beside the bell, not in a pill
         // your settings per item, over its bar/items/<id>/defaults.json. Every item understands: enabled, icon,
         // format, click, rightClick, scroll, tooltip, warn, critical, interval (docs/bar.md). A second copy of an item
         // on the bar is "<id>#2" (then #3…) and has its own entry here. Example:

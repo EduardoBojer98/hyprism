@@ -21,20 +21,15 @@ ColumnLayout {
     readonly property bool onScreen: own !== undefined && own !== null && typeof own === "object"
     readonly property var raw: onScreen ? { start: Array.from(own.start ?? []), center: Array.from(own.center ?? []), end: Array.from(own.end ?? []) }
                                         : Theme.barLayout
-    // with the island the bar is two pills: the middle list joins the right pill (as Island.qml draws it), and the
-    // items the island shows itself are left out here; save() keeps them in the saved lists
-    function shownItem(i) { return !Theme.island || !Theme.islandOwn.includes(BarItems.base(i)) }
-    readonly property var layout: !Theme.island ? raw
-        : { start: Array.from(raw.start).filter(shownItem), center: [], end: Array.from(raw.center).concat(Array.from(raw.end)).filter(shownItem) }
-    readonly property var islandKept: Theme.island ? [].concat(Array.from(raw.start), Array.from(raw.center), Array.from(raw.end)).filter(i => !shownItem(i)) : []
-    readonly property var keys: Theme.island ? ["start", "end"] : ["start", "center", "end"]
-    readonly property var names: ({ start: Theme.island ? "Left pill" : Theme.barVertical ? "Top" : "Left", center: "Middle",
+    readonly property var layout: raw
+    readonly property var keys: ["start", "center", "end"]
+    readonly property var names: ({ start: Theme.island ? "Left pill" : Theme.barVertical ? "Top" : "Left", center: Theme.island ? "Island" : "Middle",
                                     end: Theme.island ? "Right pill" : Theme.barVertical ? "Bottom" : "Right" })
     readonly property var used: [].concat(Array.from(layout.start), Array.from(layout.center), Array.from(layout.end))
     // the item the settings below are for: the pick, or the bar's first item
     readonly property string current: used.includes(selected) ? selected : (used[0] ?? "")
     // "Add to the bar": every item, always (one already on the bar is added as a new copy); the dock only once
-    readonly property var unused: Themes.barItems.filter(it => (it.id !== "apps" || !used.includes("apps")) && shownItem(it.id))
+    readonly property var unused: Themes.barItems.filter(it => (it.id !== "apps" || !used.includes("apps")))
     // the tray, one group per category that still has unused items (an item's category is in its defaults.json)
     readonly property var unusedGroups: BarItems.categories.concat(unused.map(it => it.category).filter(c => !BarItems.categories.includes(c)))
         .map(c => ({ name: c, items: unused.filter(it => it.category === c) })).filter(g => g.items.length)
@@ -57,7 +52,6 @@ ColumnLayout {
     function fresh(id) { return BarItems.newId(id, used, taken()) }
     // extra: geometry that goes with the change (the dock into the bar); it is global even on a screen's own list
     function save(l, extra) {
-        if (Theme.island) l = Object.assign({}, l, { end: Array.from(l.end ?? []).concat(islandKept) })
         if (!onScreen) { Theme.setLayout(Object.assign({}, l, extra ?? {})); return }
         const all = JSON.parse(JSON.stringify(Config.bar.monitors ?? {})); all[screen] = l
         Config.set("bar", "monitors", all)

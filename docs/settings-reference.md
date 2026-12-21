@@ -13,7 +13,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `version` | `int` | `8` | settings format; Config.repair() upgrades older files |
+| `version` | `int` | `9` | settings format; Config.repair() upgrades older files |
 
 ## appearance
 
@@ -339,8 +339,6 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `seconds` | `bool` | `false` | seconds: the dock clock's hand, and a bar clock's until it has its own |
 | `batteryPercent` | `string` | `"beside"` | the battery's percentage: inside (the icon) \| beside \| off |
 | `windowTitle` | `bool` | `true` | the focused window's title after the app name |
-| `islandDate` | `bool` | `false` | the island shows the date beside the time (Mon 21 Dec) |
-| `islandWeather` | `bool` | `false` | the weather sits in the island beside the bell, not in a pill |
 | `items` | `var` | `{}` | item or copy ("clock", "clock#2") -> its settings (docs/bar.md) |
 | `preset` | `string` | `"theme"` |  |
 | `presets` | `var` | `{ minimal: { start: ["controls", "launcher", "workspaces"...` |  |

@@ -26,11 +26,10 @@ Scope {
     readonly property string view: IslandState.screen === screen?.name ? IslandState.view : ""
     readonly property string name: screen?.name ?? ""
 
-    // the satellites: your bar layout without what the island itself shows
+    // your bar layout: the island draws the middle list, the satellites the two ends
     readonly property var layout: Theme.barLayoutFor(name)
-    function keep(list) { return list.filter(i => !Theme.islandOwn.includes(BarItems.base(i))) }
-    readonly property var leftItems: keep(layout.start)
-    readonly property var rightItems: keep(layout.center.concat(layout.end))
+    readonly property var leftItems: layout.start
+    readonly property var rightItems: layout.end
 
     PanelWindow {
         id: win
@@ -146,25 +145,46 @@ Scope {
                 anchors.fill: bg
                 clip: true
 
-                // ---- collapsed: [cover ≋   time   bell], each part only as wide as it needs ------------------------
+                // ---- collapsed: the middle list in order. media, clock, date, weather and notifications are the island's
+                // own parts (each only as wide as it needs); any other item is drawn as in a pill -----------------------
                 Item {
                     id: collapsed
-                    readonly property bool hasMedia: IslandState.media
+                    readonly property var natives: ["media", "clock", "date", "weather", "notifications"]
+                    // the list as drawn: a native part once, and the clock always (it is what morphs into the calendar)
+                    readonly property var parts: {
+                        const out = []
+                        for (const i of root.layout.center) {
+                            const b = BarItems.base(i)
+                            if (!natives.includes(b) || !out.some(o => BarItems.base(o) === b)) out.push(i)
+                        }
+                        if (!out.some(o => BarItems.base(o) === "clock")) out.unshift("clock")
+                        return out
+                    }
+                    readonly property bool hasMedia: IslandState.media && parts.some(o => BarItems.base(o) === "media")
                     readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
-                    // with a player both wings match, so the time sits on the screen's centre line; without one the
-                    // island doesn't keep an empty side just for symmetry
-                    // optional parts (Settings > Menu Bar > Island): the date after the time, the weather before the bell
-                    readonly property bool showDate: Config.bar.islandDate
-                    readonly property real timeW: time.implicitWidth + (showDate ? 8 + dateText.implicitWidth : 0)
-                    readonly property real weatherW: Config.bar.islandWeather && (Weather.ready || !Weather.hasPlace) ? weatherWing.implicitWidth : 0
-                    readonly property real rightGroup: weatherW + rightWing.implicitWidth
-                    readonly property real leftW: hasMedia ? Math.max(leftWing.implicitWidth, rightGroup) : Theme.islandWingPad
-                    readonly property real rightW: hasMedia ? leftW : rightGroup
+                    property Item clockPart
+                    property Item mediaPart
+                    function find() {
+                        clockPart = null; mediaPart = null
+                        for (let n = 0; n < rep.count; n++) {
+                            const it = rep.itemAt(n)
+                            if (it?.kind === "clock") clockPart = it
+                            else if (it?.kind === "media") mediaPart = it
+                        }
+                    }
+                    // with a player the time sits on the screen's centre line: the shorter side of the clock is padded;
+                    // without one the island doesn't keep an empty side just for symmetry
+                    readonly property real before: clockPart ? clockPart.x : 0
+                    readonly property real after: clockPart ? row.implicitWidth - clockPart.x - clockPart.width : 0
+                    readonly property real padL: hasMedia ? Math.max(0, after - before) : 0
+                    readonly property real padR: hasMedia ? Math.max(0, before - after) : 0
+                    readonly property real lead: hasMedia && parts[0] && BarItems.base(parts[0]) === "media" ? 0 : Theme.islandWingPad
+                    readonly property real trail: natives.includes(BarItems.base(parts[parts.length - 1])) ? 0 : Theme.islandWingPad
                     // where the shared elements sit while collapsed, from this box's left edge
-                    readonly property real artX: leftWing.x + 12 + 11
-                    readonly property real timeX: leftW + Theme.islandWingPad + time.implicitWidth / 2
-                    implicitWidth: leftW + timeW + 2 * Theme.islandWingPad + rightW
+                    readonly property real artX: row.x + (mediaPart?.x ?? 0) + 12 + 11
+                    readonly property real timeX: row.x + (clockPart ? clockPart.x + clockPart.width / 2 : 0)
+                    implicitWidth: lead + padL + row.implicitWidth + padR + trail
                     width: implicitWidth
                     height: Theme.islandNotch
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -206,107 +226,152 @@ Scope {
                         Accessible.name: ind.label
                         Accessible.onPressAction: ind.activated()
                     }
-                    // left wing: the player's cover and its audio bars
-                    Indicator {
-                        id: leftWing
-                        label: "Media player"
-                        visible: collapsed.hasMedia
-                        implicitWidth: collapsed.hasMedia ? 12 + 22 + 10 + wave.width + 12 : 0
-                        x: 0; width: collapsed.leftW
-                        onActivated: IslandState.toggle("media", root.name)
-                        // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
-                        Item {
-                            id: wave
-                            x: 12 + 22 + 10
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 4 * 2 + 3 * 2; height: 14
-                            property real t: 0
-                            NumberAnimation on t {
-                                running: collapsed.playing && collapsed.shown && Theme.moves
-                                from: 0; to: 1; duration: Theme.islandWave; loops: Animation.Infinite
-                            }
-                            Repeater {
-                                model: 4
-                                Rectangle {
-                                    required property int index
-                                    readonly property real amp: collapsed.playing ? 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 2 * (wave.t + index * 0.27) + index)) : 0.2
-                                    x: index * 4; width: 2; radius: 1
-                                    height: Math.max(3, wave.height * amp)
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: collapsed.playing ? Theme.islandInk : Theme.islandFaint
+                    Row {
+                        id: row
+                        x: collapsed.lead + collapsed.padL
+                        Repeater {
+                            id: rep
+                            model: collapsed.parts
+                            onItemAdded: collapsed.find()
+                            onItemRemoved: collapsed.find()
+                            Item {
+                                id: part
+                                required property string modelData
+                                readonly property string kind: BarItems.base(modelData)
+                                width: ld.item ? ld.item.width : 0
+                                height: collapsed.height
+                                visible: width > 0
+                                Loader {
+                                    id: ld
+                                    sourceComponent: ({ media: mediaWing, clock: clockPlate, date: datePlate, weather: weatherChip, notifications: bell })[part.kind] ?? other
+                                    Component {
+                                        id: other
+                                        BarWidget {
+                                            y: (collapsed.height - height) / 2
+                                            kind: part.modelData
+                                            monitor: root.monitor
+                                            tone: Theme.islandInk
+                                            dim: Theme.islandDim
+                                            family: Theme.font
+                                            thickness: Theme.islandHeight
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                    // centre: the time (drawn by the shared timeEl); a plate here opens the calendar
-                    Indicator {
-                        label: "Calendar"
-                        x: collapsed.leftW
-                        width: collapsed.timeW + 2 * Theme.islandWingPad
-                        onActivated: IslandState.toggle("calendar", root.name)
-                    }
-                    Text {   // the date after the time; it fades with the collapsed parts (the time itself travels)
-                        id: dateText
-                        visible: collapsed.showDate
-                        x: collapsed.leftW + Theme.islandWingPad + time.implicitWidth + 8
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: Qt.formatDate(Sys.now, "ddd d MMM")
-                        color: Theme.islandDim
-                        font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium }
-                    }
-                    // the weather, when it lives in the island: the sky and the temperature; opens the forecast below
-                    Indicator {
-                        id: weatherWing
-                        label: Weather.ready ? "Weather: " + Math.round(Weather.temperature) + "°" : "Weather: pick a place"
-                        visible: collapsed.weatherW > 0
-                        implicitWidth: wx.implicitWidth + 20
-                        width: implicitWidth
-                        x: rightWing.x - collapsed.weatherW
-                        onActivated: { Anchor.take(weatherWing, "top"); Weather.toggle() }
-                        Row {
-                            id: wx
-                            anchors.centerIn: parent
-                            spacing: 5
-                            Text {
+                    // the player's cover and its audio bars
+                    Component {
+                        id: mediaWing
+                        Indicator {
+                            label: "Media player"
+                            implicitWidth: collapsed.hasMedia ? 12 + 22 + 10 + wave.width + 12 : 0
+                            width: implicitWidth
+                            onActivated: IslandState.toggle("media", root.name)
+                            // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
+                            Item {
+                                id: wave
+                                x: 12 + 22 + 10
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: Weather.glyph
-                                color: Weather.open ? Theme.islandAccent : Theme.islandDim
-                                font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
-                            }
-                            Text {
-                                visible: Weather.ready
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Math.round(Weather.temperature) + "°"
-                                color: Theme.islandInk
-                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium; features: { "tnum": 1 } }
+                                width: 4 * 2 + 3 * 2; height: 14
+                                property real t: 0
+                                NumberAnimation on t {
+                                    running: collapsed.playing && collapsed.shown && Theme.moves
+                                    from: 0; to: 1; duration: Theme.islandWave; loops: Animation.Infinite
+                                }
+                                Repeater {
+                                    model: 4
+                                    Rectangle {
+                                        required property int index
+                                        readonly property real amp: collapsed.playing ? 0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 2 * (wave.t + index * 0.27) + index)) : 0.2
+                                        x: index * 4; width: 2; radius: 1
+                                        height: Math.max(3, wave.height * amp)
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: collapsed.playing ? Theme.islandInk : Theme.islandFaint
+                                    }
+                                }
                             }
                         }
                     }
-                    // right wing: notifications, the one bell of the top edge. Filled when there are some, crossed out in
-                    // Do Not Disturb, a Focus mode's icon while one is on; the unread count beside it. Opens the centre
-                    Indicator {
-                        id: rightWing
-                        label: Notifications.unread > 0 ? Notifications.unread + " unread notifications" : "Notifications"
-                        implicitWidth: Theme.islandWingPad + bells.implicitWidth + Theme.islandWingPad
-                        width: collapsed.weatherW > 0 ? implicitWidth : collapsed.rightW
-                        x: collapsed.width - width
-                        onActivated: IslandState.toggle("notifications", root.name)
-                        Row {
-                            id: bells
-                            anchors { right: parent.right; rightMargin: Theme.islandWingPad; verticalCenter: parent.verticalCenter }
-                            spacing: 5
+                    // the time (drawn by the shared timeEl); a plate here opens the calendar
+                    Component {
+                        id: clockPlate
+                        Indicator {
+                            label: "Calendar"
+                            width: time.implicitWidth + 2 * Theme.islandWingPad
+                            onActivated: IslandState.toggle("calendar", root.name)
+                        }
+                    }
+                    // the date; it fades with the collapsed parts (the time itself travels) and opens the calendar too
+                    Component {
+                        id: datePlate
+                        Indicator {
+                            label: "Calendar"
+                            width: dateText.implicitWidth + 16
+                            onActivated: IslandState.toggle("calendar", root.name)
                             Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Focus.mode ? (Focus.mode.icon || "\u{F0594}") : Notifications.dnd ? "\u{F009B}" : Notifications.history.length ? "\u{F009A}" : "\u{F009C}"
-                                color: Notifications.unread > 0 && !Notifications.dnd ? Theme.islandAccent : Theme.islandDim
-                                font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                                id: dateText
+                                anchors.centerIn: parent
+                                text: Qt.formatDate(Sys.now, "ddd d MMM")
+                                color: Theme.islandDim
+                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium }
                             }
-                            Text {
-                                visible: Notifications.unread > 0 && !Notifications.dnd
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: Notifications.unread > 9 ? "9+" : Notifications.unread
-                                color: Theme.islandAccent
-                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.DemiBold; features: { "tnum": 1 } }
+                        }
+                    }
+                    // the weather: the sky and the temperature; opens the forecast below
+                    Component {
+                        id: weatherChip
+                        Indicator {
+                            id: weatherWing
+                            label: Weather.ready ? "Weather: " + Math.round(Weather.temperature) + "°" : "Weather: pick a place"
+                            implicitWidth: wx.implicitWidth + 20
+                            width: (Weather.ready || !Weather.hasPlace) ? implicitWidth : 0
+                            onActivated: { Anchor.take(weatherWing, "top"); Weather.toggle() }
+                            Row {
+                                id: wx
+                                anchors.centerIn: parent
+                                spacing: 5
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Weather.glyph
+                                    color: Weather.open ? Theme.islandAccent : Theme.islandDim
+                                    font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                                }
+                                Text {
+                                    visible: Weather.ready
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Math.round(Weather.temperature) + "°"
+                                    color: Theme.islandInk
+                                    font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium; features: { "tnum": 1 } }
+                                }
+                            }
+                        }
+                    }
+                    // notifications, the one bell of the top edge. Filled when there are some, crossed out in
+                    // Do Not Disturb, a Focus mode's icon while one is on; the unread count beside it. Opens the centre
+                    Component {
+                        id: bell
+                        Indicator {
+                            label: Notifications.unread > 0 ? Notifications.unread + " unread notifications" : "Notifications"
+                            width: Theme.islandWingPad + bells.implicitWidth + Theme.islandWingPad
+                            onActivated: IslandState.toggle("notifications", root.name)
+                            Row {
+                                id: bells
+                                anchors { right: parent.right; rightMargin: Theme.islandWingPad; verticalCenter: parent.verticalCenter }
+                                spacing: 5
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Focus.mode ? (Focus.mode.icon || "\u{F0594}") : Notifications.dnd ? "\u{F009B}" : Notifications.history.length ? "\u{F009A}" : "\u{F009C}"
+                                    color: Notifications.unread > 0 && !Notifications.dnd ? Theme.islandAccent : Theme.islandDim
+                                    font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                                }
+                                Text {
+                                    visible: Notifications.unread > 0 && !Notifications.dnd
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: Notifications.unread > 9 ? "9+" : Notifications.unread
+                                    color: Theme.islandAccent
+                                    font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.DemiBold; features: { "tnum": 1 } }
+                                }
                             }
                         }
                     }
