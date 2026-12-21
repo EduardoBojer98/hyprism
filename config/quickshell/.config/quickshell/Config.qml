@@ -59,7 +59,7 @@ Singleton {
                 iconSize: [24, 72], autoHide: "bool", look: ["theme", "clear", "frosted", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
         launcher: { webSearch: "string", showFiles: "bool", usage: "object",
                     style: ["theme", "spotlight", "launchpad", "drawer", "sidebar", "terminal"],
-                    columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool", position: ["center", "pointer", "theme"], besideButton: "bool",
+                    columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool",
                     size: [80, 130], rows: ["style", "standard", "compact", "cards", "text"], home: "list", dim: ["style", "none", "light", "dark"],
                     corners: ["style", "sharp", "soft", "round"], hints: "bool", subtitles: "bool", maxResults: [10, 80], quickActions: "list",
                     quickLook: "bool", converters: "bool", padLayout: "list" },

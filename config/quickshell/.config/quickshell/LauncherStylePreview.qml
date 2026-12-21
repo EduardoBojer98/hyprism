@@ -59,12 +59,7 @@ Item {
             readonly property real sh: shot.height
             readonly property real t0: Theme.barEdge === "top" ? card.barT : 0
             readonly property var at: ({
-                strip: [0, t0, sw, sh * 0.5],
-                half: [sw / 2, t0, sw / 2, sh - t0],
-                column: [0, t0, sw * 0.34, sh - t0],
                 fullscreen: [sw * 0.08, sh * 0.12, sw * 0.84, sh * 0.76],
-                island: [sw * 0.24, sh * 0.4, sw * 0.52, sh * 0.54],
-                corner: [sw * 0.03, sh * 0.38, sw * 0.4, sh * 0.56],
             })[card.spec.placement] ?? [sw * 0.24, sh * 0.2, sw * 0.52, sh * 0.56]
             x: at[0]; y: at[1]; width: at[2]; height: card.barOnly ? fh : at[3]
             readonly property real fh: Math.max(10 * card.s, at[3] * (card.spec.placement === "fullscreen" ? 0.17 : card.barOnly ? 0.26 : card.layout === "sheet" ? 0.28 : 0.2))

@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Search & Launcher: Spotlight (tap Super): its style (the theme's own or a preset, drawn as a gallery; picking
-// one resets the look options so it opens as designed), where it opens, its look, suggestions, result order and search. Your own actions are made in Settings > Actions (SettingsPageActions.qml).
+// Search & Launcher: Spotlight (tap Super), which always opens in the middle of the screen the pointer is on. Groups: Style
+// (the theme's own or a preset, drawn as a gallery; picking one resets the look options so it opens as designed), Look,
+// Home (the suggestions before you type), Search & results (sources, order, web), Behaviour (keys, clipboard, history)
+// and Launchpad. Your own actions are made in Settings > Actions (SettingsPageActions.qml).
 ColumnLayout {
     id: page
     spacing: 20
@@ -24,8 +26,7 @@ ColumnLayout {
     }
 
     // Picking a style starts it as designed: the look options below go back to the style's own, so no two styles
-    // end up looking alike under the same overrides. Where it opens (Open, beside the button) and your other options
-    // (suggestions, order, search) stay: Open is the one place setting for every style.
+    // end up looking alike under the same overrides. Your other options (suggestions, order, search) stay.
     readonly property var lookKeys: ({ startView: "theme", rows: "style", dim: "style", corners: "style", size: 100 })
     readonly property bool tweaked: Object.keys(lookKeys).some(k => Config.launcher[k] !== lookKeys[k])
     readonly property string styleName: Launcher.preset ? Launcher.preset.name : Theme.current.name + "'s own"
@@ -39,7 +40,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: 16
             Layout.bottomMargin: 0
-            text: "Each style is its own way to work, in its own place. Picking one starts it as designed; colours and fonts follow the theme."
+            text: "Each style is its own way to work. Picking one starts it as designed; colours and fonts follow the theme. It always opens in the middle of the screen the mouse is on."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -59,7 +60,7 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignTop
                     // the chosen one as you adjusted it, the rest as designed
                     spec: Object.assign({}, style ?? Launcher.styles[Theme.current.launcher.style] ?? Theme.current.launcher, !chosen ? {} : Object.assign(
-                        Config.launcher.position !== "theme" ? { placement: "center" } : {},
+                        { placement: style?.placement ?? "center" },
                         ({ home: { view: "home" }, apps: { view: "grid" }, search: { view: "inline" } })[Config.launcher.startView] ?? {},
                         Config.launcher.rows !== "style" ? { rows: Config.launcher.rows } : {},
                         Config.launcher.corners !== "style" ? { corners: Config.launcher.corners === "soft" ? "round" : Config.launcher.corners } : {}))
@@ -69,24 +70,6 @@ ColumnLayout {
                     onPicked: page.pick(modelData)
                 }
             }
-        }
-    }
-
-    // where it opens: one setting for every style, kept when you pick another
-    SettingGroup {
-        title: "Where it opens"
-        SettingRow {
-            label: "Open"
-            hint: Config.launcher.position === "center" ? "In the middle of the screen you're working on"
-                : Config.launcher.position === "pointer" ? "Around the mouse pointer, on the screen you're working on"
-                : "Drops from under the island at the top of the screen, as one sheet joined to it"
-            ConfigChoice { section: "launcher"; key: "position"; values: ["theme", "center", "pointer"]; labels: ["From the top bar", "Middle", "At the pointer"] }
-        }
-        SettingRow {
-            label: "Beside the button you click"
-            hint: Config.launcher.besideButton ? "A bar or dock button opens it next to that button; shortcuts use Open"
-                                               : "Off: the dock, the bar and the shortcuts all open it in the same place"
-            ConfigToggle { section: "launcher"; key: "besideButton" }
         }
     }
 
@@ -140,37 +123,12 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Results"
-        SettingRow {
-            label: "Results at most"
-            ConfigSlider { section: "launcher"; key: "maxResults"; from: 10; to: 80; step: 5; format: v => String(v) }
-        }
-        SettingRow {
-            label: "Apps per row"
-            hint: "In All apps and Launchpad; fewer when the panel is too narrow for them"
-            ConfigChoice { section: "launcher"; key: "columns"; values: [5, 6, 7, 8, 9] }
-        }
-        SettingRow {
-            label: "Clipboard button"
-            hint: "Super+V always opens the history at the pointer"
-            ConfigChoice { section: "launcher"; key: "clipboardInside"; values: [true, false]; labels: ["History inside", "Clipboard popup"] }
-        }
-        SettingRow {
-            visible: Config.launcher.style === "launchpad" || (Config.launcher.padLayout ?? []).length > 0
-            label: "Launchpad arrangement"
-            hint: (Config.launcher.padLayout ?? []).length ? "Your order and folders. Reset puts every app back by name, with no folders"
-                : "By name. In Launchpad, hold an icon and drag it to move it; drop it on another app to make a folder"
-            PillButton { text: "Reset"; enabled: (Config.launcher.padLayout ?? []).length > 0; onClicked: Config.set("launcher", "padLayout", []) }
-        }
-    }
-
-    SettingGroup {
-        title: "Suggestions"
+        title: "Home"
         Text {
             Layout.fillWidth: true
             Layout.margins: 16
             Layout.bottomMargin: 4
-            text: "What the suggestions show before you type. A style shows only the parts that suit it."
+            text: "What the launcher shows before you type. A style shows only the parts that suit it."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -193,36 +151,57 @@ ColumnLayout {
                 }
             }
         }
-        Text {
-            Layout.fillWidth: true
-            Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.topMargin: 8
-            text: "Quick actions to show, in the order you pick them. Recent leaves them out."
-            color: Theme.subtext
-            wrapMode: Text.Wrap
-            font { family: Theme.font; pixelSize: Theme.fontLabel }
+        SettingRow {
+            label: "Choose the quick actions"
+            hint: Config.launcher.quickActions.length + " shown, in the order you pick them. Recent leaves them out"
+            PillButton { text: "Choose"; onClicked: quickSheet.show() }
         }
-        Flow {
-            Layout.fillWidth: true
-            Layout.margins: 16
-            Layout.topMargin: 8
-            spacing: Theme.spaceS
-            Repeater {
-                model: Actions.all.filter(a => (a.showIn ?? []).includes("launcher") && Actions.available(a))
-                Chip {
-                    required property var modelData
-                    readonly property var picked: Array.from(Config.launcher.quickActions)
-                    icon: modelData.icon || "\u{F018D}"
-                    label: modelData.name
-                    active: picked.includes(modelData.id)
-                    accessibleName: modelData.name
-                    onClicked: Config.set("launcher", "quickActions", active ? picked.filter(id => id !== modelData.id) : picked.concat([modelData.id]))
-                }
-            }
+        SettingRow {
+            label: "Forget what you used"
+            hint: "Clears the most-used ranking and the Recent list"
+            PillButton { text: "Forget"; onClicked: { Config.set("launcher", "usage", {}); Config.set("launcher", "recent", []) } }
         }
     }
 
     SettingGroup {
-        title: "Result order"
+        title: "Search and results"
+        SettingRow {
+            label: "Search files in your home folder"
+            hint: "Skips node_modules, vendor and hidden folders"
+            ConfigToggle { section: "launcher"; key: "showFiles" }
+        }
+        SettingRow {
+            label: "Converters"
+            hint: "Units, money, time zones and dates as you type: 5 km in mi, 100 eur to ron, 3pm tokyo, days until 25 dec"
+            ConfigToggle { section: "launcher"; key: "converters" }
+        }
+        SettingRow {
+            visible: Config.launcher.converters
+            label: "Exchange rates"
+            hint: (Search.ratesAge || "Fetched the first time you convert money") + ". From the European Central Bank, at most once a day; offline, the last ones"
+            PillButton { text: "Refresh now"; onClicked: Search.refreshRates(true) }
+        }
+        SettingRow {
+            label: "Web search"
+            hint: "Used when nothing else matches"
+            ConfigChoice {
+                section: "launcher"; key: "webSearch"
+                values: ["https://duckduckgo.com/?q=%s", "https://www.google.com/search?q=%s", "https://search.brave.com/search?q=%s", "https://www.startpage.com/do/search?q=%s"]
+                labels: ["DuckDuckGo", "Google", "Brave", "Startpage"]
+            }
+        }
+        SettingRow {
+            label: "Results at most"
+            ConfigSlider { section: "launcher"; key: "maxResults"; from: 10; to: 80; step: 5; format: v => String(v) }
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.topMargin: 8
+            text: "Result order: drag a group to move it, switch it off to hide it."
+            color: Theme.subtext
+            wrapMode: Text.Wrap
+            font { family: Theme.font; pixelSize: Theme.fontLabel }
+        }
         Repeater {
             model: page.groupRows
             DragItem {
@@ -249,52 +228,67 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Search"
-        SettingRow {
-            label: "Web search"
-            hint: "Used when nothing else matches"
-            ConfigChoice {
-                section: "launcher"; key: "webSearch"
-                values: ["https://duckduckgo.com/?q=%s", "https://www.google.com/search?q=%s", "https://search.brave.com/search?q=%s", "https://www.startpage.com/do/search?q=%s"]
-                labels: ["DuckDuckGo", "Google", "Brave", "Startpage"]
-            }
-        }
-        SettingRow {
-            label: "Search files in your home folder"
-            hint: "Skips node_modules, vendor and hidden folders"
-            ConfigToggle { section: "launcher"; key: "showFiles" }
-        }
+        title: "Behaviour"
         SettingRow {
             label: "Quick Look"
             hint: "Move onto a file with ↑↓ and press Space (or Ctrl+Y) for a large preview. From a file manager: qs ipc call quicklook open PATH"
             ConfigToggle { section: "launcher"; key: "quickLook" }
         }
         SettingRow {
-            label: "Converters"
-            hint: "Units, money, time zones and dates as you type: 5 km in mi, 100 eur to ron, 3pm tokyo, days until 25 dec"
-            ConfigToggle { section: "launcher"; key: "converters" }
+            label: "Clipboard button"
+            hint: "Super+V always opens the history at the pointer"
+            ConfigChoice { section: "launcher"; key: "clipboardInside"; values: [true, false]; labels: ["History inside", "Clipboard popup"] }
         }
         SettingRow {
-            visible: Config.launcher.converters
-            label: "Exchange rates"
-            hint: (Search.ratesAge || "Fetched the first time you convert money") + ". From the European Central Bank, at most once a day; offline, the last ones"
-            PillButton { text: "Refresh now"; onClicked: Search.refreshRates(true) }
-        }
-        SettingRow {
-            label: "Forget what you used"
-            hint: "Clears the most-used ranking and the Recent list on the suggestions"
-            PillButton { text: "Forget"; onClicked: { Config.set("launcher", "usage", {}); Config.set("launcher", "recent", []) } }
-        }
-    }
-
-    SettingGroup {
-        title: "Your actions"
-        SettingRow {
-            label: "Commands, snippets, folders and toggles"
-            hint: "Made in Settings > Actions; the ones set to show in Spotlight come up when you type their name"
+            label: "Your actions"
+            hint: "Commands, snippets, folders and toggles are made in Settings > Actions; the ones set to show in Spotlight come up when you type their name"
             PillButton { text: "Open Actions"; onClicked: SettingsApp.show("actions") }
         }
     }
 
+    SettingGroup {
+        title: "Apps grid and Launchpad"
+        SettingRow {
+            label: "Apps per row"
+            hint: "In All apps and Launchpad; fewer when the panel is too narrow for them"
+            ConfigChoice { section: "launcher"; key: "columns"; values: [5, 6, 7, 8, 9] }
+        }
+        SettingRow {
+            label: "Launchpad arrangement"
+            hint: (Config.launcher.padLayout ?? []).length ? "Your order and folders. Reset puts every app back by name, with no folders"
+                : "By name. In Launchpad, hold an icon and drag it to move it; drop it on another app to make a folder"
+            PillButton { text: "Reset"; enabled: (Config.launcher.padLayout ?? []).length > 0; onClicked: Config.set("launcher", "padLayout", []) }
+        }
+    }
+
     ResetGroup { sections: ["launcher"] }
+
+    SettingsSheet {
+        id: quickSheet
+        section: "launcher"; key: "quickActions"
+        title: "Quick actions"
+        Text {
+            Layout.fillWidth: true
+            text: "Pick the actions shown on the home view, in the order you pick them."
+            wrapMode: Text.WordWrap
+            color: Theme.subtext
+            font { family: Theme.font; pixelSize: Theme.fontCaption }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Theme.spaceS
+            Repeater {
+                model: Actions.all.filter(a => (a.showIn ?? []).includes("launcher") && Actions.available(a))
+                Chip {
+                    required property var modelData
+                    readonly property var picked: Array.from(Config.launcher.quickActions)
+                    icon: modelData.icon || "\u{F018D}"
+                    label: modelData.name
+                    active: picked.includes(modelData.id)
+                    accessibleName: modelData.name
+                    onClicked: Config.set("launcher", "quickActions", active ? picked.filter(id => id !== modelData.id) : picked.concat([modelData.id]))
+                }
+            }
+        }
+    }
 }
