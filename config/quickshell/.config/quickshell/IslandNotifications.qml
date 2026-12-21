@@ -135,7 +135,7 @@ Item {
                         readonly property int count: modelData.items.length
                         readonly property bool unfolded: count === 1 || NotificationCenter.unfolded[modelData.app] === true
                         width: body.width
-                        spacing: v.n.kind === "line" ? 0 : v.n.gap
+                        spacing: v.n.gap
                         Item {   // an app with several: its name, how many, open or fold, clear them
                             visible: group.count > 1
                             width: parent.width; height: 26
