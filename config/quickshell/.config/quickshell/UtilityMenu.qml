@@ -46,7 +46,7 @@ Singleton {
         name: "utilitymenu"
         placement: "topLeft"
         boxWidth: 236
-        boxHeight: menu.implicitHeight + Theme.spaceS * 2
+        boxHeight: frame.implicitHeight + Theme.spaceS * 2
         focusItem: menu
         onOpened: info.running = true
 
@@ -55,24 +55,36 @@ Singleton {
             strong: true
             radius: Theme.radiusLarge
 
-            MenuList {
-                id: menu
+            ColumnLayout {
+                id: frame
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS }
+                spacing: 0
 
-                Column {
-                    Layout.fillWidth: true
-                    Layout.margins: Theme.spaceS
-                    Layout.bottomMargin: Theme.spaceXs
-                    Text { text: root.host; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
-                    Text { text: root.uptime ? "Up " + root.uptime : ""; color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontCaption } }
+                // the header and the rows arrive in turn, like the island's views
+                PanelPart {
+                    shown: popup.open; order: 0
+                    Column {
+                        width: parent.width
+                        padding: Theme.spaceS
+                        bottomPadding: Theme.spaceXs
+                        Text { text: root.host; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
+                        Text { text: root.uptime ? "Up " + root.uptime : ""; color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontCaption } }
+                    }
                 }
-                MenuDivider {}
-                Repeater {
-                    model: root.tools
-                    MenuRow { required property var modelData; glyph: modelData.icon; label: modelData.label; onClicked: modelData.act() }
+                PanelPart {
+                    shown: popup.open; order: 1
+                    MenuList {
+                        id: menu
+                        width: parent.width
+                        MenuDivider {}
+                        Repeater {
+                            model: root.tools
+                            MenuRow { required property var modelData; glyph: modelData.icon; label: modelData.label; onClicked: modelData.act() }
+                        }
+                        MenuDivider {}
+                        MenuRow { glyph: "\u{F0425}"; label: "Power…"; onClicked: { popup.hide(); PowerMenu.show() } }
+                    }
                 }
-                MenuDivider {}
-                MenuRow { glyph: "\u{F0425}"; label: "Power…"; onClicked: { popup.hide(); PowerMenu.show() } }
             }
         }
     }

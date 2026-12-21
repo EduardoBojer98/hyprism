@@ -265,6 +265,7 @@ Singleton {
         ControlCenterBody {
             id: body
             host: cc.view
+            shown: popup.open
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: cc.pad }
         }
     }

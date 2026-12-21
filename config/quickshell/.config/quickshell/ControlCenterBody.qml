@@ -8,6 +8,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: body
     property var host: null   // the PanelState of the panel it sits in
+    property bool shown: true  // the panel is open: its parts arrive in turn (the Settings preview is always shown)
     spacing: ControlCenter.groupGap
 
     GridLayout {   // one column; each section takes the row of its place in ControlCenter.shownSections
@@ -15,12 +16,19 @@ ColumnLayout {
         columns: 1
         rowSpacing: ControlCenter.groupGap
 
-        ControlCenterConnections { host: body.host; tiles: ControlCenter.shownTiles; Layout.row: ControlCenter.row("connections"); visible: ControlCenter.shows("connections") && tiles.length > 0 }
-        ControlCenterSliders { host: body.host; inPanel: true; title: "Screen"; parts: ["display"]; Layout.row: ControlCenter.row("screen"); visible: ControlCenter.shows("screen") && hasAny }
-        ControlCenterSliders { host: body.host; inPanel: true; title: "Sound"; parts: ControlCenter.shownSliders; Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && hasAny }
-        ControlCenterToggles { host: body.host; ids: ControlCenter.shownToggles; Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && ids.length > 0 }
-        ControlCenterMedia { host: body.host; Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media") }
-        ControlCenterPower { host: body.host; inPanel: true; Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power") }
+        // each section arrives in turn, in its place's order (the last few share one)
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("connections"), 4); Layout.row: ControlCenter.row("connections"); visible: ControlCenter.shows("connections") && connections.tiles.length > 0
+            ControlCenterConnections { id: connections; width: parent.width; host: body.host; tiles: ControlCenter.shownTiles } }
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("screen"), 4); Layout.row: ControlCenter.row("screen"); visible: ControlCenter.shows("screen") && screen.hasAny
+            ControlCenterSliders { id: screen; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Screen"; parts: ["display"] } }
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("audio"), 4); Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && audio.hasAny
+            ControlCenterSliders { id: audio; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Sound"; parts: ControlCenter.shownSliders } }
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("toggles"), 4); Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && toggles.ids.length > 0
+            ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: ControlCenter.shownToggles } }
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("media"), 4); Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media")
+            ControlCenterMedia { width: parent.width; host: body.host } }
+        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("power"), 4); Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power")
+            ControlCenterPower { width: parent.width; host: body.host; inPanel: true } }
     }
 
     Rectangle {   // hud: a rule closes the readout above the footer, like a status line
@@ -32,8 +40,10 @@ ColumnLayout {
     }
 
     // ---- footer: the battery as a readout, then the panel's own buttons, quieter than the tiles ----
+    PanelPart {
+    shown: body.shown; order: 5
     RowLayout {
-        Layout.fillWidth: true
+        width: parent.width
         spacing: 2
         Row {
             visible: Sys.hasBattery
@@ -74,5 +84,6 @@ ColumnLayout {
                             onClicked: btn.run() }
             }
         }
+    }
     }
 }

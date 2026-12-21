@@ -123,8 +123,20 @@ Singleton {
                 anchors { fill: parent; margins: Theme.spaceM }
                 spacing: Theme.spaceM
 
+                PanelPart {
+                    shown: popup.open; order: 0
+                    PanelHead {
+                        width: parent.width
+                        big: Metrics.has("cpu") ? Metrics.text("cpu") : ""; glyph: "\u{F061A}"; title: "System"
+                        sub: [root.temp("cpu_temp"), Metrics.has("ram") ? root.gb((root.d.ram?.total ?? 0) - (root.d.ram?.used ?? 0)) + " GB free" : ""].filter(x => x).join(" \u00B7 ")
+                    }
+                }
+
                 // ---- vitals: the numbers that matter, big and first
+                PanelPart {
+                shown: popup.open; order: 1
                 GridLayout {
+                    width: parent.width
                     Layout.fillWidth: true
                     columns: 2
                     columnSpacing: Theme.spaceL
@@ -169,8 +181,11 @@ Singleton {
                         fill: Metrics.value("battery") / 100
                         note: Metrics.has("battery_time") ? Metrics.text("battery_time") + (st === "charging" ? " to full" : " left") : ""
                     }
-                }
+                } }
 
+                PanelPart {
+                shown: popup.open; order: 2
+                ColumnLayout { width: parent.width; spacing: Theme.spaceM
                 // ---- CPU: one bar per core, then the busiest core and the load averages
                 Section_ {
                     visible: (root.d.cpu?.cores?.length ?? 0) > 0 || Metrics.has("load")
@@ -229,7 +244,11 @@ Singleton {
                                 { k: "Video mem", v: root.gb(root.d.dgpu_live.vram_used) + " / " + (root.d.dgpu_live.vram_total / 1024).toFixed(0) + " GB" + root.flag("dgpu_vram"), f: root.flag("dgpu_vram") }]
                     }
                 }
+                } }
 
+                PanelPart {
+                shown: popup.open; order: 3
+                ColumnLayout { width: parent.width; spacing: Theme.spaceM
                 // ---- storage: one meter per mount, the drive's temperature in the heading
                 Section_ {
                     visible: Metrics.has("disk")
@@ -290,7 +309,11 @@ Singleton {
                         ]
                     }
                 }
+                } }
 
+                PanelPart {
+                shown: popup.open; order: 4
+                ColumnLayout { width: parent.width; spacing: Theme.spaceM
                 // ---- problems with the desktop itself; absent while there are none
                 Section_ {
                     visible: root.problems.length > 0
@@ -339,6 +362,12 @@ Singleton {
                             Text { Layout.preferredWidth: 52; horizontalAlignment: Text.AlignRight; text: modelData.mem.toFixed(1) + "%"; color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontLabel; features: { "tnum": 1 } } }
                         }
                     }
+                }
+                } }
+
+                PanelPart {
+                    shown: popup.open; order: 5
+                    PanelFoot { width: parent.width; page: "apps"; label: "System settings"; onActivated: popup.hide() }
                 }
             }
         }
