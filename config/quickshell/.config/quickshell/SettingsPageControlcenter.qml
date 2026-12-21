@@ -322,17 +322,18 @@ ColumnLayout {
                 Glass {
                     id: panel
                     width: ControlCenter.customWidth
-                    height: body.implicitHeight + ControlCenter.pad * 2
+                    height: body.implicitHeight
                     scale: frame.s
                     transformOrigin: Item.TopLeft
                     strong: true
                     radius: ControlCenter.panelRadius
                     border.width: ControlCenter.style === "borderless" ? 0 : 1
-                    ControlCenterBody {
+                    ControlCenterView {   // the very view the island shows, so the two can't drift apart
                         id: body
                         host: page.preview
+                        shown: true
                         enabled: false
-                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: ControlCenter.pad }
+                        width: parent.width
                     }
                 }
             }
