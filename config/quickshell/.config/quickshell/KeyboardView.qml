@@ -24,7 +24,7 @@ Item {
     implicitHeight: col.implicitHeight + pad * 2
 
     // the highlight starts on the current layout
-    onShownChanged: if (shown) Qt.callLater(() => menu.move(0, Keyboard.active))
+    onShownChanged: if (shown) Qt.callLater(() => { if (typeof menu?.move === "function") menu.move(0, Keyboard.active) })   // the copy may be gone by then
     function pick(i) { Keyboard.use(i); v.close() }
 
     // returns true when the key was used (MenuList moves between the rows itself once a row has the focus)

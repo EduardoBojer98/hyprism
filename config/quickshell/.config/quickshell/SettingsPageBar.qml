@@ -52,6 +52,11 @@ ColumnLayout {
             ConfigToggle { section: "bar"; key: "clock24" }
         }
         SettingRow {
+            label: "Pills at the screen edges"
+            hint: "The left and right pills sit flush against the screen's sides, like the island hangs from the top"
+            ConfigToggle { section: "bar"; key: "pillsAtEdge" }
+        }
+        SettingRow {
             label: "Spacing"
             hint: "Room above the island's content, and between the side pills and the screen's edges"
             ConfigSlider { section: "bar"; key: "margin"; from: 0; to: 40; step: 1; format: v => v + " px" }
