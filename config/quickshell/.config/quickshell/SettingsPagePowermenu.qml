@@ -1,22 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Power Menu: pick its layout from pictures of the real menu, then choose its actions and their order by
-// dragging chips, with a live preview. Saved in Config.powerMenu (layout, actions, confirm, details).
+// Power Menu: choose its actions and their order by dragging chips, with a live preview.
+// Saved in Config.powerMenu (actions, confirm, details).
 ColumnLayout {
     id: page
     spacing: 20
 
     readonly property var shown: PowerMenu.actions.map(a => a.id)
     readonly property var all: PowerMenu.allActions
-    readonly property string themeStyle: Theme.current.power?.style ?? "tiles"
-    readonly property var layouts: [
-        { id: "theme",  name: "Default", hint: "The default: " + ({ tiles: "tiles", row: "a row", blocks: "blocks", list: "a list" })[themeStyle] },
-        { id: "tiles",  name: "Tiles",       hint: "Icon tiles in a grid; compact rows on a narrow screen" },
-        { id: "row",    name: "Row",         hint: "One line of round buttons, each named under it" },
-        { id: "blocks", name: "Blocks",      hint: "Big blocks with their key, hard shadows" },
-        { id: "list",   name: "List",        hint: "A numbered list in a mono font" },
-    ]
 
     // `id` goes right before or after `target` (target "": at the end)
     function place(id, target, after) {
@@ -34,7 +26,6 @@ ColumnLayout {
 
     // a stand-in for PowerMenu that nothing can run: the previews draw the real body with it
     component Stub: QtObject {
-        property string style: "tiles"
         property var actions: PowerMenu.actions
         property int selected: 0
         property string confirming: ""
@@ -47,8 +38,7 @@ ColumnLayout {
     // the menu's card at its real size, scaled to `width`
     component Shot: Item {
         id: shot
-        property alias style: stub.style
-        readonly property real cardW: style === "blocks" ? 720 : style === "list" ? 480 : style === "row" ? Math.max(440, stub.actions.length * 104 + Theme.spaceXl * 2) : 600
+        readonly property real cardW: Math.max(440, stub.actions.length * 104 + Theme.spaceXl * 2)
         readonly property real s: Math.min(1, width / cardW)
         implicitHeight: card.height * s
         Stub { id: stub }
@@ -77,62 +67,6 @@ ColumnLayout {
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontLabel }
-    }
-
-    SettingGroup {
-        title: "Layout"
-        SettingRow {
-            label: "Menu layout"
-            hint: page.layouts.find(l => l.id === Config.powerMenu.layout)?.hint ?? ""
-        }
-        GridLayout {   // each layout drawn with your actions in it
-            Layout.fillWidth: true
-            Layout.margins: 12
-            Layout.topMargin: 0
-            columns: page.width >= 720 ? 3 : 2
-            columnSpacing: 12
-            rowSpacing: 12
-            Repeater {
-                model: page.layouts
-                Item {
-                    id: lay
-                    required property var modelData
-                    readonly property bool chosen: Config.powerMenu.layout === modelData.id
-                    function pick() { Config.set("powerMenu", "layout", modelData.id) }
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    implicitHeight: layShot.height + 26
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: pick()
-                    Keys.onSpacePressed: pick()
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: "Layout " + modelData.name
-                    Accessible.checked: chosen
-                    Accessible.onPressAction: pick()
-                    Rectangle {
-                        id: layShot
-                        width: parent.width
-                        height: 150
-                        radius: Theme.radiusSmall + 2
-                        color: layArea.containsMouse && !lay.chosen ? Theme.fillHover : Theme.fill
-                        border { color: lay.chosen ? Theme.accent : layArea.containsMouse ? Theme.strokeStrong : Theme.stroke; width: lay.chosen ? 2 : 1 }
-                        clip: true
-                        Shot {
-                            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 12 }
-                            style: lay.modelData.id === "theme" ? page.themeStyle : lay.modelData.id
-                        }
-                    }
-                    MouseArea { id: layArea; anchors.fill: layShot; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: lay.pick() }
-                    Text {
-                        anchors { left: parent.left; top: layShot.bottom; topMargin: 6 }
-                        text: lay.modelData.name
-                        color: lay.chosen ? Theme.accent : Theme.text
-                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: lay.chosen ? Font.DemiBold : Font.Normal }
-                    }
-                    FocusRing {}
-                }
-            }
-        }
     }
 
     SettingGroup {
@@ -205,7 +139,6 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: 12
             Layout.topMargin: 0
-            style: PowerMenu.style
         }
     }
 

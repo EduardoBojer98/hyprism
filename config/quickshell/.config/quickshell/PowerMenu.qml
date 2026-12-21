@@ -5,13 +5,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // Power menu (utility menu > Power…, the Control Center's power button, `qs ipc call power toggle`):
-// a glass card centred on the focused screen over a dimmed backdrop. Tiles in 3, 2 or 1 columns,
-// whatever fits the screen; on a narrow screen they become compact rows.
+// a glass card centred on the focused screen over a dimmed backdrop: one line of round buttons.
 //   Click or arrows + Enter, or an action's key (L S H O R P) or number (1-6) · Log out, Restart and
 //   Shut down ask for a second press · Esc or a click outside closes.
-// Layout: Settings > Power Menu (Config.powerMenu.layout), or "theme" for theme.json power.style: tiles (icon
-// tiles) | row (one line of round buttons) | blocks (giant display-type blocks with their key, hard shadows) |
-// list (a numbered mono list: 1) lock  2) sleep ...). Which actions, in what order: Config.powerMenu.actions.
+// Which actions, in what order: Config.powerMenu.actions.
 // The contents are PowerMenuBody, which Settings also draws as its preview.
 Singleton {
     id: root
@@ -21,7 +18,6 @@ Singleton {
     property string confirming: ""     // id of the action waiting for its second press
     property string host: ""
     property string uptime: ""
-    readonly property string style: Config.powerMenu.layout !== "theme" ? Config.powerMenu.layout : Theme.current.power?.style ?? "tiles"
     readonly property bool details: Config.powerMenu.details
 
     // the chosen ones in their order; hibernate only where it works; none chosen: all of them
@@ -67,7 +63,7 @@ Singleton {
         id: card
         name: "power"
         open: root.open
-        cardWidth: root.style === "blocks" ? 720 : root.style === "list" ? 480 : root.style === "row" ? Math.max(440, root.actions.length * 104 + Theme.spaceXl * 2) : 600
+        cardWidth: Math.max(440, root.actions.length * 104 + Theme.spaceXl * 2)
         cardHeight: content.implicitHeight + pad * 2
         onDismissed: root.hide()
         readonly property int pad: screenWidth - margin * 2 < 360 ? Theme.spaceL : Theme.spaceXl

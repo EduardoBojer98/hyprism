@@ -18,8 +18,6 @@ PanelWindow {
     property string label                // a word instead of the level bar ("Mic muted", "US")
     property bool armed: false           // set a moment after start, so the initial state stays quiet
     readonly property string pos: Config.osd.position
-    // Settings' look, or the theme's (theme.json osd.style): bar | numeral | ascii (OsdCard.qml)
-    readonly property string look: Config.osd.style === "theme" ? (Theme.current.osd?.style ?? "bar") : Config.osd.style
     readonly property real level: Math.max(0, Math.min(1, value))
 
     // kind is the settings key that turns this one on or off
@@ -98,7 +96,6 @@ PanelWindow {
         icon: osd.icon
         level: osd.level
         label: osd.label
-        look: osd.look
         size: Config.osd.size
         opacity: hideTimer.running ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: hideTimer.running ? Theme.enter : Theme.exit; easing.type: Theme.easing } }
