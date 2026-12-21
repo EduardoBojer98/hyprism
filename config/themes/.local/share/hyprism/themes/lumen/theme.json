@@ -87,15 +87,11 @@
     "edge": "top",
     "size": 32,
     "floating": false,
-    "segmented": false,
     "fill": "glass",
-    "line": 0,
     "voice": "icons",
     "mono": false,
     "ws": "capsule",
     "clock": "plain",
-    "decor": "",
-    "sep": false,
     "start": [
       "controls",
       "launcher",
@@ -155,12 +151,8 @@
     "select": "wash",
     "prompt": ""
   },
-  "osd": {
-    "style": "bar"
-  },
   "notify": {
-    "corner": "top-right",
-    "kind": "card"
+    "corner": "top-right"
   },
   "hypr": {
     "gapsIn": 6,
@@ -180,9 +172,6 @@
     "clock": "big",
     "align": "split",
     "scene": "soft"
-  },
-  "power": {
-    "style": "row"
   },
   "term": {
     "palette": [
