@@ -147,7 +147,7 @@ ListView {
                 Text {
                     visible: !!row.modelData.more
                     anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.subtitle
+                    text: row.modelData.subtitle ?? ""
                     color: Theme.muted
                     font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
                 }

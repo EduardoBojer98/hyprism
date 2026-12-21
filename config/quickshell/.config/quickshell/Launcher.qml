@@ -288,7 +288,7 @@ Singleton {
 
     function activate(r) {
         if (!r) return
-        if (r.more) { expanded = expanded.concat([r.grp]); return }
+        if (r.more) { const i = results.currentIndex; expanded = expanded.concat([r.grp]); Qt.callLater(() => { results.currentIndex = i }); return }   // the model resets: stay on the row
         if (r.confirm) { confirmFor = r; return }
         popup.hide()
         Search.activate(r)
