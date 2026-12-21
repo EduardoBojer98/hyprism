@@ -32,7 +32,7 @@ Item {
         Image { anchors { fill: parent; margins: 1 } source: Wallpapers.current ? "file://" + Wallpapers.current : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 800; opacity: 0.85 }
 
         // the room the bar and a reserving dock leave, for the window
-        readonly property real bt: bar.visible ? bar.t + bar.gap : 0
+        readonly property real bt: island.visible ? island.h : bar.visible ? bar.t + bar.gap : 0
         readonly property real dt: dock.visible && !Theme.dockInBar ? dock.t + dock.lift : 0
         function room(side) { return (Theme.barEdge === side ? bt : 0) + (Theme.dockEdge === side ? dt : 0) + 8 * pv.s }
 
@@ -60,8 +60,41 @@ Item {
             }
         }
 
+        Item {   // the island: a notch at the top centre and a small pill at each top corner, as Island.qml draws them
+            id: island
+            readonly property real h: Theme.islandNotch * pv.s
+            readonly property real r: Math.min(Theme.islandNotchRadius * pv.s, h / 2)
+            visible: Theme.island
+            opacity: pv.dim("bar")
+            Glide on opacity {}
+            component Dots: Row {
+                anchors.centerIn: parent
+                spacing: island.h * 0.18
+                Repeater { model: 3; Rectangle { width: island.h * 0.22; height: width; radius: width / 2; color: Theme.islandDim } }
+            }
+            Rectangle {   // the notch: flush with the top, rounded below (drawn taller and clipped by the screen)
+                x: (screen.width - width) / 2; y: -island.r
+                width: island.h * 4; height: island.h + island.r; radius: island.r
+                color: Theme.islandGround
+                border { color: pv.show === "bar" ? Theme.accent : "transparent"; width: 1 }
+                Item { y: island.r; width: parent.width; height: island.h; Dots {} }
+            }
+            Repeater {
+                model: [Theme.barMargin * pv.s, screen.width - Theme.barMargin * pv.s - island.h * 2]
+                Rectangle {
+                    required property real modelData
+                    x: modelData; y: -island.r
+                    width: island.h * 2; height: island.h + island.r; radius: island.r
+                    color: Theme.islandGround
+                    border { color: pv.show === "bar" ? Theme.accent : "transparent"; width: 1 }
+                    Item { y: island.r; width: parent.width; height: island.h; Dots {} }
+                }
+            }
+        }
+
         Rectangle {   // the menu bar
             id: bar
+            visible: !Theme.island
             readonly property bool vertical: Theme.barVertical
             readonly property real t: Math.max(5, Theme.barSize * pv.s)
             readonly property real gap: Theme.barMargin * pv.s
