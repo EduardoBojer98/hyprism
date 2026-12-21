@@ -101,17 +101,18 @@
       "launcher",
       "workspaces"
     ],
-    "center": [],
-    "end": [
+    "center": [
       "media",
+      "clock",
+      "notifications"
+    ],
+    "end": [
       "tray",
       "locks",
       "keyboard",
       "weather",
       "updates",
-      "status",
-      "notifications",
-      "clock"
+      "status"
     ]
   },
   "dock": {

@@ -16,7 +16,7 @@ ColumnLayout {
             visible: Theme.island
             Layout.fillWidth: true
             Layout.margins: 16
-            text: "The island in the middle shows the time, what's playing and your notifications. Below are the two pills at each end of the top edge: what you add, remove or move here changes them at once. Clock, date, media and notifications (and the weather, when it is in the island) live there, so they aren't listed."
+            text: "The island in the middle shows the middle list, in that order, just like the two pills at each end of the top edge. Drag items into it, out of it or around in it: the clock opens the calendar, media and notifications open their views, and any other item sits there as it does in a pill. What you change here shows at once."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -35,23 +35,13 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {   // what the island shows besides the time and the bell
+    SettingGroup {   // the island's own settings
         visible: Theme.island
         title: "Island"
         SettingRow {   // shared with the lock screen's clock
             label: "24-hour time"
             hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". The lock screen uses it too"
             ConfigToggle { section: "bar"; key: "clock24" }
-        }
-        SettingRow {
-            label: "Date beside the time"
-            hint: Qt.formatDateTime(Sys.now, Sys.h24 ? "HH:mm" : "h:mm AP") + "  " + Qt.formatDate(Sys.now, "ddd d MMM")
-            ConfigToggle { section: "bar"; key: "islandDate" }
-        }
-        SettingRow {
-            label: "Weather in the island"
-            hint: "Beside the bell instead of in the right pill; a click opens the forecast"
-            ConfigToggle { section: "bar"; key: "islandWeather" }
         }
         SettingRow {
             label: "Spacing"

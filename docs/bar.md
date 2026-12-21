@@ -117,7 +117,12 @@ dock's place. Until you change something it is empty and the bar follows the the
 Settings → Menu Bar (or Settings → Dock → Position) copies what is on screen into it. "Use the theme's" empties it again.
 With the island (the top bar since the redesign) only `start`, `center` and `end` apply: the island fixes the edge
 (top), the size and the shape, so `edge`, `size` and `floating` are kept but ignored. Settings → Menu Bar → Island
-holds the island's own options (24-hour time, date, weather, spacing).
+holds the island's own options (24-hour time, spacing).
+
+With the island, `start` is the left pill, `end` the right pill and `center` is the island itself, drawn in order
+like the pills. The island's own parts are the ids `media` (cover and audio bars, only while something plays),
+`clock` (the time; it opens the calendar), `date`, `weather` and `notifications` (the bell); any other item is
+drawn as it is in a pill. Without a `clock` in `center` the island still shows the time, at its start.
 
 | Key (`bar` in `settings.json`) | What it does |
 |---|---|

@@ -104,8 +104,7 @@ Singleton {
                      source: ["all", "selected"], selected: "list", order: ["shuffle", "name"], blur: [0, 30],
                      livePause: ["fullscreen", "windows"], liveOnBattery: "bool", screens: "screenWallpapers" },
         bar: { margin: [0, 40], hiddenOn: "list", batteryPercent: ["inside", "beside", "off"],
-               clock24: "bool", seconds: "bool",
-               windowTitle: "bool", islandDate: "bool", islandWeather: "bool",
+               clock24: "bool", seconds: "bool", windowTitle: "bool",
                items: "object", preset: "string", presets: "object", monitors: "object", layout: "object" },
         battery: { warn: "bool", warnAt: [5, 50], criticalAt: [2, 20] },
         powerMenu: { actions: "list", confirm: "bool", details: "bool" },
@@ -291,7 +290,7 @@ Singleton {
         adapter.workspaces.screens = ws
         adapter.bar.hiddenOn = Array.from(adapter.bar.hiddenOn).map(key)
         adapter.dock.hiddenOn = Array.from(adapter.dock.hiddenOn).map(key)
-        adapter.version = 8   // format 8 (actions, in repair()) needs no screens, so it has run already
+        adapter.version = 9   // formats 8 and 9 (in repair()) need no screens, so they have run already
     }
     // ---- end format 7
     Connections { target: Hyprland.monitors; function onValuesChanged() { if (file.loaded) root.migrateDisplays() } }
@@ -417,6 +416,31 @@ Singleton {
             for (const [k, n] of Object.entries(l.usage ?? {})) usage[ids[k] ?? k] = n
             l.usage = usage
             if (adapter.version >= 7) adapter.version = 8   // else migrateDisplays() sets it once there are screens
+        }
+        // format 9 (bar): the island shows the bar's middle list, in order. Once, each layout's middle list becomes the
+        // island's old fixed row (media, the clock, the bell, and the date and weather if they were switched on), taken
+        // from the pills; after that your choices stand
+        if ((raw?.version ?? 1) < 9) {
+            const rb = raw?.bar ?? {}
+            const island = src => {
+                const l = { start: Array.from(src.start ?? []), center: Array.from(src.center ?? []), end: Array.from(src.end ?? []) }
+                const into = (id, at) => {   // the id leaves the pills and joins the island (at index `at()`), unless it is there
+                    for (const k of ["start", "end"]) l[k] = l[k].filter(i => i !== id)
+                    if (!l.center.includes(id)) l.center.splice(at(), 0, id)
+                }
+                into("media", () => 0)
+                into("clock", () => l.center.length)
+                into("notifications", () => l.center.length)
+                if (rb.islandDate === true) into("date", () => l.center.indexOf("clock") + 1)
+                if (rb.islandWeather === true) into("weather", () => l.center.indexOf("notifications"))
+                return Object.assign({}, src, l)
+            }
+            const lay = JSON.parse(JSON.stringify(adapter.bar.layout ?? {}))
+            if (["start", "center", "end"].some(k => Array.isArray(lay[k]))) adapter.bar.layout = island(lay)
+            const mons = JSON.parse(JSON.stringify(adapter.bar.monitors ?? {}))
+            for (const k of Object.keys(mons)) if (mons[k] && typeof mons[k] === "object") mons[k] = island(mons[k])
+            adapter.bar.monitors = mons
+            if (adapter.version >= 7) adapter.version = 9   // else migrateDisplays() sets it once there are screens
         }
         // a bad action is dropped alone, so one typo in settings.json doesn't take the others with it
         const acts = Array.from(adapter.actions.list ?? [])
