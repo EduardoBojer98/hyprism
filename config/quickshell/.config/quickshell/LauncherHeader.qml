@@ -24,13 +24,13 @@ Item {
             visible: Launcher.layout !== "sheet" || Launcher.mode !== "search"   // the sheet: the query alone is the header
             readonly property bool typed: Launcher.prompt !== "" && Launcher.mode === "search"
             text: typed ? Launcher.prompt : Launcher.mode === "search" ? "\u{F0349}" : Launcher.modes.find(m => m.id === Launcher.mode)?.glyph ?? ""
-            color: typed ? Theme.accent : Theme.subtext
+            color: typed || Launcher.spot ? Theme.accent : Theme.subtext
             font { family: typed ? Theme.monoFont : Theme.iconFont; pixelSize: typed ? field.font.pixelSize : Theme.iconMedium; weight: Font.Bold }
         }
         // the mode you're in, named after the lens (Backspace on an empty field goes back to Search)
         Rectangle {
             id: token
-            visible: Launcher.mode !== "search"
+            visible: Launcher.mode !== "search" && !Launcher.spot   // Spotlight: the segmented row below names it
             anchors { left: lens.visible ? lens.right : parent.left; leftMargin: lens.visible ? Theme.spaceS : Theme.spaceL; verticalCenter: parent.verticalCenter }
             width: visible ? tokenText.implicitWidth + Theme.spaceM * 2 : 0
             height: tokenText.implicitHeight + Theme.spaceXs * 2
@@ -74,7 +74,7 @@ Item {
             }
             onTextChanged: {
                 if (Launcher.mode === "clip") { Clipboard.filter = text; Launcher.clipView.reset(); return }
-                Search.query = text; Launcher.browsed = false; Launcher.results.currentIndex = 0; Launcher.grid.currentIndex = 0; Launcher.homeIndex = 0; Launcher.confirmFor = null
+                Search.query = text; Launcher.expanded = []; Launcher.browsed = false; Launcher.results.currentIndex = 0; Launcher.grid.currentIndex = 0; Launcher.homeIndex = 0; Launcher.confirmFor = null
             }
             Text {
                 visible: !field.text
@@ -144,6 +144,7 @@ Item {
                     return
                 }
                 if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { Launcher.cycleMode() }
+                else if (!inGrid && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) && !Launcher.bare) { Launcher.results.jump(event.key === Qt.Key_PageDown) }
                 else if (event.key === Qt.Key_Down) { inGrid ? Launcher.grid.moveCurrentIndexDown() : Launcher.results.incrementCurrentIndex() }
                 else if (event.key === Qt.Key_Up) { inGrid ? Launcher.grid.moveCurrentIndexUp() : Launcher.results.decrementCurrentIndex() }
                 else if (inGrid && event.key === Qt.Key_Right && field.cursorPosition === field.text.length) { Launcher.grid.moveCurrentIndexRight() }
@@ -182,15 +183,28 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property bool current: Launcher.mode === modelData.id
-                width: 36; height: 36
-                radius: Launcher.corner === 0 ? 0 : width / 2
+                // Spotlight: a labelled segmented row (glyph and name); the others: round glyph buttons
+                width: Launcher.spot ? segRow.implicitWidth + Theme.spaceL : 36; height: Launcher.spot ? 34 : 36
+                radius: Launcher.corner === 0 ? 0 : height / 2
                 color: current ? Theme.fillActive : buttonArea.containsMouse ? Theme.fillHover : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                Text {
+                Row {
+                    id: segRow
                     anchors.centerIn: parent
-                    text: modelData.glyph
-                    color: current ? Theme.accent : Theme.subtext
-                    font { family: Theme.iconFont; pixelSize: Theme.iconMedium - 4 }
+                    spacing: Theme.spaceXs + 2
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.glyph
+                        color: current ? Theme.accent : Theme.subtext
+                        font { family: Theme.iconFont; pixelSize: Theme.iconMedium - 4 }
+                    }
+                    Text {
+                        visible: Launcher.spot
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.short
+                        color: current ? Theme.text : Theme.subtext
+                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: current ? Font.DemiBold : Font.Normal }
+                    }
                 }
                 MouseArea {
                     id: buttonArea
@@ -202,7 +216,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: Launcher.setMode(modelData.id)
                 }
-                ToolTipText { shown: buttonArea.containsMouse; text: modelData.name }
+                ToolTipText { shown: buttonArea.containsMouse && !Launcher.spot; text: modelData.name }
             }
         }
         }

@@ -6,11 +6,25 @@ import QtQuick
 // Used by LauncherPanel.qml; reads the panel's state from the Launcher singleton.
 ListView {
     id: results
-    visible: Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
+    visible: !Launcher.spot && Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
     clip: true
-    model: Launcher.open ? Launcher.listModel : []
+    model: Launcher.open && !Launcher.spot ? Launcher.listModel : []
     boundsBehavior: Flickable.StopAtBounds
     highlightMoveDuration: Theme.animFast
+
+    // PgDn / PgUp: the first row of the next / the current-or-previous group
+    function jump(down) {
+        const m = Launcher.listModel, g = r => Search.groupOf[r?.kind] ?? r?.kind
+        const top = Launcher.mode === "search"   // the top hit is a group of its own
+        const same = (a, b) => g(m[a]) === g(m[b]) && !(top && (a === 0 || b === 0))
+        let i = currentIndex
+        if (down) { while (i < m.length - 1 && same(i, i + 1)) i++; i = Math.min(m.length - 1, i + 1) }
+        else { const at = i; while (i > 0 && same(i, i - 1)) i--; if (i === at && i > 0) { i--; while (i > 0 && same(i, i - 1)) i-- } }
+        currentIndex = i
+    }
+    // rows ease in when the list changes, a quick fade like the selection's
+    populate: Transition { NumberAnimation { property: "opacity"; from: 0.3; to: 1; duration: Theme.animFast } }
+    add: Transition { NumberAnimation { property: "opacity"; from: 0.3; to: 1; duration: Theme.animFast } }
 
     // nothing to show: a quiet glyph, what happened, and what to try instead
     Column {
