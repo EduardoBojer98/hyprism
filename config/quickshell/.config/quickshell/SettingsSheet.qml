@@ -15,6 +15,8 @@ Item {
     property string key
     property Item returnTo       // gets the focus back when it closes
     property bool shown: false
+    property bool closeOnSave: true   // false: the page checks the form first and calls close() itself when it is fine
+    property string saveText: "Save"
     property var snapshot
     onShownChanged: SettingsApp.sheetOpen = shown   // the page and sidebar stop taking clicks and Tab while it is open
     Component.onDestruction: if (shown) SettingsApp.sheetOpen = false
@@ -36,7 +38,7 @@ Item {
         card.forceActiveFocus()
     }
     function close() { shown = false; if (returnTo) returnTo.forceActiveFocus() }
-    function save() { saved(); close() }
+    function save() { saved(); if (closeOnSave) close() }
     function cancel() {
         if (section !== "") Config.set(section, key, snapshot ?? {})
         cancelled(); close()
@@ -110,7 +112,7 @@ Item {
                 spacing: Theme.spaceS
                 Item { Layout.fillWidth: true }
                 PillButton { text: "Cancel"; onClicked: sh.cancel() }
-                PillButton { text: "Save"; primary: true; onClicked: sh.save() }
+                PillButton { text: sh.saveText; primary: true; onClicked: sh.save() }
             }
         }
     }
