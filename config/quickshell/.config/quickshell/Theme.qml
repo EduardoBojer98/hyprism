@@ -181,13 +181,12 @@ Singleton {
     readonly property int barSize: island ? islandHeight : barStyle.size
     readonly property bool barFloating: island || barStyle.floating
     readonly property int barMargin: barFloating ? cb.margin : 0            // gap to the screen edge (and along it)
-    // the dock inside the bar is its "apps" item: in the middle unless placed, and only while the dock is there
-    function withDock(l) {
-        if (!dockInBar) for (const k of ["start", "center", "end"]) l[k] = l[k].filter(i => i !== "apps")
-        else if (!l.start.concat(l.center, l.end).includes("apps")) l.center.unshift("apps")
+    // ids with no item folder (one since removed, or a typo) are skipped once the folders are read
+    function known(l) {
+        for (const k of ["start", "center", "end"]) l[k] = l[k].filter(i => !BarItems.ready || BarItems.has(i))
         return l
     }
-    readonly property var barLayout: withDock({ start: Array.from(barStyle.start), center: Array.from(barStyle.center), end: Array.from(barStyle.end) })
+    readonly property var barLayout: known({ start: Array.from(barStyle.start), center: Array.from(barStyle.center), end: Array.from(barStyle.end) })
     // the layout one screen's bar uses: its own (Config.bar.monitors[screen] = { start, center, end }), else the
     // global one (barLayout: bar.layout over the theme). Older settings named a preset instead: a screen's name
     // for one, or bar.preset while bar.layout is empty; both still read. Unknown ids are skipped once the item folders are read.
@@ -198,7 +197,7 @@ Singleton {
         const l = {}
         for (const k of ["start", "center", "end"])
             l[k] = Array.from(p[k] ?? []).filter((i, n, a) => (!BarItems.ready || BarItems.has(i)) && a.indexOf(i) === n)
-        return withDock(l)
+        return l
     }
     // the one global layout: { edge, size, floating, dock, start, center, end } in Config.bar.layout, empty while
     // the theme's own is in use. The first edit copies what is on screen now, so nothing jumps.
@@ -242,10 +241,9 @@ Singleton {
 
     // ---- the dock: every theme has one; Settings > Dock places it ----------------------------------------
     readonly property var dockStyle: current.dock
-    // where it goes: the theme's own edge by default; with the island bottom, left or right (an old "bar" or "top" acts as bottom)
-    readonly property string dockMode: island ? (["left", "right"].includes(dockStyle.edge) ? dockStyle.edge : "bottom") : dockStyle.edge === barEdge ? "bar" : dockStyle.edge
-    readonly property bool dockInBar: dockMode === "bar" && Config.dock.enabled
-    readonly property string dockEdge: dockInBar ? barEdge : dockMode
+    // where it goes: bottom, left or right of the island (an old "bar" or "top" acts as bottom)
+    readonly property string dockMode: ["left", "right"].includes(dockStyle.edge) ? dockStyle.edge : "bottom"
+    readonly property string dockEdge: dockMode
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"
     readonly property int dockPad: ({ compact: 5, regular: 8, roomy: 12 })[Config.dock.size] ?? 8
     // with the island the dock is its mirror, flush on the bottom edge (Dock.qml `hung`)
@@ -265,8 +263,8 @@ Singleton {
         downloads: { name: "Downloads", about: "Files downloaded today; click to open the folder" },
         missionControl: { name: "Mission Control", about: "Click to see every workspace and window at once" }
     })
-    readonly property bool dockReserves: Config.dock.enabled && !dockInBar && !Config.dock.autoHide
-    function dockShownOn(screen) { return Config.dock.enabled && !dockInBar && !(screen && Config.dock.hiddenOn.some(k => Displays.matches(k, screen))) }
+    readonly property bool dockReserves: Config.dock.enabled && !Config.dock.autoHide
+    function dockShownOn(screen) { return Config.dock.enabled && !(screen && Config.dock.hiddenOn.some(k => Displays.matches(k, screen))) }
 
     // room taken on each side by the bar and a dock that doesn't hide (popups and banners keep clear)
     function reserve(side) {

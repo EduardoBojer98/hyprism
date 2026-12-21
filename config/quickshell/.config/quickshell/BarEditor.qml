@@ -29,7 +29,7 @@ ColumnLayout {
     // the item the settings below are for: the pick, or the bar's first item
     readonly property string current: used.includes(selected) ? selected : (used[0] ?? "")
     // "Add to the bar": every item, always (one already on the bar is added as a new copy); the dock only once
-    readonly property var unused: Themes.barItems.filter(it => it.id !== "apps")   // the dock no longer goes in the bar
+    readonly property var unused: Themes.barItems
     // the tray, one group per category that still has unused items (an item's category is in its defaults.json)
     readonly property var unusedGroups: BarItems.categories.concat(unused.map(it => it.category).filter(c => !BarItems.categories.includes(c)))
         .map(c => ({ name: c, items: unused.filter(it => it.category === c) })).filter(g => g.items.length)
@@ -59,7 +59,6 @@ ColumnLayout {
     }
     // payload: { id, from: section key or "tray" }; drop it into `section` at `index` (-1: the end)
     function drop(p, section, index) {
-        if (p.id === "apps" && section === "tray") return   // the dock: moved on the Dock page
         const l = lists()
         if (p.from === "tray") p = { id: fresh(p.id), from: "tray" }
         else {
@@ -283,7 +282,7 @@ ColumnLayout {
         property bool onBar: true
         readonly property var info: BarItems.info(itemId)
         readonly property bool picked: onBar && itemId === ed.current
-        readonly property bool removable: onBar && itemId !== "apps"
+        readonly property bool removable: onBar
         readonly property bool hiddenItem: onBar && ed.isHidden(itemId)
         // the row's hover from a handler: the buttons' own MouseAreas can't take it away (a MouseArea hover did,
         // so the × hid itself as the pointer reached it, then came back: a flicker)

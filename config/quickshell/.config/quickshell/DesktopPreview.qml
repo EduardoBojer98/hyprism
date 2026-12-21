@@ -33,7 +33,7 @@ Item {
 
         // the room the bar and a reserving dock leave, for the window
         readonly property real bt: island.visible ? island.h : bar.visible ? bar.t + bar.gap : 0
-        readonly property real dt: dock.visible && !Theme.dockInBar ? dock.t + dock.lift : 0
+        readonly property real dt: dock.visible ? dock.t + dock.lift : 0
         function room(side) { return (Theme.barEdge === side ? bt : 0) + (Theme.dockEdge === side ? dt : 0) + 8 * pv.s }
 
         Rectangle {   // a window, in the middle of the room left over
@@ -119,13 +119,6 @@ Item {
                 radius: d / 2
                 color: Theme.accent
             }
-            Row {   // the dock inside the bar
-                visible: Theme.dockInBar
-                anchors.centerIn: parent
-                spacing: bar.t * 0.2
-                rotation: bar.vertical ? 90 : 0
-                Repeater { model: 5; Rectangle { width: bar.t * 0.55; height: width; radius: width * 0.3; color: Theme.text; opacity: pv.show === "dock" ? 0.9 : 0.5 } }
-            }
         }
 
         Rectangle {   // the floating dock
@@ -136,7 +129,7 @@ Item {
             readonly property real t: icon + pad * 2
             readonly property real len: icon * 6 + pad * 7
             readonly property real lift: Theme.dockLift * pv.s
-            visible: Config.dock.enabled && !Theme.dockInBar
+            visible: Config.dock.enabled
             x: Theme.dockEdge === "left" ? lift + (Theme.barEdge === "left" ? screen.bt : 0)
                 : Theme.dockEdge === "right" ? screen.width - t - lift - (Theme.barEdge === "right" ? screen.bt : 0)
                 : (screen.width - width) / 2

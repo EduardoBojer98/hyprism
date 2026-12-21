@@ -16,7 +16,7 @@ ColumnLayout {
     readonly property var widgets: Config.dock.widgets.filter(id => Theme.dockWidgets[id] !== undefined)
     readonly property var widgetList: widgets.concat(Object.keys(Theme.dockWidgets).filter(id => !widgets.includes(id)))
     // everything on the dock in its order (DockOrder.arrange): a move saves dock.order, and pinned and widgets in
-    // the same order, so the bar's apps item and the dock's own drag agree with it
+    // the same order, so the dock's own drag agrees with it
     readonly property var order: DockOrder.arrange(Config.dock.order, Config.dock.launcher, pinned, widgets)
     function saveOrder(list) {
         Config.set("dock", "order", list)
