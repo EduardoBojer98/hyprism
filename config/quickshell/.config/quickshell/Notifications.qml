@@ -7,7 +7,7 @@ import Quickshell.Services.Notifications
 import QtQuick
 
 // Notification server (replaces mako). New notifications pop up as banners on the focused screen, in the
-// theme's corner and look unless Settings > Notifications picks others (position, style), and stay in the
+// theme's corner unless Settings > Notifications picks another (position), and stay in the
 // history, which the notification centre shows (the bell, Super+N). Do Not Disturb (on by hand, or on a daily
 // schedule) keeps everything but critical ones out of the banners. Each urgency has its own time on screen
 // and sound. `qs ipc call notifications test` sends one through this server, the way an app would. A notification leaves the history when you dismiss it or
@@ -29,8 +29,7 @@ Singleton {
     readonly property int unread: NotificationCenter.open ? 0 : history.filter(n => (times[n.id] ?? 0) > seenAt).length
     property date now: new Date()
     readonly property var c: Config.notifications
-    // the banners' look and place: Settings, or the theme's (Themes.qml notify.kind / corner)
-    readonly property string kind: c.style === "theme" ? Theme.current.notify.kind : c.style
+    // the banners' place: Settings, or the theme's (Themes.qml notify.corner)
     readonly property string corner: c.position === "theme" ? Theme.current.notify.corner : c.position
     // Do Not Disturb: on by hand, or inside the daily schedule (unless turned off for the rest of this window)
     readonly property bool scheduled: c.dndSchedule && inWindow(now, c.dndFrom, c.dndTo) && now.getTime() >= skipUntil
@@ -101,11 +100,10 @@ Singleton {
     readonly property int fontMeta: Math.round([Theme.fontCaption, Theme.fontLabel, Theme.fontLabel][dense] * zoom)    // app name, age, buttons
     readonly property int fontBody: Math.round([Theme.fontLabel, Theme.fontSize, Theme.fontSize][dense] * zoom)
     readonly property int fontHead: Math.round([Theme.fontSize, Theme.fontTitle, Theme.fontTitle][dense] * zoom)       // the title
-    readonly property int fontDisplay: Math.round(fontHead * 1.25)                         // block: the title in the display font
     readonly property int iconSize: Math.round([Theme.iconMedium + 2, Theme.iconLarge, Theme.iconApp - Theme.spaceS][dense] * zoom)
-    readonly property int iconSmall: Math.round(iconSize * 0.7)                            // compact and pill, and inside card's soft circle
-    // how a banner comes and goes: Settings, or the style's own ("theme")
-    readonly property string effect: c.effect !== "theme" ? c.effect : kind === "block" ? "slide" : kind === "line" ? "fade" : "drop"
+    readonly property int iconSmall: Math.round(iconSize * 0.7)                            // inside the card's soft circle
+    // how a banner comes and goes: Settings, or "drop" ("theme")
+    readonly property string effect: c.effect !== "theme" ? c.effect : "drop"
 
     function hidePopup(n) { popups = popups.filter(x => x !== n) }
     // Click: the app's default action if it has one (invoke() closes it unless it is resident), and its window to
@@ -314,8 +312,8 @@ Singleton {
         anchors { top: !atBottom; bottom: atBottom; right: place.endsWith("right"); left: place.endsWith("left") }   // neither: centred
         margins { top: Theme.reserveTop + 10; bottom: Theme.reserveBottom + 10; right: Theme.reserveRight + 12; left: Theme.reserveLeft + 12 }
         implicitWidth: root.cardWidth
-        // grouped: the last stack's peek (not lines: they say "+n more"); block: its hard shadow
-        implicitHeight: Math.max(1, list.contentHeight + (root.c.groupByApp && root.kind !== "line" ? Theme.spaceM + 2 : 0) + list.anchors.bottomMargin)
+        // grouped: the last stack's peek
+        implicitHeight: Math.max(1, list.contentHeight + (root.c.groupByApp ? Theme.spaceM + 2 : 0) + list.anchors.bottomMargin)
         exclusiveZone: 0
         color: "transparent"
         // held while the Control Center or the notification centre is open: they'd land on it, and the
@@ -329,17 +327,15 @@ Singleton {
         ListView {
             id: list
             anchors.fill: parent
-            // block: room for the hard shadow right and below
-            anchors { rightMargin: root.kind === "block" ? Theme.shadowOffset : 0; bottomMargin: root.kind === "block" ? Theme.shadowOffset : 0 }
-            // grouped: room for a folded stack peeking out underneath; lines sit close, like a log
-            spacing: root.kind === "line" ? 2 : root.c.groupByApp ? root.gap + Theme.spaceS : root.gap
+            // grouped: room for a folded stack peeking out underneath
+            spacing: root.c.groupByApp ? root.gap + Theme.spaceS : root.gap
             interactive: false
             model: ScriptModel { values: root.shown }
 
             // root.effect, out the way it came (reduced motion: Theme.moves off, so only the fades are left):
-            //   drop   from the corner's edge a little, with a fade (Theme.travel, its curve): card and the rest
-            //   slide  in from the screen's side, with a small overshoot for block (Poster)
-            //   fade   a fade; a line also types itself in (NotificationCard)
+            //   drop   from the corner's edge a little, with a fade (Theme.travel, its curve): the default
+            //   slide  in from the screen's side
+            //   fade   a fade
             //   scale  grows from smaller with a fade
             //   none   just there
             readonly property real side: root.corner.endsWith("left") ? -1 : 1   // the screen edge a slide comes from
@@ -351,8 +347,7 @@ Singleton {
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.enter; easing.type: Theme.easing }
             } }
             property Transition slideIn: Transition { ParallelAnimation {
-                NumberAnimation { property: "x"; from: Theme.moves ? list.side * list.width : 0; to: 0; duration: root.kind === "block" ? Theme.pop : Theme.enter
-                                  easing.type: root.kind === "block" ? Easing.OutBack : Theme.easing; easing.overshoot: Theme.popOvershoot }
+                NumberAnimation { property: "x"; from: Theme.moves ? list.side * list.width : 0; to: 0; duration: Theme.enter; easing.type: Theme.easing }
                 NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.enter; easing.type: Theme.easing }
             } }
             property Transition fadeIn: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.enter } }

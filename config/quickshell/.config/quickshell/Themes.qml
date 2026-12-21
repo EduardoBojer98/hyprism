@@ -27,16 +27,14 @@ import QtQuick
 //          tiles solid (Control Center toggles that are on: an accent block) | wash (an accent tint);
 //          segments text (the chosen segment of a segmented control: a text-coloured block) | accent;
 //          layout cards | bento | hud (the Control Center's structure: soft cards, a bento grid, a text HUD)
-// osd      style bar (a thin level bar) | numeral (a big number over ten blocks) | ascii (a mono [████░░] meter)
 // motion   how panels open: enter / exit ms, curve (cubic bezier), travel px from the trigger side,
 //          scale (start size), press (scale while a button is held). Settings > Themes > Animations
 //          can reduce it (fade only) or turn it off.
 // launcher style (a Launcher.qml style as the theme's own, e.g. spotlight; overrides layout) + layout (grid | sheet | prompt: the structure, Launcher.qml) + placement + view (home: suggestions first) + header (query: the query set large) + select (wash: a tint,
 //          inverse: a solid accent row) + prompt (a typed prompt and block caret instead of the lens) + labels (plain |
-//          rule: section headings as a ruled line in accent2); notify corner + kind
+//          rule: section headings as a ruled line in accent2); notify corner
 // hypr     gaps in/out, border px, rounding, active/inactive border colours, shadow, blur, motion preset
 // lock     clock style + align + scene soft | blocks | boot (ThemeSync writes the hyprlock layout; LockScreen.qml)
-// power    style tiles | blocks (giant blocks with key hints) | list (numbered mono lines; PowerMenu.qml)
 // term     the terminal palette (background,
 //          foreground, cursor, selection, 16 colours); wall: the wallpaper recipe or picture (theme-wallpaper)
 Singleton {

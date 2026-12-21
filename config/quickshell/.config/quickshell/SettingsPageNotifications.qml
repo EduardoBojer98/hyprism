@@ -1,10 +1,9 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Notifications: a live preview drawn with the real card (it replays its entrance as you change things), the popup
-// style from samples of every look, density, width, text size and effect as chips and sliders, where they appear,
+// Notifications: a live preview drawn with the real card (it replays its entrance as you change things), density, width, text size and effect as chips and sliders, where they appear,
 // a test through the shell's own server, how long each urgency stays and how it sounds, Do Not Disturb with a daily
-// schedule, apps kept quiet, the notification centre, and the on-screen display with samples of its looks.
+// schedule, apps kept quiet, the notification centre, and the on-screen display.
 ColumnLayout {
     id: page
     spacing: Theme.spaceXl
@@ -13,17 +12,6 @@ ColumnLayout {
     readonly property var soundIds: [""].concat(Object.keys(Notifications.sounds))
     // apps that have sent something (still in the history), plus any muted earlier
     readonly property var apps: [...new Set(Notifications.history.map(n => n.appName || "Other").concat(c.mutedApps))].sort((a, b) => a.localeCompare(b))
-    readonly property var styles: ({
-        card: { name: "Card", about: "Icon, app and time, title and text" },
-        bubble: { name: "Bubble", about: "Round, a lifted tone, no edge" },
-        line: { name: "Line", about: "A log line in mono; it types in" },
-        block: { name: "Block", about: "An accent bar, a bold title, a hard shadow" },
-        tag: { name: "Tag", about: "The app's name on an accent tag" },
-        compact: { name: "One line", about: "One slim row: the title and a line of text" },
-        pill: { name: "Pill", about: "The slim row in a round capsule" },
-        minimal: { name: "Minimal", about: "Title and text only, no icon or edge" }
-    })
-    readonly property var styleIds: ["theme", "card", "bubble", "line", "block", "tag", "compact", "pill", "minimal"]
     // what the samples show: plain records, like notifications kept from an earlier session
     readonly property var sample: ({ id: "sample", appName: "Mail", appIcon: "internet-mail", image: "", desktopEntry: "",
                                      summary: "Lunch at one?", body: "Booked a table by the window. Bring the slides if you can.",
@@ -53,59 +41,6 @@ ColumnLayout {
             }
         }
     }
-    // a picture to choose: a patch of desktop with `content` on it, a name and a line under it (style samples)
-    component Pick: Rectangle {
-        id: pick
-        property bool chosen
-        property string name
-        property string about
-        default property alias content: patch.data
-        property real patchHeight: 0
-        signal picked()
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
-        implicitHeight: pickCol.implicitHeight + Theme.spaceM * 2
-        radius: Theme.radius
-        color: chosen ? Theme.accentWash : pickArea.containsMouse ? Theme.fillHover : "transparent"
-        border { color: chosen ? Theme.accent : Theme.stroke; width: chosen ? 2 : 1 }
-        activeFocusOnTab: true
-        Keys.onSpacePressed: picked()
-        Keys.onReturnPressed: picked()
-        FocusRing {}
-        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-        Column {
-            id: pickCol
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceM }
-            spacing: Theme.spaceS
-            Rectangle { id: patch; width: parent.width; height: pick.patchHeight; radius: Theme.radiusSmall; color: Theme.base; clip: true }
-            Text {
-                width: parent.width
-                text: (pick.chosen ? "\u{F012C}  " : "") + pick.name
-                elide: Text.ElideRight
-                color: pick.chosen ? Theme.accent : Theme.text
-                font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
-            }
-            Text {
-                width: parent.width
-                visible: text !== ""
-                text: pick.about
-                wrapMode: Text.Wrap
-                color: Theme.subtext
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-        }
-        MouseArea {
-            id: pickArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            Accessible.role: Accessible.RadioButton
-            Accessible.name: pick.name
-            Accessible.checked: pick.chosen
-            Accessible.onPressAction: pick.picked()
-            onClicked: pick.picked()
-        }
-    }
 
     // ---- preview: the real card with your settings, at its real size where it fits -----------------------
     SettingGroup {
@@ -128,7 +63,6 @@ ColumnLayout {
                               easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve }
             Connections {
                 target: Notifications
-                function onKindChanged() { stage.replay() }
                 function onEffectChanged() { stage.replay() }
                 function onDensityChanged() { stage.replay() }
                 function onCornerChanged() { stage.replay() }
@@ -141,7 +75,7 @@ ColumnLayout {
                 width: Notifications.cardWidth
                 y: Theme.spaceL
                 x: page.placeNow.endsWith("left") ? Theme.spaceL : page.placeNow.endsWith("right") ? stage.width - width - Theme.spaceL : (stage.width - width) / 2
-                spacing: page.c.groupByApp && Notifications.kind !== "line" ? Notifications.gap + Theme.spaceS : Notifications.gap
+                spacing: page.c.groupByApp ? Notifications.gap + Theme.spaceS : Notifications.gap
                 Repeater {
                     model: [page.sampleWithButtons, page.sampleMusic]
                     Item {
@@ -155,7 +89,6 @@ ColumnLayout {
                             width: parent.width
                             banner: true
                             enabled: false
-                            kindOverride: Notifications.kind
                             notification: slot.modelData
                             stacked: slot.index === 1 && page.c.groupByApp ? 2 : 0   // grouped: the second app's folded stack
                             opacity: stage.fx === "none" ? 1 : stage.t
@@ -183,37 +116,6 @@ ColumnLayout {
     // ---- look -------------------------------------------------------------------------------------------
     SettingGroup {
         title: "Look"
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.margins: Theme.spaceM
-            columns: Math.min(4, Math.max(2, Math.floor((width + columnSpacing) / (230 + columnSpacing))))   // samples big enough to read
-            columnSpacing: Theme.spaceM
-            rowSpacing: Theme.spaceM
-            Repeater {
-                model: page.styleIds
-                Pick {
-                    id: opt
-                    required property string modelData
-                    readonly property string kind: modelData === "theme" ? Theme.current.notify.kind : modelData
-                    chosen: page.c.style === modelData
-                    name: modelData === "theme" ? "Default (" + (page.styles[kind]?.name ?? kind) + ")" : page.styles[modelData].name
-                    about: modelData === "theme" ? "Changes with the theme" : page.styles[modelData].about
-                    patchHeight: sampleCard.height * sampleCard.scale + Theme.spaceM * 2
-                    onPicked: Config.set("notifications", "style", modelData)
-                    NotificationCard {   // the sample, the size it has on screen, scaled
-                        id: sampleCard
-                        x: Theme.spaceM; y: Theme.spaceM
-                        width: Notifications.cardWidth
-                        scale: (opt.width - Theme.spaceM * 4) / Notifications.cardWidth
-                        transformOrigin: Item.TopLeft
-                        banner: true
-                        enabled: false
-                        kindOverride: opt.kind
-                        notification: page.sample
-                    }
-                }
-            }
-        }
         SettingRow {
             label: "Density"
             hint: ({ compact: "Tight padding, small icons, two lines of text", regular: "More room, three lines of text",
@@ -454,39 +356,6 @@ ColumnLayout {
     SettingGroup {
         title: "On-screen display"
         DesktopPreview { show: "osd"; Layout.fillWidth: true; Layout.topMargin: 4 }
-        GridLayout {   // each look drawn with the real card at your size
-            Layout.fillWidth: true
-            Layout.margins: Theme.spaceM
-            columns: page.width >= 1100 ? 4 : 2   // samples big enough to read
-            columnSpacing: Theme.spaceM
-            rowSpacing: Theme.spaceM
-            Repeater {
-                model: ["theme", "bar", "numeral", "ascii"]
-                Pick {
-                    id: osdPick
-                    required property string modelData
-                    readonly property string themeLook: Theme.current.osd?.style ?? "bar"
-                    readonly property string shown: modelData === "theme" ? themeLook : modelData
-                    readonly property var names: ({ bar: "Bar", numeral: "Numeral", ascii: "Meter" })
-                    chosen: Config.osd.style === modelData
-                    name: modelData === "theme" ? "Default (" + names[themeLook] + ")" : names[modelData]
-                    about: ({ theme: "Changes with the theme", bar: "A thin level bar and the number", numeral: "A big number over ten blocks",
-                              ascii: "A terminal meter in the mono font" })[modelData]
-                    patchHeight: osdSample.height * osdSample.scale + Theme.spaceM * 2
-                    onPicked: Config.set("osd", "style", modelData)
-                    OsdCard {
-                        id: osdSample
-                        anchors.centerIn: parent
-                        width: implicitWidth; height: implicitHeight
-                        scale: Math.min(1, (osdPick.width - Theme.spaceM * 4) / implicitWidth)
-                        icon: "\u{F057E}"
-                        level: 0.6
-                        look: osdPick.shown
-                        size: Config.osd.size
-                    }
-                }
-            }
-        }
         SettingRow {
             label: "Size"
             ConfigChoice { section: "osd"; key: "size"; values: ["compact", "regular", "large"]; labels: ["Compact", "Regular", "Large"] }
