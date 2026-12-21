@@ -45,6 +45,14 @@ ColumnLayout {
              : key.startsWith("widget:") ? Theme.dockWidgets[key.slice(7)]?.name ?? key.slice(7)
              : DesktopEntries.byId(key.slice(4))?.name ?? key.slice(4) + " (not installed)"
     }
+    // the widget whose options the sheet edits; a change saves at once and Cancel puts the old ones back
+    property string editingWidget: ""
+    function editWidget(id) { editingWidget = id; widgetSheet.show() }
+    function setOption(id, k, v) {
+        const all = JSON.parse(JSON.stringify(Config.dock.widgetOptions ?? {})), o = all[id] ?? {}
+        o[k] = v; all[id] = o
+        Config.set("dock", "widgetOptions", all)
+    }
     function showWidget(id, on) { Config.set("dock", "widgets", on ? widgets.concat([id]) : widgets.filter(x => x !== id)) }
     readonly property var matches: {
         const q = query.trim().toLowerCase()
@@ -348,6 +356,11 @@ ColumnLayout {
                     spacing: 8
                     ArrowButton { anchors.verticalCenter: parent.verticalCenter; glyph: "\u{F0143}"; tip: "Move " + page.nameOf(it.modelData) + " earlier"; enabled: it.index > 0; onClicked: page.nudge(it.modelData, -1) }
                     ArrowButton { anchors.verticalCenter: parent.verticalCenter; glyph: "\u{F0140}"; tip: "Move " + page.nameOf(it.modelData) + " later"; enabled: it.index < page.order.length - 1; onClicked: page.nudge(it.modelData, 1) }
+                    PillButton {
+                        visible: it.kind === "widget" && (Theme.dockWidgets[it.modelData.slice(7)]?.options ?? []).length > 0
+                        text: "Edit"
+                        onClicked: page.editWidget(it.modelData.slice(7))
+                    }
                     PillButton {   // kept in place on "Open apps" (nothing to remove) so the arrows line up
                         opacity: it.kind === "running" ? 0 : 1
                         enabled: it.kind !== "running"
@@ -404,4 +417,38 @@ ColumnLayout {
     }
 
     ResetGroup { sections: ["dock"] }
+
+    SettingsSheet {
+        id: widgetSheet
+        section: "dock"; key: "widgetOptions"
+        title: Theme.dockWidgets[page.editingWidget]?.name ?? ""
+        Text {
+            Layout.fillWidth: true
+            text: Theme.dockWidgets[page.editingWidget]?.about ?? ""
+            wrapMode: Text.WordWrap
+            color: Theme.subtext
+            font { family: Theme.font; pixelSize: Theme.fontCaption }
+        }
+        Repeater {
+            model: Theme.dockWidgets[page.editingWidget]?.options ?? []
+            SettingRow {
+                id: orow
+                required property var modelData
+                readonly property var now: Config.dock.widgetOptions?.[page.editingWidget]?.[modelData.key] ?? modelData.def ?? modelData.values?.[0]
+                label: modelData.label
+                hint: modelData.hint ?? ""
+                Toggle {
+                    visible: orow.modelData.toggle === true
+                    checked: orow.now === true
+                    onToggled: on => page.setOption(page.editingWidget, orow.modelData.key, on)
+                }
+                Choice {
+                    visible: orow.modelData.toggle !== true
+                    options: orow.modelData.labels ?? []
+                    index: (orow.modelData.values ?? []).indexOf(orow.now)
+                    onPicked: i => page.setOption(page.editingWidget, orow.modelData.key, orow.modelData.values[i])
+                }
+            }
+        }
+    }
 }

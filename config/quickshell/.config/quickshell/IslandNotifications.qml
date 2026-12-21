@@ -181,7 +181,7 @@ Item {
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         spacing: 4
-                        Pill { small: true; label: NotificationCenter.showEarlier ? "Hide" : "Show"; onClicked: NotificationCenter.showEarlier = !NotificationCenter.showEarlier }
+                        Pill { small: true; label: NotificationCenter.showEarlier ? "Hide history" : "Show history"; onClicked: NotificationCenter.showEarlier = !NotificationCenter.showEarlier }
                         Pill { small: true; label: "Clear history"; onClicked: v.n.clearEarlier() }
                     }
                 }

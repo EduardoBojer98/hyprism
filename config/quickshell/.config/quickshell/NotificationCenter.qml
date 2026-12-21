@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // `qs ipc call notifications toggle` (the Control Center holds the controls only). A header with the
 // count, Do Not Disturb and Clear all; then the history grouped by app, a group folded into its
 // newest card until you open it, ones that arrived since you last looked marked; an empty state when there is
-// nothing; then Earlier, the dismissed ones (folded while there are new ones), with Clear history. Styled and moving like every
+// nothing; then Earlier, the dismissed ones (always folded until Show history), with Clear history. Styled and moving like every
 // other panel of the active theme.
 Singleton {
     id: root
@@ -21,7 +21,7 @@ Singleton {
 
     function toggle() { if (Theme.island) IslandState.toggle("notifications"); else popup.toggle() }
     function began() { Notifications.seenBefore = Notifications.seenAt; Notifications.seenAt = Date.now()
-                       showEarlier = Notifications.history.length === 0; Notifications.now = new Date(); unfolded = ({}) }
+                       showEarlier = false; Notifications.now = new Date(); unfolded = ({}) }   // history stays folded until Show history
     function ended() { Notifications.seenAt = Date.now() }   // what arrived while it was open was seen
     onInIslandChanged: inIsland ? began() : ended()
     // keyboard: Up / Down walk the cards (Tab reaches the buttons too), Enter opens one, Delete dismisses it
@@ -186,7 +186,7 @@ Singleton {
                         elide: Text.ElideRight
                         font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
                     }
-                    Chip { label: root.showEarlier ? "Hide" : "Show"; onClicked: root.showEarlier = !root.showEarlier }
+                    Chip { label: root.showEarlier ? "Hide history" : "Show history"; onClicked: root.showEarlier = !root.showEarlier }
                     Chip { label: "Clear history"; onClicked: Notifications.clearEarlier() }
                 }
                 Repeater {

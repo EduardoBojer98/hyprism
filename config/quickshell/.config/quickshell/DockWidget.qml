@@ -18,6 +18,11 @@ Item {
     readonly property Item body: loader.item
     readonly property real mid: (dock.vertical ? height : width) / 2
     readonly property real s: dock.iconSize
+    // one of its options (Settings > Dock, Edit): the saved value, else the option's default
+    function opt(k) {
+        const o = (Theme.dockWidgets[modelData]?.options ?? []).find(x => x.key === k)
+        return Config.dock.widgetOptions?.[modelData]?.[k] ?? o?.def ?? o?.values?.[0]
+    }
     // an empty widget (nothing playing) leaves no gap: Dock's grid skips items without width
     visible: body?.shown ?? false
     width: visible ? (dock.vertical ? dock.cellCross : dock.slot) : 0
@@ -145,8 +150,16 @@ Item {
             readonly property date now: Sys.now
             tip: Qt.formatDateTime(now, Sys.h24 ? "HH:mm" : "h:mm AP") + "  ·  " + Qt.formatDate(now, "dddd d MMMM")
             function primary(widget) { w.beside(); Calendar.toggle() }
+            Figure {   // the digital face
+                visible: w.opt("face") === "digital"
+                anchors.centerIn: parent
+                text: Qt.formatTime(now, Sys.h24 ? "HH:mm" : "h:mm")
+                font { pixelSize: Math.round(w.s * 0.26); weight: Font.DemiBold }
+                scale: 1 - 0.12 * Math.sin(Math.PI * w.kick)   // hover: a small pulse
+            }
             Item {
                 id: face
+                visible: w.opt("face") !== "digital"
                 readonly property real r: width / 2
                 anchors.centerIn: parent
                 width: Math.round(w.s * 0.82); height: width
@@ -167,7 +180,7 @@ Item {
                 Repeater {   // the hands from the centre, each with a short stub past the pin: hour, then minute
                     // hover: the hands sweep once round the face and land back on the time
                     model: [{ length: 0.5, thick: Math.max(3, w.s * 0.085), turn: (now.getHours() % 12 + now.getMinutes() / 60) * 30 + (w.kick < 1 ? w.kick * 360 : 0) },
-                            { length: 0.76, thick: Math.max(2, w.s * 0.055), turn: now.getMinutes() * 6 + (Config.bar.seconds ? now.getSeconds() / 10 : 0) + (w.kick < 1 ? w.kick * 720 : 0) }]
+                            { length: 0.76, thick: Math.max(2, w.s * 0.055), turn: now.getMinutes() * 6 + (w.opt("seconds") ? now.getSeconds() / 10 : 0) + (w.kick < 1 ? w.kick * 720 : 0) }]
                     Rectangle {
                         id: hand
                         required property var modelData
@@ -207,7 +220,7 @@ Item {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(Sys.now, "ddd").toUpperCase()
+                    text: Qt.formatDate(Sys.now, w.opt("top") === "month" ? "MMM" : "ddd").toUpperCase()
                     color: Theme.accent
                     font { family: Theme.font; pixelSize: Math.max(9, Math.round(w.s * 0.2)); weight: Font.Bold; letterSpacing: 0.6 }
                 }
@@ -250,7 +263,7 @@ Item {
                 Figure {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.horizontalCenterOffset: Math.round(w.s * 0.03)   // the degree sign hangs right
-                    text: Math.round(Weather.temperature) + "°"
+                    text: Math.round(w.opt("show") === "feels" ? Weather.feelsLike : Weather.temperature) + "°"
                     font.pixelSize: Math.round(w.s * 0.28)
                 }
             }
@@ -387,7 +400,7 @@ Item {
                         color: Theme.success
                         font { family: Theme.iconFont; pixelSize: Math.round(w.s * 0.22) }
                     }
-                    Figure { text: Sys.batteryPct + "%"; font.pixelSize: Math.round(w.s * 0.24) }
+                    Figure { visible: w.opt("percent"); text: Sys.batteryPct + "%"; font.pixelSize: Math.round(w.s * 0.24) }
                 }
             }
         }
@@ -397,11 +410,15 @@ Item {
     Component {
         id: loadBody
         Body {
-            readonly property real pct: Math.max(0, Metrics.value("cpu"))
-            tip: Metrics.detail("cpu") || "CPU load"
+            readonly property string metric: w.opt("measure")   // cpu, ram or gpu (Metrics ids)
+            property string wanted: ""                          // the reading asked for, given back on a switch
+            readonly property real pct: Math.max(0, Metrics.value(metric))
+            tip: Metrics.detail(metric) || Metrics.registry[metric]?.name || "Load"
             function primary(widget) { w.beside(); Sensors.toggle() }
-            Component.onCompleted: Metrics.want(["cpu"], 2)
-            Component.onDestruction: Metrics.unwant(["cpu"])
+            function ask() { if (wanted) Metrics.unwant([wanted]); wanted = metric; Metrics.want([metric], 2) }
+            onMetricChanged: ask()
+            Component.onCompleted: ask()
+            Component.onDestruction: if (wanted) Metrics.unwant([wanted])
             Ring { value: parent.pct / 100; tone: parent.pct >= 95 ? Theme.error : parent.pct >= 85 ? Theme.warning : Theme.accent; rotation: w.kick < 1 ? w.kick * 360 : 0 }   // hover: one turn
             Figure { anchors.centerIn: parent; text: Math.round(parent.pct); font.pixelSize: Math.round(w.s * 0.28) }
         }
@@ -420,8 +437,8 @@ Item {
                 anchors.centerIn: parent
                 spacing: Math.round(w.s * 0.02)
                 Repeater {   // one line each: an arrow and a speed
-                    model: [{ glyph: "\u{F0045}", tone: Theme.accent, bytes: net?.down ?? 0 },
-                            { glyph: "\u{F005D}", tone: Qt.alpha(dock.ink, 0.55), bytes: net?.up ?? 0 }]
+                    model: [{ glyph: "\u{F0045}", tone: Theme.accent, bytes: net?.down ?? 0, line: "down" },
+                            { glyph: "\u{F005D}", tone: Qt.alpha(dock.ink, 0.55), bytes: net?.up ?? 0, line: "up" }].filter(l => [l.line, "both"].includes(w.opt("show")))
                     Row {
                         required property var modelData
                         spacing: 1

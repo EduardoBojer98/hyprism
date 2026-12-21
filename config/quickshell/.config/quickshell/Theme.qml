@@ -252,14 +252,22 @@ Singleton {
     readonly property int dockLift: dockEdge === "bottom" ? 0 : dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
     readonly property int dockThickness: Config.dock.iconSize + dockPad * 2 + 8                      // icon + padding + marks
     readonly property var dockWidgets: ({   // dock.widgets ids, in the order Settings lists the unused ones
-        clock: { name: "Clock", about: "An analogue clock; click for the calendar" },
-        date: { name: "Date", about: "Today's weekday and day; click for the calendar" },
-        weather: { name: "Weather", about: "The sky and temperature now; click for the forecast" },
+    // options: what its Edit sheet offers (dock.widgetOptions[id][key]); def, or the first value, is the default
+        clock: { name: "Clock", about: "An analogue or digital clock; click for the calendar",
+                 options: [{ key: "face", label: "Face", values: ["analogue", "digital"], labels: ["Analogue", "Digital"] },
+                           { key: "seconds", label: "Moving minute hand", hint: "Analogue: the minute hand creeps on every 10 seconds; off follows the menu bar's seconds", toggle: true, def: Config.bar.seconds }] },
+        date: { name: "Date", about: "Today's weekday and day; click for the calendar",
+                options: [{ key: "top", label: "Over the day", values: ["weekday", "month"], labels: ["Weekday", "Month"] }] },
+        weather: { name: "Weather", about: "The sky and temperature now; click for the forecast",
+                   options: [{ key: "show", label: "Number", values: ["temp", "feels"], labels: ["Temperature", "Feels like"] }] },
         media: { name: "Media player", about: "Cover and progress of what's playing; click to pause, scroll to skip" },
         volume: { name: "Volume", about: "The output level; click to mute, scroll to change" },
-        battery: { name: "Battery", about: "Charge left, on computers with a battery" },
-        load: { name: "CPU load", about: "How busy the processor is; click for the system monitor" },
-        network: { name: "Network speed", about: "Download and upload speed right now" },
+        battery: { name: "Battery", about: "Charge left, on computers with a battery",
+                   options: [{ key: "percent", label: "Percent", hint: "The number under the battery", toggle: true, def: true }] },
+        load: { name: "System load", about: "How busy the processor, memory or graphics is; click for the system monitor",
+                options: [{ key: "measure", label: "Shows", values: ["cpu", "ram", "gpu"], labels: ["Processor", "Memory", "Graphics"] }] },
+        network: { name: "Network speed", about: "Download and upload speed right now",
+                   options: [{ key: "show", label: "Lines", values: ["both", "down", "up"], labels: ["Both", "Download", "Upload"] }] },
         screenshot: { name: "Screenshot", about: "Click to capture an area; right-click for the other screen tools" },
         trash: { name: "Trash", about: "What's in the trash; right-click twice to empty it" },
         downloads: { name: "Downloads", about: "Files downloaded today; click to open the folder" },
