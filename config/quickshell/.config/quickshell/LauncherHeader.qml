@@ -144,6 +144,7 @@ Item {
                     return
                 }
                 if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) { Launcher.cycleMode() }
+                else if (!inGrid && (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) && !Launcher.bare) { Launcher.results.jump(event.key === Qt.Key_PageDown) }
                 else if (event.key === Qt.Key_Down) { inGrid ? Launcher.grid.moveCurrentIndexDown() : Launcher.results.incrementCurrentIndex() }
                 else if (event.key === Qt.Key_Up) { inGrid ? Launcher.grid.moveCurrentIndexUp() : Launcher.results.decrementCurrentIndex() }
                 else if (inGrid && event.key === Qt.Key_Right && field.cursorPosition === field.text.length) { Launcher.grid.moveCurrentIndexRight() }

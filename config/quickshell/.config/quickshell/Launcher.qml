@@ -11,7 +11,7 @@ import QtQuick
 //   Apps      every application as a grid, filtered by category chips and by what you type
 //   Files     files and folders only        Actions   system and custom actions only
 //   Clipboard the clipboard history inside this panel (or the Super+V popup, per Settings)
-// Keys: type · ↑↓ (←→ in Apps) move · Enter open · Tab next mode · Esc close
+// Keys: type · ↑↓ (←→ in Apps) move · PgUp/PgDn jump between result groups · Enter open · Tab next mode · Esc close
 // Look (Settings > Search & Launcher > Style): the theme's own (its launcher block in theme.json) or one of
 // `styles` below. A style picks only shape and place; colours and fonts stay the theme's, so each works in every theme.
 Singleton {
@@ -28,9 +28,9 @@ Singleton {
     readonly property var styles: ({
         spotlight: { name: "Spotlight", about: "Like macOS: one search bar, your apps as a row of icons until you type",
                      placement: "center", view: "home", header: "none", width: 680, select: "inverse", prompt: "",
-                     split: true, corners: "round", field: 54, dim: 0, rows: "compact", iconHome: true,
+                     split: true, corners: "round", field: 60, dim: 0, rows: "compact", iconHome: true,
                      home: ["frequent", "recent", "quick"],
-                     hints: false, placeholder: "Spotlight Search", queryLight: true },
+                     placeholder: "Spotlight Search", queryLight: true },
         launchpad: { name: "Launchpad", about: "Every app as big icons over the whole darkened screen; typing filters them",
                      placement: "fullscreen", view: "grid", header: "none", width: 1320, select: "wash", prompt: "",
                      split: true, bare: true, corners: "round", field: 40, dim: 0.72, fill: 0.9, icon: 76, rows: "cards",
@@ -71,7 +71,7 @@ Singleton {
     // Launchpad: always the whole screen, apps straight on a dark scrim (every theme), typing filters them
     readonly property bool pad: preset?.bare ?? false
     readonly property bool bare: pad && view === "apps"
-    readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)   // Spotlight has none, as on macOS
+    readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)
     readonly property var homeSections: (rl.home ?? ["glance", "frequent", "recent", "quick"]).filter(h => Config.launcher.home.includes(h))
     readonly property var homeParts: ({ frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions })
     // the home sections in the order the home view draws them (grid: the Recent row first)

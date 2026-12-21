@@ -17,6 +17,21 @@ Glass {
     // a new view (suggestions, results, apps, clipboard) fades in instead of snapping; typing alone doesn't replay it
     Connections { target: Launcher; function onViewChanged() { if (Launcher.open) swap.restart() } }
     NumberAnimation { id: swap; targets: [homeFlick, clipView, apps, resultsView]; property: "opacity"; from: 0.25; to: 1; duration: Theme.anim; easing.type: Theme.easing }
+    // the panel arrives after the search field, like an island view's parts: a fade and a short rise
+    property real rise: 0
+    transform: Translate { y: panel.rise }
+    Connections { target: Launcher; function onOpenChanged() { if (Launcher.open) { panel.opacity = 0; panel.rise = Theme.moves ? 8 : 0; arrive.restart() } } }
+    SequentialAnimation {
+        id: arrive
+        PauseAnimation { duration: Theme.islandStagger * 2 }
+        ParallelAnimation {
+            NumberAnimation { target: panel; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Theme.easing }
+            NumberAnimation { target: panel; property: "rise"; to: 0; duration: Theme.islandFadeIn + Theme.islandStagger; easing.type: Easing.OutQuint }
+        }
+    }
+    // what is selected, for the foot (its path or description) while the keys sit at the right
+    readonly property var picked: Launcher.view === "home" ? Launcher.homeItems[Launcher.homeIndex]
+        : ["search", "files", "actions"].includes(Launcher.view) ? Launcher.listModel[resultsView.currentIndex] ?? null : null
     // as tall as its content, never past the dock (the home view scrolls then); a style with `fill` keeps one height
     readonly property real natural: keys.height + (Launcher.view === "home" ? home.implicitHeight + Theme.spaceM * 2
           : Launcher.view === "apps" || Launcher.view === "clip" ? 460
@@ -96,14 +111,24 @@ Glass {
             color: Theme.stroke
             opacity: 0.6
         }
+        Text {   // the selected result's path or description
+            anchors { left: parent.left; leftMargin: Theme.spaceL; right: capRow.left; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+            visible: Launcher.layout !== "prompt"
+            text: panel.picked?.subtitle ?? ""
+            elide: Text.ElideMiddle
+            color: Theme.muted
+            font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
+        }
         Row {
-            anchors.centerIn: parent
+            id: capRow
+            anchors { right: parent.right; rightMargin: Theme.spaceL; verticalCenter: parent.verticalCenter }
             spacing: Theme.spaceL
             Repeater {
                 model: Launcher.view === "clip" ? [["↑↓", "move"], ["↵", "paste"], ["Del", "remove"], ["Ctrl P", "pin"], ["Esc", "close"]]
-                     : Launcher.view === "apps" ? [["←→↑↓", "move"], ["↵", "open"], ["Tab", "next mode"], ["Esc", "close"]]
-                     : Config.launcher.quickLook && Launcher.selectedPath() ? [["↑↓", "move"], ["↵", "open"], ["Space", "preview"], ["Esc", "close"]]
-                     : [["↑↓", "move"], ["↵", "open"], ["Tab", "apps · files · actions"], ["Esc", "close"]]
+                     : Launcher.view === "apps" ? [["←→↑↓", "move"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
+                     : Config.launcher.quickLook && Launcher.selectedPath() ? [["↑↓", "move"], ["↵", "open"], ["Space", "preview"], ["Tab", "mode"], ["Esc", "close"]]
+                     : Launcher.view === "search" && Launcher.listModel.length > 4 ? [["↑↓", "move"], ["PgDn", "next group"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
+                     : [["↑↓", "move"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
                 Row {
                     required property var modelData
                     spacing: Theme.spaceXs + 1
