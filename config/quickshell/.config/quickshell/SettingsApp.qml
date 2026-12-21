@@ -13,6 +13,8 @@ Singleton {
     id: root
 
     property bool open: false
+    property bool sheetOpen: false
+    property Item sheetHost                 // the layer over the Settings window that a SettingsSheet opens in
     signal osdDemo()                         // Settings > Notifications: Osd.qml shows a sample
     property string section: "appearance"   // the group open in the sidebar
     property string pageId: "appearance"    // the page shown
@@ -249,6 +251,7 @@ Singleton {
             // ---- sidebar ---------------------------------------------------------------------
             Rectangle {
                 id: sidebar
+                enabled: !root.sheetOpen
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
                 width: win.slim ? 64 : 240
                 color: Theme.sidebar
@@ -432,6 +435,7 @@ Singleton {
             // ---- page ------------------------------------------------------------------------
             Flickable {
                 id: page
+                enabled: !root.sheetOpen
                 anchors { left: sidebar.right; leftMargin: 1; right: parent.right; top: parent.top; bottom: parent.bottom }
                 contentHeight: pageColumn.implicitHeight + win.pad * 2
                 contentWidth: pageColumn.width + win.pad * 2     // wider than the window only below ~340 px of page
@@ -486,6 +490,8 @@ Singleton {
                 }
             }
             MoreBelow { flick: page; anchors { left: page.left; right: page.right; bottom: page.bottom; rightMargin: 12 } }   // never a row cut in half
+
+            Item { id: sheetLayer; anchors.fill: parent; Component.onCompleted: root.sheetHost = sheetLayer }   // SettingsSheet cards
 
             // ---- window buttons: minimise, maximise, close (the shell draws its own, like a GTK app) ----
             Row {

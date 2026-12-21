@@ -16,6 +16,7 @@ ColumnLayout {
     property Item floatOn                         // where a carried item floats (the Settings page's parent)
     property string selected                      // the item whose settings the page shows; a click on the bar picks it
     property string screen                        // "" = every screen; a screen's name = that screen's own list
+    signal editRequested(string id)               // a click (or Enter) on an item on the bar
     property string focusId                       // after a keyboard move the rebuilt item takes the focus back
     readonly property var own: screen !== "" ? Config.bar.monitors?.[screen] : undefined
     readonly property bool onScreen: own !== undefined && own !== null && typeof own === "object"
@@ -428,6 +429,7 @@ ColumnLayout {
             const id = onBar ? itemId : ed.fresh(itemId)
             if (!onBar) { ed.focusId = activeFocus ? id : ""; ed.drop({ id: itemId, from: "tray" }, "end", -1) }
             ed.selected = id
+            if (onBar) ed.editRequested(id)
         }
         DropSpot { anchors.fill: parent; key: "baritem"; owner: chip; vertical: true; enabled: chip.onBar && !chip.dragging; onPlaced: (p, after) => chip.droppedHere(p, after) }
     }
