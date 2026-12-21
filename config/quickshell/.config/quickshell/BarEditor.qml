@@ -29,7 +29,7 @@ ColumnLayout {
     // the item the settings below are for: the pick, or the bar's first item
     readonly property string current: used.includes(selected) ? selected : (used[0] ?? "")
     // "Add to the bar": every item, always (one already on the bar is added as a new copy); the dock only once
-    readonly property var unused: Themes.barItems.filter(it => (it.id !== "apps" || !used.includes("apps")))
+    readonly property var unused: Themes.barItems.filter(it => it.id !== "apps")   // the dock no longer goes in the bar
     // the tray, one group per category that still has unused items (an item's category is in its defaults.json)
     readonly property var unusedGroups: BarItems.categories.concat(unused.map(it => it.category).filter(c => !BarItems.categories.includes(c)))
         .map(c => ({ name: c, items: unused.filter(it => it.category === c) })).filter(g => g.items.length)
@@ -78,7 +78,7 @@ ColumnLayout {
         }
         if (index < 0 || index > l[section].length) index = l[section].length
         l[section].splice(index, 0, p.id)
-        save(l, p.id === "apps" && !Theme.dockInBar ? { dock: "bar" } : undefined)
+        save(l)
     }
     // keyboard: one step up or down its section, or to the end / start of the section beside it
     function step(id, from, d) {
