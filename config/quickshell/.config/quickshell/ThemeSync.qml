@@ -142,10 +142,8 @@ Scope {
     // titles in the secondary text and their buttons in the raised tone. Height follows the theme's density
     // (Settings > Windows can pick a size instead).
     readonly property int barHeight: Math.round(28 * Math.sqrt(Theme.density))
-    // a "Frosted" bar (Settings > Menu Bar > See-through) or dock (Settings > Dock > Look) needs Hyprland's
-    // blur, also in themes that leave it off
-    readonly property bool frostedBar: Config.bar.transparent !== "never" && Config.bar.clearStyle === "frosted"
-                                       || Config.dock.enabled && Config.dock.look === "frosted"
+    // a "Frosted" dock (Settings > Dock > Look) needs Hyprland's blur, also in themes that leave it off
+    readonly property bool frostedBar: Config.dock.enabled && Config.dock.look === "frosted"
     readonly property string hyprLua: `{ theme = ${q(current.id)}, gaps_in = ${n(h.gapsIn)}, gaps_out = ${n(h.gapsOut)}, border_size = ${n(h.border)}, `
         + `rounding = ${n(h.rounding)}, active = { ${borderActive.map(q).join(", ")} }, border_loop = ${borderLoops}, border_speed = ${n(Config.windows.rainbowSpeed)}, `
         + `border_angle = ${n(Config.windows.borderAngle)}, glow = ${q(glow)}, inactive = ${q(h.inactive)}, `

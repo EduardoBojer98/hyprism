@@ -303,8 +303,13 @@ ColumnLayout {
         title: "Night Light"
         SettingRow {
             label: "Turn on"
-            hint: NightLight.sun ? `Sunset ${NightLight.clock(NightLight.sun.set)}, sunrise ${NightLight.clock(NightLight.sun.rise)}` + (Config.weather.city ? ` in ${Config.weather.city}` : "") : ""
+            hint: NightLight.sun ? `Sunset ${NightLight.clock(NightLight.sun.set)}, sunrise ${NightLight.clock(NightLight.sun.rise)}` + (NightLight.place?.name ? ` in ${NightLight.place.name}` : "") : ""
             ConfigChoice { section: "nightLight"; key: "mode"; values: ["off", "on", "sun", "schedule"]; labels: ["Off", "Always", "Sunset to sunrise", "Custom hours"] }
+        }
+        SettingRow {   // sunset and sunrise come from the first weather place
+            label: "Place"
+            hint: NightLight.place ? `${NightLight.place.name}: the first place in Weather` : "Sunset to sunrise needs a place: add one in Weather"
+            PillButton { text: "Open Weather"; onClicked: SettingsApp.show("weather") }
         }
         SettingRow {
             label: "Warmth"
