@@ -2,5 +2,9 @@
   "name": "Workspaces",
   "glyph": "󰕰",
   "category": "Desktop",
-  "settings": {}
+  "settings": {
+    "numbers": true,
+    "icons": true,
+    "empty": true
+  }
 }
