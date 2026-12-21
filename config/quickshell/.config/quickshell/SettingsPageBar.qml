@@ -26,6 +26,14 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: 12
             floatOn: page.parent
+            onEditRequested: sheet.show()
+        }
+        Text {
+            Layout.fillWidth: true
+            Layout.margins: 12
+            text: "Click an item to edit it."
+            color: Theme.subtext
+            font { family: Theme.font; pixelSize: Theme.fontLabel }
         }
         SettingRow {
             visible: barEditor.onScreen
@@ -50,7 +58,13 @@ ColumnLayout {
         }
     }
 
-    SettingsBarItem { editor: barEditor }
+    SettingsSheet {
+        id: sheet
+        section: "bar"; key: "items"
+        title: BarItems.info(barEditor.current).name
+        glyph: BarItems.info(barEditor.current).glyph
+        SettingsBarItem { title: ""; editor: barEditor }
+    }
 
     SettingsBarLayout { id: layoutPane; Layout.fillWidth: true; editor: barEditor }
 
