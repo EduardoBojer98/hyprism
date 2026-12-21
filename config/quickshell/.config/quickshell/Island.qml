@@ -30,8 +30,8 @@ Scope {
 
     // your bar layout: the island draws the middle list, the satellites the two ends
     readonly property var layout: Theme.barLayoutFor(name)
-    readonly property var leftItems: layout.start
-    readonly property var rightItems: layout.end
+    readonly property var leftItems: layout.start.filter(i => BarItems.settings(i).enabled !== false)   // hidden in Settings > Menu Bar
+    readonly property var rightItems: layout.end.filter(i => BarItems.settings(i).enabled !== false)   // hidden in Settings > Menu Bar
 
     PanelWindow {
         id: win

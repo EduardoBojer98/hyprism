@@ -44,7 +44,7 @@ Singleton {
         if (!hosted.includes(v)) return "center"
         const l = Theme.barLayoutFor(screenName)
         for (const [list, side] of [["start", "left"], ["center", "center"], ["end", "right"]])
-            if ((l[list] ?? []).some(i => owners[v].includes(BarItems.base(i)))) return side
+            if ((l[list] ?? []).some(i => owners[v].includes(BarItems.base(i)) && BarItems.settings(i).enabled !== false)) return side
         return "center"
     }
     // from: the item that was clicked, or a screen name, or nothing (IPC, shortcut: the item that owns the view)

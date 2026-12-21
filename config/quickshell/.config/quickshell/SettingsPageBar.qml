@@ -65,7 +65,7 @@ ColumnLayout {
 
     SettingsSheet {
         id: sheet
-        section: "bar"; key: "items"
+        section: "bar"; key: "items"; keys: ["windowTitle", "batteryPercent"]   // SettingsBarItem edits these two as well
         title: BarItems.info(barEditor.current).name
         glyph: BarItems.info(barEditor.current).glyph
         SettingsBarItem { title: ""; editor: barEditor }

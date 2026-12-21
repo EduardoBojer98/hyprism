@@ -13,6 +13,7 @@ Item {
     property string glyph
     property string section      // the Config value to put back on Cancel (a whole object: one Config.set)
     property string key
+    property var keys: []        // more values of that section the body also edits; Cancel puts each back
     property Item returnTo       // gets the focus back when it closes
     property bool shown: false
     property bool closeOnSave: true   // false: the page checks the form first and calls close() itself when it is fine
@@ -32,7 +33,8 @@ Item {
     Behavior on opacity { NumberAnimation { duration: sh.shown ? Theme.enter : Theme.exit; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve } }
 
     function show() {
-        snapshot = JSON.parse(JSON.stringify(Config[section]?.[key] ?? null))
+        snapshot = {}   // one entry per key; a key that was absent stays out (nothing to put back)
+        for (const k of [key].concat(keys)) if (Config[section]?.[k] !== undefined) snapshot[k] = JSON.parse(JSON.stringify(Config[section][k]))
         returnTo = Window.window?.activeFocusItem ?? null
         shown = true
         card.forceActiveFocus()
@@ -40,12 +42,14 @@ Item {
     function close() { shown = false; if (returnTo) returnTo.forceActiveFocus() }
     function save() { saved(); if (closeOnSave) close() }
     function cancel() {
-        if (section !== "") Config.set(section, key, snapshot ?? {})
+        if (!shown) return   // already closing (a click on the fading backdrop after Save)
+        if (section !== "") for (const k of Object.keys(snapshot)) Config.set(section, k, snapshot[k])
         cancelled(); close()
     }
 
     MouseArea {   // the dimmed page: a click on it is Cancel, and nothing reaches the page under it
         anchors.fill: parent
+        enabled: sh.shown
         acceptedButtons: Qt.AllButtons
         onClicked: sh.cancel()
         onWheel: wheel => wheel.accepted = true
