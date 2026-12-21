@@ -52,7 +52,7 @@ Scope {
     readonly property string fromEdge: anchorRect ? anchorEdge : barEdge   // the side it moves out of
     // with the island (redesign D17): a panel under the top edge hangs from it as one black notch with the island and
     // grows down on the island's spring, instead of floating below the bar
-    readonly property bool hangs: Theme.island && (anchorRect ? anchorEdge === "top" && !["strip", "half", "column", "fullscreen"].includes(placement)
+    readonly property bool hangs: (anchorRect ? anchorEdge === "top" && !["strip", "half", "column", "fullscreen"].includes(placement)
                                                               : barEdge === "top" && ["top", "topLeft", "topRight"].includes(placement))
     // the black shape it hangs from: the pill or island holding the clicked item, or for a shortcut the one on its
     // side ([x, width] on the screen, Anchor.edges). It grows out of that shape's bottom, leaving it in view

@@ -26,15 +26,15 @@ over ornament, one icon language, motion that confirms an action and never makes
 | `colour` | ground, surface, raised, line, text, muted, faint, accent, onAccent, accent2, ok, warn, err |
 | `font` | ui, display (clocks, big numbers), mono, size (body px), displayWeight |
 | `shape` | radius, radiusSmall, line (panel border px), material: `solid` or `glass`, density: `compact`, `regular` or `roomy` (spacing in bars, panels and lists) |
-| `bar` | edge, size, floating, segmented (a pill per section), fill (glass, surface, ground, ink, none), line, sep (rules between items), sepStyle (line, slash, pip), voice (icons, words, mixed, caps), mono, ws (dots, capsule, filled, text, numbers, blocks, squares, tabs, reticle), clock (plain, accent, display, block, split), decor (brackets), start / center / end items |
-| `dock` | edge (its own place; the bar's edge puts it inside the bar), shape (pill, tile, block), hover (lift, grow, plate, magnify: icons swell toward the pointer and push their neighbours aside), mark (line, dot, bar), fill |
+| `bar` | fill (glass, surface, ground, ink, none), sepStyle (line, slash, pip), voice (icons, words, mixed, caps), mono, ws (dots, capsule, filled, text, numbers, blocks, squares, tabs, reticle), clock (plain, accent, display, block, split), start / center / end items |
+| `dock` | edge (its own place: bottom, left or right), shape (pill, tile, block), hover (lift, grow, plate, magnify: icons swell toward the pointer and push their neighbours aside), mark (line, dot, bar), fill |
 | `popup` | depth: soft (blurred shadow), hard (offset block), glow (accent haze), none (frame only); decor: brackets, topline, in decorColour (accent or accent2); tiles: solid or wash (Control Center tiles that are on) |
 | `motion` | enter / exit ms, curve (cubic bezier), travel px out of the trigger's side, start scale, press scale |
 | `launcher`, `notify` | placement, view (home = suggestions first), header (query set large), select (wash or inverse), prompt; corner, kind |
 | `hypr` | gaps, border, rounding, active/inactive frame colours, shadow, blur, window motion preset, frame: `accent`, `gradient` or `rainbow` |
 | `lock`, `term`, `wall` | lock clock style + alignment, Ghostty palette, `theme-wallpaper` design |
 
-`Theme.qml` turns the active theme plus Settings (bar edge, size, floating, items; dock edge and size;
+`Theme.qml` turns the active theme plus Settings (bar items; dock edge and size;
 animation level) into tokens. No component knows which theme is on.
 
 ## The themes
@@ -52,8 +52,8 @@ glass to Lumen, atlas to Poster, console and reactor to Monolith) and migration 
 | Type | Inter, numerals at 600, 14 px | Archivo Black + Archivo, 14 px | JetBrains Mono, Martian Mono numerals (700), 13 px |
 | Shape · depth | r22, 1 px lines, see-through frosted glass over a strong Hyprland blur · soft shadow | r0, 3 px lines · hard offset block | r0, 1 px lines · faint accent glow; blue corner brackets on panels |
 | Density | regular | regular | regular |
-| Bar | top, 32 px, attached glass strip, dots, the date and time flush right | top, 52 px, attached paper strip, workspace blocks, big clock | top, 26 px, floating mono status line: quick tools, workspace numbers with lime HUD corner marks locked on the current one, then the dock's launchers on the left; media centred; small square pips between items, dim labels with bright values, weather then the date on a raised step and the time in a lime block flush right |
-| Dock | bottom, rounded glass shelf, icons magnify toward the pointer | bottom, block, hard shadow, lift | inside the top bar |
+| Bar | the island at the top centre with a pill on each side, in the theme's ground; weather, Control Center, system and keyboard grow out of their pill | same | same |
+| Dock | bottom, left or right: rounded glass shelf, icons magnify toward the pointer | block, hard shadow, lift | same edges |
 | Motion | 260/150 ms with a small spring overshoot, 8 px, scale 0.96 | 200/110 ms expo-out, 28 px slam | 140/90 ms expo-out, 4 px |
 | Windows | gaps 6/12, 1 px faint frame, r20, soft shadow, blur, spring | gaps 8/16, 3 px, r0, hard shadow, slam | gaps 4/8, 2 px, r0, no shadow, snappy |
 | Window frame | accent | accent | gradient (lime to electric blue) |
@@ -65,8 +65,8 @@ second accent and status colours 4.5:1 or more on both panel tones, since the sh
 
 ## Rules
 
-1. **Structure is yours, character is the theme's.** Every theme supports every bar edge, size, float,
-   item set and dock placement. A theme earns its place by its look and motion, not by a fixed layout.
+1. **Structure is yours, character is the theme's.** Every theme supports every item set and dock
+   placement. A theme earns its place by its look and motion, not by a fixed layout.
 2. **Colour marks state.** The accent is on the current workspace, selection, toggles that are on, the
    focused window's frame and the one thing to press. Panels stay in tone steps.
 3. **One icon language.** Material Design Icons from the bundled Nerd Font for every shell glyph; tray

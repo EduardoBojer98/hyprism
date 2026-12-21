@@ -65,13 +65,9 @@ All keys: [bar.md](bar.md).
 **Hide the bar on one screen.** Settings → Menu Bar → Screens. File: `bar.hiddenOn` = `["DP-1"]`. Screen names:
 `hyprctl monitors`.
 
-**The bar on another edge.** Settings → Menu Bar → Place → Position. File: `appearance.custom.<theme>.barEdge` =
-`"top"`, `"bottom"`, `"left"` or `"right"`.
-
 **The dock on or off, pinned apps.** Settings → Dock (Show the dock, Pinned apps). File: `dock.enabled`,
 `dock.pinned` (desktop entry ids), `dock.hiddenOn` (screens without a dock), `dock.autoHide`. Its place:
-`appearance.custom.<theme>.dock` = `"bar"`, `"bottom"`, `"left"`, `"right"` or `"top"`.
-Inside the bar only Open windows, Combine, Show open apps and Pinned apps apply; Settings → Dock hides the rest.
+`appearance.custom.<theme>.dock` = `"bottom"`, `"left"` or `"right"`.
 **Dock size and open windows.** Settings → Dock → Size: Small, Medium, Large, Huge, or drag the slider for any size
 between (`dock.iconSize`, 24 to 72 px). Open windows as names (`dock.nameOnly`) shows each open window as its app's
 name only, without an icon, picture or title, in the dock and in the bar.

@@ -16,7 +16,7 @@ every shortcut. The full key list is in the [README](../README.md#keys).
   screen edge. See [bar.md](bar.md).
 - **Right-click empty menu bar space** for quick things (Mission Control, a screenshot, Do Not Disturb, …) and
   its settings. Add your own there: Settings > Actions, place "Menu bar right-click".
-- **The dock** shows pinned and open apps, on its own edge or inside the bar. Right-click an app for its windows
+- **The dock** shows pinned and open apps, at the bottom, left or right edge. Right-click an app for its windows
   and actions (new window, minimise, pin, quit). Drag an app to move it: pinned apps keep their order; open apps
   start in workspace order and keep yours until you log out.
 - **The launcher and the menu.** `Super+Space` opens Spotlight. The **Actions** button (or Tab to Actions) is the
@@ -248,7 +248,7 @@ input decides which side is showing (its own buttons are the ones followed).
 
 ## Keyboard and screen readers
 
-- `Super+F6` moves the keyboard to the bar: Left / Right (Up / Down on a side bar) or Tab move along it, Enter or
+- `Super+F6` moves the keyboard to the bar: Left / Right or Tab move along it, Enter or
   Space opens the item, Esc leaves.
 - In panels and Settings, Tab moves between controls (a ring shows where you are), Space or Enter presses,
   Left / Right changes a slider or a choice, Up / Down a dropdown.

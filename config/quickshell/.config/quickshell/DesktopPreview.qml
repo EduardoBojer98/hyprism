@@ -32,7 +32,7 @@ Item {
         Image { anchors { fill: parent; margins: 1 } source: Wallpapers.current ? "file://" + Wallpapers.current : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 800; opacity: 0.85 }
 
         // the room the bar and a reserving dock leave, for the window
-        readonly property real bt: island.visible ? island.h : bar.visible ? bar.t + bar.gap : 0
+        readonly property real bt: island.h
         readonly property real dt: dock.visible ? dock.t + dock.lift : 0
         function room(side) { return (Theme.barEdge === side ? bt : 0) + (Theme.dockEdge === side ? dt : 0) + 8 * pv.s }
 
@@ -64,7 +64,6 @@ Item {
             id: island
             readonly property real h: Theme.islandNotch * pv.s
             readonly property real r: Math.min(Theme.islandNotchRadius * pv.s, h / 2)
-            visible: Theme.island
             opacity: pv.dim("bar")
             Glide on opacity {}
             component Dots: Row {
@@ -89,35 +88,6 @@ Item {
                     border { color: pv.show === "bar" ? Theme.accent : "transparent"; width: 1 }
                     Item { y: island.r; width: parent.width; height: island.h; Dots {} }
                 }
-            }
-        }
-
-        Rectangle {   // the menu bar
-            id: bar
-            visible: !Theme.island
-            readonly property bool vertical: Theme.barVertical
-            readonly property real t: Math.max(5, Theme.barSize * pv.s)
-            readonly property real gap: Theme.barMargin * pv.s
-            x: Theme.barEdge === "right" ? screen.width - t - gap : gap
-            y: Theme.barEdge === "bottom" ? screen.height - t - gap : gap
-            width: vertical ? t : screen.width - gap * 2
-            height: vertical ? screen.height - gap * 2 : t
-            radius: Theme.barFloating ? Math.min(t / 2, Theme.radius) : 0
-            color: pv.show === "bar" ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, 0.12)) : Theme.base
-            border { color: pv.show === "bar" ? Theme.accent : Theme.strokeStrong; width: 1 }
-            opacity: pv.dim("bar")
-            Glide on x {}
-            Glide on y {}
-            Glide on width {}
-            Glide on height {}
-            Glide on opacity {}
-            Rectangle {   // the workspaces, in the accent
-                readonly property real d: bar.t * 0.4
-                x: bar.vertical ? (bar.t - d) / 2 : bar.t * 0.5
-                y: bar.vertical ? bar.t * 0.5 : (bar.t - d) / 2
-                width: bar.vertical ? d : d * 3; height: bar.vertical ? d * 3 : d
-                radius: d / 2
-                color: Theme.accent
             }
         }
 

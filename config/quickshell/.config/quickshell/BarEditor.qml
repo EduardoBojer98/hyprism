@@ -24,8 +24,8 @@ ColumnLayout {
                                         : Theme.barLayout
     readonly property var layout: raw
     readonly property var keys: ["start", "center", "end"]
-    readonly property var names: ({ start: Theme.island ? "Left pill" : Theme.barVertical ? "Top" : "Left", center: Theme.island ? "Island" : "Middle",
-                                    end: Theme.island ? "Right pill" : Theme.barVertical ? "Bottom" : "Right" })
+    readonly property var names: ({ start: "Left pill", center: "Island",
+                                    end: "Right pill" })
     readonly property var used: [].concat(Array.from(layout.start), Array.from(layout.center), Array.from(layout.end))
     // the item the settings below are for: the pick, or the bar's first item
     readonly property string current: used.includes(selected) ? selected : (used[0] ?? "")
@@ -150,7 +150,7 @@ ColumnLayout {
     }
     Text {
         Layout.fillWidth: true
-        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off." + (Theme.island ? " The island always keeps the time, which opens the calendar, and shows each of its own items once." : "")
+        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off. The island always keeps the time, which opens the calendar, and shows each of its own items once."
               + (ed.onScreen ? " Editing " + ed.screen + " only."
                  : Theme.hasLayout ? "" : " This is " + Theme.current.name + "'s own bar until your first change.")
         color: Theme.subtext
