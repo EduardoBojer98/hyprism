@@ -123,8 +123,21 @@ SettingGroup {
         TextRow { visible: g.has.includes("icon"); label: "Icon"; hint: "One glyph in place of its own"; key: "icon"; fieldWidth: 70 }
         TextRow { visible: g.has.includes("label"); label: "Label"; hint: "Your text around {value}. Enter applies"; key: "format"; placeholder: "{value}" }
 
+        SettingRow {
+            visible: g.kind === "workspaces"; label: "Numbers"; hint: "The workspace number in each cell"
+            Toggle { Accessible.name: "Numbers"; checked: g.merged.numbers !== false; onToggled: on => g.put("numbers", on ? undefined : false) }
+        }
+        SettingRow {
+            visible: g.kind === "workspaces"; label: "App icons"; hint: "The apps open on each workspace"
+            Toggle { Accessible.name: "App icons"; checked: g.merged.icons !== false; onToggled: on => g.put("icons", on ? undefined : false) }
+        }
+        SettingRow {
+            visible: g.kind === "workspaces"; label: "Empty workspaces"; hint: "Off: only the current one and those with windows"
+            Toggle { Accessible.name: "Empty workspaces"; checked: g.merged.empty !== false; onToggled: on => g.put("empty", on ? undefined : false) }
+        }
+
         SettingRow {   // an item with nothing to set
-            visible: g.has.length === 0 && g.kind !== "window"
+            visible: g.has.length === 0 && g.kind !== "window" && g.kind !== "workspaces"
             label: "No options of its own"
             hint: g.elsewhere[g.kind] ? "They are on the " + g.elsewhere[g.kind][0] + " page" : "Its look follows the theme"
         }
