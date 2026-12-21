@@ -83,12 +83,11 @@ Scope {
             property string name
             readonly property string wanted: want ? root.openView : ""
             onWantedChanged: if (wanted) name = wanted
-            onWantChanged: linger.restart()
-            Timer { id: linger; interval: Theme.islandReveal * 2 }   // the body stays loaded while the pill shrinks back
-            implicitWidth: ld.item ? ld.item.implicitWidth : 0
+            property Item cur: null   // the loader showing the current view; the others stay built (hidden) so a reopen costs nothing
+            implicitWidth: cur?.item ? cur.item.implicitWidth : 0
             // the Control Center may be a tile taller: its default content then fits without scrolling
-            implicitHeight: ld.item ? Math.min(ld.item.implicitHeight, Theme.panelMaxHeight + (h.name === "controlcenter" ? Theme.ccTile : 0)) : 0
-            function key(e) { return want && ld.item ? ld.item.key(e) : false }
+            implicitHeight: cur?.item ? Math.min(cur.item.implicitHeight, Theme.panelMaxHeight + (h.name === "controlcenter" ? Theme.ccTile : 0)) : 0
+            function key(e) { return want && cur?.item ? cur.item.key(e) : false }
             opacity: want ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: h.want ? Theme.islandFadeIn : Theme.islandFadeOut } }
             visible: opacity > 0
@@ -96,18 +95,26 @@ Scope {
                 id: fl
                 anchors.fill: parent
                 clip: true
-                contentWidth: ld.width
-                contentHeight: ld.height
+                contentWidth: h.cur?.width ?? 0
+                contentHeight: h.cur?.height ?? 0
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentHeight > height
-                Loader {
-                    id: ld
-                    active: h.want || linger.running
-                    source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml" })[h.name] ?? ""
-                    onLoaded: {
-                        item.shown = Qt.binding(() => h.want)
-                        item.close.connect(IslandState.close)
-                        if (h.name === "controlcenter") item.host = ControlCenter.view
+                Repeater {
+                    model: ["weather", "controlcenter", "system", "keyboard"]
+                    Loader {
+                        id: ld
+                        required property string modelData
+                        readonly property bool mine: h.name === modelData
+                        property bool used: false   // opened once: the view stays loaded from then on
+                        onMineChanged: if (mine) { used = true; h.cur = ld }
+                        visible: mine
+                        active: used
+                        source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml" })[modelData]
+                        onLoaded: {
+                            item.shown = Qt.binding(() => h.want && ld.mine)
+                            item.close.connect(IslandState.close)
+                            if (modelData === "controlcenter") item.host = ControlCenter.view
+                        }
                     }
                 }
             }
