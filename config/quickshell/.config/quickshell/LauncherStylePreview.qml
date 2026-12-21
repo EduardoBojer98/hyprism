@@ -160,6 +160,23 @@ Item {
                     }
                 }
                 Rectangle { visible: card.iconRow; x: body.pad; y: body.pad + (card.glance ? 13 * card.s : 0); width: 12 * card.s; height: Math.max(2, 1.2 * card.s); radius: height / 2; color: Theme.muted; opacity: 0.7 }
+                Flow {   // quick actions: a label line, then pills
+                    visible: card.iconRow
+                    x: body.pad; width: body.width - body.pad * 2
+                    y: body.listTop + 3 * card.s
+                    spacing: 2 * card.s
+                    Repeater {
+                        model: [0.34, 0.3, 0.26, 0.32, 0.28]
+                        Rectangle {
+                            required property real modelData
+                            width: (body.width - body.pad * 2) * modelData; height: 6 * card.s
+                            radius: card.corners === "sharp" ? 0 : height / 2
+                            color: Theme.fill
+                            Rectangle { x: 2 * card.s; anchors.verticalCenter: parent.verticalCenter; width: 2.5 * card.s; height: width; radius: width / 2; color: Theme.accent }
+                            Rectangle { x: 6 * card.s; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 9 * card.s; height: Math.max(2, 1.4 * card.s); radius: height / 2; color: Theme.muted }
+                        }
+                    }
+                }
                 Grid {   // apps first: a grid of icons, the first one selected
                     visible: card.grid
                     x: body.pad; y: body.pad
@@ -189,7 +206,7 @@ Item {
                 }
                 Column {   // a list: the selected row, then a few more
                     id: list
-                    visible: !card.grid
+                    visible: !card.grid && !card.iconRow   // an icon-row home has chips instead (below)
                     x: body.pad; y: body.listTop
                     width: body.width - body.pad * 2
                     spacing: (card.rows === "cards" ? 2.5 : card.rows === "compact" ? 1 : 2) * card.s
