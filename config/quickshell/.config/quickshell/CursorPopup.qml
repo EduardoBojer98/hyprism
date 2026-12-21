@@ -25,6 +25,7 @@ Scope {
     property bool springWidth: false           // a width change while open springs (the launcher's detail pane); off: it snaps
     property int boxHeight: 400
     property string placement: "cursor"        // see place() below
+    property bool free: false                  // never beside or hanging from a bar or dock item, even when opened from one (the launcher)
     property bool open: false
     property real dim: 0                       // 0..1: darken the rest of the screen while open
     property bool darkScrim: false             // keep the dim full strength in light themes too (Launchpad)
@@ -108,9 +109,7 @@ Scope {
     readonly property int maxHeight: (targetScreen?.height ?? 1000) - Theme.reserveTop - Theme.reserveBottom - edge * 2
     // Where the box goes. "top" / "topLeft" / "topRight" mean "beside the bar": under a top bar,
     // above a bottom bar, next to a side rail (Left = its top end, Right = its bottom end).
-    // Launcher placements: "strip" (across the top edge), "corner" (above the Start button),
-    // "half" (the right half, full height), "column" (a full-height column on the left),
-    // "island" (above the bottom island), "fullscreen", "center", "cursor".
+    // Other placements: "fullscreen", "center" (a fifth down the screen), "cursor" (around the pointer).
     function place(w, h, W, H) {
         const p = placement, l = leftReserve, r = W - w - rightReserve, t = topReserve, b = H - h - bottomReserve
         const cx = (W - w) / 2
@@ -164,7 +163,7 @@ Scope {
     }
 
     function show() {
-        if (Anchor.fresh && Anchor.screen) {   // clicked in the bar or dock: open there, now
+        if (!free && Anchor.fresh && Anchor.screen) {   // clicked in the bar or dock: open there, now
             targetScreen = Anchor.screen
             anchorRect = Anchor.rect
             anchorEdge = Anchor.edge
@@ -219,7 +218,7 @@ Scope {
                 popup.cursorY = target ? y : popup.targetScreen.height / 3
                 // from a shortcut: beside this panel's own bar item on that monitor, as if it were clicked
                 const own = Anchor.find(popup.name, popup.targetScreen)
-                if (own) { popup.anchorRect = own.rect; popup.anchorEdge = own.edge }
+                if (own && !popup.free) { popup.anchorRect = own.rect; popup.anchorEdge = own.edge }
                 popup.open = true
                 popup.opened()
             }

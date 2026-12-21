@@ -35,8 +35,8 @@ See [THEMES.md](THEMES.md).
 `"theme"` (the theme's own, the default), `"spotlight"` (a floating search pill with round buttons),
 `"launchpad"` (a big sheet of every app over a dark screen), `"drawer"`
 (rises from the bottom, apps first), `"sidebar"` (a full-height column on the left) or `"terminal"` (a square
-prompt in the mono face). A style picks only the place and shape; colours and fonts stay the theme's. It opens in the
-middle of the screen unless `launcher.position` is `"theme"` (the style's own place). What it shows before you type:
+prompt in the mono face). A style picks only the place and shape; colours and fonts stay the theme's. It always opens in the
+middle of the screen the mouse pointer is on, never joined to the bar. What it shows before you type:
 `launcher.startView`, suggestions (`"home"`) by default in every theme; apps per row: `launcher.columns`. From a
 terminal: `qs ipc call config set launcher style '"drawer"'`.
 The styles are data in `Launcher.qml` (`styles`).
