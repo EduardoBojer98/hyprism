@@ -241,7 +241,7 @@ PanelWindow {
         id: island
         flat: root.look === "none"   // no glass sheen or rim: only the icons
         // with the island: the island's notch turned over, rising from the bottom edge, black like the top edge
-        hung: Theme.island && root.edge === "bottom" && root.look === "theme"
+        hung: root.edge === "bottom" && root.look === "theme"
         Notch {
             visible: island.hung
             z: -1

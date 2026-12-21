@@ -132,7 +132,7 @@ Singleton {
     readonly property color islandFaint: Qt.alpha(islandInk, 0.36)
     readonly property color islandAccent: accent
     readonly property color islandAccentText: Themes.textOn(islandAccent, c)
-    readonly property color barAccent: island ? islandAccent : accent       // bar items' accent on their ground
+    readonly property color barAccent: islandAccent       // bar items' accent on their ground
     readonly property color islandFill: Qt.alpha(islandInk, 0.075)       // hover, tracks
     readonly property color islandFillStrong: Qt.alpha(islandInk, 0.13)  // pressed
     // a notch: the island hangs from the top edge (no gap), joined to it by two concave ears, rounded below
@@ -178,10 +178,10 @@ Singleton {
     // ---- the bar: the theme's own, with Settings > Menu Bar on top -------------------------------------
     readonly property var cb: Config.bar
     readonly property var barStyle: current.bar                             // fill, line, voice, ws, clock, decor …
-    readonly property string barEdge: island ? "top" : barStyle.edge       // per theme: Themes.resolve applies Settings
+    readonly property string barEdge: "top"
     readonly property bool barVertical: barEdge === "left" || barEdge === "right"
-    readonly property int barSize: island ? islandHeight : barStyle.size
-    readonly property bool barFloating: island || barStyle.floating
+    readonly property int barSize: islandHeight
+    readonly property bool barFloating: true
     readonly property int barMargin: barFloating ? cb.margin : 0            // gap to the screen edge (and along it)
     // ids with no item folder (one since removed, or a typo) are skipped once the folders are read
     function known(l) {
@@ -234,8 +234,8 @@ Singleton {
         Config.set("bar", "layout", {})
     }
     readonly property int barHeight: barSize + barMargin                   // room the bar takes from the screen
-    readonly property color barInk: island ? islandInk : barStyle.fill === "ink" ? base : text    // text on the bar's own ground
-    readonly property color barDim: island ? islandDim : barStyle.fill === "ink" ? Qt.alpha(base, 0.62) : subtext   // secondary text on it
+    readonly property color barInk: islandInk    // text on the bar's own ground
+    readonly property color barDim: islandDim   // secondary text on it
     function barShownOn(screen) {
         if (screen && Config.displays.barOnMainOnly && Displays.mainScreen) return screen === Displays.mainScreen
         return !(screen && cb.hiddenOn.some(k => Displays.matches(k, screen)))
@@ -249,7 +249,7 @@ Singleton {
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"
     readonly property int dockPad: ({ compact: 5, regular: 8, roomy: 12 })[Config.dock.size] ?? 8
     // with the island the dock is its mirror, flush on the bottom edge (Dock.qml `hung`)
-    readonly property int dockLift: island && dockEdge === "bottom" ? 0 : dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
+    readonly property int dockLift: dockEdge === "bottom" ? 0 : dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
     readonly property int dockThickness: Config.dock.iconSize + dockPad * 2 + 8                      // icon + padding + marks
     readonly property var dockWidgets: ({   // dock.widgets ids, in the order Settings lists the unused ones
         clock: { name: "Clock", about: "An analogue clock; click for the calendar" },

@@ -79,9 +79,8 @@ ColumnLayout {
             label: "Open"
             hint: Config.launcher.position === "center" ? "In the middle of the screen you're working on"
                 : Config.launcher.position === "pointer" ? "Around the mouse pointer, on the screen you're working on"
-                : Theme.island ? "Drops from under the island at the top of the screen, as one sheet joined to it"
-                : "Where " + page.styleName + " goes: " + (({ center: "the middle", fullscreen: "the whole screen", island: "a sheet from the bottom", column: "a column on the left", strip: "a strip along the top", half: "half the screen", corner: "a corner" })[Launcher.rl.placement] ?? "its own place")
-            ConfigChoice { section: "launcher"; key: "position"; values: ["theme", "center", "pointer"]; labels: [Theme.island ? "From the top bar" : "Default", "Middle", "At the pointer"] }
+                : "Drops from under the island at the top of the screen, as one sheet joined to it"
+            ConfigChoice { section: "launcher"; key: "position"; values: ["theme", "center", "pointer"]; labels: ["From the top bar", "Middle", "At the pointer"] }
         }
         SettingRow {
             label: "Beside the button you click"
