@@ -26,7 +26,7 @@ ColumnLayout {
         PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("audio"), 3); Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && audio.hasAny
             ControlCenterSliders { id: audio; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Sound"; parts: ControlCenter.shownSliders } }
         PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("toggles"), 3); Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && toggles.ids.length > 0
-            ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: ControlCenter.shownToggles } }
+            ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: ControlCenter.shownToggles; limit: 6 } }
         PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("media"), 3); Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media")
             ControlCenterMedia { width: parent.width; host: body.host } }
         PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("power"), 3); Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power")

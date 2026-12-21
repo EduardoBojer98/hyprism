@@ -86,7 +86,8 @@ Scope {
             onWantChanged: linger.restart()
             Timer { id: linger; interval: Theme.islandReveal * 2 }   // the body stays loaded while the pill shrinks back
             implicitWidth: ld.item ? ld.item.implicitWidth : 0
-            implicitHeight: ld.item ? Math.min(ld.item.implicitHeight, Theme.panelMaxHeight) : 0
+            // the Control Center may be a tile taller: its default content then fits without scrolling
+            implicitHeight: ld.item ? Math.min(ld.item.implicitHeight, Theme.panelMaxHeight + (h.name === "controlcenter" ? Theme.ccTile : 0)) : 0
             function key(e) { return want && ld.item ? ld.item.key(e) : false }
             opacity: want ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: h.want ? Theme.islandFadeIn : Theme.islandFadeOut } }

@@ -4,12 +4,11 @@ import QtQuick.Layouts
 
 // The Control Center, host-agnostic (ControlCenter.qml puts it in a popup; a pill or the island can show it the
 // same way), built like IslandNotifications: the battery big (the Wi-Fi glyph without one), the title and what is
-// connected, Arrange / Lock / Power as pills under it, then the sections in the order Settings gives
+// connected, Arrange / Lock / Power as round buttons at its end, then the sections in the order Settings gives
 // them (ControlCenterBody), and a link to the settings.
 //
 //   87%  Control Center
 //        Home · Bluetooth · Balanced
-//   (Arrange) (Lock) (Power)
 //   tiles · sliders · buttons · media · power mode
 //                              ⚙ Control Center settings
 Item {
@@ -39,30 +38,24 @@ Item {
                 big: Sys.hasBattery ? Sys.batteryPct + "%" : ""
                 glyph: "\u{F05A9}"
                 figureColor: Sys.hasBattery ? (Sys.batteryLow ? Theme.error : Sys.charging ? Theme.success : Theme.accent) : Theme.accent
-                title: "Control Center"
+                title: "Controls"
                 sub: [ControlCenter.items.wifi.status, Sys.adapter?.enabled ? "Bluetooth" : "",
                       ["Silent", "Balanced", "Performance"][PowerMode.profile] ?? ""].filter(x => x).join(" \u00B7 ")
+                Row {   // the panel's own actions, as round buttons at the head's end: no row of pills under it
+                    spacing: 2
+                    IslandButton { size: Theme.ccWell - Theme.spaceXs; glyphSize: Theme.glyph; glyph: "\u{F03EB}"; label: "Arrange the Control Center"; onClicked: { v.close(); SettingsApp.show("controlcenter") } }
+                    IslandButton { size: Theme.ccWell - Theme.spaceXs; glyphSize: Theme.glyph; glyph: "\u{F033E}"; label: "Lock"; onClicked: { v.close(); Quickshell.execDetached(["loginctl", "lock-session"]) } }
+                    IslandButton { size: Theme.ccWell - Theme.spaceXs; glyphSize: Theme.glyph; glyph: "\u{F0425}"; label: "Power"; onClicked: { v.close(); PowerMenu.show() } }
+                }
             }
         }
-
-        // ---- the panel's own actions ---------------------------------------------------------------------------
-        PanelPart {
-            shown: v.shown; order: 1
-            Row {
-                spacing: Theme.spaceS
-                PillButton { text: "Arrange"; onClicked: { v.close(); SettingsApp.show("controlcenter") } }
-                PillButton { text: "Lock"; onClicked: { v.close(); Quickshell.execDetached(["loginctl", "lock-session"]) } }
-                PillButton { text: "Power"; onClicked: { v.close(); PowerMenu.show() } }
-            }
-        }
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.stroke }
 
         ControlCenterBody {
             id: body
             Layout.fillWidth: true
             host: v.host
             shown: v.shown
-            orderBase: 1
+            orderBase: 0
             footer: false
         }
 

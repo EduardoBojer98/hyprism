@@ -39,8 +39,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
   in Settings → Keyboard Shortcuts → From apps once they have run. Give one keys there and it works while the app
   is in the background; a saved one stays listed ("not running now") when the app is closed.
 - **Control Center** (`Super+C`): Wi-Fi, Bluetooth, Focus, Night Light, Caffeine, sliders, power mode.
-  Settings > Control Center starts from a layout (Classic, Essentials, Mixer, Grid, Minimal, or one you kept),
-  then lets you drag sections and tiles; `qs ipc call controlcenter layout <name>` switches layout from a key.
+  Every section and tile is a module in Settings > Control Center: add, remove, drag or use the arrows to
+  reorder, and open a section's options with its gear. It fits without scrolling; extra buttons fold behind "N more".
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
   the card. Settings → Notifications → Size makes popups and the panel bigger or smaller.

@@ -43,131 +43,36 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        text: "Pick a layout to start from, then make it yours below. The preview is the real panel; changes apply straight away."
+        text: "Every section and tile is a module: add or remove it, drag or use the arrows to move it, and open its options with the gear. The preview is the real panel; changes apply straight away."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontLabel }
     }
 
-    // ---- the gallery: the layouts that ship, the ones you kept, and yours while it matches none ----------
-    readonly property var kept: Config.controlCenter.layouts ?? {}
-    readonly property var cards: (ControlCenter.activeLayout === "" ? [{ id: "", name: "Yours", about: "Not kept yet: keep it below", layout: Config.controlCenter }] : [])
-        .concat(ControlCenter.presets)
-        .concat(Object.keys(kept).map(n => ({ id: n, name: n, about: "A layout you kept", layout: kept[n], mine: true })))
-    property string keepMessage
-
-    ColumnLayout {
-        Layout.fillWidth: true
-        spacing: 8
+    // a section's options, edited in a sheet: whether it starts folded to one line (Config.controlCenter.folded)
+    property string editing
+    readonly property string editKey: editing === "audio" ? "sound" : editing
+    readonly property bool editFolded: Array.from(Config.controlCenter.folded ?? []).includes(editKey)
+    function setFolded(on) {
+        const l = Array.from(Config.controlCenter.folded ?? []).filter(k => k !== editKey)
+        Config.set("controlCenter", "folded", on ? l.concat([editKey]) : l)
+    }
+    SettingsSheet {
+        id: sheet
+        section: "controlCenter"; key: "folded"
+        title: ControlCenter.info(page.editing).label
         Text {
-            text: "Layouts"
-            leftPadding: 4
+            Layout.fillWidth: true
+            text: ControlCenter.info(page.editing).about ?? ""
+            wrapMode: Text.WordWrap
             color: Theme.subtext
-            font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
+            font { family: Theme.font; pixelSize: Theme.fontCaption }
         }
-        GridLayout {
-            id: gallery
-            Layout.fillWidth: true
-            columns: Math.min(page.cards.length, Math.max(2, Math.floor((width + columnSpacing) / (100 + columnSpacing))))
-            columnSpacing: 12
-            rowSpacing: 14
-            Repeater {
-                model: page.cards
-                LayoutCard {}
-            }
+        SettingRow {
+            label: "Start folded"
+            hint: "Shows its title and a one-line summary; click the title in the panel to open it"
+            Toggle { checked: page.editFolded; accessibleName: "Start folded"; onToggled: on => page.setFolded(on) }
         }
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: 4
-            spacing: 8
-            Text {
-                Layout.fillWidth: true
-                text: page.keepMessage || (ControlCenter.activeLayout === "" ? "Keep your arrangement to come back to it after trying another" : "Change anything below; a layout you change becomes yours")
-                color: page.keepMessage ? Theme.error : Theme.subtext
-                wrapMode: Text.Wrap
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-            TextField { id: keepName; Layout.preferredWidth: 150; placeholder: "Layout name"; accessibleName: "Name for this layout"; invalid: page.keepMessage !== ""; onAccepted: keepBtn.clicked() }
-            PillButton { id: keepBtn; text: "Keep"; primary: ControlCenter.activeLayout === ""; onClicked: page.keep(keepName.text.trim()) }
-        }
-    }
-    function keep(name) {
-        if (name === "" || name.length > 30) { keepMessage = "Give it a name of up to 30 characters."; return }
-        if (ControlCenter.presets.some(p => p.name.toLowerCase() === name.toLowerCase())) { keepMessage = "That name is built in."; return }
-        keepMessage = ControlCenter.keepLayout(name) ?? ""
-        if (!keepMessage) keepName.text = ""
-    }
-
-    component LayoutCard: Item {
-        id: card
-        required property var modelData
-        readonly property bool chosen: ControlCenter.activeLayout === modelData.id
-        function pick() { if (!chosen) ControlCenter.applyLayout(modelData.layout) }
-        Layout.fillWidth: true
-        Layout.alignment: Qt.AlignTop
-        implicitHeight: shot.height + caption.implicitHeight + 10
-        activeFocusOnTab: true
-        Keys.onReturnPressed: pick()
-        Keys.onSpacePressed: pick()
-        Accessible.role: Accessible.RadioButton
-        Accessible.name: "Layout " + modelData.name
-        Accessible.checked: chosen
-        Accessible.onPressAction: pick()
-
-        Rectangle {
-            id: shot
-            width: parent.width
-            height: width * 1.3
-            radius: Theme.radius
-            color: cardArea.containsMouse && !card.chosen ? Theme.fillHover : Theme.fill
-            border { color: card.chosen ? Theme.accent : cardArea.containsMouse ? Theme.strokeStrong : Theme.stroke; width: card.chosen ? 2 : 1 }
-            Behavior on color { ColorAnimation { duration: Theme.animFast } }
-            ControlCenterThumb {
-                anchors { fill: parent; margins: 10 }
-                snap: ControlCenter.resolve(card.modelData.layout)
-            }
-            Rectangle {   // the chosen one's check
-                visible: card.chosen
-                anchors { right: parent.right; top: parent.top; margins: 8 }
-                width: 22; height: 22; radius: 11
-                color: Theme.accent
-                Text { anchors.centerIn: parent; text: "\u{F012C}"; color: Theme.accentText; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
-            }
-        }
-        MouseArea { id: cardArea; anchors.fill: shot; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.pick() }
-        Rectangle {   // forget a kept layout
-            visible: card.modelData.mine === true && (cardArea.containsMouse || forget.containsMouse)
-            anchors { left: shot.left; top: shot.top; margins: 8 }
-            width: 22; height: 22; radius: 11
-            color: forget.containsMouse ? Theme.error : Theme.glassStrong
-            border { color: Theme.stroke; width: 1 }
-            Text { anchors.centerIn: parent; text: "\u{F0156}"; color: forget.containsMouse ? Theme.accentText : Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
-            MouseArea { id: forget; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                        Accessible.role: Accessible.Button; Accessible.name: "Forget layout " + card.modelData.name
-                        onClicked: ControlCenter.forgetLayout(card.modelData.id) }
-        }
-        Column {
-            id: caption
-            anchors { left: parent.left; right: parent.right; top: shot.bottom; topMargin: 8 }
-            spacing: 2
-            Text {
-                width: parent.width
-                text: card.modelData.name
-                elide: Text.ElideRight
-                color: card.chosen ? Theme.accent : Theme.text
-                font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold }
-            }
-            Text {
-                width: parent.width
-                text: card.modelData.about
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-                color: Theme.subtext
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-        }
-        FocusRing {}
     }
 
     // a tile in the editor: shown ones drag (between Large and Small too) and click to hide; hidden ones click to add.
@@ -335,6 +240,10 @@ ColumnLayout {
                                             font { family: Theme.font; pixelSize: Theme.fontCaption }
                                         }
                                     }
+                                    IslandButton { visible: ["screen", "audio", "power"].includes(sec.modelData); size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0493}"; label: "Options for " + sec.inf.label
+                                                   onClicked: { page.editing = sec.modelData; sheet.show() } }
+                                    IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0143}"; label: "Move " + sec.inf.label + " up"; onClicked: page.nudge("sections", sec.modelData, -1) }
+                                    IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0140}"; label: "Move " + sec.inf.label + " down"; onClicked: page.nudge("sections", sec.modelData, 1) }
                                     Toggle { checked: sec.on; accessibleName: "Show " + sec.inf.label; onToggled: on => page.setShown(sec.modelData, on) }
                                 }
 
