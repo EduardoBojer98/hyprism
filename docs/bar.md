@@ -1,6 +1,6 @@
 # The bar
 
-One bar engine draws every theme's bar, on any screen edge. What sits in it is a list of **items**. Each item is
+The bar is the Dynamic Island: a pill on the left, the island in the middle and a pill on the right, at the top of the screen. Weather, Control Center, system and keyboard grow out of their pill when opened. What sits in it is a list of **items**. Each item is
 its own small folder, and each has its own settings.
 
 ## Where things are
@@ -112,11 +112,11 @@ Readings: per-core CPU, frequency, load, temperature, memory, swap, disk space a
 
 ## One layout, starting points and screens
 
-The bar is one layout for every screen and every theme: `bar.layout` holds its items, edge, size, floating and the
+The bar is one layout for every screen and every theme: `bar.layout` holds its items and the
 dock's place. Until you change something it is empty and the bar follows the theme; your first edit in
 Settings → Menu Bar (or Settings → Dock → Position) copies what is on screen into it. "Use the theme's" empties it again.
 With the island (the top bar since the redesign) only `start`, `center` and `end` apply: the island fixes the edge
-(top), the size and the shape, so `edge`, `size` and `floating` are kept but ignored. Settings → Menu Bar → Island
+(top), the size and the shape, so `edge`, `size` and `floating` are kept in old files but ignored. Settings → Menu Bar edits an item in a sheet (click an item, change it, close or cancel). Settings → Menu Bar → Island
 holds the island's own options (24-hour time, spacing).
 
 With the island, `start` is the left pill, `end` the right pill and `center` is the island itself, drawn in order
@@ -126,7 +126,7 @@ drawn as it is in a pill. Without a `clock` in `center` the island still shows t
 
 | Key (`bar` in `settings.json`) | What it does |
 |---|---|
-| `layout` | `{ "edge": "top", "size": 34, "floating": true, "dock": "bar", "start": [ids], "center": [ids], "end": [ids] }`; `{}` = the theme's own. `size` is any px (Settings: Slim 26, Regular 34, Tall 44, Huge 56, or 24–56 on the slider). `dock` is `bottom`, `left` or `right` (an old `bar` or `top` acts as bottom). It survives theme switches |
+| `layout` | `{ "dock": "bottom", "start": [ids], "center": [ids], "end": [ids] }`; `{}` = the theme's own. `dock` is `bottom`, `left` or `right` (an old `bar` or `top` acts as bottom). It survives theme switches |
 | `presets` | the "Start from" buttons in Settings → Menu Bar: name → `{ "start": [ids], "center": [ids], "end": [ids] }`. A click copies the items into the layout; nothing stays linked |
 | `monitors` | screen name → `{ "start": [ids], "center": [ids], "end": [ids] }`, that screen's own items (`bar.monitors`) ("Its own items" in Settings → Screens). Older files named a preset here; that still reads |
 | `hiddenOn` | screens without a bar ("No bar" in Settings → Screens) |
