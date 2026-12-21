@@ -9,8 +9,16 @@ Rectangle {   // the shared tooltip (ControlCenter.hint), kept inside the panel'
     FrameAnimation { running: hintBox.visible; onTriggered: if (ControlCenter.view.hintItem) hintBox.at = ControlCenter.view.hintItem.mapToItem(hintBox.parent, 0, 0) }
     // like every other tooltip it waits for the pointer to rest (Theme.hoverDelay), so crossing the panel shows none
     property bool rested: false
+    // once one shows, moving on to the next tile within Theme.hoverGrace shows its tip at once (no new wait)
     Timer { id: wait; interval: Theme.hoverDelay; onTriggered: hintBox.rested = true }
-    Connections { target: ControlCenter.view; function onHintItemChanged() { hintBox.rested = false; if (ControlCenter.view.hintItem) wait.restart(); else wait.stop() } }
+    Timer { id: grace; interval: Theme.hoverGrace; onTriggered: hintBox.rested = false }
+    Connections {
+        target: ControlCenter.view
+        function onHintItemChanged() {
+            if (ControlCenter.view.hintItem) { grace.stop(); if (!hintBox.rested) wait.restart() }
+            else { wait.stop(); grace.restart() }
+        }
+    }
     readonly property bool fitsBelow: at.y + (ControlCenter.view.hintItem?.height ?? 0) + 6 + height <= hintBox.parent.height - 4
     z: 100
     opacity: ControlCenter.view.hintItem && rested ? 1 : 0
