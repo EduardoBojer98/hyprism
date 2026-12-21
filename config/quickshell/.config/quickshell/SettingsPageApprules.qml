@@ -112,24 +112,57 @@ ColumnLayout {
         }
         Repeater {
             model: page.rules
-            SettingRow {
+            Item {   // a click anywhere on the row, or its Edit button, opens the rule in a sheet
+                id: ruleRow
                 required property var modelData
                 required property int index
-                label: modelData.name || modelData.id
-                Dropdown {
-                    width: 150
-                    options: page.opens.map(o => o.name)
-                    current: (page.opens.find(o => o.value === modelData.open) ?? page.opens[0]).name
-                    onPicked: v => page.change(index, "open", page.opens.find(o => o.name === v).value)
+                Layout.fillWidth: true
+                implicitHeight: line.implicitHeight
+                MouseArea { anchors.fill: parent; Accessible.ignored: true; cursorShape: Qt.PointingHandCursor; onClicked: page.edit(ruleRow.index) }   // the Edit button is the accessible one
+                SettingRow {
+                    id: line
+                    width: parent.width
+                    label: ruleRow.modelData.name || ruleRow.modelData.id
+                    hint: (page.opens.find(o => o.value === ruleRow.modelData.open) ?? page.opens[0]).name + " · " + (page.desktops[ruleRow.modelData.workspace ?? 0] ?? page.desktops[0])
+                    PillButton { text: "Edit"; onClicked: page.edit(ruleRow.index) }
                 }
-                Dropdown {
-                    width: 130
-                    options: page.desktops
-                    current: page.desktops[modelData.workspace ?? 0] ?? page.desktops[0]
-                    onPicked: v => page.change(index, "workspace", page.desktops.indexOf(v))
-                }
-                PillButton { text: "Remove"; onClicked: page.save(page.rules.filter((_, j) => j !== index)) }
             }
+        }
+    }
+
+    // the rule picked above: how it opens and on which desktop; Cancel puts the whole list back as it was
+    property int editing: -1
+    function edit(i) { editing = i; sheet.show() }
+    SettingsSheet {
+        id: sheet
+        section: "windows"; key: "apps"
+        title: page.rules[page.editing]?.name || page.rules[page.editing]?.id || "Rule"
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Opens"
+            Dropdown {
+                width: 150
+                accessibleName: "Opens"
+                options: page.opens.map(o => o.name)
+                current: (page.opens.find(o => o.value === page.rules[page.editing]?.open) ?? page.opens[0]).name
+                onPicked: v => page.change(page.editing, "open", page.opens.find(o => o.name === v).value)
+            }
+        }
+        SettingRow {
+            Layout.fillWidth: true
+            label: "On"
+            Dropdown {
+                width: 130
+                accessibleName: "Desktop"
+                options: page.desktops
+                current: page.desktops[page.rules[page.editing]?.workspace ?? 0] ?? page.desktops[0]
+                onPicked: v => page.change(page.editing, "workspace", page.desktops.indexOf(v))
+            }
+        }
+        SettingRow {
+            Layout.fillWidth: true
+            label: "Remove this rule"
+            PillButton { text: "Remove"; onClicked: { page.save(page.rules.filter((_, j) => j !== page.editing)); sheet.close() } }
         }
     }
 
