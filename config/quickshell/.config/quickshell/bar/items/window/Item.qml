@@ -15,8 +15,8 @@ Item {
         visible: !bar.vertical
         anchors.verticalCenter: parent.verticalCenter
         tone: bar.tone; family: bar.family; lower: bar.voice === "words"
-        weight: Theme.barStyle.ws === "blocks" ? Font.ExtraBold : Font.DemiBold
-        size: Theme.barStyle.ws === "blocks" ? Theme.fontTitle + 2 : Theme.fontSize
+        weight: Font.DemiBold
+        size: Theme.fontSize
     }
     IconImage {   // a vertical bar has no room for words: the app's icon
         id: icon
