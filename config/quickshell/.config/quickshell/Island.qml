@@ -120,7 +120,8 @@ Scope {
                     GradientStop { position: 1; color: Theme.islandGround }
                 }
             }
-            Loader { active: h.name === "controlcenter" && h.want; anchors.fill: parent; sourceComponent: ControlCenterHint {} }
+            // the tip sits in a full-size Item: a Loader with a size stretches its item to it, and the tip became a panel-sized box
+            Loader { active: h.name === "controlcenter" && h.want; anchors.fill: parent; sourceComponent: Item { ControlCenterHint {} } }
         }
 
         // ---- satellites: the same notch at each end of the top edge; the one holding the item that opened a panel
