@@ -9,6 +9,8 @@ ColumnLayout {
     id: body
     property var host: null   // the PanelState of the panel it sits in
     property bool shown: true  // the panel is open: its parts arrive in turn (the Settings preview is always shown)
+    property int orderBase: 0  // the first order its sections take (ControlCenterView puts its hero before them)
+    property bool footer: true // the battery and the panel's own buttons (the view has them in its hero)
     spacing: ControlCenter.groupGap
 
     GridLayout {   // one column; each section takes the row of its place in ControlCenter.shownSections
@@ -17,22 +19,22 @@ ColumnLayout {
         rowSpacing: ControlCenter.groupGap
 
         // each section arrives in turn, in its place's order (the last few share one)
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("connections"), 4); Layout.row: ControlCenter.row("connections"); visible: ControlCenter.shows("connections") && connections.tiles.length > 0
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("connections"), 3); Layout.row: ControlCenter.row("connections"); visible: ControlCenter.shows("connections") && connections.tiles.length > 0
             ControlCenterConnections { id: connections; width: parent.width; host: body.host; tiles: ControlCenter.shownTiles } }
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("screen"), 4); Layout.row: ControlCenter.row("screen"); visible: ControlCenter.shows("screen") && screen.hasAny
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("screen"), 3); Layout.row: ControlCenter.row("screen"); visible: ControlCenter.shows("screen") && screen.hasAny
             ControlCenterSliders { id: screen; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Screen"; parts: ["display"] } }
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("audio"), 4); Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && audio.hasAny
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("audio"), 3); Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && audio.hasAny
             ControlCenterSliders { id: audio; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Sound"; parts: ControlCenter.shownSliders } }
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("toggles"), 4); Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && toggles.ids.length > 0
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("toggles"), 3); Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && toggles.ids.length > 0
             ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: ControlCenter.shownToggles } }
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("media"), 4); Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media")
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("media"), 3); Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media")
             ControlCenterMedia { width: parent.width; host: body.host } }
-        PanelPart { shown: body.shown; order: Math.min(ControlCenter.row("power"), 4); Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power")
+        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("power"), 3); Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power")
             ControlCenterPower { width: parent.width; host: body.host; inPanel: true } }
     }
 
     Rectangle {   // hud: a rule closes the readout above the footer, like a status line
-        visible: ControlCenter.hud
+        visible: ControlCenter.hud && body.footer
         Layout.fillWidth: true
         Layout.bottomMargin: -ControlCenter.groupGap / 2
         implicitHeight: 1
@@ -41,6 +43,7 @@ ColumnLayout {
 
     // ---- footer: the battery as a readout, then the panel's own buttons, quieter than the tiles ----
     PanelPart {
+    visible: body.footer
     shown: body.shown; order: 5
     RowLayout {
         width: parent.width

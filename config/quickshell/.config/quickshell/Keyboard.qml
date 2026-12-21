@@ -94,9 +94,9 @@ Singleton {
         id: popup
         name: "keyboard"
         placement: "cursor"
-        boxWidth: 236
-        boxHeight: col.implicitHeight + Theme.spaceS * 2
-        focusItem: menu
+        boxWidth: view.implicitWidth
+        boxHeight: view.implicitHeight
+        focusItem: view.list
         onOpened: root.refresh()
 
         Glass {
@@ -104,51 +104,12 @@ Singleton {
             strong: true
             radius: Theme.radiusLarge
 
-            ColumnLayout {
-                id: col
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS }
-                spacing: Theme.spaceS
-
-                PanelPart {
-                    shown: popup.open; order: 0
-                    PanelHead { width: parent.width; glyph: "\u{F030C}"; title: "Input sources"; sub: root.layouts[root.active]?.name ?? "" }
-                }
-                PanelPart {
-                    shown: popup.open; order: 1
-                    MenuList {
-                        id: menu
-                        width: parent.width
-
-                        Repeater {
-                            model: root.layouts
-                            MenuRow {
-                                id: row
-                                required property var modelData
-                                required property int index
-                                label: modelData.name
-                                checked: index === root.active
-                                bold: checked
-                                onClicked: { root.use(index); popup.hide() }
-                                Rectangle {   // the same keycap as in the bar
-                                    width: Theme.iconSmall + 10; height: Theme.iconSmall
-                                    radius: Math.min(4, Theme.radiusSmall)
-                                    color: "transparent"
-                                    border { color: Qt.alpha(row.ink, 0.45); width: 1 }
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: row.modelData.code.toUpperCase()
-                                        color: row.ink
-                                        font { family: Theme.font; pixelSize: Theme.fontCaption - 2; weight: Font.Bold; letterSpacing: 0.3 }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                PanelPart {
-                    shown: popup.open; order: 2
-                    PanelFoot { width: parent.width; page: "input"; label: "Keyboard settings"; onActivated: popup.hide() }
-                }
+            KeyboardView {
+                id: view
+                shown: popup.open
+                anchors.fill: parent
+                onClose: popup.hide()
+                Keys.onPressed: event => { event.accepted = view.key(event) }
             }
         }
     }

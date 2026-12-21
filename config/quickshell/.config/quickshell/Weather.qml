@@ -6,7 +6,7 @@ import QtQuick
 // Weather from Open-Meteo (free, no account): one request for every saved place, refreshed every
 // Config.weather.refreshMin minutes. The last answer is kept in ~/.cache/hyprism/weather.json and shown (marked
 // stale) when offline or right after a restart. The bar shows the first place, the default; clicking it opens the
-// panel (WeatherPanel.qml), which can look at the others without saving the choice.
+// panel (WeatherView.qml), which can look at the others without saving the choice.
 Singleton {
     id: root
 
@@ -148,8 +148,9 @@ Singleton {
         id: popup
         name: "weather"
         placement: "top"
-        boxWidth: Theme.panelWide
-        boxHeight: panel.implicitHeight + Theme.spaceL * 2
+        boxWidth: body.implicitWidth
+        boxHeight: body.implicitHeight
+        focusItem: body
         onOpened: if (Date.now() - root.updated.getTime() > 10 * 60 * 1000 || root.stale) root.refresh()
 
         Glass {
@@ -157,12 +158,12 @@ Singleton {
             strong: true
             radius: Theme.radiusPanel
 
-            WeatherPanel {
-                id: panel
+            WeatherView {
+                id: body
                 shown: popup.open
-                anchors { fill: parent; margins: Theme.spaceL }
-                onSettings: { popup.hide(); SettingsApp.show("weather") }
+                anchors.fill: parent
                 onClose: popup.hide()
+                Keys.onPressed: event => { event.accepted = body.key(event) }
             }
         }
     }

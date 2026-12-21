@@ -250,8 +250,8 @@ Singleton {
     id: popup
     name: "controlcenter"
     placement: "topRight"
-    boxWidth: cc.customWidth
-    boxHeight: body.implicitHeight + cc.pad * 2
+    boxWidth: body.implicitWidth
+    boxHeight: body.implicitHeight
 
     Glass {   // the backdrop every tile sits on
         anchors.fill: parent
@@ -262,11 +262,12 @@ Singleton {
         // empty background, inside the panel: a tile or a toggle above this still gets the click first
         MouseArea { anchors.fill: parent; Accessible.ignored: true; onClicked: popup.hide() }
 
-        ControlCenterBody {
+        ControlCenterView {
             id: body
             host: cc.view
             shown: popup.open
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: cc.pad }
+            anchors.fill: parent
+            onClose: popup.hide()
         }
     }
 
