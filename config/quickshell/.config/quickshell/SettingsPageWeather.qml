@@ -7,7 +7,7 @@ import QtQuick.Layouts
 // panel (click the temperature in the bar) shows. Saved in Config.weather; applied live.
 ColumnLayout {
     id: page
-    spacing: 20
+    spacing: Theme.spaceXl
 
     property var results: []
     property string status: ""
@@ -62,6 +62,16 @@ ColumnLayout {
     }
 
     SettingGroup {
+        title: "Now"
+        SettingRow {
+            label: Weather.ready ? Weather.city + ", " + Math.round(Weather.temperature) + (Config.weather.units === "fahrenheit" ? "°F" : "°C") : "No weather yet"
+            hint: Weather.ready ? [Weather.condition, "feels like " + Math.round(Weather.feelsLike) + "°", Weather.stale ? "from the saved copy" : ""].filter(x => x).join(" · ")
+                : Weather.hasPlace ? (Weather.failed ? "Couldn't reach the weather service" : "Loading…") : "Add a place below; the bar and the forecast panel show it"
+            Text { text: Weather.ready ? Weather.glyph : ""; color: Theme.accent; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
+        }
+    }
+
+    SettingGroup {
         title: "Places"
         SettingRow {
             label: "Add a place"
@@ -109,7 +119,12 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Forecast"
+        title: "Units and forecast"
+        SettingRow {
+            label: "Units"
+            hint: "Temperature and wind speed"
+            ConfigChoice { section: "weather"; key: "units"; values: ["celsius", "fahrenheit"]; labels: ["°C, km/h", "°F, mph"] }
+        }
         SettingRow {
             label: "Days"
             hint: "Rows in the daily list; none hides it"
@@ -121,10 +136,6 @@ ColumnLayout {
             ConfigChoice { section: "weather"; key: "hours"; values: [0, 6, 12, 24, 48]; labels: ["None", "6", "12", "24", "48"] }
         }
         SettingRow {
-            label: "Units"
-            ConfigChoice { section: "weather"; key: "units"; values: ["celsius", "fahrenheit"]; labels: ["°C, km/h", "°F, mph"] }
-        }
-        SettingRow {
             label: "Update every"
             hint: "Minutes between updates"
             ConfigChoice { section: "weather"; key: "refreshMin"; values: [10, 15, 30, 60]; labels: ["10", "15", "30", "60"] }
@@ -132,7 +143,7 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Details under the current weather"
+        title: "Display: details under the current weather"
         Repeater {
             model: page.allDetails
             SettingRow {

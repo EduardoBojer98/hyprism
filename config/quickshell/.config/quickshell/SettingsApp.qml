@@ -24,7 +24,7 @@ Singleton {
     // entry in allSections, and its id in one group here.
     readonly property var allGroups: [
         { id: "appearance", name: "Appearance",          glyph: "\u{F03D8}", pages: ["appearance", "wallpaper", "icons", "cursor"] },
-        { id: "desktop",    name: "Menu Bar & Dock",     glyph: "\u{F0E7F}", pages: ["bar", "dock", "controlcenter", "weather", "calendar"] },
+        { id: "desktop",    name: "Menu Bar & Dock",     glyph: "\u{F0E7F}", pages: ["bar", "dock", "sysmonitor", "controlcenter", "weather", "calendar"] },
         { id: "notify",     name: "Notifications",       glyph: "\u{F009A}", pages: ["notifications", "focus"] },
         { id: "windows",    name: "Windows & Workspaces", glyph: "\u{F05AF}", pages: ["windows", "windowlook", "workspaces", "missioncontrol", "hotcorners", "apprules"] },
         { id: "display",    name: "Displays",            glyph: "\u{F0379}", pages: ["displays", "monitor"] },
@@ -59,6 +59,7 @@ Singleton {
         { id: "actions",       name: "Actions",             glyph: "\u{F140B}", keys: "actions buttons toggles commands scripts snippets custom run sequence terminal shell" },
         { id: "clipboard",     name: "Clipboard",           glyph: "\u{F014C}", keys: "copy paste history images" },
         { id: "capture",       name: "Screenshots",         glyph: "\u{F0100}", keys: "screenshot screen capture print annotate satty record recording video audio folder delay" },
+        { id: "sysmonitor",    name: "System monitor",       glyph: "\u{F04C5}", keys: "cpu memory gpu temperature sensors task manager monitor" },
         { id: "weather",       name: "Weather",             glyph: "\u{F0595}", keys: "city forecast celsius fahrenheit" },
         { id: "calendar",      name: "Calendar",            glyph: "\u{F00ED}", keys: "holidays week numbers moon first day" },
         { id: "missioncontrol", name: "Mission Control",     glyph: "\u{F0570}", keys: "overview expose windows workspaces screens monitors exposé new workspace click" },

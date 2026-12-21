@@ -72,16 +72,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Task manager"
-            hint: "Opens with Ctrl+Shift+Esc or a click on the temperatures in the bar"
-            Dropdown {
-                width: 240
-                readonly property var installed: Sensors.taskManagers.map(id => DesktopEntries.byId(id)).filter(e => e)
-                readonly property string saved: Config.system.taskManager
-                readonly property string missing: saved !== "auto" && !DesktopEntries.byId(saved) ? saved + " (not installed)" : ""
-                options: ["Automatic"].concat(installed.map(e => e.name), missing ? [missing] : [])
-                current: saved === "auto" ? "Automatic" : (DesktopEntries.byId(saved)?.name ?? missing)
-                onPicked: v => Config.set("system", "taskManager", v === "Automatic" ? "auto" : installed.find(e => e.name === v)?.id ?? saved)
-            }
+            hint: "Settings › System monitor"
         }
     }
     Text {
