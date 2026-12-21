@@ -129,6 +129,7 @@ ColumnLayout {
         valueField.text = lineOf(a.run); cwdField.text = a.run?.cwd ?? ""; offField.text = lineOf(a.off)
         stateField.text = s.type === "unit" ? s.unit ?? "" : s.type === "process" ? s.name ?? "" : join(s.argv)
         error = ""; result = ""; insist = false; missing = []; editing = i
+        sheet.show()
     }
     function set(key, value) { const d = Object.assign({}, draft); d[key] = value; draft = d }
     // the form as an action; `id` stays what it was (shortcuts and the launcher's history use it)
@@ -161,7 +162,7 @@ ColumnLayout {
         const list = JSON.parse(JSON.stringify(mine))
         if (editing >= 0) list[editing] = a; else list.push(a)
         error = Config.set("actions", "list", list)
-        if (!error) editing = -2
+        if (!error) { editing = -2; sheet.close() }
     }
     function remove(i) {
         const list = JSON.parse(JSON.stringify(mine))
@@ -190,9 +191,7 @@ ColumnLayout {
         font { family: Theme.font; pixelSize: Theme.fontLabel }
     }
 
-    // while one is being edited the form takes the list's place, so it opens where you clicked
     SettingGroup {
-        visible: page.editing === -2
         title: "Your actions"
         SettingRow {
             visible: page.mine.length === 0
@@ -219,9 +218,14 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        visible: page.editing !== -2
+    // the form opens in a sheet over the list; Cancel (Esc, a click outside) drops the draft, Save checks it first
+    SettingsSheet {
+        id: sheet
         title: page.editing === -1 ? "New action" : "Edit “" + (page.mine[page.editing]?.name ?? "") + "”"
+        closeOnSave: false
+        saveText: page.insist ? "Save anyway" : "Save"
+        onSaved: page.save()
+        onCancelled: page.editing = -2
         SettingRow { label: "Name"; TextField { id: nameField; placeholder: "e.g. Start the database" } }
         SettingRow {
             label: "Icon"
@@ -322,18 +326,12 @@ ColumnLayout {
             font { family: Theme.monoFont; pixelSize: Theme.fontCaption }
         }
         SettingRow {
-            label: page.error
-            RowLayout {
-                spacing: Theme.spaceXs
-                PillButton { text: "Cancel"; onClicked: page.editing = -2 }
-                PillButton { text: "Test"; onClicked: page.test() }
-                PillButton { text: page.insist ? "Save anyway" : "Save"; primary: true; onClicked: page.save() }
-            }
+            label: page.error !== "" ? page.error : "Try it"
+            PillButton { text: "Test"; onClicked: page.test() }
         }
     }
 
     SettingGroup {
-        visible: page.editing === -2
         title: "Built in"
         SettingRow {
             label: "The desktop's own actions"

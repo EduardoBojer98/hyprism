@@ -127,10 +127,11 @@ ColumnLayout {
                                                                     Displays.othersOf(screenRect.modelData), 16 / stage.k)
                         }
                         onReleased: {
-                            const l = screenRect.live
+                            const l = screenRect.live, click = !l && from !== null
                             screenRect.live = null
                             from = null
                             if (l && (l.x !== screenRect.e.x || l.y !== screenRect.e.y)) Displays.place(screenRect.modelData, l.x, l.y)
+                            else if (click) page.editScreen()   // a click, not a drag
                         }
                         onCanceled: { screenRect.live = null; from = null }
                     }
@@ -170,11 +171,16 @@ ColumnLayout {
         PillButton { text: "Snap together"; onClicked: Displays.snapTogether() }
     }
 
-    // ---- selected screen ---------------------------------------------------------------------
-    SettingGroup {
-        title: page.sel ? Displays.label(page.sel) + " screen" : ""   // the vendor model code says little; the canvas above shows which one
-        visible: page.sel !== null
-
+    // ---- selected screen: click it in the drawing or press Edit; its options open in a sheet --------
+    // Cancel puts the staged edits back as they were; Save keeps them staged: Apply below still puts them on the screens
+    property var editSnap: null
+    property bool dirtySnap: false
+    function editScreen() { editSnap = Displays.edits; dirtySnap = Displays.dirty; sheet.show() }
+    SettingsSheet {
+        id: sheet
+        title: page.sel ? Displays.label(page.sel) + " screen" : "Screen"
+        glyph: "\u{F0379}"
+        onCancelled: { Displays.edits = page.editSnap; Displays.dirty = page.dirtySnap }
         SettingRow {
             visible: page.monitors.length > 1
             label: "Screen"
@@ -263,6 +269,15 @@ ColumnLayout {
             label: "10-bit colour"
             hint: "Smoother gradients on screens that support it; turn off if colours look wrong"
             Toggle { checked: page.selEdit?.bitdepth === 10; onToggled: on => page.set("bitdepth", on ? 10 : 8) }
+        }
+    }
+    SettingGroup {
+        title: page.sel ? Displays.label(page.sel) + " screen" : ""   // the vendor model code says little; the canvas above shows which one
+        visible: page.sel !== null
+        SettingRow {
+            label: "This screen"
+            hint: page.selEdit?.disabled ? "Off" : page.selRes + " · " + page.selHz + " Hz · " + (Math.round((page.selEdit?.scale ?? 1) * 100) / 100) + "×"
+            PillButton { text: "Edit"; onClicked: page.editScreen() }
         }
     }
 
