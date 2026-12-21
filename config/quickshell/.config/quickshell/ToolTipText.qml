@@ -12,6 +12,10 @@ Item {
 
     anchors.fill: parent
 
+    // shows after the pointer has rested Theme.hoverDelay, and lingers Theme.hoverGrace: the dock's timing
+    property bool on: false
+    Timer { interval: host.shown ? Theme.hoverDelay : Theme.hoverGrace; running: host.shown !== host.on; onTriggered: host.on = host.shown }
+
     PopupWindow {
         anchor.item: host
         anchor.edges: Edges.Bottom
@@ -30,7 +34,7 @@ Item {
             radius: Theme.radiusSmall / 1.5
             color: Theme.menu   // solid, so it reads over whatever is under it
             border { color: Theme.stroke; width: 1 }
-            opacity: host.shown && host.text !== "" ? 1 : 0
+            opacity: host.on && host.text !== "" ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
 
             Text {

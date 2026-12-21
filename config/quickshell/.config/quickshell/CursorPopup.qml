@@ -180,7 +180,7 @@ Scope {
     property bool locating: false
     function hide() { locating = false; if (open) { open = false; closed() } }
     onOpenChanged: {
-        if (open) Anchor.opened(name, targetScreen); else Anchor.closed(name)
+        if (open) { Popups.claim(popup); Anchor.opened(name, targetScreen) } else { Popups.release(popup); Anchor.closed(name) }
         if (open) { scroll.contentY = 0; hang(); takeFocus() }
     }
     function takeFocus() { (focusItem ?? box).forceActiveFocus() }
@@ -188,6 +188,7 @@ Scope {
     function hang() { const g = scroll.contentItem.children[0]; if (g && g.hung !== undefined) g.hung = hangs }
     onHangsChanged: hang()
     onTargetScreenChanged: if (open) Anchor.opened(name, targetScreen)
+    function dismiss() { hide() }
     function toggle() { if (open || locating) hide(); else show() }
 
     // Pointer position and monitor layout from Hyprland, in one call
@@ -272,7 +273,7 @@ Scope {
                 SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.12); mass: Theme.islandMass; epsilon: 0.002 }
             }
             readonly property real shown: popup.seg ? height * grow : Math.max(Theme.islandNotch, height * grow)
-            Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? Math.min(Theme.enter, 150) : Math.min(Theme.exit, 110))
+            Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? Theme.quickIn : Theme.quickOut)
                                                         : popup.open ? Theme.enter : Theme.exit
                                               easing.type: popup.open ? Easing.BezierSpline : Theme.easing
                                               easing.bezierCurve: Theme.curve } }

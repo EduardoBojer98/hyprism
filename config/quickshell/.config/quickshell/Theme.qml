@@ -332,6 +332,13 @@ Singleton {
     readonly property int animFast: animate ? Math.min(120, Math.max(60, m.enter / 2)) : 0
     readonly property int anim: animate ? Math.min(220, m.enter) : 0
     readonly property int easing: Easing.OutCubic
+    readonly property int quickIn: Math.min(enter, 150)  // a panel opened from a shortcut or a menu out of the pointer: just a quick fade
+    readonly property int quickOut: Math.min(exit, 110)
+    readonly property int hoverDelay: 350                // pointer rests this long on something before its tooltip or preview shows
+    readonly property int hoverGrace: 250                // and it stays this long after the pointer leaves (so moving onto it keeps it)
+    readonly property int menuArm: 150                   // a menu that grabs clicks outside arms this long after opening (the compositor drops a grab made in the same commit)
+    readonly property int hideDelay: 500                 // an auto-hiding dock stays up this long after the pointer leaves
+    readonly property int startQuiet: 2500               // after the shell starts, OSDs stay quiet this long (initial values aren't changes)
     readonly property int bracketArm: 14                 // a popup corner bracket (PopupDepth); FocusRing's reticle is half
     // a live thing breathing (recording, an app starting, weather loading): a fade, so it stays in reduced motion
     readonly property int pulse: 700
