@@ -262,7 +262,7 @@ ColumnLayout {
         // ---- the editor: sections, and the tiles inside them ------------------------------------------
         SettingGroup {
             id: editor
-            title: "Sections"
+            title: "Tiles and sections"
             Layout.fillWidth: true
             Text {
                 Layout.fillWidth: true
