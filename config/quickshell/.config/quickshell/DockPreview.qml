@@ -20,6 +20,8 @@ Glass {
     radius: Theme.radiusLarge
     width: tiles.implicitWidth + 16
     height: tiles.implicitHeight + 16
+    property bool open: false   // set a tick after showing, so the tiles arrive instead of appearing
+    onVisibleChanged: { open = false; if (visible) Qt.callLater(() => open = visible) }
     HoverHandler { id: previewHover; onHoveredChanged: dock.previewLeave(hovered) }
     Grid {
         id: tiles
@@ -28,10 +30,16 @@ Glass {
         spacing: 8
         Repeater {
             model: preview.wins.slice(0, 8)
+            PanelPart {
+              id: slot
+              required property var modelData
+              required property int index
+              shown: preview.open; order: Math.min(index, 4)
+              width: preview.tileW; height: preview.tileW * 0.62 + 26
             Rectangle {
                 id: pv
-                required property var modelData
-                width: preview.tileW; height: preview.tileW * 0.62 + 26
+                readonly property var modelData: slot.modelData
+                anchors.fill: parent
                 radius: Theme.radius
                 color: pvArea.containsMouse ? Theme.fillHover : "transparent"
                 border { color: pv.modelData.activated ? Theme.accent : "transparent"; width: 2 }
@@ -73,6 +81,7 @@ Glass {
                     Text { anchors.centerIn: parent; text: "\u{F0156}"; color: Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphXs } }
                     MouseArea { id: closeArea; Accessible.role: Accessible.Button; Accessible.name: "Close window"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: dock.close(pv.modelData) }
                 }
+            }
             }
         }
     }
