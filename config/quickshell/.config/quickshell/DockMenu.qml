@@ -43,7 +43,12 @@ Glass {
     // armed a beat after opening: Hyprland clears a grab that starts in the same commit as the dock's new mask
     HyprlandFocusGrab { id: grab; windows: [menu.dock]; onCleared: menu.done() }
     Timer { id: arm; interval: 150; onTriggered: grab.active = menu.entry !== null }
-    onEntryChanged: if (entry) arm.restart(); else { arm.stop(); grab.active = false }
+    onEntryChanged: {
+        if (entry) arm.restart(); else { arm.stop(); grab.active = false }
+        open = false
+        if (entry) Qt.callLater(() => open = entry !== null)   // a tick after the rows exist, so they arrive instead of appearing
+    }
+    property bool open: false
 
     visible: entry !== null
     strong: true
@@ -56,17 +61,23 @@ Glass {
     Column {
         id: actions
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS }
-        Text {
-            width: parent.width; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceXs
-            text: menu.entry?.name ?? ""; elide: Text.ElideRight
-            color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
+        PanelPart {
+            shown: menu.open; order: 0
+            width: parent.width; height: head.implicitHeight
+            Text {
+                id: head
+                width: parent.width; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceXs
+                text: menu.entry?.name ?? ""; elide: Text.ElideRight
+                color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
+            }
         }
         Repeater {
             model: menu.rows
-            Item {
+            PanelPart {
                 id: menuRow
                 required property var modelData
                 required property int index
+                shown: menu.open; order: modelData.window ? 0 : 1   // windows first, then the actions
                 width: actions.width
                 height: Theme.controlHeight - 2 + (modelData.sep ? 9 : 0)
                 Rectangle {   // between the windows and the actions
