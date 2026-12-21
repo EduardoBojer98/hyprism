@@ -162,6 +162,7 @@ Singleton {
                 shown: popup.open
                 anchors { fill: parent; margins: Theme.spaceL }
                 onSettings: { popup.hide(); SettingsApp.show("weather") }
+                onClose: popup.hide()
             }
         }
     }

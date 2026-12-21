@@ -367,7 +367,7 @@ Singleton {
 
                 PanelPart {
                     shown: popup.open; order: 5
-                    PanelFoot { width: parent.width; page: "apps"; label: "System settings"; onActivated: popup.hide() }
+                    PanelFoot { width: parent.width; page: "apps"; label: "Task manager settings"; onActivated: popup.hide() }
                 }
             }
         }

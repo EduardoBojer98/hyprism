@@ -11,6 +11,7 @@ ColumnLayout {
     readonly property color rain: Theme.accent2.hslHue > 0.15 && Theme.accent2.hslHue < 0.85 ? Theme.accent2 : Theme.success
     property bool shown: false          // the popup is open: its parts arrive in turn
     signal settings()
+    signal close()              // the foot opened Settings itself: the popup only has to go
 
     readonly property var f: Weather.view
     readonly property var place: Weather.places[Math.min(Weather.viewIndex, Weather.places.length - 1)] ?? null
@@ -356,7 +357,7 @@ ColumnLayout {
                 }
                 Text { text: "Weather: Open-Meteo"; color: Theme.muted; font { family: Theme.font; pixelSize: Theme.fontCaption } }
             }
-            PanelFoot { Layout.fillWidth: false; page: "weather"; label: "Weather settings"; onActivated: panel.settings() }
+            PanelFoot { Layout.fillWidth: false; page: "weather"; label: "Weather settings"; onActivated: panel.close() }
         }
     }
 }
