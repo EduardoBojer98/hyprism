@@ -6,6 +6,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- sudo shows a `*` for each key you type at its password prompt (`/etc/sudoers.d/hyprism-pwfeedback`).
 - A + after the bar's workspaces opens a new one on that screen and goes there (Settings > Workspaces > New workspace
   button; dynamic workspaces only).
 - Mission Control shows every open window (this workspace's first, each badged with its workspace) or just this

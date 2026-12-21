@@ -68,7 +68,7 @@ In order, it:
 2. installs the packages that are missing (one question: "Install these?");
 3. links the files in `config/` and the active modules into your home folder, one file at a time. A file of
    yours that is in the way is moved to `~/.local/state/hyprism/backups/<time>/`, never deleted;
-4. turns on NetworkManager, and Bluetooth when there is an adapter;
+4. turns on NetworkManager, and Bluetooth when there is an adapter; sudo shows a `*` per key at its password prompt;
 5. offers a firewall when none is active (one question; blocks incoming connections, allows outgoing);
 6. runs the system steps of each module that is on, one question per step.
 

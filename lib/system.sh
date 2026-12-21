@@ -75,6 +75,8 @@ services() {
         sys_enable docker.socket
         sys_disable docker.service
     fi
+    # sudo shows a * for each key typed at its password prompt
+    sys_write /etc/sudoers.d/hyprism-pwfeedback "Defaults pwfeedback"
     return 0
 }
 
