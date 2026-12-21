@@ -62,7 +62,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `launcher` | `bool` | `true` | the launcher button at the dock's start |
 | `launcherIcon` | `string` | `"grid"` | the launcher button's design: grid \| orbit \| bloom \| search (a lens) \| stack \| pulse; each animates on hover |
 | `showRunning` | `bool` | `true` |  |
-| `nameOnly` | `bool` | `false` | open windows show just their app's name, no icon, picture or title (dock and bar) |
+| `nameOnly` | `bool` | `false` | open windows show just their app's name, no icon, picture or title |
 | `combine` | `bool` | `false` | like Windows' "combine taskbar buttons": open apps share their icon |
 | `previews` | `bool` | `true` | combined: hover an open app for a picture of each window |
 | `thumbnails` | `bool` | `true` | off: open windows show only their app icon |

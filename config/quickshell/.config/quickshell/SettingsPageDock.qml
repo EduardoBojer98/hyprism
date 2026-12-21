@@ -5,8 +5,7 @@ import QtQuick.Layouts
 
 // Dock: on or off, where it sits and on which monitors, how it behaves, and its pinned apps
 // (dock.pinned, app ids) and widgets (dock.widgets). Its look comes from the theme; every option works in
-// every theme, and a dock on the same edge as the bar sits beside it. Inside the menu bar the dock is the bar's
-// "apps" item: only what applies there is shown (size, hiding, previews and widgets are the floating dock's).
+// every theme. It sits at the bottom, left or right of the screen, beside the island.
 ColumnLayout {
     id: page
     spacing: 20
