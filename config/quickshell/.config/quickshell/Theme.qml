@@ -242,8 +242,8 @@ Singleton {
 
     // ---- the dock: every theme has one; Settings > Dock places it ----------------------------------------
     readonly property var dockStyle: current.dock
-    // where it goes: the theme's own edge by default, and inside the bar when that is the bar's edge too
-    readonly property string dockMode: island ? "bottom" : dockStyle.edge === barEdge ? "bar" : dockStyle.edge
+    // where it goes: the theme's own edge by default; with the island bottom, left or right (an old "bar" or "top" acts as bottom)
+    readonly property string dockMode: island ? (["left", "right"].includes(dockStyle.edge) ? dockStyle.edge : "bottom") : dockStyle.edge === barEdge ? "bar" : dockStyle.edge
     readonly property bool dockInBar: dockMode === "bar" && Config.dock.enabled
     readonly property string dockEdge: dockInBar ? barEdge : dockMode
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"

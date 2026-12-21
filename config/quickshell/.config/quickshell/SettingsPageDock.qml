@@ -13,7 +13,6 @@ ColumnLayout {
 
     property string query: ""
     readonly property var pinned: Config.dock.pinned
-    readonly property bool inBar: Theme.dockInBar
     // every widget: the shown ones in their order, then the rest
     readonly property var widgets: Config.dock.widgets.filter(id => Theme.dockWidgets[id] !== undefined)
     readonly property var widgetList: widgets.concat(Object.keys(Theme.dockWidgets).filter(id => !widgets.includes(id)))
@@ -80,16 +79,16 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled
             label: "Position"
-            hint: (Theme.dockInBar ? "Inside the menu bar" : "At the " + Theme.dockEdge + " of the screen") + "; saved with the menu bar layout"
+            hint: "At the " + Theme.dockEdge + " of the screen"
             Choice {
-                readonly property var values: ["bar", "bottom", "left", "right", "top"]
-                options: ["In the bar", "Bottom", "Left", "Right", "Top"]
+                readonly property var values: ["bottom", "left", "right"]
+                options: ["Bottom", "Left", "Right"]
                 index: Math.max(0, values.indexOf(Theme.dockMode))
                 onPicked: i => Theme.setLayout({ dock: values[i] })
             }
         }
         SettingRow {   // the named sizes over a slider for any size between: a size of your own lights no preset
-            visible: Config.dock.enabled && !page.inBar
+            visible: Config.dock.enabled
             label: "Size"
             hint: Config.dock.iconSize + " px icons" + (dockSize.values.includes(Config.dock.iconSize) ? "" : ", your own size")
             PresetSlider {
@@ -104,13 +103,13 @@ ColumnLayout {
             }
         }
         SettingRow {
-            visible: Config.dock.enabled && !page.inBar
+            visible: Config.dock.enabled
             label: "Spacing"
             hint: "Room around the icons"
             ConfigChoice { section: "dock"; key: "size"; values: ["compact", "regular", "roomy"]; labels: ["Compact", "Regular", "Roomy"] }
         }
         Repeater {
-            model: Config.dock.enabled && !page.inBar ? Quickshell.screens.filter(s => Machine.realScreen(s.name)) : []
+            model: Config.dock.enabled ? Quickshell.screens.filter(s => Machine.realScreen(s.name)) : []
             SettingRow {
                 required property var modelData
                 label: "On " + modelData.name
@@ -125,17 +124,11 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled && Config.dock.showRunning && !Config.dock.combine
             label: "Open windows as names"
-            hint: "Each open window shows just its app's name, without an icon" + (page.inBar ? " or title" : ", picture or title")
+            hint: "Each open window shows just its app's name, without an icon, picture or title"
             ConfigToggle { section: "dock"; key: "nameOnly" }
         }
         SettingRow {
-            visible: Config.dock.enabled && page.inBar && !(Config.dock.nameOnly && Config.dock.showRunning && !Config.dock.combine)
-            label: "Open windows"
-            hint: "An icon, or with its name or title beside it"
-            ConfigChoice { section: "dock"; key: "barLabels"; values: ["icon", "name", "title"]; labels: ["Icon", "App name", "Window title"] }
-        }
-        SettingRow {
-            visible: Config.dock.enabled && !page.inBar
+            visible: Config.dock.enabled
             label: "Look"
             hint: ({ theme: "The default " + ({ glass: "glass", surface: "panel", ink: "ink block" })[Theme.dockStyle.fill] ?? "fill",
                      clear: "An even overlay, or nothing at all at 0%",
@@ -144,7 +137,7 @@ ColumnLayout {
             ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Default", "Clear", "Frosted", "None"] }
         }
         SettingRow {
-            visible: Config.dock.enabled && !page.inBar && Config.dock.look !== "theme" && Config.dock.look !== "none"
+            visible: Config.dock.enabled && Config.dock.look !== "theme" && Config.dock.look !== "none"
             label: "Overlay"
             hint: Config.dock.tint === 0 ? "None: completely transparent" + (Config.dock.look === "frosted" ? " over the blur" : "")
                                          : "The dock's own colour over what's behind it"
@@ -153,7 +146,7 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled
             label: "Active window mark"
-            hint: "Under each open app" + (page.inBar ? "" : "'s icon") + "; bigger on the focused one. Works the same in the bar."
+            hint: "Under each open app's icon; bigger on the focused one"
             ThemeChoice { key: "dockMark"; values: ["theme", "dot", "line", "bar", "ring", "diamond"]; labels: ["Default", "Dot", "Line", "Bar", "Ring", "Diamond"] }
         }
         SettingRow {
@@ -168,31 +161,29 @@ ColumnLayout {
         visible: Config.dock.enabled
         title: "Behaviour"
         SettingRow {
-            visible: !page.inBar
             label: "Hide automatically"
             hint: "Slides away until the pointer touches its edge; stays on an empty desktop"
             ConfigToggle { section: "dock"; key: "autoHide" }
         }
         SettingRow {
             label: "Combine open apps with their icons"
-            hint: Config.dock.combine ? "Like Windows' combined taskbar: an open app shares its icon" + (page.inBar ? "" : "; hover it for its windows")
+            hint: Config.dock.combine ? "Like Windows' combined taskbar: an open app shares its icon; hover it for its windows"
                                       : "Off: pinned apps are launchers, every open window is its own tile after them"
             ConfigToggle { section: "dock"; key: "combine" }
         }
         SettingRow {
-            visible: Config.dock.combine && !page.inBar
+            visible: Config.dock.combine
             label: "Window previews on hover"
             hint: "A live picture of each window; click one to bring it up, middle-click to close it"
             ConfigToggle { section: "dock"; key: "previews" }
         }
         SettingRow {
-            visible: !page.inBar
             label: "Launcher button"
             hint: "The button at the dock's start that opens Search & Launcher. Off: Super or Super+Space still open it"
             ConfigToggle { section: "dock"; key: "launcher" }
         }
         SettingRow {
-            visible: Config.dock.launcher && !page.inBar
+            visible: Config.dock.launcher
             label: "Launcher icon"
             hint: "Point at one to see how it moves; it plays on the dock when you point at the button or the launcher is open"
             Flow {   // section "dock", key "launcherIcon": each design drawn live; hover plays it
@@ -251,7 +242,7 @@ ColumnLayout {
             ConfigToggle { section: "dock"; key: "showRunning" }
         }
         SettingRow {
-            visible: Config.dock.showRunning && !Config.dock.combine && !Config.dock.nameOnly && !page.inBar
+            visible: Config.dock.showRunning && !Config.dock.combine && !Config.dock.nameOnly
             label: "Window pictures"
             hint: "A picture of each window, live while the pointer is on the dock. Off: just the app icon"
             ConfigToggle { section: "dock"; key: "thumbnails" }
@@ -261,7 +252,7 @@ ColumnLayout {
             readonly property var presets: [30, 60, 300, 900]
             property bool custom: !presets.includes(Config.dock.thumbRefresh)
             property string error: ""
-            visible: Config.dock.showRunning && Config.dock.thumbnails && !Config.dock.combine && !Config.dock.nameOnly && !page.inBar
+            visible: Config.dock.showRunning && Config.dock.thumbnails && !Config.dock.combine && !Config.dock.nameOnly
             label: "Refresh pictures"
             hint: error !== "" ? error : "How often the pictures update while the pointer is elsewhere"
             Choice {
@@ -287,7 +278,6 @@ ColumnLayout {
 
     // one list of everything on the dock, in its order: drag a row or use the arrows; add apps and widgets below
     SettingGroup {
-        visible: !page.inBar
         title: "Order · drag to arrange the whole dock"
         Repeater {
             model: page.order
@@ -381,7 +371,7 @@ ColumnLayout {
             }
         }
         Repeater {
-            model: page.inBar ? [] : page.matches
+            model: page.matches
             AppRow {
                 required property var modelData
                 entry: modelData
@@ -406,67 +396,9 @@ ColumnLayout {
         }
     }
 
-    // in the bar only pinned apps apply: their order, unpin and add
-    SettingGroup {
-        visible: page.inBar
-        title: "Pinned apps · drag to reorder"
-        Text {
-            visible: page.pinned.length === 0
-            Layout.fillWidth: true
-            Layout.margins: 16
-            text: "Nothing pinned. Search below to add an app."
-            color: Theme.muted
-            font { family: Theme.font; pixelSize: Theme.fontLabel }
-        }
-        Repeater {
-            model: page.pinned
-            DragItem {
-                id: pin
-                required property string modelData
-                required property int index
-                Layout.fillWidth: true
-                implicitHeight: 46
-                key: "pinned"
-                payload: modelData
-                floatOn: page.parent
-                radius: Theme.radius
-                AppRow {
-                    anchors.fill: parent
-                    entry: DesktopEntries.byId(pin.modelData)
-                    fallback: pin.modelData
-                    first: pin.index === 0 || pin.dragging
-                    action: "Unpin"
-                    onTriggered: page.remove(pin.modelData)
-                }
-                DropSpot { anchors.fill: parent; key: "pinned"; vertical: true; owner: pin; onPlaced: (id, after) => page.place(id, pin.modelData, after) }
-            }
-        }
-        SettingRow {
-            label: "Add an app"
-            hint: "Type part of the app's name"
-            TextField {
-                id: barSearch
-                width: 220
-                placeholder: "e.g. Files"
-                onTextChanged: page.query = text
-                onAccepted: if (page.matches.length) page.add(page.matches[0].id)
-            }
-        }
-        Repeater {
-            model: page.inBar ? page.matches : []
-            AppRow {
-                required property var modelData
-                entry: modelData
-                action: "Add"
-                onTriggered: page.add(modelData.id)
-            }
-        }
-    }
-
     Text {
         Layout.fillWidth: true
-        text: page.inBar ? "In the bar: click an open app to bring it up, middle-click for a new window. Size, hiding, previews and widgets are for a dock of its own: choose another place above."
-                         : "In the dock: drag an icon along it to reorder, right-click it to pin, unpin, minimise or quit."
+        text: "In the dock: drag an icon along it to reorder, right-click it to pin, unpin, minimise or quit."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontCaption }

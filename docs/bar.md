@@ -126,7 +126,7 @@ drawn as it is in a pill. Without a `clock` in `center` the island still shows t
 
 | Key (`bar` in `settings.json`) | What it does |
 |---|---|
-| `layout` | `{ "edge": "top", "size": 34, "floating": true, "dock": "bar", "start": [ids], "center": [ids], "end": [ids] }`; `{}` = the theme's own. `size` is any px (Settings: Slim 26, Regular 34, Tall 44, Huge 56, or 24–56 on the slider). `dock` is `bar` or an edge. It survives theme switches |
+| `layout` | `{ "edge": "top", "size": 34, "floating": true, "dock": "bar", "start": [ids], "center": [ids], "end": [ids] }`; `{}` = the theme's own. `size` is any px (Settings: Slim 26, Regular 34, Tall 44, Huge 56, or 24–56 on the slider). `dock` is `bottom`, `left` or `right` (an old `bar` or `top` acts as bottom). It survives theme switches |
 | `presets` | the "Start from" buttons in Settings → Menu Bar: name → `{ "start": [ids], "center": [ids], "end": [ids] }`. A click copies the items into the layout; nothing stays linked |
 | `monitors` | screen name → `{ "start": [ids], "center": [ids], "end": [ids] }`, that screen's own items (`bar.monitors`) ("Its own items" in Settings → Screens). Older files named a preset here; that still reads |
 | `hiddenOn` | screens without a bar ("No bar" in Settings → Screens) |

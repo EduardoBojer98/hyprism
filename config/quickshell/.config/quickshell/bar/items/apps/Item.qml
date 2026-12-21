@@ -155,9 +155,8 @@ Item {
                     color: Qt.alpha(apps.bar.tone, 0.22)
                 }
                 IconImage { visible: !app.rule && !app.asText && !app.nameOnly; implicitSize: app.tab ? Math.round(apps.icon * 0.8) : apps.icon; source: Quickshell.iconPath(app.entry?.icon ?? "", "application-x-executable") }
-                // an open window can say what it is (Settings > Dock > Open windows in the bar): its app or its title
-                readonly property string label: !win || apps.bar.vertical ? "" : app.nameOnly || Config.dock.barLabels === "name" ? (entry?.name ?? win.wayland?.appId ?? "")
-                                              : Config.dock.barLabels === "title" ? (win.title || entry?.name || "") : ""
+                // an open window can say what it is (Settings > Dock > Open windows as names)
+                readonly property string label: !win || apps.bar.vertical ? "" : app.nameOnly ? (entry?.name ?? win.wayland?.appId ?? "") : ""
                 Text {
                     visible: !app.rule && !app.asText && app.label !== ""
                     width: Math.min(implicitWidth, 180)
