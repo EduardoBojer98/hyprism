@@ -6,14 +6,14 @@ import QtQuick
 // Weather from Open-Meteo (free, no account): one request for every saved place, refreshed every
 // Config.weather.refreshMin minutes. The last answer is kept in ~/.cache/hyprism/weather.json and shown (marked
 // stale) when offline or right after a restart. The bar shows the first place, the default; clicking it opens the
-// panel (WeatherView.qml), which can look at the others without saving the choice.
+// panel (WeatherView.qml, grown out of the pill that holds it), which can look at the others without saving the choice.
 Singleton {
     id: root
 
     readonly property var c: Config.weather
     readonly property var places: c.locations ?? []
     readonly property bool hasPlace: places.length > 0
-    readonly property bool open: popup.open
+    readonly property bool open: IslandState.view === "weather"
     property var forecasts: []          // one per place: { temperature, code, isDay, feelsLike, humidity, wind, hours, days }
     property int viewIndex: 0           // the chip the panel shows (not saved)
     property bool loading: false
@@ -52,8 +52,9 @@ Singleton {
             : k >= 95 ? "\u{F0593}" : "\u{F0590}"
     }
 
-    function toggle() { popup.toggle() }
-    function show(i) { viewIndex = i ?? 0; popup.show() }
+    function toggle(from) { IslandState.toggle("weather", from) }
+    function show(i) { viewIndex = i ?? 0; if (!open) IslandState.open("weather") }
+    onOpenChanged: if (open && (Date.now() - updated.getTime() > 10 * 60 * 1000 || stale)) refresh()
 
     readonly property string url: !hasPlace ? "" : "https://api.open-meteo.com/v1/forecast?latitude="
         + places.map(p => p.latitude).join(",") + "&longitude=" + places.map(p => p.longitude).join(",")
@@ -141,30 +142,5 @@ Singleton {
     IpcHandler {
         target: "weather"
         function toggle(): void { root.toggle() }
-    }
-
-    // ---- forecast popup, under the bar like the calendar ----------------------------------------
-    CursorPopup {
-        id: popup
-        name: "weather"
-        placement: "top"
-        boxWidth: body.implicitWidth
-        boxHeight: body.implicitHeight
-        focusItem: body
-        onOpened: if (Date.now() - root.updated.getTime() > 10 * 60 * 1000 || root.stale) root.refresh()
-
-        Glass {
-            anchors.fill: parent
-            strong: true
-            radius: Theme.radiusPanel
-
-            WeatherView {
-                id: body
-                shown: popup.open
-                anchors.fill: parent
-                onClose: popup.hide()
-                Keys.onPressed: event => { event.accepted = body.key(event) }
-            }
-        }
     }
 }

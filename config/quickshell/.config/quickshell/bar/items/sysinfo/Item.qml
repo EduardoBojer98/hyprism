@@ -25,7 +25,7 @@ BarItem {
     shown: chosen.some(id => Metrics.has(id) && above(id))
     active: Sensors.open
     opens: "system"
-    onPressed: Sensors.toggle()
+    onPressed: Sensors.toggle(root)
     tip: chosen.filter(id => Metrics.has(id))
                .map(id => Metrics.detail(id) + (cfg.sparkline !== false && Metrics.spark(id) !== "" ? "   " + Metrics.spark(id) : "")).join("\n")
 

@@ -274,6 +274,7 @@ JsonAdapter {
     property JsonObject bar: JsonObject {
         // where the bar goes, its size, shape and items are set per theme (Config.appearance.custom, Themes.resolve)
         property int margin: 8                  // gap around a floating bar, px
+        property bool pillsAtEdge: false        // the side pills sit flush against the screen's left and right edges, like the island hangs from the top
         property list<string> hiddenOn: []      // monitor names (e.g. "eDP-1") without a bar
         // clock and title. Each clock on the bar has its own time and date settings (bar.items.<id>, see
         // bar/items/clock/format.js); these two are what a clock uses until it has its own

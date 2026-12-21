@@ -333,6 +333,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `margin` | `int` | `8` | gap around a floating bar, px |
+| `pillsAtEdge` | `bool` | `false` | the side pills sit flush against the screen's left and right edges, like the island hangs from the top |
 | `hiddenOn` | `list<string>` | `[]` | monitor names (e.g. "eDP-1") without a bar |
 | `clock24` | `bool` | `true` | 24-hour time: the lock screen's, and a bar clock's until it has its own h24 |
 | `seconds` | `bool` | `false` | seconds: the dock clock's hand, and a bar clock's until it has its own |

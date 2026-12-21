@@ -14,7 +14,7 @@ BarItem {
     property string family: Theme.font
     active: ControlCenter.open
     opens: "controlcenter"
-    onPressed: ControlCenter.toggle()
+    onPressed: ControlCenter.toggle(st)
     onScrolled: d => Sys.nudgeVolume(d)
     // mixed: a number sits close to its glyph; the next glyph keeps its distance (leftPadding)
     spacing: mode === "icons" ? (vertical ? 10 : 12) : mode === "mixed" ? (vertical ? 10 : 4) : (vertical ? 4 : 16)

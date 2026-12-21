@@ -3,6 +3,7 @@ import qs
 
 // The sky now and the temperature; opens the forecast beside it.
 BarIndicator {
+    id: it
     shown: Weather.ready || !Weather.hasPlace
     glyph: Weather.glyph
     word: "wx"
@@ -12,5 +13,5 @@ BarIndicator {
     tip: "Weather"
     active: Weather.open
     opens: "weather"
-    onPressed: Weather.toggle()
+    onPressed: Weather.toggle(it)
 }

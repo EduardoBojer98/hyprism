@@ -22,7 +22,7 @@ import QtQuick.Layouts
 Singleton {
     id: cc
 
-    readonly property bool open: popup.open
+    readonly property bool open: IslandState.view === "controlcenter"
     // ---- layout (Settings > Control Center): order of sections and tiles, and what's hidden ----
     // `tiles` (large) and `toggles` (small) share their ids: an id sits in one of the two
     readonly property var defaults: ({
@@ -173,7 +173,8 @@ Singleton {
     readonly property bool monitorHere: Hyprland.monitors.values.some(m => m.name === Machine.switchOutput)
 
     // what the sections share while the panel is open (folded-out list, Wi-Fi password, tooltip); flyouts have their own
-    readonly property PanelState view: PanelState { popup: popup }
+    readonly property PanelState view: PanelState { popup: surface }
+    readonly property QtObject surface: QtObject { readonly property bool open: cc.open; function hide() { IslandState.close() } }   // what PanelState calls the panel
     property int kbdLight: 0           // 0-3
     property date now: new Date()
 
@@ -192,20 +193,20 @@ Singleton {
     readonly property int groupGap: style === "compact" ? gap : Theme.ccGroupGap                 // between sections
 
 
-    function toggle() { popup.toggle() }
-    function showSection(name) { if (!popup.open) popup.show(); view.expanded = name }   // a bar item opens its own part
+    function toggle(from) { IslandState.toggle("controlcenter", from) }
+    function showSection(name) { if (!open) IslandState.open("controlcenter"); view.expanded = name }   // a bar item opens its own part
     // the bell / Super+N: open (or close) scrolled down to the notifications
     function toggleNotifications() { NotificationCenter.toggle() }   // old entry point; notifications have their own panel
 
     // One tooltip for the whole panel, drawn above the scroll area so it is never clipped
     function hint(item, text) { view.hint(item, text) }
     function unhint(item) { view.unhint(item) }
-    function hide() { popup.hide() }
+    function hide() { IslandState.close() }
 
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { cc.toggle() }
-        function close(): void { popup.hide() }
+        function close(): void { if (cc.open) IslandState.close() }
         // open with a dropdown showing: wifi, bt, caffeine, out (sound), in (microphone)
         function expand(name: string): void { cc.showSection(name) }
         // switch to a layout: a preset's id (classic, essentials, mixer, grid, minimal) or a name you kept
@@ -217,10 +218,7 @@ Singleton {
         }
     }
 
-    Connections {
-        target: popup
-        function onOpenChanged() { cc.opened(popup.open) }
-    }
+    onOpenChanged: opened(open)
     function opened(visible) {
         if (Sys.wifi) Sys.wifi.scannerEnabled = visible
         if (visible) {
@@ -237,7 +235,7 @@ Singleton {
         command: ["brightnessctl", "-m", "-d", Machine.kbdDevice]   // asus::kbd_backlight,leds,1,33%,3
         stdout: StdioCollector { onStreamFinished: cc.kbdLight = parseInt(text.split(",")[2]) || 0 }
     }
-    Timer { interval: 30000; repeat: true; running: popup.open; onTriggered: cc.now = new Date() }
+    Timer { interval: 30000; repeat: true; running: cc.open; onTriggered: cc.now = new Date() }
 
     function setKbd(level) {
         kbdLight = level
@@ -245,56 +243,4 @@ Singleton {
     }
 
     readonly property int panelRadius: style === "compact" ? Theme.radiusLarge : style === "borderless" ? Theme.radius : Theme.radiusPanel
-
-    CursorPopup {
-    id: popup
-    name: "controlcenter"
-    placement: "topRight"
-    boxWidth: body.implicitWidth
-    boxHeight: body.implicitHeight
-
-    Glass {   // the backdrop every tile sits on
-        anchors.fill: parent
-        strong: true
-        radius: cc.panelRadius
-        border.width: cc.style === "borderless" ? 0 : 1
-
-        // empty background, inside the panel: a tile or a toggle above this still gets the click first
-        MouseArea { anchors.fill: parent; Accessible.ignored: true; onClicked: popup.hide() }
-
-        ControlCenterView {
-            id: body
-            host: cc.view
-            shown: popup.open
-            anchors.fill: parent
-            onClose: popup.hide()
-        }
-    }
-
-    Rectangle {   // the shared tooltip (cc.hint), kept inside the panel's edges
-        id: hintBox
-        readonly property var at: cc.view.hintItem ? cc.view.hintItem.mapToItem(hintBox.parent, 0, 0) : Qt.point(0, 0)
-        readonly property bool fitsBelow: at.y + (cc.view.hintItem?.height ?? 0) + 6 + height <= hintBox.parent.height - 4
-        z: 100
-        opacity: cc.view.hintItem ? 1 : 0
-        visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
-        width: Math.min(hintLabel.implicitWidth + Theme.spaceM * 2, hintBox.parent.width - 8)
-        height: hintLabel.implicitHeight + Theme.spaceS
-        x: Math.max(4, Math.min(at.x + (cc.view.hintItem?.width ?? 0) / 2 - width / 2, hintBox.parent.width - width - 4))
-        y: fitsBelow ? at.y + (cc.view.hintItem?.height ?? 0) + 6 : at.y - height - 6
-        radius: Theme.radiusSmall - 2
-        color: Theme.menu
-        border { color: Theme.stroke; width: 1 }
-        Text {
-            id: hintLabel
-            anchors.centerIn: parent
-            width: Math.min(implicitWidth, hintBox.parent.width - 8 - Theme.spaceM * 2)
-            text: cc.view.hintText
-            elide: Text.ElideRight
-            color: Theme.text
-            font { family: cc.textFont; pixelSize: Theme.fontCaption }
-        }
-    }
-    }
 }

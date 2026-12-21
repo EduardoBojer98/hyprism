@@ -23,7 +23,9 @@ Scope {
     id: root
     required property ShellScreen screen
     readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.name === screen?.name) ?? null
-    readonly property string view: IslandState.screen === screen?.name ? IslandState.view : ""
+    readonly property string openView: IslandState.screen === screen?.name ? IslandState.view : ""   // any open view on this screen
+    readonly property string side: openView ? IslandState.side : ""
+    readonly property string view: side === "center" ? openView : ""   // the central island's own
     readonly property string name: screen?.name ?? ""
 
     // your bar layout: the island draws the middle list, the satellites the two ends
@@ -37,7 +39,7 @@ Scope {
         visible: Theme.barShownOn(root.screen)
         WlrLayershell.namespace: "qs-island"
         WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.keyboardFocus: root.view ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: root.openView ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         color: "transparent"
         anchors { top: true; left: true; right: true }
         exclusiveZone: Theme.barHeight
@@ -47,8 +49,8 @@ Scope {
         // the grab starts a moment after the island opens: started in the same frame as the keyboard focus change,
         // Hyprland cleared it at once
         property bool grabbing: false
-        Timer { id: grabLater; interval: 60; onTriggered: win.grabbing = root.view !== "" }
-        Connections { target: root; function onViewChanged() { if (root.view) grabLater.restart(); else win.grabbing = false } }
+        Timer { id: grabLater; interval: 60; onTriggered: win.grabbing = root.openView !== "" }
+        Connections { target: root; function onOpenViewChanged() { if (root.openView) grabLater.restart(); else win.grabbing = false } }
         HyprlandFocusGrab {
             windows: [win]
             active: win.grabbing
@@ -58,6 +60,8 @@ Scope {
         Item {
             id: keys
             focus: true
+            // an open panel's body takes the keys first (Up / Down / Enter in its lists), then Escape and the arrows
+            Keys.onPressed: e => { if ([chost, left.host, right.host].find(h => h.want)?.key(e)) e.accepted = true }
             Keys.onEscapePressed: IslandState.close()
             Keys.onLeftPressed: IslandState.step(-1)
             Keys.onRightPressed: IslandState.step(1)
@@ -66,22 +70,97 @@ Scope {
             Keys.onUpPressed: if (root.view === "notifications") NotificationCenter.step(keys, false)
             Connections {
                 target: root
-                function onViewChanged() { if (root.view) keys.forceActiveFocus() }
+                function onOpenViewChanged() { if (root.openView) keys.forceActiveFocus() }
             }
         }
 
-        // ---- satellites: the same notch at each end of the top edge ---------------------------------------------
+        // ---- a panel grown out of its pill: the body of WeatherView / ControlCenterView / SystemView / KeyboardView, as
+        // wide as it is and as tall as it is up to Theme.panelMaxHeight (then it scrolls). `side` says which pill it is in.
+        component Hosted: Item {
+            id: h
+            required property string side
+            readonly property bool want: root.side === side && IslandState.hosted.includes(root.openView)
+            property string name
+            readonly property string wanted: want ? root.openView : ""
+            onWantedChanged: if (wanted) name = wanted
+            onWantChanged: linger.restart()
+            Timer { id: linger; interval: Theme.islandReveal * 2 }   // the body stays loaded while the pill shrinks back
+            implicitWidth: ld.item ? ld.item.implicitWidth : 0
+            implicitHeight: ld.item ? Math.min(ld.item.implicitHeight, Theme.panelMaxHeight) : 0
+            function key(e) { return want && ld.item ? ld.item.key(e) : false }
+            opacity: want ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: h.want ? Theme.islandFadeIn : Theme.islandFadeOut } }
+            visible: opacity > 0
+            Flickable {
+                id: fl
+                anchors.fill: parent
+                clip: true
+                contentWidth: ld.width
+                contentHeight: ld.height
+                boundsBehavior: Flickable.StopAtBounds
+                interactive: contentHeight > height
+                Loader {
+                    id: ld
+                    active: h.want || linger.running
+                    source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml" })[h.name] ?? ""
+                    onLoaded: {
+                        item.shown = Qt.binding(() => h.want)
+                        item.close.connect(IslandState.close)
+                        if (h.name === "controlcenter") item.host = ControlCenter.view
+                    }
+                }
+            }
+            Rectangle {   // more below: a fade into the pill
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                height: Theme.islandPad
+                visible: fl.contentHeight > fl.height + 1 && !fl.atYEnd
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.alpha(Theme.islandGround, 0) }
+                    GradientStop { position: 1; color: Theme.islandGround }
+                }
+            }
+            Loader { active: h.name === "controlcenter" && h.want; anchors.fill: parent; sourceComponent: ControlCenterHint {} }
+        }
+
+        // ---- satellites: the same notch at each end of the top edge; the one holding the item that opened a panel
+        // grows into it (the left keeps its left edge, the right its right edge, in both placements) -----------------
         component Satellite: Item {
             id: sat
+            required property string sideName
+            readonly property string islandSide: sideName
+            readonly property string islandScreen: root.name
+            readonly property alias host: hosted
+            readonly property bool atEdge: Config.bar.pillsAtEdge === true   // flush with the screen's side, square on that side
             property var items: []
+            readonly property bool grown: root.side === sideName && hosted.want
+            readonly property bool ready: grown && hosted.implicitWidth > 0
             visible: items.length > 0
             y: 0
-            width: row.implicitWidth + 2 * Theme.islandWingPad
-            height: Theme.islandNotch
-            Notch {}
+            width: ready ? hosted.implicitWidth : row.implicitWidth + 2 * Theme.islandWingPad
+            height: ready ? hosted.implicitHeight : Theme.islandNotch
+            x: atEdge ? (sideName === "left" ? 0 : win.width - width)
+                      : (sideName === "left" ? Theme.barMargin + Theme.islandEar : win.width - width - Theme.barMargin - Theme.islandEar)
+            property real corner: grown ? Theme.islandRadius : Theme.islandNotchRadius
+            readonly property real damping: grown ? Theme.islandDamping : Math.min(1, Theme.islandDamping + 0.22)
+            Behavior on width { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: sat.damping; mass: Theme.islandMass; epsilon: 0.25 } }
+            Behavior on height { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: sat.damping; mass: Theme.islandMass; epsilon: 0.25 } }
+            Behavior on corner { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: sat.damping; mass: Theme.islandMass; epsilon: 0.1 } }
+            RectangularShadow {
+                anchors.fill: parent
+                radius: sat.corner
+                blur: 34
+                offset.y: 12
+                spread: -6
+                color: Qt.rgba(0, 0, 0, sat.grown ? 0.38 : 0)
+                Behavior on color { ColorAnimation { duration: Theme.islandDepth } }
+            }
+            Notch { r: sat.corner; edge: sat.atEdge ? sat.sideName : "" }
             Row {
                 id: row
                 anchors.centerIn: parent
+                enabled: !sat.grown
+                opacity: sat.grown ? 0 : 1
+                Behavior on opacity { NumberAnimation { duration: sat.grown ? Theme.islandHide : Theme.islandRevealIn } }
                 Repeater {
                     model: sat.items
                     BarWidget {
@@ -96,9 +175,16 @@ Scope {
                     }
                 }
             }
+            ClippingRectangle {   // the body's corners follow the pill's
+                anchors.fill: parent
+                color: "transparent"
+                topLeftRadius: 0; topRightRadius: 0
+                bottomLeftRadius: sat.corner; bottomRightRadius: sat.corner
+                Hosted { id: hosted; side: sat.sideName; anchors.fill: parent }
+            }
         }
-        Satellite { id: left; x: Theme.barMargin + Theme.islandEar; items: root.leftItems }
-        Satellite { id: right; x: win.width - width - Theme.barMargin - Theme.islandEar; items: root.rightItems }
+        Satellite { id: left; sideName: "left"; items: root.leftItems }
+        Satellite { id: right; sideName: "right"; items: root.rightItems }
         readonly property var edges: [left.visible ? [left.x, left.width] : null, [pill.x, pill.width],
                                       right.visible ? [right.x, right.width] : null].filter(s => s)
         onEdgesChanged: Anchor.setEdges(root.name, edges)
@@ -108,9 +194,9 @@ Scope {
         Item {
             id: pill
             readonly property bool open: root.view !== ""
-            readonly property Item target: root.view === "media" ? media : root.view === "calendar" ? calendar : root.view === "notifications" ? notes : collapsed
-            width: open ? target.implicitWidth : collapsed.implicitWidth
-            height: open ? target.implicitHeight : Theme.islandNotch
+            readonly property Item target: root.view === "media" ? media : root.view === "calendar" ? calendar : root.view === "notifications" ? notes : chost.want ? chost : collapsed
+            width: open && target.implicitWidth > 0 ? target.implicitWidth : collapsed.implicitWidth
+            height: open && target.implicitHeight > 0 ? target.implicitHeight : Theme.islandNotch
             x: (win.width - width) / 2
             y: 0
             property real corner: open ? Theme.islandRadius : Theme.islandNotchRadius
@@ -149,16 +235,24 @@ Scope {
                 // own parts (each only as wide as it needs); any other item is drawn as in a pill -----------------------
                 Item {
                     id: collapsed
+                    readonly property string islandSide: "center"   // IslandState finds the pill a clicked item sits in by these
+                    readonly property string islandScreen: root.name
                     readonly property var natives: ["media", "clock", "date", "weather", "notifications"]
                     // the list as drawn: a native part once, and the clock always (it is what morphs into the calendar)
                     readonly property var parts: {
                         const out = []
                         for (const i of root.layout.center) {
+                            if (BarItems.settings(i).enabled === false) continue   // hidden in Settings > Menu Bar
                             const b = BarItems.base(i)
                             if (!natives.includes(b) || !out.some(o => BarItems.base(o) === b)) out.push(i)
                         }
-                        if (!out.some(o => BarItems.base(o) === "clock")) out.unshift("clock")
+                        if (!out.some(o => BarItems.base(o) === "clock") && !clockHidden) out.unshift("clock")
                         return out
+                    }
+                    // the clock is in the layout but every copy is hidden: no time in the pill (the element stays for the calendar)
+                    readonly property bool clockHidden: {
+                        const c = root.layout.center.filter(i => BarItems.base(i) === "clock")
+                        return c.length > 0 && c.every(i => BarItems.settings(i).enabled === false)
                     }
                     readonly property bool hasMedia: IslandState.media && parts.some(o => BarItems.base(o) === "media")
                     readonly property bool playing: Sys.player?.isPlaying ?? false
@@ -326,7 +420,7 @@ Scope {
                             label: Weather.ready ? "Weather: " + Math.round(Weather.temperature) + "°" : "Weather: pick a place"
                             implicitWidth: wx.implicitWidth + 20
                             width: (Weather.ready || !Weather.hasPlace) ? implicitWidth : 0
-                            onActivated: { Anchor.take(weatherWing, "top"); Weather.toggle() }
+                            onActivated: Weather.toggle(weatherWing)
                             Row {
                                 id: wx
                                 anchors.centerIn: parent
@@ -377,6 +471,7 @@ Scope {
                     }
                 }
 
+                Hosted { id: chost; side: "center"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
                 IslandMedia { id: media; shown: root.view === "media"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
                 IslandNotifications { id: notes; shown: root.view === "notifications"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
                 IslandCalendar { id: calendar; shown: root.view === "calendar"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
@@ -428,7 +523,7 @@ Scope {
                     width: size; height: size
                     x: stage.width / 2 + cx - size / 2
                     y: cy - size / 2
-                    opacity: Sys.player && (collapsed.hasMedia || root.view === "media") && root.view !== "notifications" ? 1 : 0
+                    opacity: Sys.player && (collapsed.hasMedia || root.view === "media") && root.view !== "notifications" && !chost.want ? 1 : 0
                     // the cover's own colours glowing softly under it, as the player's hero only. Fixed at the hero's
                     // size, so the blur is drawn once, not on every frame of the morph
                     MultiEffect {
@@ -441,7 +536,7 @@ Scope {
                         opacity: cover.st === "hero" ? 0.55 : 0
                         Behavior on opacity {
                             SequentialAnimation {
-                                PauseAnimation { duration: cover.st === "hero" ? 160 : 0 }
+                                PauseAnimation { duration: cover.st === "hero" ? Theme.islandGlowDelay : 0 }
                                 NumberAnimation { duration: cover.st === "hero" ? Theme.islandHeroGlow : Theme.islandFadeOut; easing.type: Theme.easing }
                             }
                         }
@@ -491,6 +586,7 @@ Scope {
                     cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? chipSlot.y + chipSlot.height / 2 : Theme.islandNotch / 2
                     size: st === "hero" ? big : 1
                     chip: st === "chip"
+                    opacity: chost.want || (st === "pill" && collapsed.clockHidden) ? 0 : 1   // a panel in the island has no clock
                     width: time.implicitWidth; height: time.implicitHeight
                     x: stage.width / 2 + cx - width / 2
                     y: cy - height / 2

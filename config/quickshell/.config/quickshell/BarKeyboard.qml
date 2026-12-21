@@ -9,7 +9,7 @@ BarItem {
     shown: Keyboard.layouts.length > 1
     active: Keyboard.open
     opens: "keyboard"
-    onPressed: Keyboard.toggle()
+    onPressed: Keyboard.toggle(kb)
     onScrolled: d => Keyboard.use((Keyboard.active + (d > 0 ? 1 : Keyboard.layouts.length - 1)) % Keyboard.layouts.length)
     Text {
         visible: kb.plain

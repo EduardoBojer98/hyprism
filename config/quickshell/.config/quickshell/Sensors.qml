@@ -17,7 +17,7 @@ Singleton {
     // thin aliases for callers outside this file (the Control Center hardware tile)
     readonly property real cpu: Metrics.has("cpu_temp") ? Metrics.value("cpu_temp") : NaN
     readonly property real gpu: Metrics.has("gpu_temp") ? Metrics.value("gpu_temp") : NaN
-    readonly property bool open: popup.open
+    readonly property bool open: IslandState.view === "system"
     property var procs: []            // [{ name, cpu, mem }]
     property bool procsShown: false   // Top processes starts folded so the panel fits a laptop screen
 
@@ -26,7 +26,7 @@ Singleton {
         "dgpu", "dgpu_temp", "dgpu_vram", "dgpu_power", "ram", "swap", "disk", "disk_io", "disk_temp", "net", "net_down", "net_up",
         "battery", "battery_power", "battery_time", "fans", "profile", "uptime", "load"]
     // the Control Center's temperature line needs only the CPU temperature
-    readonly property var wantIds: popup.open ? panelIds : ControlCenter.open ? ["cpu_temp"] : []
+    readonly property var wantIds: open ? panelIds : ControlCenter.open ? ["cpu_temp"] : []
     property var asked: []
     onWantIdsChanged: { Metrics.unwant(asked); asked = wantIds; Metrics.want(asked, 2, true) }   // true: the System panel is the one reader allowed to ask the sleeping-capable card for numbers
 
@@ -62,7 +62,7 @@ Singleton {
         return null
     }
     function openTaskManager() { taskManager?.execute() }   // the view asks its surface to close
-    function toggle() { popup.toggle() }
+    function toggle(from) { IslandState.toggle("system", from) }
 
     // top processes: one cheap read every 5 s while the panel is open (pcpu is the share since the process began)
     Process {
@@ -76,7 +76,7 @@ Singleton {
             }
         }
     }
-    Timer { interval: 5000; running: popup.open; repeat: true; triggeredOnStart: true; onTriggered: psRead.running = true }
+    Timer { interval: 5000; running: root.open; repeat: true; triggeredOnStart: true; onTriggered: psRead.running = true }
 
     // desktop health: problems only, read once each time the panel opens (nothing runs while it is closed).
     // Each line: what failed. The section stays hidden while everything is fine. Crashes aren't counted here:
@@ -91,7 +91,7 @@ Singleton {
             + "true"]
         stdout: StdioCollector { onStreamFinished: root.problems = text.split("\n").filter(l => l.trim() !== "") }
     }
-    Connections { target: popup; function onOpenChanged() { if (popup.open) healthRead.running = true } }
+    onOpenChanged: if (open) healthRead.running = true
     // the details in a terminal that stays open: failed services and the crash evidence (hypr-crashlog)
     function healthDetails() {
         Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c",
@@ -102,29 +102,5 @@ Singleton {
         target: "system"
         function toggle(): void { root.toggle() }
         function taskmanager(): void { root.taskManager?.execute() }
-    }
-
-    // ---- panel, under the bar at the right: SystemView is the content ------------------------------------------
-    CursorPopup {
-        id: popup
-        name: "system"
-        placement: "topRight"
-        boxWidth: view.implicitWidth
-        boxHeight: view.implicitHeight
-        focusItem: view
-
-        Glass {
-            anchors.fill: parent
-            strong: true
-            radius: Theme.radiusPanel
-
-            SystemView {
-                id: view
-                shown: popup.open
-                anchors.fill: parent
-                onClose: popup.hide()
-                Keys.onPressed: event => { event.accepted = view.key(event) }
-            }
-        }
     }
 }

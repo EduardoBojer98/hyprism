@@ -143,6 +143,7 @@ Singleton {
     readonly property int islandWingPad: 12                  // wing content to the notch's side
     readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
     readonly property int islandPad: 18                      // expanded edge to content
+    readonly property int panelMaxHeight: 540                // the tallest a view grown out of a pill gets; taller content scrolls inside
     // the one spring every part of the island moves on (Qt SpringAnimation); reduced motion: a stiff, fully damped
     // spring (a quick settle, no overshoot); off: no Behavior at all
     readonly property real islandSpring: moves ? 3.6 : 12
@@ -161,6 +162,7 @@ Singleton {
     readonly property int islandTint: 200            // colour changes: the time going from ink to dim
     readonly property int islandDepth: 240           // the shadow deepening as it opens
     readonly property int islandGlowIn: 320          // the accent wash on an open view
+    readonly property int islandGlowDelay: 160       // the glow waits for the hero to grow
     readonly property int islandHeroGlow: 360        // the cover's colour glow under the player's hero
     readonly property int islandArtFade: 160         // a new cover fading in
     readonly property int islandWave: 1400           // one cycle of the audio bars

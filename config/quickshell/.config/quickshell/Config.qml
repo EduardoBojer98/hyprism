@@ -104,7 +104,7 @@ Singleton {
                      source: ["all", "selected"], selected: "list", order: ["shuffle", "name"], blur: [0, 30],
                      livePause: ["fullscreen", "windows"], liveOnBattery: "bool", screens: "screenWallpapers" },
         bar: { margin: [0, 40], hiddenOn: "list", batteryPercent: ["inside", "beside", "off"],
-               clock24: "bool", seconds: "bool", windowTitle: "bool",
+               clock24: "bool", seconds: "bool", windowTitle: "bool", pillsAtEdge: "bool",
                items: "object", preset: "string", presets: "object", monitors: "object", layout: "object" },
         battery: { warn: "bool", warnAt: [5, 50], criticalAt: [2, 20] },
         powerMenu: { actions: "list", confirm: "bool", details: "bool" },

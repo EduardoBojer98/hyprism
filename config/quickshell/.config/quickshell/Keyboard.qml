@@ -12,7 +12,7 @@ import QtQuick.Layouts
 Singleton {
     id: root
 
-    readonly property bool open: popup.open
+    readonly property bool open: IslandState.view === "keyboard"
     property var layouts: []          // [{ code: "rs", variant: "latin", name: "Serbian (Latin)" }]
     property int active: 0
     readonly property string short: (layouts[active]?.code ?? "us").toUpperCase()
@@ -42,7 +42,8 @@ Singleton {
         }
     }
 
-    function toggle() { popup.toggle() }
+    function toggle(from) { IslandState.toggle("keyboard", from) }
+    onOpenChanged: if (open) refresh()
     function refresh() { reader.running = false; reader.running = true }
     Timer { id: retry; interval: 1000; onTriggered: root.refresh() }
     function use(i) { Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", String(i)]); active = i }
@@ -88,29 +89,5 @@ Singleton {
         target: "keyboard"
         function toggle(): void { root.toggle() }
         function locks(): string { lockLater.restart(); return JSON.stringify({ caps: root.capsLock, num: root.numLock }) }
-    }
-
-    CursorPopup {
-        id: popup
-        name: "keyboard"
-        placement: "cursor"
-        boxWidth: view.implicitWidth
-        boxHeight: view.implicitHeight
-        focusItem: view.list
-        onOpened: root.refresh()
-
-        Glass {
-            anchors.fill: parent
-            strong: true
-            radius: Theme.radiusLarge
-
-            KeyboardView {
-                id: view
-                shown: popup.open
-                anchors.fill: parent
-                onClose: popup.hide()
-                Keys.onPressed: event => { event.accepted = view.key(event) }
-            }
-        }
     }
 }
