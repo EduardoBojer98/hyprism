@@ -3,10 +3,17 @@ import QtQuick
 // The Control Center's one tooltip, drawn above the scroll area (as a child of the item the panel sits in) so it is never clipped.
 Rectangle {   // the shared tooltip (ControlCenter.hint), kept inside the panel's edges
     id: hintBox
-    readonly property var at: ControlCenter.view.hintItem ? ControlCenter.view.hintItem.mapToItem(hintBox.parent, 0, 0) : Qt.point(0, 0)
+    // where the hovered item is now: re-read every frame while shown, because mapToItem() does not notify when the panel
+    // grows, a part slides in, the list above folds or the body scrolls, so a one-off binding left the tip behind
+    property point at: Qt.point(0, 0)
+    FrameAnimation { running: hintBox.visible; onTriggered: if (ControlCenter.view.hintItem) hintBox.at = ControlCenter.view.hintItem.mapToItem(hintBox.parent, 0, 0) }
+    // like every other tooltip it waits for the pointer to rest (Theme.hoverDelay), so crossing the panel shows none
+    property bool rested: false
+    Timer { id: wait; interval: Theme.hoverDelay; onTriggered: hintBox.rested = true }
+    Connections { target: ControlCenter.view; function onHintItemChanged() { hintBox.rested = false; if (ControlCenter.view.hintItem) wait.restart(); else wait.stop() } }
     readonly property bool fitsBelow: at.y + (ControlCenter.view.hintItem?.height ?? 0) + 6 + height <= hintBox.parent.height - 4
     z: 100
-    opacity: ControlCenter.view.hintItem ? 1 : 0
+    opacity: ControlCenter.view.hintItem && rested ? 1 : 0
     visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
     width: Math.min(hintLabel.implicitWidth + Theme.spaceM * 2, hintBox.parent.width - 8)

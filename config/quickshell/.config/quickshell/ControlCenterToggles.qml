@@ -11,6 +11,9 @@ ColumnLayout {
     Layout.fillWidth: true
     property var host: null   // the panel it sits in (PanelState)
     property var ids: []      // the shown small tiles, in order
+    property int limit: 0     // the Control Center shows this many, the rest behind "N more" (0: all); folding replaces scrolling
+    property bool all: false
+    readonly property var visibleIds: limit > 0 && !all && ids.length > limit + 1 ? ids.slice(0, limit) : ids
     spacing: ControlCenter.gap
 
     ControlCenterSliderHead { visible: !ControlCenter.cards; title: "Switches" }
@@ -18,7 +21,7 @@ ColumnLayout {
     Item {
         id: grid
         Layout.fillWidth: true
-        readonly property int count: mod.ids.length
+        readonly property int count: mod.visibleIds.length
         readonly property int gap: ControlCenter.gap
         readonly property int colGap: gap
         // 5: 3+2, 6: 3+3, 7: 4+3, 9: 3+3+3, 10: 4+4+2; up to four in one row
@@ -47,7 +50,7 @@ ColumnLayout {
         }
 
         Repeater {
-            model: mod.ids
+            model: mod.visibleIds
             ControlCenterQuickToggle {
                 required property string modelData
                 required property int index
@@ -74,6 +77,21 @@ ColumnLayout {
                 onExpand: mod.host.toggleExpanded(it.list)
             }
         }
+    }
+
+    Item {   // folds the rest of the buttons in and out, in place
+        visible: mod.limit > 0 && mod.ids.length > mod.limit + 1
+        Layout.fillWidth: true
+        implicitHeight: Theme.ccWell - Theme.spaceS
+        Text {
+            anchors.centerIn: parent
+            text: mod.all ? "Fewer" : (mod.ids.length - mod.limit) + " more"
+            color: moreArea.containsMouse ? Theme.text : Theme.subtext
+            font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption; weight: Font.Medium }
+        }
+        Chevron { anchors { verticalCenter: parent.verticalCenter; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: 38 } open: mod.all; size: 12 }
+        MouseArea { id: moreArea; Accessible.role: Accessible.Button; Accessible.name: "Show more buttons"; Accessible.onPressAction: mod.all = !mod.all
+                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mod.all = !mod.all }
     }
 
     ControlCenterDrops { host: mod.host; ids: mod.ids }
