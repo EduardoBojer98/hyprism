@@ -26,6 +26,8 @@ Item {
     readonly property bool barOnly: spec.view === "inline" && split
     readonly property bool bare: (spec.bare ?? false) && !Theme.light
     readonly property string rows: spec.rows ?? (layout === "sheet" ? "cards" : (spec.prompt ?? "") !== "" ? "text" : "standard")
+    // frequent apps as an icon row above the list, as Launcher.iconHome (Lumen, Spotlight); only on a home view
+    readonly property bool iconRow: !grid && spec.view !== "inline" && (spec.iconHome ?? (rows !== "text" && rows !== "compact" && layout !== "sheet" && layout !== "prompt"))
     readonly property bool glance: spec.view === "home" && (spec.home ?? []).includes("glance")
 
     implicitHeight: shot.height + text.implicitHeight + Theme.spaceS
@@ -128,7 +130,7 @@ Item {
                 color: card.split && !card.bare ? Theme.glassStrong : "transparent"
                 border { width: card.split && !card.bare ? 1 : 0; color: Theme.stroke }
                 readonly property real pad: 4 * card.s
-                readonly property real listTop: pad + (card.glance ? 13 * card.s : 0)
+                readonly property real listTop: pad + (card.glance ? 13 * card.s : 0) + (card.iconRow ? 17 * card.s : 0)
 
                 Row {   // today at a glance: three small tiles
                     visible: card.glance
@@ -141,6 +143,23 @@ Item {
                     }
                 }
 
+                Row {   // frequent apps: a label line, then a row of icons, the first one selected
+                    visible: card.iconRow
+                    x: body.pad; y: body.pad + (card.glance ? 13 * card.s : 0) + 4 * card.s
+                    spacing: 3 * card.s
+                    Repeater {
+                        model: 6
+                        Rectangle {
+                            required property int index
+                            width: 9 * card.s; height: width
+                            radius: card.corners === "sharp" ? 0 : width * 0.3
+                            color: index === 0 ? (card.inverse ? Theme.accent : Theme.accentWash) : Theme.fill
+                            Rectangle { anchors.centerIn: parent; width: parent.width * 0.5; height: width; radius: parent.radius / 2
+                                        color: parent.index === 0 && !card.iconRow && card.inverse ? Theme.accentText : Theme.subtext; opacity: 0.6 }
+                        }
+                    }
+                }
+                Rectangle { visible: card.iconRow; x: body.pad; y: body.pad + (card.glance ? 13 * card.s : 0); width: 12 * card.s; height: Math.max(2, 1.2 * card.s); radius: height / 2; color: Theme.muted; opacity: 0.7 }
                 Grid {   // apps first: a grid of icons, the first one selected
                     visible: card.grid
                     x: body.pad; y: body.pad
@@ -162,7 +181,7 @@ Item {
                                 anchors.centerIn: parent
                                 width: parent.width * 0.5; height: width
                                 radius: card.corners === "sharp" ? 0 : width * 0.3
-                                color: parent.index === 0 && card.inverse ? Theme.accentText : Theme.subtext
+                                color: parent.index === 0 && !card.iconRow && card.inverse ? Theme.accentText : Theme.subtext
                                 opacity: 0.55
                             }
                         }
@@ -185,7 +204,7 @@ Item {
                             x: lead
                             width: parent.width - lead - (card.layout === "sheet" ? card.s * 1.5 : 0); height: list.rowH
                             radius: card.r / 2
-                            color: index === 0 ? (card.inverse ? Theme.accent : Theme.accentWash) : "transparent"
+                            color: index === 0 && !card.iconRow ? (card.inverse ? Theme.accent : Theme.accentWash) : "transparent"
                             Rectangle {   // sheet: the hard shadow under the selection
                                 visible: card.layout === "sheet" && parent.index === 0
                                 x: card.s * 1.5; y: card.s * 1.5; z: -1
@@ -212,7 +231,7 @@ Item {
                                 border { width: 1; color: parent.index === 0 ? Theme.accentText : Theme.text }
                             }
                             Rectangle {   // the accent tick of a soft selection
-                                visible: parent.index === 0 && !card.inverse && !card.layout
+                                visible: parent.index === 0 && !card.inverse && !card.layout && !card.iconRow
                                 x: 1; anchors.verticalCenter: parent.verticalCenter
                                 width: Math.max(1, card.s); height: parent.height * 0.5
                                 color: Theme.accent
@@ -221,8 +240,8 @@ Item {
                                 x: 3 * card.s; anchors.verticalCenter: parent.verticalCenter
                                 width: card.rows === "text" ? 6 * card.s : list.icon; height: card.rows === "text" ? Math.max(2, 1.6 * card.s) : width
                                 radius: card.rows === "text" ? height / 2 : card.corners === "sharp" ? 0 : card.rows === "cards" ? width * 0.25 : width / 2
-                                color: card.rows === "text" ? (parent.index === 0 && card.inverse ? Theme.accentText : Theme.accent)
-                                     : parent.index === 0 && card.inverse ? Theme.accentText : Theme.subtext
+                                color: card.rows === "text" ? (parent.index === 0 && !card.iconRow && card.inverse ? Theme.accentText : Theme.accent)
+                                     : parent.index === 0 && !card.iconRow && card.inverse ? Theme.accentText : Theme.subtext
                                 opacity: card.rows === "text" ? 0.8 : 0.6
                             }
                             Rectangle {   // the second line of a card
@@ -236,7 +255,7 @@ Item {
                                 y: card.rows === "cards" && card.layout !== "sheet" ? parent.height * 0.3 : (parent.height - height) / 2
                                 width: parent.width * [0.42, 0.3, 0.36, 0.26, 0.34, 0.28][parent.index]; height: Math.max(2, 1.6 * card.s)
                                 radius: height / 2
-                                color: parent.index === 0 && card.inverse ? Theme.accentText : Theme.muted
+                                color: parent.index === 0 && !card.iconRow && card.inverse ? Theme.accentText : Theme.muted
                             }
                         }
                     }
