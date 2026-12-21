@@ -22,6 +22,7 @@ Scope {
 
     property string name: "popup"              // layer namespace: qs-<name> (blurred by Hyprland)
     property int boxWidth: 600
+    property bool springWidth: false           // a width change while open springs (the launcher's detail pane); off: it snaps
     property int boxHeight: 400
     property string placement: "cursor"        // see place() below
     property bool open: false
@@ -251,6 +252,8 @@ Scope {
             id: box
             // hanging from a pill wider than the panel: as wide as the pill, so the two read as one shape (D21)
             width: popup.seg ? Math.max(popup.boxWidth, Math.round(popup.seg[1])) : popup.boxWidth
+            // only while open: the first frame of an open takes its width at once, so nothing grows in from the last size
+            Behavior on width { enabled: popup.springWidth && popup.open && Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: Theme.islandDamping; mass: Theme.islandMass; epsilon: 0.25 } }
             readonly property var at: popup.frame(width, popup.boxHeight, win.width, win.height)
             x: at[0]
             y: at[1]

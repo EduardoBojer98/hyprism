@@ -316,6 +316,7 @@ Singleton {
         name: "launcher"
         placement: root.look.placement
         boxWidth: root.look.width
+        springWidth: root.spot   // the detail pane widens the Spotlight sheet; it springs out like the island
         boxHeight: pill.height + (panel.visible ? panel.height + panel.anchors.topMargin : 0)
         dim: root.look.dim
         darkScrim: root.pad
