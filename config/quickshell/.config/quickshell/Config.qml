@@ -435,10 +435,11 @@ Singleton {
                 if (rb.islandWeather === true) into("weather", () => l.center.indexOf("notifications"))
                 return Object.assign({}, src, l)
             }
+            const listed = l => l && typeof l === "object" && ["start", "center", "end"].some(k => Array.isArray(l[k]))
             const lay = JSON.parse(JSON.stringify(adapter.bar.layout ?? {}))
-            if (["start", "center", "end"].some(k => Array.isArray(lay[k]))) adapter.bar.layout = island(lay)
+            if (listed(lay)) adapter.bar.layout = island(lay)
             const mons = JSON.parse(JSON.stringify(adapter.bar.monitors ?? {}))
-            for (const k of Object.keys(mons)) if (mons[k] && typeof mons[k] === "object") mons[k] = island(mons[k])
+            for (const k of Object.keys(mons)) if (listed(mons[k])) mons[k] = island(mons[k])
             adapter.bar.monitors = mons
             if (adapter.version >= 7) adapter.version = 9   // else migrateDisplays() sets it once there are screens
         }

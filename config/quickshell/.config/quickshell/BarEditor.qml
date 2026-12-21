@@ -150,7 +150,7 @@ ColumnLayout {
     }
     Text {
         Layout.fillWidth: true
-        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off."
+        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off." + (Theme.island ? " The island always keeps the time, which opens the calendar, and shows each of its own items once." : "")
               + (ed.onScreen ? " Editing " + ed.screen + " only."
                  : Theme.hasLayout ? "" : " This is " + Theme.current.name + "'s own bar until your first change.")
         color: Theme.subtext
