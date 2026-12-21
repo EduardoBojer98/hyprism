@@ -114,7 +114,7 @@ decode on the iGPU with `hwdec=vaapi`. Verify the RTX stays suspended while a vi
    poster only (hint text says so).
 4. **Login start.** Nothing new in `autostart.lua`: Quickshell starts mpvpaper when `current` is a video.
 5. **Tests and docs.** A `tests/` check that the poster is made and the symlink points at it;
-   `docs/settings-reference.md`, `USER-GUIDE.md`, `CHANGELOG.md`; `graphify update .`.
+   `docs/settings-reference.md`, `USER-GUIDE.md`, `CHANGELOG.md`.
 
 Skipped on purpose: video blur (costly per frame), audio, per-monitor different videos, Wallpaper Engine
 scenes, themes shipping videos. Each can come later without changing the design.

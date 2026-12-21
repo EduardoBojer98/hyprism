@@ -113,7 +113,6 @@ no user-authored themes to migrate (other users may have some; the migration kee
 
 ### Tooling notes
 
-- `graphify` is not on PATH in this shell (`uv tool install graphifyy` to restore the project's graph rule).
 - `develop` is stow-linked into `~`: every QML edit in this checkout applies to the live desktop (decision D3).
 
 ## Phase 2 status (2026-12-10, latest commits b91a022, 23da6cb)

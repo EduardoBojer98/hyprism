@@ -1,6 +1,6 @@
 # Architecture
 
-How the repo becomes a desktop. Map: `graphify update .`, then `graphify-out/GRAPH_REPORT.md`.
+How the repo becomes a desktop.
 
 ## The big picture
 
@@ -46,8 +46,6 @@ Login ─► Hyprland reads ~/.config/hypr/hyprland.lua
 | Plugin | `plugins/minimize/main.cpp` | Title-bar minimise button support; built at login by `hypr-plugins`. |
 | Checks | `tests/`, `.github/workflows/ci.yml`, `.githooks/pre-commit` | `tests/lint.sh` runs the static checks and the script tests (QML, Lua, colours, themes, formatting, docs links); `tests/detect.sh` detection on seven made-up computers; `tests/container-test.sh` a full install in Arch and Fedora containers; `tests/update-test.sh` an update from the last release; `tests/all.sh` runs them through Docker; `tests/nested.sh` opens a test desktop. CI runs them on every push. Pre-commit: gitleaks. |
 | Migrations | `migrations/NNNN-*.sh`, `lib/migrate.sh` | One-time changes that carry an old install to a newer layout; each runs once on `update`. |
-| Dev tooling | `CLAUDE.md`, `.claude/settings.json`, Graphify | `uv tool install graphifyy`; `graphify update .` rebuilds `graphify-out/` (gitignored). |
-
 ## Where values live (change them here)
 
 | What | File |
