@@ -68,7 +68,7 @@ Singleton {
         name: "clipboard"
         boxWidth: 400
         // as tall as the history needs (a small box when it is empty), up to 540
-        boxHeight: Math.min(540, popup.maxHeight, Theme.spaceM * 2 + header.height + Theme.spaceS * 2 + Math.max(clipView.list.contentHeight, 64))
+        boxHeight: Math.min(540, popup.maxHeight, Theme.spaceM * 2 + header.height + Theme.spaceS * 3 + Theme.controlHeight + Math.max(clipView.list.contentHeight, 64))
         focusItem: search
         onOpened: { root.filter = ""; search.text = ""; clipView.reset(); root.expandedId = ""; root.reload(); focused.running = true }
 
@@ -82,65 +82,79 @@ Singleton {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceM }
                 spacing: Theme.spaceS
 
-                Item {
-                    width: parent.width; height: 28
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "Clipboard"
-                        color: Theme.text
-                        font { family: Theme.font; pixelSize: Theme.fontTitle; weight: Font.DemiBold }
-                    }
-                    Row {
-                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        spacing: Theme.spaceXs
-                        Chip {
-                            icon: Config.clipboard.paused ? "\u{F040A}" : "\u{F03E4}"
-                            label: Config.clipboard.paused ? "Paused" : ""
-                            active: Config.clipboard.paused
-                            onClicked: Config.set("clipboard", "paused", !Config.clipboard.paused)
+                PanelPart {
+                    width: parent.width
+                    shown: popup.open; order: 0
+                    PanelHead {
+                        width: parent.width
+                        glyph: "\u{F0147}"; title: "Clipboard"
+                        sub: root.entries.length + (root.entries.length === 1 ? " item" : " items")
+                        Row {
+                            spacing: Theme.spaceXs
+                            Chip {
+                                icon: Config.clipboard.paused ? "\u{F040A}" : "\u{F03E4}"
+                                label: Config.clipboard.paused ? "Paused" : ""
+                                active: Config.clipboard.paused
+                                onClicked: Config.set("clipboard", "paused", !Config.clipboard.paused)
+                            }
+                            Chip { label: "Clear all"; onClicked: root.run(["clear"]) }
                         }
-                        Chip { label: "Clear all"; onClicked: root.run(["clear"]) }
                     }
                 }
 
-                Rectangle {
-                    width: parent.width; height: 34
-                    radius: height / 2
-                    color: Theme.fill
-                    border { color: search.activeFocus ? Theme.accent : Theme.stroke; width: 1 }
-                    Text {
-                        id: glyph
-                        anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                        text: "\u{F0349}"
-                        color: Theme.subtext
-                        font { family: Theme.iconFont; pixelSize: Theme.iconSmall }
-                    }
-                    TextInput {
-                        id: search
-                        anchors { left: glyph.right; leftMargin: Theme.spaceS; right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                        color: Theme.text
-                        selectionColor: Theme.accent
-                        font { family: Theme.font; pixelSize: Theme.fontSize }
-                        onTextChanged: { root.filter = text; clipView.reset() }
-                        Text { visible: !search.text; text: "Search history"; color: Theme.muted; font: search.font }
+                PanelPart {
+                    width: parent.width
+                    shown: popup.open; order: 1
+                    Rectangle {
+                        width: parent.width; height: 34
+                        radius: height / 2
+                        color: Theme.fill
+                        border { color: search.activeFocus ? Theme.accent : Theme.stroke; width: 1 }
+                        Text {
+                            id: glyph
+                            anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+                            text: "\u{F0349}"
+                            color: Theme.subtext
+                            font { family: Theme.iconFont; pixelSize: Theme.iconSmall }
+                        }
+                        TextInput {
+                            id: search
+                            anchors { left: glyph.right; leftMargin: Theme.spaceS; right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+                            color: Theme.text
+                            selectionColor: Theme.accent
+                            font { family: Theme.font; pixelSize: Theme.fontSize }
+                            onTextChanged: { root.filter = text; clipView.reset() }
+                            Text { visible: !search.text; text: "Search history"; color: Theme.muted; font: search.font }
 
-                        Keys.onUpPressed: clipView.up()
-                        Keys.onDownPressed: clipView.down()
-                        Keys.onReturnPressed: clipView.paste()
-                        Keys.onEnterPressed: clipView.paste()
-                        Keys.onEscapePressed: popup.hide()
-                        Keys.onPressed: event => {
-                            if (event.key === Qt.Key_Delete) { clipView.remove(); event.accepted = true }
-                            else if (event.key === Qt.Key_P && (event.modifiers & Qt.ControlModifier)) { clipView.pin(); event.accepted = true }
-                            else if (event.key === Qt.Key_Space && !search.text) { clipView.expand(); event.accepted = true }
+                            Keys.onUpPressed: clipView.up()
+                            Keys.onDownPressed: clipView.down()
+                            Keys.onReturnPressed: clipView.paste()
+                            Keys.onEnterPressed: clipView.paste()
+                            Keys.onEscapePressed: popup.hide()
+                            Keys.onPressed: event => {
+                                if (event.key === Qt.Key_Delete) { clipView.remove(); event.accepted = true }
+                                else if (event.key === Qt.Key_P && (event.modifiers & Qt.ControlModifier)) { clipView.pin(); event.accepted = true }
+                                else if (event.key === Qt.Key_Space && !search.text) { clipView.expand(); event.accepted = true }
+                            }
                         }
                     }
                 }
             }
 
-            ClipboardView {
-                id: clipView
-                anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom; margins: Theme.spaceS; topMargin: Theme.spaceM }
+            PanelPart {
+                anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: foot.top; margins: Theme.spaceS; topMargin: Theme.spaceM }
+                shown: popup.open; order: 2
+                ClipboardView {
+                    id: clipView
+                    anchors.fill: parent
+                }
+            }
+            PanelPart {
+                id: foot
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.spaceM }
+                implicitHeight: Theme.controlHeight
+                shown: popup.open; order: 3
+                PanelFoot { width: parent.width; page: "clipboard"; label: "Clipboard settings"; onActivated: popup.hide() }
             }
         }
     }

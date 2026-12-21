@@ -95,7 +95,7 @@ Singleton {
         name: "keyboard"
         placement: "cursor"
         boxWidth: 236
-        boxHeight: menu.implicitHeight + Theme.spaceS * 2
+        boxHeight: col.implicitHeight + Theme.spaceS * 2
         focusItem: menu
         onOpened: root.refresh()
 
@@ -104,43 +104,51 @@ Singleton {
             strong: true
             radius: Theme.radiusLarge
 
-            MenuList {
-                id: menu
+            ColumnLayout {
+                id: col
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS }
+                spacing: Theme.spaceS
 
-                Text {
-                    Layout.margins: Theme.spaceS
-                    Layout.bottomMargin: Theme.spaceXs
-                    text: "Input sources"
-                    color: Theme.subtext
-                    font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
+                PanelPart {
+                    shown: popup.open; order: 0
+                    PanelHead { width: parent.width; glyph: "\u{F030C}"; title: "Input sources"; sub: root.layouts[root.active]?.name ?? "" }
                 }
-                Repeater {
-                    model: root.layouts
-                    MenuRow {
-                        id: row
-                        required property var modelData
-                        required property int index
-                        label: modelData.name
-                        checked: index === root.active
-                        bold: checked
-                        onClicked: { root.use(index); popup.hide() }
-                        Rectangle {   // the same keycap as in the bar
-                            width: Theme.iconSmall + 10; height: Theme.iconSmall
-                            radius: Math.min(4, Theme.radiusSmall)
-                            color: "transparent"
-                            border { color: Qt.alpha(row.ink, 0.45); width: 1 }
-                            Text {
-                                anchors.centerIn: parent
-                                text: row.modelData.code.toUpperCase()
-                                color: row.ink
-                                font { family: Theme.font; pixelSize: Theme.fontCaption - 2; weight: Font.Bold; letterSpacing: 0.3 }
+                PanelPart {
+                    shown: popup.open; order: 1
+                    MenuList {
+                        id: menu
+                        width: parent.width
+
+                        Repeater {
+                            model: root.layouts
+                            MenuRow {
+                                id: row
+                                required property var modelData
+                                required property int index
+                                label: modelData.name
+                                checked: index === root.active
+                                bold: checked
+                                onClicked: { root.use(index); popup.hide() }
+                                Rectangle {   // the same keycap as in the bar
+                                    width: Theme.iconSmall + 10; height: Theme.iconSmall
+                                    radius: Math.min(4, Theme.radiusSmall)
+                                    color: "transparent"
+                                    border { color: Qt.alpha(row.ink, 0.45); width: 1 }
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: row.modelData.code.toUpperCase()
+                                        color: row.ink
+                                        font { family: Theme.font; pixelSize: Theme.fontCaption - 2; weight: Font.Bold; letterSpacing: 0.3 }
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                MenuDivider {}
-                MenuRow { label: "Add or remove layouts…"; onClicked: { popup.hide(); SettingsApp.show("input") } }
+                PanelPart {
+                    shown: popup.open; order: 2
+                    PanelFoot { width: parent.width; page: "input"; label: "Keyboard settings"; onActivated: popup.hide() }
+                }
             }
         }
     }

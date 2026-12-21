@@ -48,29 +48,46 @@ Singleton {
                 anchors { fill: parent; margins: Theme.spaceM }
                 spacing: Theme.spaceS
 
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.spaceS
-                    Btn_ { label: "Area"; hint: "Drag"; onClicked: root.run(["screenshot", "area"]) }
-                    Btn_ { label: "Window"; hint: "Click"; onClicked: root.run(["screenshot", "window"]) }
-                    Btn_ { label: "Screen"; hint: "This one"; onClicked: root.run(["screenshot", "screen"]) }
+                PanelPart {
+                    shown: popup.open; order: 0
+                    PanelHead { width: parent.width; glyph: "\u{F0100}"; title: "Capture"; sub: Sys.recording ? "Recording" : "Screenshot or record" }
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.spaceS
-                    Btn_ {
-                        label: Sys.recording ? "Stop recording" : "Record area"
-                        hint: Sys.recording ? "" : "Drag or click"
-                        accent: true
-                        onClicked: root.run(Sys.recording ? ["record", "stop"] : ["record", "area", "--audio=" + root.audio, "--delay", String(root.delay)])
+                PanelPart {
+                    shown: popup.open; order: 1
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theme.spaceS
+                        Btn_ { label: "Area"; hint: "Drag"; onClicked: root.run(["screenshot", "area"]) }
+                        Btn_ { label: "Window"; hint: "Click"; onClicked: root.run(["screenshot", "window"]) }
+                        Btn_ { label: "Screen"; hint: "This one"; onClicked: root.run(["screenshot", "screen"]) }
                     }
-                    Btn_ { visible: !Sys.recording; label: "Record screen"; hint: "This one"; onClicked: root.run(["record", "screen", "--audio=" + root.audio, "--delay", String(root.delay)]) }
                 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.spaceS
-                    Opt_ { label: "Delay"; value: root.delay > 0 ? root.delay + " s" : "None"; onClicked: root.cycleDelay() }
-                    Opt_ { label: "Sound"; value: root.audios.find(a => a.id === root.audio)?.label ?? ""; onClicked: root.cycleAudio() }
+                PanelPart {
+                    shown: popup.open; order: 2
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theme.spaceS
+                        Btn_ {
+                            label: Sys.recording ? "Stop recording" : "Record area"
+                            hint: Sys.recording ? "" : "Drag or click"
+                            accent: true
+                            onClicked: root.run(Sys.recording ? ["record", "stop"] : ["record", "area", "--audio=" + root.audio, "--delay", String(root.delay)])
+                        }
+                        Btn_ { visible: !Sys.recording; label: "Record screen"; hint: "This one"; onClicked: root.run(["record", "screen", "--audio=" + root.audio, "--delay", String(root.delay)]) }
+                    }
+                }
+                PanelPart {
+                    shown: popup.open; order: 3
+                    RowLayout {
+                        width: parent.width
+                        spacing: Theme.spaceS
+                        Opt_ { label: "Delay"; value: root.delay > 0 ? root.delay + " s" : "None"; onClicked: root.cycleDelay() }
+                        Opt_ { label: "Sound"; value: root.audios.find(a => a.id === root.audio)?.label ?? ""; onClicked: root.cycleAudio() }
+                    }
+                }
+                PanelPart {
+                    shown: popup.open; order: 4
+                    PanelFoot { width: parent.width; page: "capture"; label: "Capture settings"; onActivated: popup.hide() }
                 }
             }
         }
