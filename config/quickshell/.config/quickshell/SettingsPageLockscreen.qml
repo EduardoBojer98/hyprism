@@ -311,9 +311,9 @@ ColumnLayout {
                 : "Nothing colourful in this picture: the desktop's accents stay"
             ConfigToggle { section: "lockscreen"; key: "wallpaperColours" }
         }
-        SettingRow {   // the same setting as the bar clock's, here too so it is reachable with no clock on the bar
+        SettingRow {   // the same setting as the island clock's (Settings › Menu Bar › Island)
             label: "24-hour time"
-            hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". Bar clocks follow it unless set otherwise in their own settings"
+            hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". Shared with the island's clock in the top bar"
             ConfigToggle { section: "bar"; key: "clock24" }
         }
     }

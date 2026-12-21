@@ -11,6 +11,11 @@ ColumnLayout {
     SettingGroup {
         title: "Ghostty"
         TerminalPreview { Layout.fillWidth: true; Layout.margins: 12 }
+        SettingRow {   // which terminal opens is an app choice; its look is here
+            label: "Terminal app"
+            hint: "Super+Enter opens " + Config.apps.terminal.split(" ")[0]
+            PillButton { text: "Open Apps"; onClicked: SettingsApp.show("apps") }
+        }
         SettingRow {
             label: "Theme colours"
             hint: "Ghostty takes the desktop's palette and font, live"

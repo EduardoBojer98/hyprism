@@ -287,13 +287,6 @@ JsonAdapter {
         property bool windowTitle: true          // the focused window's title after the app name
         property bool islandDate: false          // the island shows the date beside the time (Mon 21 Dec)
         property bool islandWeather: false       // the weather sits in the island beside the bell, not in a pill
-        // see-through: never | always | notMaximised (until a maximised or fullscreen window covers the workspace)
-        // | maximised (only over one). Works with every theme's fill, edge, floating and segmented bars (Bar.qml)
-        property string transparent: "never"
-        property string clearStyle: "clear"      // while see-through: clear (a flat overlay) | fade (an overlay thinning out from
-                                                 // the screen edge) | frosted (the desktop blurred behind the overlay)
-        property int clearTint: 30               // while see-through: the overlay's strength in the bar's colour, % (0: none)
-        property bool clearHalo: false           // while see-through: a soft halo in the bar's colour behind its items
         // your settings per item, over its bar/items/<id>/defaults.json. Every item understands: enabled, icon,
         // format, click, rightClick, scroll, tooltip, warn, critical, interval (docs/bar.md). A second copy of an item
         // on the bar is "<id>#2" (then #3…) and has its own entry here. Example:

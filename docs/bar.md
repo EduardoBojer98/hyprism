@@ -115,6 +115,9 @@ Readings: per-core CPU, frequency, load, temperature, memory, swap, disk space a
 The bar is one layout for every screen and every theme: `bar.layout` holds its items, edge, size, floating and the
 dock's place. Until you change something it is empty and the bar follows the theme; your first edit in
 Settings → Menu Bar (or Settings → Dock → Position) copies what is on screen into it. "Use the theme's" empties it again.
+With the island (the top bar since the redesign) only `start`, `center` and `end` apply: the island fixes the edge
+(top), the size and the shape, so `edge`, `size` and `floating` are kept but ignored. Settings → Menu Bar → Island
+holds the island's own options (24-hour time, date, weather, spacing).
 
 | Key (`bar` in `settings.json`) | What it does |
 |---|---|

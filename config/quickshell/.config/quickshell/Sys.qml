@@ -127,9 +127,6 @@ Singleton {
     function time(d) { return Qt.formatDateTime(d ?? now, h24 ? "HH:mm" : "h:mm") }
     function hours(d) { return Qt.formatDateTime(d ?? now, h24 ? "HH" : "h") }
     function minutes(d) { return Qt.formatDateTime(d ?? now, "mm") }
-    readonly property string clockFormat: (({ full: "ddd d MMM  ", short: "d MMM  ", none: "" })[Config.bar.date] ?? "ddd d MMM  ")
-        + (h24 ? "HH:mm" : "h:mm") + (Config.bar.seconds ? ":ss" : "") + (h24 ? "" : " AP")
-    readonly property string clockText: Qt.formatDateTime(now, clockFormat)
 
     // ---- screen recording (~/.local/bin/record tells us when it starts and stops) ---------------
     property bool recording: false

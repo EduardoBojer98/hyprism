@@ -15,7 +15,7 @@ ShellRoot {
             Scope {
                 required property ShellScreen modelData
 
-                Island { screen: modelData }   // the Dynamic Island replaces the bar (redesign D1); Bar.qml goes in phase 8
+                Island { screen: modelData }   // the Dynamic Island replaces the bar (redesign D1)
                 LazyLoader { active: Theme.dockShownOn(modelData); Dock { screen: modelData } }
                 HotCorners { screen: modelData }
             }

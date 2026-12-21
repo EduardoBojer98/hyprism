@@ -57,7 +57,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Terminal"
-            hint: "Opens with Super+Enter and from the menu"
+            hint: "Opens with Super+Enter and from the menu. Ghostty's look and the shell: Settings › Terminal"
             Dropdown {
                 width: 240
                 // terminals with a known "new window" command; apps.terminal keeps any other command you set

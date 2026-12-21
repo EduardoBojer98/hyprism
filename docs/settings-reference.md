@@ -344,10 +344,6 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `windowTitle` | `bool` | `true` | the focused window's title after the app name |
 | `islandDate` | `bool` | `false` | the island shows the date beside the time (Mon 21 Dec) |
 | `islandWeather` | `bool` | `false` | the weather sits in the island beside the bell, not in a pill |
-| `transparent` | `string` | `"never"` |  |
-| `clearStyle` | `string` | `"clear"` | while see-through: clear (a flat overlay) \| fade (an overlay thinning out from |
-| `clearTint` | `int` | `30` | while see-through: the overlay's strength in the bar's colour, % (0: none) |
-| `clearHalo` | `bool` | `false` | while see-through: a soft halo in the bar's colour behind its items |
 | `items` | `var` | `{}` | item or copy ("clock", "clock#2") -> its settings (docs/bar.md) |
 | `preset` | `string` | `"theme"` |  |
 | `presets` | `var` | `{ minimal: { start: ["controls", "launcher", "workspaces"...` |  |
