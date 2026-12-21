@@ -18,7 +18,7 @@ ColumnLayout {
             visible: Theme.island
             Layout.fillWidth: true
             Layout.margins: 16
-            text: "The island in the middle shows the time, what's playing and your notifications. Below are the two pills at each end of the top edge: what you add, remove or move here changes them at once. Clock, date, media and notifications live in the island, so they aren't listed."
+            text: "The island in the middle shows the time, what's playing and your notifications. Below are the two pills at each end of the top edge: what you add, remove or move here changes them at once. Clock, date, media and notifications (and the weather, when it is in the island) live there, so they aren't listed."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -34,6 +34,21 @@ ColumnLayout {
             label: "Same items as every screen"
             hint: barEditor.screen + " has a list of its own"
             PillButton { text: "Use the shared list"; onClicked: layoutPane.setScreen(barEditor.screen, "Same as every screen") }
+        }
+    }
+
+    SettingGroup {   // what the island shows besides the time and the bell
+        visible: Theme.island
+        title: "Island"
+        SettingRow {
+            label: "Date beside the time"
+            hint: Qt.formatDateTime(Sys.now, Sys.h24 ? "HH:mm" : "h:mm AP") + "  " + Qt.formatDate(Sys.now, "ddd d MMM")
+            ConfigToggle { section: "bar"; key: "islandDate" }
+        }
+        SettingRow {
+            label: "Weather in the island"
+            hint: "Beside the bell instead of in the right pill; a click opens the forecast"
+            ConfigToggle { section: "bar"; key: "islandWeather" }
         }
     }
 

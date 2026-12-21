@@ -12,11 +12,18 @@ import QtQuick.Layouts
 Singleton {
     id: root
 
-    readonly property bool open: popup.open
+    // with the island, the centre is one of its views (IslandNotifications.qml); else this panel
+    // set by IslandState: reading IslandState here would loop at start (Sys -> Notifications -> here -> IslandState -> Sys)
+    property bool inIsland: false
+    readonly property bool open: popup.open || inIsland
     property var unfolded: ({})            // app name -> true
     property bool showEarlier: false
 
-    function toggle() { popup.toggle() }
+    function toggle() { if (Theme.island) IslandState.toggle("notifications"); else popup.toggle() }
+    function began() { Notifications.seenBefore = Notifications.seenAt; Notifications.seenAt = Date.now()
+                       showEarlier = Notifications.history.length === 0; Notifications.now = new Date(); unfolded = ({}) }
+    function ended() { Notifications.seenAt = Date.now() }   // what arrived while it was open was seen
+    onInIslandChanged: inIsland ? began() : ended()
     // keyboard: Up / Down walk the cards (Tab reaches the buttons too), Enter opens one, Delete dismisses it
     function step(from, forward) {
         for (let i = from.nextItemInFocusChain(forward), n = 0; i && i !== from && n < 500; i = i.nextItemInFocusChain(forward), n++)
@@ -32,9 +39,8 @@ Singleton {
         boxWidth: Math.max(Notifications.cardWidth, header.implicitWidth) + Theme.spaceM * 2   // the header never clips
         boxHeight: column.implicitHeight + Theme.spaceM * 2
         focusItem: column
-        onOpened: { Notifications.seenBefore = Notifications.seenAt; Notifications.seenAt = Date.now()
-                    root.showEarlier = Notifications.history.length === 0; Notifications.now = new Date(); root.unfolded = ({}) }
-        onClosed: Notifications.seenAt = Date.now()   // what arrived while it was open was seen
+        onOpened: root.began()
+        onClosed: root.ended()
 
         Glass {
             anchors.fill: parent

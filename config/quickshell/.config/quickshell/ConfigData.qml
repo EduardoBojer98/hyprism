@@ -285,6 +285,8 @@ JsonAdapter {
         property bool seconds: false            // seconds: the dock clock's hand, and a bar clock's until it has its own
         property string batteryPercent: "beside"  // the battery's percentage: inside (the icon) | beside | off
         property bool windowTitle: true          // the focused window's title after the app name
+        property bool islandDate: false          // the island shows the date beside the time (Mon 21 Dec)
+        property bool islandWeather: false       // the weather sits in the island beside the bell, not in a pill
         // see-through: never | always | notMaximised (until a maximised or fullscreen window covers the workspace)
         // | maximised (only over one). Works with every theme's fill, edge, floating and segmented bars (Bar.qml)
         property string transparent: "never"

@@ -8,7 +8,7 @@ import QtQuick
 // closes the island goes through here, so there is never more than one expanded view, on one screen.
 //   view    "" (collapsed) | one of `views`
 //   screen  the screen it is expanded on (the others stay collapsed)
-// `qs ipc call island open media|calendar`, `close`, `toggle <view>`, `state`.
+// `qs ipc call island open media|calendar|notifications`, `close`, `toggle <view>`, `state`.
 Singleton {
     id: root
     // the player shows only while something plays (owner, D18), held a moment past a pause or a track change so
@@ -17,8 +17,9 @@ Singleton {
     onPlayingChanged: if (!playing) hold.restart()
     Timer { id: hold; interval: Theme.islandMediaHold }
     readonly property bool media: playing || hold.running
-    readonly property var views: media ? ["media", "calendar"] : ["calendar"]   // grows with each widget (phase 6)
+    readonly property var views: media ? ["media", "calendar", "notifications"] : ["calendar", "notifications"]   // grows with each widget (phase 6)
     property string view: ""
+    onViewChanged: NotificationCenter.inIsland = view === "notifications"
     property string screen: ""
     readonly property bool expanded: view !== ""
 

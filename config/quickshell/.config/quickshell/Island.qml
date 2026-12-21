@@ -42,7 +42,7 @@ Scope {
         color: "transparent"
         anchors { top: true; left: true; right: true }
         exclusiveZone: Theme.barHeight
-        implicitHeight: Theme.barMargin + 460   // the tallest view and its shadow; fixed, so the surface never resizes
+        implicitHeight: Theme.barMargin + 600   // the tallest view (notifications, capped at 540) and its shadow; fixed, so the surface never resizes
         mask: Region { item: pill; Region { item: left } Region { item: right } }
 
         // the grab starts a moment after the island opens: started in the same frame as the keyboard focus change,
@@ -62,6 +62,9 @@ Scope {
             Keys.onEscapePressed: IslandState.close()
             Keys.onLeftPressed: IslandState.step(-1)
             Keys.onRightPressed: IslandState.step(1)
+            // the notification centre: Up / Down reach its cards
+            Keys.onDownPressed: if (root.view === "notifications") NotificationCenter.step(keys, true)
+            Keys.onUpPressed: if (root.view === "notifications") NotificationCenter.step(keys, false)
             Connections {
                 target: root
                 function onViewChanged() { if (root.view) keys.forceActiveFocus() }
@@ -106,7 +109,7 @@ Scope {
         Item {
             id: pill
             readonly property bool open: root.view !== ""
-            readonly property Item target: root.view === "media" ? media : root.view === "calendar" ? calendar : collapsed
+            readonly property Item target: root.view === "media" ? media : root.view === "calendar" ? calendar : root.view === "notifications" ? notes : collapsed
             width: open ? target.implicitWidth : collapsed.implicitWidth
             height: open ? target.implicitHeight : Theme.islandNotch
             x: (win.width - width) / 2
@@ -151,12 +154,17 @@ Scope {
                     readonly property bool shown: !pill.open
                     // with a player both wings match, so the time sits on the screen's centre line; without one the
                     // island doesn't keep an empty side just for symmetry
-                    readonly property real leftW: hasMedia ? Math.max(leftWing.implicitWidth, rightWing.implicitWidth) : Theme.islandWingPad
-                    readonly property real rightW: hasMedia ? leftW : rightWing.implicitWidth
+                    // optional parts (Settings > Menu Bar > Island): the date after the time, the weather before the bell
+                    readonly property bool showDate: Config.bar.islandDate
+                    readonly property real timeW: time.implicitWidth + (showDate ? 8 + dateText.implicitWidth : 0)
+                    readonly property real weatherW: Config.bar.islandWeather && (Weather.ready || !Weather.hasPlace) ? weatherWing.implicitWidth : 0
+                    readonly property real rightGroup: weatherW + rightWing.implicitWidth
+                    readonly property real leftW: hasMedia ? Math.max(leftWing.implicitWidth, rightGroup) : Theme.islandWingPad
+                    readonly property real rightW: hasMedia ? leftW : rightGroup
                     // where the shared elements sit while collapsed, from this box's left edge
                     readonly property real artX: leftWing.x + 12 + 11
                     readonly property real timeX: leftW + Theme.islandWingPad + time.implicitWidth / 2
-                    implicitWidth: leftW + time.implicitWidth + 2 * Theme.islandWingPad + rightW
+                    implicitWidth: leftW + timeW + 2 * Theme.islandWingPad + rightW
                     width: implicitWidth
                     height: Theme.islandNotch
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -234,8 +242,45 @@ Scope {
                     Indicator {
                         label: "Calendar"
                         x: collapsed.leftW
-                        width: time.implicitWidth + 2 * Theme.islandWingPad
+                        width: collapsed.timeW + 2 * Theme.islandWingPad
                         onActivated: IslandState.toggle("calendar", root.name)
+                    }
+                    Text {   // the date after the time; it fades with the collapsed parts (the time itself travels)
+                        id: dateText
+                        visible: collapsed.showDate
+                        x: collapsed.leftW + Theme.islandWingPad + time.implicitWidth + 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: Qt.formatDate(Sys.now, "ddd d MMM")
+                        color: Theme.islandDim
+                        font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium }
+                    }
+                    // the weather, when it lives in the island: the sky and the temperature; opens the forecast below
+                    Indicator {
+                        id: weatherWing
+                        label: Weather.ready ? "Weather: " + Math.round(Weather.temperature) + "°" : "Weather: pick a place"
+                        visible: collapsed.weatherW > 0
+                        implicitWidth: wx.implicitWidth + 20
+                        width: implicitWidth
+                        x: rightWing.x - collapsed.weatherW
+                        onActivated: { Anchor.take(weatherWing, "top"); Weather.toggle() }
+                        Row {
+                            id: wx
+                            anchors.centerIn: parent
+                            spacing: 5
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Weather.glyph
+                                color: Weather.open ? Theme.islandAccent : Theme.islandDim
+                                font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                            }
+                            Text {
+                                visible: Weather.ready
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: Math.round(Weather.temperature) + "°"
+                                color: Theme.islandInk
+                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium; features: { "tnum": 1 } }
+                            }
+                        }
                     }
                     // right wing: notifications, the one bell of the top edge. Filled when there are some, crossed out in
                     // Do Not Disturb, a Focus mode's icon while one is on; the unread count beside it. Opens the centre
@@ -243,9 +288,9 @@ Scope {
                         id: rightWing
                         label: Notifications.unread > 0 ? Notifications.unread + " unread notifications" : "Notifications"
                         implicitWidth: Theme.islandWingPad + bells.implicitWidth + Theme.islandWingPad
-                        width: collapsed.rightW
+                        width: collapsed.weatherW > 0 ? implicitWidth : collapsed.rightW
                         x: collapsed.width - width
-                        onActivated: NotificationCenter.toggle()
+                        onActivated: IslandState.toggle("notifications", root.name)
                         Row {
                             id: bells
                             anchors { right: parent.right; rightMargin: Theme.islandWingPad; verticalCenter: parent.verticalCenter }
@@ -268,6 +313,7 @@ Scope {
                 }
 
                 IslandMedia { id: media; shown: root.view === "media"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
+                IslandNotifications { id: notes; shown: root.view === "notifications"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
                 IslandCalendar { id: calendar; shown: root.view === "calendar"; anchors.horizontalCenter: parent.horizontalCenter; width: implicitWidth; height: implicitHeight }
 
                 // ---- shared elements: where each one is in every state, as an offset from the island's centre -------
@@ -317,7 +363,7 @@ Scope {
                     width: size; height: size
                     x: stage.width / 2 + cx - size / 2
                     y: cy - size / 2
-                    opacity: Sys.player && (collapsed.hasMedia || root.view === "media") ? 1 : 0
+                    opacity: Sys.player && (collapsed.hasMedia || root.view === "media") && root.view !== "notifications" ? 1 : 0
                     // the cover's own colours glowing softly under it, as the player's hero only. Fixed at the hero's
                     // size, so the blur is drawn once, not on every frame of the morph
                     MultiEffect {
@@ -370,12 +416,14 @@ Scope {
                 Shared {
                     id: timeEl
                     opens: "calendar"
-                    readonly property string st: root.view === "calendar" ? "hero" : root.view === "media" ? "chip" : "pill"
+                    readonly property string st: root.view === "calendar" ? "hero" : root.view === "media" || root.view === "notifications" ? "chip" : "pill"
+                    readonly property Item chipSlot: root.view === "notifications" ? notes.timeChip : media.timeChip
+                    readonly property Item chipView: root.view === "notifications" ? notes : media
                     readonly property real big: calendar.bigTime / Theme.islandTime
                     cx: st === "hero" ? calendar.timeSlot.x + time.implicitWidth * big / 2 - calendar.width / 2
-                        : st === "chip" ? media.timeChip.x + media.timeChip.width - time.implicitWidth / 2 - media.width / 2
+                        : st === "chip" ? chipSlot.x + chipSlot.width - time.implicitWidth / 2 - chipView.width / 2
                         : collapsed.timeX - collapsed.width / 2
-                    cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? media.timeChip.y + media.timeChip.height / 2 : Theme.islandNotch / 2
+                    cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? chipSlot.y + chipSlot.height / 2 : Theme.islandNotch / 2
                     size: st === "hero" ? big : 1
                     chip: st === "chip"
                     width: time.implicitWidth; height: time.implicitHeight

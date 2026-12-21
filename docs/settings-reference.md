@@ -342,6 +342,8 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `seconds` | `bool` | `false` | seconds: the dock clock's hand, and a bar clock's until it has its own |
 | `batteryPercent` | `string` | `"beside"` | the battery's percentage: inside (the icon) \| beside \| off |
 | `windowTitle` | `bool` | `true` | the focused window's title after the app name |
+| `islandDate` | `bool` | `false` | the island shows the date beside the time (Mon 21 Dec) |
+| `islandWeather` | `bool` | `false` | the weather sits in the island beside the bell, not in a pill |
 | `transparent` | `string` | `"never"` |  |
 | `clearStyle` | `string` | `"clear"` | while see-through: clear (a flat overlay) \| fade (an overlay thinning out from |
 | `clearTint` | `int` | `30` | while see-through: the overlay's strength in the bar's colour, % (0: none) |

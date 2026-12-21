@@ -23,13 +23,25 @@ Singleton {
     Flyout {
         id: volume
         name: "volume"
+        big: Math.round(Sys.volume * 100) + "%"
+        title: Sys.muted ? "Sound · muted" : "Sound"
+        sub: Sys.nodeName(Sys.sink)
+        page: "sound"
         ControlCenterSliders { host: volume.host; parts: ["sound", "mic"] }
     }
     Flyout {
         id: brightness
         name: "brightness"
+        big: Sys.brightness >= 0 ? Sys.brightness + "%" : ""
+        title: "Screen"
+        sub: Sys.brightness >= 0 ? "Built-in screen" : ""
+        page: "displays"
         onOpened: Sys.readBrightness()
-        ControlCenterSliders { host: brightness.host; parts: ["display"] }
+        ControlCenterSliders { id: screens; host: brightness.host; parts: ["display"] }
+        ControlCenterEmpty {   // no backlight and no other screen: say so, not an empty box
+            shown: !screens.hasAny
+            text: "No screen here reports its brightness. Screens that take DDC/CI show up here."
+        }
     }
     Flyout {
         id: network
@@ -49,12 +61,15 @@ Singleton {
     Flyout {
         id: media
         name: "media"
+        title: Sys.player === null ? "Nothing playing" : ""
+        sub: "Start music or a video and its controls show up here"
         ControlCenterMedia { host: media.host }
-        ControlCenterEmpty { shown: Sys.player === null; text: "Nothing is playing. Start music or a video and its controls show up here." }
     }
     Flyout {
         id: battery
         name: "battery"
+        page: "power"
+        pageLabel: "Power settings"
         readonly property var readings: ["battery", "battery_power", "battery_time", "cpu_temp", "fans"]
         onOpened: Metrics.want(readings, 2)
         onClosed: Metrics.unwant(readings)
