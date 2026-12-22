@@ -24,7 +24,10 @@ _sys_keep() { # one copy of the original, from before our first change
 _sys_unit_exists() { systemctl list-unit-files "$1" 2>/dev/null | grep -q "^$1"; } # no systemd (container) = no units
 
 sys_write() {
-    [[ $(cat "$1" 2>/dev/null) == "$2" ]] && return 0 # unreadable or missing = needs writing
+    # a root-only file (/etc/sudoers.d) is read through sudo, or every install would write it again; missing = needs writing
+    local now
+    if [[ -r $1 ]]; then now=$(cat "$1"); else now=$(sudo -n cat "$1" 2>/dev/null || true); fi
+    [[ $now == "$2" ]] && return 0
     _sys_keep "$1"
     echo "   write $1"
     run sudo mkdir -p "$(dirname "$1")"
