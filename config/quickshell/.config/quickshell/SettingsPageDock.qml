@@ -137,11 +137,11 @@ ColumnLayout {
         SettingRow {
             visible: Config.dock.enabled
             label: "Look"
-            hint: ({ theme: "The default " + ({ glass: "glass", surface: "panel", ink: "ink block" })[Theme.dockStyle.fill] ?? "fill",
+            hint: ({ theme: "Glass that grows out of the screen's edge",
                      clear: "An even overlay, or nothing at all at 0%",
                      frosted: "Frosted glass: what's behind the dock blurred, a light rim and a soft shadow",
                      none: "No background: the icons float on their own" })[Config.dock.look] ?? ""
-            ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Default", "Clear", "Frosted", "None"] }
+            ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Glass", "Clear", "Frosted", "None"] }
         }
         SettingRow {
             visible: Config.dock.enabled && Config.dock.look !== "theme" && Config.dock.look !== "none"
@@ -154,13 +154,13 @@ ColumnLayout {
             visible: Config.dock.enabled
             label: "Active window mark"
             hint: "Under each open app's icon; bigger on the focused one"
-            ThemeChoice { key: "dockMark"; values: ["theme", "dot", "line", "bar", "ring", "diamond"]; labels: ["Default", "Dot", "Line", "Bar", "Ring", "Diamond"] }
+            ThemeChoice { key: "dockMark"; own: Theme.dockStyle.mark ?? "dot"; values: ["dot", "line", "bar", "ring", "diamond"]; labels: ["Dot", "Line", "Bar", "Ring", "Diamond"] }
         }
         SettingRow {
             visible: Config.dock.enabled
             label: "Mark position"
             hint: "Edge: the side toward the screen edge. Inner: the other side. Left: beside the icon (the top on a vertical bar or dock)"
-            ThemeChoice { key: "dockMarkSide"; values: ["theme", "edge", "inner", "left"]; labels: ["Default", "Edge", "Inner", "Left"] }
+            ThemeChoice { key: "dockMarkSide"; own: Theme.dockStyle.markSide ?? "edge"; values: ["edge", "inner", "left"]; labels: ["Edge", "Inner", "Left"] }
         }
     }
 

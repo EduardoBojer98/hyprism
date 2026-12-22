@@ -320,7 +320,7 @@ Singleton {
         minimal: { name: "Minimal", about: "Fades only; nothing slides or grows",        enter: 140, exit: 90,  curve: [0.23, 1, 0.32, 1],   travel: 0,  scale: 1,    press: 0.98, hypr: "minimal" }
     })
     readonly property var lookIds: ["theme"].concat(Object.keys(looks))
-    function look(id) { return looks[id] ?? Object.assign({ name: current.name + "'s own", about: "Follows the theme, and changes with it", hypr: current.hypr.motion }, current.motion) }
+    function look(id) { return looks[id] ?? Object.assign({ name: "Lively", about: "Soft glides; windows spring into place", hypr: Themes.get(a.theme).hypr.motion }, current.motion) }
     readonly property string motionLevel: a.motion
     readonly property bool animate: motionLevel !== "off"
     readonly property bool moves: motionLevel === "full"
@@ -337,7 +337,9 @@ Singleton {
     // Monolith's corner "reticle"). Reduced motion keeps the plain press.
     readonly property string pressStyle: moves ? (current.feel?.press ?? "scale") : "scale"
     readonly property string focusStyle: current.feel?.focus ?? "ring"
-    readonly property string hyprMotion: moves ? m.hypr : motionLevel === "reduced" ? "minimal" : "off"
+    // Settings > Appearance > Window motion, when picked, over the look's
+    readonly property string windowMotion: (a.custom ?? {})[a.theme]?.motion ? current.hypr.motion : m.hypr
+    readonly property string hyprMotion: moves ? windowMotion : motionLevel === "reduced" ? "minimal" : "off"
     // small state changes (hover, colour, a toggle): short and the same feel everywhere
     readonly property int animFast: animate ? Math.min(120, Math.max(60, m.enter / 2)) : 0
     readonly property int anim: animate ? Math.min(220, m.enter) : 0

@@ -321,7 +321,7 @@ PanelWindow {
                     onLoaded: if (enter < 1) popIn.start()
                     SequentialAnimation {
                         id: popIn
-                        PauseAnimation { duration: Math.min(cell.index, 12) * Theme.animFast / 3 }
+                        PauseAnimation { duration: Math.max(0, Math.min(cell.index, 12)) * Theme.animFast / 3 }
                         NumberAnimation { target: cell; property: "enter"; to: 1; duration: Theme.anim * 2; easing.type: Easing.OutBack }
                     }
                     sourceComponent: ({ launcher: launcherPart, app: appPart, window: windowPart, widget: widgetPart, sep: sepPart })[modelData.kind]

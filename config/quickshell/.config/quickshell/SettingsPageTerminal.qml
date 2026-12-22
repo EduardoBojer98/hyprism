@@ -2,11 +2,14 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
-// Terminal: Ghostty's look (live) and fish's behaviour (new shells). "Theme" takes the active theme's
-// term look (theme.json term.cursorStyle, blink, padding); ThemeSync writes ghostty/theme.conf and hyprism/fish.fish.
+// Terminal: Ghostty's look (live) and fish's behaviour (new shells). An option you haven't
+// picked follows the theme (theme.json term); ThemeSync writes ghostty/theme.conf and hyprism/fish.fish.
 ColumnLayout {
     id: page
     spacing: 20
+
+    readonly property bool follows: Config.appearance.terminal   // off: Ghostty's own defaults
+    readonly property var look: Theme.current.term ?? {}
 
     SettingGroup {
         title: "Ghostty"
@@ -24,12 +27,12 @@ ColumnLayout {
         SettingRow {
             label: "Background"
             hint: "See-through lets the wallpaper show behind the text"
-            ConfigChoice { section: "terminal"; key: "opacity"; values: ["theme", "solid", "soft", "clear"]; labels: ["Theme", "Solid", "Soft", "Clear"] }
+            ConfigChoice { section: "terminal"; key: "opacity"; own: page.follows ? (Theme.glassy ? "glass" : "solid") : "solid"; values: ["solid", "soft", "glass", "clear"]; labels: ["Solid", "Soft", "Glass", "Clear"] }
         }
         SettingRow {
             label: "Padding"
             hint: "Space between the window's edge and the text"
-            ConfigChoice { section: "terminal"; key: "padding"; values: ["theme", "tight", "normal", "roomy"]; labels: ["Theme", "Tight", "Normal", "Roomy"] }
+            ConfigChoice { section: "terminal"; key: "padding"; own: page.follows ? "normal" : "tight"; values: ["tight", "normal", "roomy"]; labels: ["Tight", "Normal", "Roomy"] }
         }
     }
 
@@ -38,11 +41,11 @@ ColumnLayout {
         SettingRow {
             label: "Shape"
             hint: "Live in every open terminal"
-            ConfigChoice { section: "terminal"; key: "cursor"; values: ["theme", "block", "bar", "underline", "block_hollow"]; labels: ["Theme", "Block", "Bar", "Line", "Hollow"] }
+            ConfigChoice { section: "terminal"; key: "cursor"; own: page.follows ? page.look.cursorStyle ?? "block" : "block"; values: ["block", "bar", "underline", "block_hollow"]; labels: ["Block", "Bar", "Line", "Hollow"] }
         }
         SettingRow {
             label: "Blink"
-            ConfigChoice { section: "terminal"; key: "blink"; values: ["theme", "on", "off"]; labels: ["Theme", "On", "Off"] }
+            ConfigChoice { section: "terminal"; key: "blink"; own: page.follows && page.look.blink === false ? "off" : "on"; values: ["on", "off"]; labels: ["On", "Off"] }
         }
         SettingRow {
             label: "Animation"
@@ -75,7 +78,7 @@ ColumnLayout {
             hint: Config.terminal.greeting === "pokemon" ? "A random Pokémon beside the system summary, now and then a shiny one (pokemon-colorscripts)"
                 : Config.terminal.greeting === "bonsai" ? "A bonsai tree grown fresh for every shell, holding a short fortune (cbonsai, fortune)"
                 : "What a new shell prints first. Fastfetch: a system summary"
-            ConfigChoice { section: "terminal"; key: "greeting"; values: ["default", "off", "fastfetch", "pokemon", "bonsai"]; labels: ["Default", "Off", "Fastfetch", "Pokémon", "Bonsai"] }
+            ConfigChoice { section: "terminal"; key: "greeting"; values: ["default", "off", "fastfetch", "pokemon", "bonsai"]; labels: ["fish's", "Off", "Fastfetch", "Pokémon", "Bonsai"] }
         }
     }
 

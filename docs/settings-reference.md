@@ -27,6 +27,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `terminal` | `bool` | `true` | Ghostty follows the theme (ThemeSync writes ghostty/theme.conf) |
 | `wallpaper` | `bool` | `true` | the theme's own wallpaper; off = keep yours (Settings > Wallpaper) |
 | `wallpaperColours` | `bool` | `false` | the accents follow your own wallpaper (WallpaperColours.qml); off = the theme's own |
+| `blurStrength` | `string` | `"medium"` | blur behind see-through windows and panels: light \| medium \| strong (hypr/modules/look.lua); more costs the GPU more |
 | `fontScale` | `real` | `1` |  |
 | `motion` | `string` | `"full"` | full (the theme's own motion) \| reduced (short fades, nothing moves) \| off |
 | `motionStyle` | `string` | `"theme"` | the motion look (Theme.qml looks): theme (its own) \| smooth \| snappy \| springy \| minimal |
@@ -256,12 +257,14 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `snap` | `bool` | `false` | floating windows snap to edges and each other |
 | `hideCursorTyping` | `bool` | `false` |  |
 | `titleBars` | `bool` | `true` | hyprbars: title bar with buttons on apps that draw none |
+| `titleStyle` | `string` | `"soft"` | title bar buttons: soft (round plates) \| lines (signs only) \| quiet (signs while the pointer is on the bar) \| dots (red, green, amber) |
+| `titleFill` | `string` | `"solid"` | the bar behind the title: solid \| tint (a touch of the accent) \| glass (the desktop blurred behind it) |
 | `titleBarSize` | `string` | `"theme"` | title bar height: theme (its density) \| small \| medium \| large |
 | `titleButtons` | `string` | `"right"` | title bar buttons on the right or left (close outermost) |
 | `maxButton` | `string` | `"float"` | title-bar and apps' maximise button: float, switch tiled / floating; or fill the screen |
 | `floatAll` | `bool` | `false` | new windows open floating instead of tiled |
 | `edgeSnap` | `bool` | `true` | a floating window dropped on the left or right screen edge tiles on that side, top: maximised |
-| `titleAlign` | `string` | `"center"` | window title in the bar: center \| left |
+| `titleAlign` | `string` | `"center"` | window title in the bar: center \| left \| off |
 | `border` | `string` | `"theme"` | focused window's frame: theme (its own) \| accent \| gradient (accent to accent2) \| neon (accent with a glow) \| mono (text colour) \| rainbow \| sunset \| ocean \| custom (borderColors) |
 | `borderAngle` | `int` | `45` | direction of a frame of several colours, in degrees |
 | `borderColors` | `list<string>` | `["#ff7a59", "#7a5cff"]` | custom frame: two or three colours like "#ff7a59" |

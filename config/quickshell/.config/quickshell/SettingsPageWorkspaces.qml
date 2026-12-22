@@ -156,4 +156,6 @@ ColumnLayout {
         color: Theme.subtext
         font { family: Theme.font; pixelSize: Theme.fontCaption }
     }
+
+    ResetGroup { sections: ["workspaces"] }
 }

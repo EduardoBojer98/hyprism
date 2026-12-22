@@ -14,7 +14,7 @@ Item {
     readonly property string cursorStyle: tc.cursor !== "theme" ? tc.cursor : (t.cursorStyle ?? "block")
     readonly property bool blinks: tc.blink !== "theme" ? tc.blink === "on" : (t.blink ?? true)
     readonly property real alpha: ({ solid: 1, soft: 0.92, clear: 0.8 })[tc.opacity] ?? (own && Theme.glassy ? 0.86 : 1)
-    readonly property var pad: ({ tight: [6, 4], normal: [12, 10], roomy: [20, 16] })[tc.padding] ?? (Array.isArray(t.padding) ? t.padding : [2, 2])
+    readonly property var pad: ({ tight: [6, 4], normal: [16, 12], roomy: [20, 16] })[tc.padding] ?? (Array.isArray(t.padding) ? t.padding : [2, 2])
     readonly property color bg: t.background ?? Theme.base
     readonly property color fg: t.foreground ?? Theme.text
     readonly property color cursorColour: t.cursor ?? Theme.accent

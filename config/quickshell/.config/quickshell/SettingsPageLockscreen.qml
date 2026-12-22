@@ -15,8 +15,9 @@ ColumnLayout {
     readonly property var l: Config.lockscreen
     readonly property string picture: l.wallpaper || Wallpapers.still(Wallpapers.current)
     readonly property var def: Theme.current.lock
+    readonly property string positionNow: l.position === "theme" ? def.align : l.position
+    readonly property string clockNow: l.clock === "theme" ? def.clock : l.clock
     readonly property var positions: [
-        { id: "theme",  name: "Default", align: def.align },
         { id: "split",  name: "Split",       align: "split",  hint: "The clock up top, your name and the password field low down" },
         { id: "center", name: "Centre",      align: "center", hint: "Everything in one column in the middle" },
         { id: "top",    name: "Top",         align: "top",    hint: "One column from the top, the picture free below" },
@@ -24,7 +25,6 @@ ColumnLayout {
         { id: "left",   name: "Left",        align: "left",   hint: "One column on the left, the picture free on the right" },
     ]
     readonly property var clocks: [
-        { id: "theme",    name: "Default", clock: def.clock },
         { id: "big",      name: "Big",         clock: "big" },
         { id: "small",    name: "Small",       clock: "small" },
         { id: "stacked",  name: "Stacked",     clock: "stacked" },
@@ -138,8 +138,7 @@ ColumnLayout {
         title: "Layout"
         SettingRow {
             label: "Position"
-            hint: Config.lockscreen.position === "theme" ? "Default: " + (page.positions.find(p => p.id === page.def.align)?.name ?? page.def.align)
-                : page.positions.find(p => p.id === Config.lockscreen.position)?.hint ?? ""
+            hint: page.positions.find(p => p.id === page.positionNow)?.hint ?? ""
         }
         GridLayout {
             Layout.fillWidth: true
@@ -154,14 +153,13 @@ ColumnLayout {
                     required property var modelData
                     name: modelData.name
                     align: modelData.align
-                    chosen: Config.lockscreen.position === modelData.id
+                    chosen: page.positionNow === modelData.id
                     onPicked: Config.set("lockscreen", "position", modelData.id)
                 }
             }
         }
         SettingRow {
             label: "Clock"
-            hint: "Default: " + page.def.clock
         }
         GridLayout {
             Layout.fillWidth: true
@@ -176,7 +174,7 @@ ColumnLayout {
                     required property var modelData
                     name: modelData.name
                     clock: modelData.clock
-                    chosen: Config.lockscreen.clock === modelData.id
+                    chosen: page.clockNow === modelData.id
                     onPicked: Config.set("lockscreen", "clock", modelData.id)
                 }
             }

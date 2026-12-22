@@ -16,7 +16,7 @@ ColumnLayout {
     property var pending: null        // the theme waiting for "Move to Trash"
     property string status: ""
     property var incoming: []
-    readonly property string chosen: Config.appearance[key]
+    readonly property string chosen: Config.appearance[key] === "theme" ? own : Config.appearance[key]
 
     function reload() { lister.running = false; lister.running = true }
 
@@ -59,8 +59,6 @@ ColumnLayout {
         columns: Math.max(2, Math.floor((width + columnSpacing) / (180 + columnSpacing)))
         columnSpacing: 10
         rowSpacing: 10
-        // outside the Repeater, so a change of the theme's own doesn't rebuild every card (and reset the scroll)
-        Card { modelData: ({ name: "theme", own: true, user: false, pics: (root.list.find(t => t.name === root.own) ?? { pics: [] }).pics }) }
         Repeater {
             model: root.list
             Card {}
@@ -106,7 +104,7 @@ ColumnLayout {
         color: area.containsMouse ? Theme.fillHover : "transparent"
         border { color: card.chosen ? Theme.accent : area.containsMouse ? Theme.strokeStrong : Theme.stroke; width: card.chosen ? 2 : 1 }
         Accessible.role: Accessible.RadioButton
-        Accessible.name: card.modelData.own ? "Default" : card.modelData.name
+        Accessible.name: card.modelData.name
         Accessible.checkable: true
         Accessible.checked: card.chosen
         Accessible.onPressAction: Config.set("appearance", root.key, card.modelData.name)
@@ -148,7 +146,7 @@ ColumnLayout {
                 }
                 Text {
                     width: parent.width - (card.chosen ? 22 : 0)
-                    text: card.modelData.own ? "Default" : card.modelData.name
+                    text: card.modelData.name
                     color: card.chosen ? Theme.accent : Theme.text
                     elide: Text.ElideRight
                     font { family: Theme.font; pixelSize: Theme.fontLabel; weight: card.chosen ? Font.DemiBold : Font.Medium }
@@ -156,8 +154,7 @@ ColumnLayout {
             }
             Text {
                 width: parent.width - (trash.visible ? trash.width + 4 : 0)
-                text: card.modelData.own ? (lister.loaded && !root.themes.includes(root.own) ? root.own + " isn't installed" : Theme.current.name + " uses " + root.own)
-                    : card.modelData.name === "default" ? "Your system's cursor"
+                text: card.modelData.name === "default" ? "Your system's cursor"
                     : card.modelData.user ? "Added by you" : "System"
                 color: Theme.subtext
                 elide: Text.ElideRight

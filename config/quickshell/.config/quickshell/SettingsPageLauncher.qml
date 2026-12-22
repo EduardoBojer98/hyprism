@@ -25,7 +25,7 @@ ColumnLayout {
         Config.set("launcher", "order", o.includes(g) ? o.filter(x => x !== g) : o.concat([g]))
     }
 
-    // Picking a style starts it as designed: the look options below go back to the style's own, so no two styles
+    // Picking a style starts it as designed: the look options below go back to that style's, so no two styles
     // end up looking alike under the same overrides. Your other options (suggestions, order, search) stay.
     readonly property var lookKeys: ({ startView: "theme", rows: "style", dim: "style", corners: "style", size: 100 })
     readonly property bool tweaked: Object.keys(lookKeys).some(k => Config.launcher[k] !== lookKeys[k])
@@ -68,7 +68,7 @@ ColumnLayout {
         }
     }
 
-    // your adjustments over the chosen style; "Style's own" leaves each to it
+    // your adjustments over the chosen style; one you haven't picked follows it and shows its choice
     SettingGroup {
         title: "Look of " + page.styleName
         SettingRow {
@@ -78,27 +78,26 @@ ColumnLayout {
         }
         SettingRow {
             label: "Before you type, show"
-            hint: Config.launcher.startView === "theme" ? page.styleName + " opens on " + ({ apps: "every app", search: "just the search field", home: "suggestions" })[Launcher.look.startView] : ""
-            ConfigChoice { section: "launcher"; key: "startView"; values: ["theme", "home", "apps", "search"]; labels: ["Style's own", "Suggestions", "All apps", "Search field"] }
+            ConfigChoice { section: "launcher"; key: "startView"; own: Launcher.startView; values: ["home", "apps", "search"]; labels: ["Suggestions", "All apps", "Search field"] }
         }
         SettingRow {
             label: "Size"
-            hint: "Width, search bar and icons, against the style's own"
+            hint: "Width, search bar and icons"
             ConfigSlider { section: "launcher"; key: "size"; from: 80; to: 130; step: 5; format: v => v + " %" }
         }
         SettingRow {
             label: "Rows"
-            hint: ({ style: "As the style draws them", standard: "Icon, name and a second line", compact: "One line each, small icons: more on screen",
-                     cards: "Tall rows with big icons, easy to hit", text: "No icons, a column saying what each result is" })[Config.launcher.rows] ?? ""
-            ConfigChoice { section: "launcher"; key: "rows"; values: ["style", "standard", "compact", "cards", "text"]; labels: ["Style's own", "Standard", "Compact", "Cards", "Text"] }
+            hint: ({ standard: "Icon, name and a second line", compact: "One line each, small icons: more on screen",
+                     cards: "Tall rows with big icons, easy to hit", text: "No icons, a column saying what each result is" })[Launcher.rows] ?? ""
+            ConfigChoice { section: "launcher"; key: "rows"; own: Launcher.rows; values: ["standard", "compact", "cards", "text"]; labels: ["Standard", "Compact", "Cards", "Text"] }
         }
         SettingRow {
             label: "Corners"
-            ConfigChoice { section: "launcher"; key: "corners"; values: ["style", "sharp", "soft", "round"]; labels: ["Style's own", "Square", "Soft", "Round"] }
+            ConfigChoice { section: "launcher"; key: "corners"; own: Launcher.look.corners; values: ["sharp", "soft", "round"]; labels: ["Square", "Soft", "Round"] }
         }
         SettingRow {
             label: "Screen behind it"
-            ConfigChoice { section: "launcher"; key: "dim"; values: ["style", "none", "light", "dark"]; labels: ["Style's own", "Clear", "Dimmed", "Dark"] }
+            ConfigChoice { section: "launcher"; key: "dim"; own: Launcher.look.dim === 0 ? "none" : Launcher.look.dim < 0.3 ? "light" : "dark"; values: ["none", "light", "dark"]; labels: ["Clear", "Dimmed", "Dark"] }
         }
         SettingRow {
             label: "Second line under results"
@@ -111,8 +110,8 @@ ColumnLayout {
             ConfigToggle { section: "launcher"; key: "hints" }
         }
         SettingRow {
-            label: "Back to how " + page.styleName + " is designed"
-            hint: page.tweaked ? "Puts the look options above back to the style's own" : "Nothing changed"
+            label: "Reset the look"
+            hint: page.tweaked ? "Puts the look options above back to how " + page.styleName + " comes" : "Nothing changed"
             PillButton { text: "Reset"; enabled: page.tweaked; onClicked: page.asDesigned() }
         }
     }

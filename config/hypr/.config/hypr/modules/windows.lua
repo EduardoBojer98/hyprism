@@ -7,7 +7,7 @@
 WINDOWS = { layout = "dwindle", newSplit = 0, smartSplit = false, masterNew = "slave", masterSide = "left",
             columnWidth = 0.5, followMouse = true, focusOnActivate = false, warpCursor = true,
             backAndForth = false, inactiveOpacity = 1, dimInactive = false, dimStrength = 0.2,
-            resizeOnBorder = true, snap = false, hideCursorTyping = false, apps = {}, titleBars = true, maxButton = "float",
+            resizeOnBorder = true, snap = false, hideCursorTyping = false, apps = {}, titleBars = true, titleStyle = "soft", titleFill = "solid", maxButton = "float",
             edgeSnap = true, floatAll = false }
 local ok, saved = pcall(require, "settings.windows")
 if ok and type(saved) == "table" then for k, v in pairs(saved) do WINDOWS[k] = v end end

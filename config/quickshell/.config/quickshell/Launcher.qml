@@ -127,7 +127,7 @@ Singleton {
                : preset && preset.corners !== "theme" ? preset.corners : layout === "grid" ? "round" : Theme.radius === 0 ? "sharp" : Theme.radius >= 14 ? "round" : "soft",
         selection: "accent",
         // a light dim behind it, never a blur (Hyprland skips blur under see-through layers, rules.lua)
-        dim: Config.launcher.dim !== "style" ? ({ none: 0, light: 0.15, dark: 0.45 })[Config.launcher.dim] ?? 0.15
+        dim: Config.launcher.dim !== "style" ? ({ none: 0, light: 0.15, dark: Math.max(0.45, preset?.dim ?? 0) })[Config.launcher.dim] ?? 0.15
            : preset?.dim ?? 0.12,
         fill: pad ? preset?.fill ?? 0 : Math.min(preset?.fill ?? 0, 0.6),
         columns: Config.launcher.columns,

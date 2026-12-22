@@ -45,7 +45,8 @@ ColumnLayout {
         command: ["hyprctl", "repl", "return window_rules_json()"]
         stdout: StdioCollector {
             onStreamFinished: {
-                try { page.setupRules = JSON.parse(text).filter(r => !String(r.name).startsWith("settings-app-")) } catch (e) { page.setupRules = [] }
+                // without the rules made above and the title bars' own
+                try { page.setupRules = JSON.parse(text).filter(r => !/^(settings-app-|hyprbars-)/.test(r.name)) } catch (e) { page.setupRules = [] }
             }
         }
     }

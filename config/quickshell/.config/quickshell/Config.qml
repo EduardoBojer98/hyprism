@@ -52,7 +52,7 @@ Singleton {
     readonly property var schema: ({
         appearance: {
             theme: Themes.ids,
-            mode: ["theme", "light", "dark", "wallpaper", "mixed"], desktopMode: ["light", "dark"], appMode: ["light", "dark"], custom: "object", terminal: "bool", wallpaper: "bool", wallpaperColours: "bool", fontScale: [0.85, 1.25], motion: ["full", "reduced", "off"], motionStyle: ["theme", "smooth", "snappy", "springy", "minimal"],
+            mode: ["theme", "light", "dark", "wallpaper", "mixed"], desktopMode: ["light", "dark"], appMode: ["light", "dark"], custom: "object", terminal: "bool", wallpaper: "bool", wallpaperColours: "bool", fontScale: [0.85, 1.25], blurStrength: ["light", "medium", "strong"], motion: ["full", "reduced", "off"], motionStyle: ["theme", "smooth", "snappy", "springy", "minimal"],
             iconTheme: "string", monoTray: "bool", cursorTheme: "string", cursorSize: [16, 64]
         },
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
@@ -67,13 +67,13 @@ Singleton {
                      skipSensitive: "bool", autoPaste: "bool" },
         notifications: { dnd: "bool", timeoutSec: [2, 30], timeoutLowSec: [2, 30], timeoutCriticalSec: [0, 120], maxVisible: [1, 8],
                          groupByApp: "bool", showIcons: "bool", showActions: "bool", size: [80, 150], width: [280, 560],
-                         density: ["compact", "regular", "roomy"], effect: ["theme", "slide", "fade", "scale", "none"],
+                         density: ["compact", "regular", "roomy"], effect: ["theme", "drop", "slide", "fade", "scale", "none"],
                          position: ["theme", "top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"],
                          dndSchedule: "bool", dndFrom: "time", dndTo: "time",
                          historyMax: [10, 500], keepDays: [0, 30], sound: "string", soundLow: "string", soundCritical: "string", volume: [0, 100],
                          mutedApps: "list" },
         terminal: { cursor: ["theme", "block", "bar", "underline", "block_hollow"], blink: ["theme", "on", "off"],
-                    opacity: ["theme", "solid", "soft", "clear"], padding: ["theme", "tight", "normal", "roomy"],
+                    opacity: ["theme", "solid", "soft", "glass", "clear"], padding: ["theme", "tight", "normal", "roomy"],
                     trail: "bool", typing: ["pulse", "sparks", "ghost", "ripple", "none"], transientPrompt: "bool", greeting: ["default", "off", "fastfetch", "pokemon", "bonsai"] },
         osd: { timeoutMs: [600, 5000], volume: "bool", brightness: "bool", micMute: "bool", layout: "bool", capsLock: "bool", position: ["bottom", "top", "center"], screen: ["main", "cursor"],
                size: ["compact", "regular", "large"] },
@@ -92,7 +92,7 @@ Singleton {
                    followMouse: "bool", focusOnActivate: "bool", warpCursor: "bool", backAndForth: "bool",
                    inactiveOpacity: [0.6, 1], dimInactive: "bool", dimStrength: [0.05, 0.6], resizeOnBorder: "bool",
                    snap: "bool", hideCursorTyping: "bool", titleBars: "bool", edgeSnap: "bool", floatAll: "bool", apps: "list",
-                   titleBarSize: ["theme", "small", "medium", "large"], titleButtons: ["right", "left"], titleAlign: ["center", "left"], maxButton: ["float", "fill"],
+                   titleBarSize: ["theme", "small", "medium", "large"], titleButtons: ["right", "left"], titleAlign: ["center", "left", "off"], titleStyle: ["soft", "lines", "quiet", "dots"], titleFill: ["solid", "tint", "glass"], maxButton: ["float", "fill"],
                    border: ["theme", "accent", "gradient", "neon", "mono", "rainbow", "sunset", "ocean", "custom"], borderAngle: [0, 359],
                    borderColors: "list", borderAnimate: "bool", rainbowSpeed: [1, 10], rainbowOnBattery: "bool" },
         calendar: { holidays: "bool", country: "string", localNames: "bool", observances: "bool", moon: "bool",
@@ -240,6 +240,9 @@ Singleton {
         path: Quickshell.shellDir + "/settings.json"
         watchChanges: true
         atomicWrites: true
+        // Quickshell puts what it wrote back into the adapter when a write ends: a setting changed during a write in the
+        // background went back to its old value
+        blockWrites: true
         // only someone else's edit is reloaded (a hand edit, a git checkout): reloading our own writes could read an
         // older one back over a newer change (several settings changed at once, e.g. saving a theme)
         property real ownWriteAt: 0

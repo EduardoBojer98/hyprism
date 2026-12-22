@@ -4,8 +4,8 @@ import "WindowFrames.js" as Frames
 
 // Window Look: the focused window's border, title bars, and how windows you're not using look.
 // The border's style, angle and turning are Config.windows (ThemeSync sends them to Hyprland with the theme;
-// WindowFrames.js gives the colours, so the previews here are the frames you get). Its width and the gaps are
-// the theme's (Themes > Adjust). Title bars come from the hyprbars plugin (hypr/modules/plugins.lua) in the
+// WindowFrames.js gives the colours, so the previews here are the frames you get). Its width is an adjustment
+// of the theme, as on Appearance. Title bars come from the hyprbars plugin (hypr/modules/plugins.lua) in the
 // theme's colours. Opacity and dimming are Config.windows (hypr/modules/windows.lua). Corners stay on
 // Appearance because they shape panels and menus too.
 ColumnLayout {
@@ -20,6 +20,7 @@ ColumnLayout {
             { accent: hex(Theme.accent), accent2: hex(Theme.accent2), text: hex(Theme.text), light: Theme.light,
               own: page.hypr.active, custom: page.w.borderColors })
     }
+    readonly property string picked: w.border === "theme" ? hypr.frame ?? "accent" : w.border
     readonly property var current: framesOf(w.border)
     readonly property bool several: current.length > 1   // angle and turning only mean something for these
 
@@ -68,12 +69,12 @@ ColumnLayout {
             Layout.margins: 12
             spacing: 6
             Repeater {
-                model: Frames.styles
+                model: Frames.styles.slice(1)   // the first is "theme", what an unset option holds
                 Rectangle {
                     id: tile
                     required property string modelData
                     required property int index
-                    readonly property bool chosen: page.w.border === modelData
+                    readonly property bool chosen: page.picked === modelData
                     width: 92; height: 82
                     radius: Theme.radiusSmall
                     color: tileArea.containsMouse || tileArea.activeFocus ? Theme.fillHover : "transparent"
@@ -82,11 +83,11 @@ ColumnLayout {
                         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 4 }
                         colours: page.framesOf(tile.modelData)
                         angle: page.w.borderAngle
-                        glow: tile.modelData === "neon" || (tile.modelData === "theme" && page.hypr.frame === "neon")
+                        glow: tile.modelData === "neon"
                     }
                     Text {
                         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 6 }
-                        text: Frames.names[tile.index]
+                        text: Frames.names[tile.index + 1]
                         color: tile.chosen ? Theme.text : Theme.subtext
                         font { family: Theme.font; pixelSize: Theme.fontCaption; weight: tile.chosen ? Font.DemiBold : Font.Normal }
                     }
@@ -97,7 +98,7 @@ ColumnLayout {
                         activeFocusOnTab: true
                         cursorShape: Qt.PointingHandCursor
                         Accessible.role: Accessible.RadioButton
-                        Accessible.name: "Border " + Frames.names[tile.index]
+                        Accessible.name: "Border " + Frames.names[tile.index + 1]
                         Accessible.checked: tile.chosen
                         Keys.onSpacePressed: Config.set("windows", "border", tile.modelData)
                         Keys.onReturnPressed: Config.set("windows", "border", tile.modelData)
@@ -143,7 +144,7 @@ ColumnLayout {
         SettingRow {
             visible: page.several
             label: "Turn the colours"
-            hint: page.w.borderAnimate && Theme.motionLevel !== "full" ? "Waiting for animations on Full (Themes > Motion); it stands still until then"
+            hint: page.w.borderAnimate && Theme.motionLevel !== "full" ? "Waiting for animations on Full (Appearance > Animations); it stands still until then"
                 : "Slowly, around the frame. Only with animations on Full, and never in the Silent power mode"
             ConfigToggle { section: "windows"; key: "borderAnimate" }
         }
@@ -160,8 +161,7 @@ ColumnLayout {
         }
         SettingRow {
             label: "Width"
-            hint: (page.hypr.border ?? 0) + " px now. The width is part of the theme: Themes > Adjust > Window frame"
-            PillButton { text: "Open Themes"; onClicked: SettingsApp.show("appearance") }
+            ThemeChoice { key: "border"; own: page.hypr.border; values: [0, 1, 2, 3, 4, 6]; labels: ["None", "1 px", "2 px", "3 px", "4 px", "6 px"] }
         }
     }
     function cleanHex(t) {
@@ -188,53 +188,34 @@ ColumnLayout {
             hint: "Minimise, maximise, close and ⋯ (the window menu, also Super+Z). Apps that draw their own, like Chrome, Firefox and GNOME apps, keep theirs"
             ConfigToggle { section: "windows"; key: "titleBars" }
         }
-        // the bar as plugins.lua draws it: the theme's surface, text and type, at the size and sides picked below
-        Rectangle {
-            id: barPreview
+        // each style drawn as plugins.lua draws it: the theme's type and colours, at the size, fill and sides picked below
+        GridLayout {
             visible: page.w.titleBars
-            readonly property int barH: ({ small: 24, medium: 28, large: 34 })[page.w.titleBarSize] ?? Math.round(28 * Math.sqrt(Theme.density))
-            readonly property bool buttonsLeft: page.w.titleButtons === "left"
             Layout.fillWidth: true
             Layout.margins: 12
-            implicitHeight: barH + 2 * Theme.line
-            radius: Math.min(Theme.current.hypr.rounding ?? 0, 12)
-            color: Theme.surfaceColor
-            border { color: Theme.stroke; width: Theme.line }
-            Accessible.role: Accessible.Graphic
-            Accessible.name: "Title bar preview"
-            Text {
-                readonly property real room: 10 + 4 * 22 + 8
-                x: page.w.titleAlign === "left" ? (barPreview.buttonsLeft ? room : 10) : (parent.width - width) / 2
-                width: Math.min(implicitWidth, parent.width - 2 * room)
-                anchors.verticalCenter: parent.verticalCenter
-                text: "Terminal — ~/projects"
-                elide: Text.ElideRight
-                color: Theme.text
-                // plugins.lua: text size from the height, in points
-                font { family: Theme.font; pointSize: barPreview.barH <= 25 ? 9 : barPreview.barH <= 31 ? 10 : 11; weight: Font.Medium }
-            }
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                x: barPreview.buttonsLeft ? 10 : parent.width - width - 10
-                layoutDirection: barPreview.buttonsLeft ? Qt.LeftToRight : Qt.RightToLeft
-                spacing: 8
-                Repeater {
-                    model: ["✕", "□", "–", "⋯"]
-                    Rectangle {
-                        required property string modelData
-                        required property int index
-                        width: 14; height: 14; radius: 7
-                        color: index === 0 ? "#ff5f57" : "#868b92"   // palette: plugins.lua's button discs
-                        Text { anchors.centerIn: parent; text: parent.modelData; color: "#1e1e1e"; font { family: Theme.font; pixelSize: Theme.fontBadge } }   // palette
-                    }
+            columns: width >= 560 ? 2 : 1
+            columnSpacing: 12
+            rowSpacing: 12
+            Repeater {
+                model: page.titleStyles
+                TitleBarPreview {
+                    required property var modelData
+                    spec: modelData
+                    Layout.fillWidth: true
                 }
             }
         }
         SettingRow {
             visible: page.w.titleBars
+            label: "Background"
+            hint: ({ solid: "The colour of the desktop's panels", tint: "A touch of the accent",
+                     glass: "The desktop blurred behind it. Uses the graphics chip more than the others" })[page.w.titleFill] ?? ""
+            ConfigChoice { section: "windows"; key: "titleFill"; values: ["solid", "tint", "glass"]; labels: ["Solid", "Tinted", "Glass"] }
+        }
+        SettingRow {
+            visible: page.w.titleBars
             label: "Size"
-            hint: "Default follows how roomy the desktop is"
-            ConfigChoice { section: "windows"; key: "titleBarSize"; values: ["theme", "small", "medium", "large"]; labels: ["Default", "Small", "Medium", "Large"] }
+            ConfigChoice { section: "windows"; key: "titleBarSize"; own: "medium"; values: ["small", "medium", "large"]; labels: ["Small", "Medium", "Large"] }
         }
         SettingRow {
             visible: page.w.titleBars
@@ -250,7 +231,7 @@ ColumnLayout {
         SettingRow {
             visible: page.w.titleBars
             label: "Title"
-            ConfigChoice { section: "windows"; key: "titleAlign"; values: ["left", "center"]; labels: ["Left", "Centre"] }
+            ConfigChoice { section: "windows"; key: "titleAlign"; values: ["left", "center", "off"]; labels: ["Left", "Centre", "Hidden"] }
         }
     }
 
@@ -272,24 +253,97 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        SettingRow {
-            label: "Reset to defaults"
-            hint: "Only the options on this page"
-            PillButton {
-                text: "Reset"
-                onClicked: {
-                    Config.reset("windows", ["border", "borderAngle", "borderColors", "borderAnimate", "rainbowSpeed", "rainbowOnBattery",
-                                             "titleBars", "titleBarSize", "titleButtons", "titleAlign", "maxButton",
-                                             "inactiveOpacity", "dimInactive", "dimStrength"])
+    // plugins.lua STYLES
+    readonly property var titleStyles: [
+        { id: "soft",  name: "Soft",  about: "Signs on round plates", size: 20, gap: 7, disc: 0.12 },
+        { id: "lines", name: "Lines", about: "Signs only", size: 20, gap: 9, disc: 0 },
+        { id: "quiet", name: "Quiet", about: "Signs while the pointer is on the bar", size: 20, gap: 9, disc: 0, hover: true },
+        { id: "dots",  name: "Dots",  about: "Red, green and amber; signs on hover", size: 14, gap: 8, colours: ["#ff5f57", "#28c840", "#febc2e", "#8e8e93"] }]   // palette: plugins.lua's dots
+
+    component TitleBarPreview: Rectangle {
+        id: tb
+        property var spec
+        readonly property bool chosen: page.w.titleStyle === spec.id
+        readonly property int barH: ({ small: 28, medium: 32, large: 38 })[page.w.titleBarSize] ?? Math.round(32 * Math.sqrt(Theme.density))
+        readonly property bool buttonsLeft: page.w.titleButtons === "left"
+        readonly property real room: 12 + 4 * (spec.size + spec.gap)
+        function pick() { Config.set("windows", "titleStyle", spec.id) }
+        implicitHeight: win.height + caption.implicitHeight + 26
+        radius: Theme.radiusSmall
+        color: tbArea.containsMouse ? Theme.fillHover : "transparent"
+        border { color: chosen ? Theme.accent : Theme.stroke; width: chosen ? 2 : 1 }
+        activeFocusOnTab: true
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: "Title bar style " + spec.name
+        Accessible.checked: chosen
+        Accessible.onPressAction: pick()
+        Keys.onSpacePressed: pick()
+        Keys.onReturnPressed: pick()
+        FocusRing {}
+        Rectangle {   // the top of a window
+            id: win
+            x: 10; y: 10
+            width: parent.width - 20
+            height: tb.barH + 26
+            radius: Math.min(Theme.current.hypr.rounding ?? 0, 12)
+            color: Theme.base
+            border { color: Theme.stroke; width: 1 }
+            Rectangle {
+                x: 1; y: 1
+                width: parent.width - 2; height: tb.barH
+                topLeftRadius: win.radius - 1; topRightRadius: win.radius - 1
+                color: page.w.titleFill === "tint" ? Qt.tint(Theme.surfaceColor, Qt.alpha(Theme.accent, 0.16))
+                     : page.w.titleFill === "glass" ? Qt.alpha(Theme.surfaceColor, 0.65) : Theme.surfaceColor
+                Text {
+                    visible: page.w.titleAlign !== "off"
+                    x: page.w.titleAlign === "left" ? (tb.buttonsLeft ? tb.room : 12) : (parent.width - width) / 2
+                    width: Math.min(implicitWidth, parent.width - (page.w.titleAlign === "left" ? tb.room + 12 : 2 * tb.room))
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "~/projects"
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font { family: Theme.font; pixelSize: tb.barH <= 28 ? 10 : tb.barH <= 34 ? 11 : 12; weight: Font.DemiBold }
+                }
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: tb.buttonsLeft ? 12 : parent.width - width - 12
+                    layoutDirection: tb.buttonsLeft ? Qt.LeftToRight : Qt.RightToLeft
+                    spacing: tb.spec.gap
+                    opacity: tb.spec.hover && !tbArea.containsMouse ? 0 : 1
+                    Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+                    Repeater {
+                        model: ["\u{F0156}", "\u{F05AF}", "\u{F05B0}", "\u{F01D8}"]
+                        Rectangle {
+                            required property string modelData
+                            required property int index
+                            width: tb.spec.size; height: width; radius: width / 2
+                            color: tb.spec.colours ? tb.spec.colours[index] : Qt.alpha(Theme.text, tb.spec.disc)
+                            Text {
+                                visible: !tb.spec.colours || tbArea.containsMouse
+                                anchors.centerIn: parent
+                                text: parent.modelData
+                                color: tb.spec.colours ? "#1e1e1e" : Theme.text   // palette
+                                font { family: Theme.iconFont; pixelSize: Math.round(tb.spec.size * 0.62) }
+                            }
+                        }
+                    }
                 }
             }
         }
+        Text {
+            id: caption
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10; bottomMargin: 7 }
+            text: tb.spec.name + "  ·  " + tb.spec.about
+            color: tb.chosen ? Theme.text : Theme.subtext
+            elide: Text.ElideRight
+            font { family: Theme.font; pixelSize: Theme.fontCaption; weight: tb.chosen ? Font.DemiBold : Font.Normal }
+        }
+        MouseArea { id: tbArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tb.pick() }
     }
 
     ResetGroup {
         sections: ["windows"]
-        keys: ["inactiveOpacity", "dimInactive", "dimStrength", "titleBars", "titleBarSize", "titleButtons", "maxButton", "titleAlign",
+        keys: ["inactiveOpacity", "dimInactive", "dimStrength", "titleBars", "titleStyle", "titleFill", "titleBarSize", "titleButtons", "maxButton", "titleAlign",
                "border", "borderAngle", "borderColors", "borderAnimate", "rainbowSpeed", "rainbowOnBattery"]
     }
 }

@@ -133,7 +133,7 @@ What you can change on top of it:
 - **Weather:** several saved places, cached for offline use (Open-Meteo, no API key).
 - **Clipboard history** with images (`Super+V`, opens at once even with hundreds of entries), an emoji picker (`Super+.`), an on-screen keyboard.
 - **Window behaviour:** tiling (split, main + stack or scrolling) or floating, focus follows the mouse, snapping,
-  per-app rules; title bars and window borders that follow the theme (theme's, accent, gradient, rainbow, neon or
+  per-app rules; title bars and window borders that follow the theme (four title bar styles; accent, gradient, rainbow, neon or
   your own colours).
 - **Hot corners**, workspaces made as needed or fixed per screen, a scratchpad, touchpad gestures.
 - **Small tools:** `record` (screen recording), `dropterm` (drop-down terminal), `webapp add "Name" URL` (a site as

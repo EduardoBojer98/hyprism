@@ -83,9 +83,9 @@ Scope {
         if (["block", "bar", "underline", "block_hollow"].includes(cursor)) lines.push("cursor-style = " + cursor, "shell-integration-features = no-cursor")
         const blink = tc.blink !== "theme" ? tc.blink === "on" : own ? t.blink : null
         if (typeof blink === "boolean") lines.push("cursor-style-blink = " + blink)
-        const opacity = ({ solid: "1", soft: "0.92", clear: "0.8" })[tc.opacity]
+        const opacity = ({ solid: "1", soft: "0.92", glass: "0.86", clear: "0.8" })[tc.opacity]
         if (opacity) lines.push("background-opacity = " + opacity)
-        const pad = ({ tight: [6, 4], normal: [12, 10], roomy: [20, 16] })[tc.padding] ?? (own && Array.isArray(t.padding) ? t.padding : null)
+        const pad = ({ tight: [6, 4], normal: [16, 12], roomy: [20, 16] })[tc.padding] ?? (own && Array.isArray(t.padding) ? t.padding : null)
         if (pad) lines.push("window-padding-x = " + n(pad[0]), "window-padding-y = " + n(pad[1]))
         // the jump smear, then the typing effect (Ghostty chains custom shaders in order); its animation loop runs while a
         // terminal has focus, so only in full motion and on AC (like the moving window frame)
@@ -141,17 +141,17 @@ Scope {
     // Title bars (hyprbars, hypr/modules/plugins.lua): the theme's panel surface, its text and type; unfocused windows'
     // titles in the secondary text and their buttons in the raised tone. Height follows the theme's density
     // (Settings > Windows can pick a size instead).
-    readonly property int barHeight: Math.round(28 * Math.sqrt(Theme.density))
+    readonly property int barHeight: Math.round(32 * Math.sqrt(Theme.density))
     // a "Frosted" dock (Settings > Dock > Look) needs Hyprland's blur, also in themes that leave it off
     readonly property bool frostedBar: Config.dock.enabled && Config.dock.look === "frosted"
     readonly property string hyprLua: `{ theme = ${q(current.id)}, gaps_in = ${n(h.gapsIn)}, gaps_out = ${n(h.gapsOut)}, border_size = ${n(h.border)}, `
         + `rounding = ${n(h.rounding)}, active = { ${borderActive.map(q).join(", ")} }, border_loop = ${borderLoops}, border_speed = ${n(Config.windows.rainbowSpeed)}, `
         + `border_angle = ${n(Config.windows.borderAngle)}, glow = ${q(glow)}, inactive = ${q(h.inactive)}, `
-        + `shadow = ${q(h.shadow)}, blur = ${h.blur === true || frostedBar}, motion = ${q(Theme.hyprMotion)}, accent = ${q(hex(Theme.accent))}, `
+        + `shadow = ${q(h.shadow)}, blur = ${h.blur === true || frostedBar}, blur_strength = ${q(Config.appearance.blurStrength)}, motion = ${q(Theme.hyprMotion)}, accent = ${q(hex(Theme.accent))}, `
         + `accent2 = ${q(hex(Theme.accent2))}, cursor = ${q(cursorTheme)}, cursor_size = ${n(cursorSize)}, `
-        + `bar = ${q(hex(app.surfaceColor) + (Theme.glassy ? "e6" : "ff"))}, bar_text = ${q(hex(app.text) + "ff")}, `
-        + `bar_text_dim = ${q(hex(app.subtext) + "ff")}, bar_buttons_dim = ${q(hex(app.raised) + "ff")}, `
-        + `bar_font = ${q(safeFont(Theme.font))}, bar_height = ${n(barHeight)}, bar_blur = ${Theme.glassy} }`
+        + `bar = ${q(hex(app.surfaceColor) + "ff")}, bar_text = ${q(hex(app.text) + "ff")}, `
+        + `bar_text_dim = ${q(hex(app.subtext) + "ff")}, `
+        + `bar_font = ${q(safeFont(Theme.font))}, bar_height = ${n(barHeight)} }`
 
     // Qt apps (qt6ct), btop and the starship prompt: texts built from the same tokens, written only when they change.
     // Colours are checked as #rrggbb before they go into a file.

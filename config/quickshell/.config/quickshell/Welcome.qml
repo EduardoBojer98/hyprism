@@ -102,7 +102,7 @@ Singleton {
                     Text { text: "Light or dark"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize } }
                     ConfigChoice {
                         section: "appearance"; key: "mode"
-                        values: ["light", "dark", "theme"]; labels: ["Light", "Dark", "Default"]
+                        own: "dark"; values: ["light", "dark"]; labels: ["Light", "Dark"]
                         Accessible.name: "Light or dark"
                         Accessible.role: Accessible.ComboBox
                     }
@@ -116,7 +116,7 @@ Singleton {
                         id: startFrom
                         readonly property var names: ["theme", "minimal", "full", "laptop", "external"]
                         property int chosen: Theme.hasLayout ? -1 : 0
-                        options: ["Default", "Minimal", "Full", "Laptop", "External"]
+                        options: ["Standard", "Minimal", "Full", "Laptop", "External"]
                         index: chosen
                         onPicked: i => {
                             chosen = i

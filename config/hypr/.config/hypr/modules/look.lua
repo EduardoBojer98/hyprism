@@ -6,11 +6,11 @@ THEME = ok and type(saved) == "table" and saved or {}
 local defaults = {
     theme = "lumen", gaps_in = 6, gaps_out = 12, border_size = 1, rounding = 20,
     active = { "3fd69a80" }, border_loop = false, border_speed = 5, inactive = "2c2c2e99",
-    shadow = "soft", blur = true, motion = "spring", accent = "3fd69a", accent2 = "5fcfe0",
+    shadow = "soft", blur = true, blur_strength = "medium", motion = "spring", accent = "3fd69a", accent2 = "5fcfe0",
     border_angle = 45, glow = "",
-    -- title bars (plugins.lua): Lumen's surface, text, secondary text and raised tone; height from its density
-    bar = "141416ff", bar_text = "f5f5f7ff", bar_text_dim = "aeaeb2ff", bar_buttons_dim = "1c1c1eff",
-    bar_font = "Inter", bar_height = 31, bar_blur = false,
+    -- title bars (plugins.lua): Lumen's surface, text, and secondary text; height from its density
+    bar = "141416ff", bar_text = "f5f5f7ff", bar_text_dim = "aeaeb2ff",
+    bar_font = "Inter", bar_height = 32,
 }
 for k, v in pairs(defaults) do if THEME[k] == nil then THEME[k] = v end end
 
@@ -36,6 +36,8 @@ function apply_theme()
         shadow = { enabled = true, range = 18, render_power = 2, offset = "0 0", sharp = false,
                    color = "rgba(" .. THEME.glow .. "99)", color_inactive = "rgba(00000000)" }
     end
+    -- Settings > Appearance > Blur strength: size and passes (each pass costs the GPU again)
+    local blur = ({ light = { 4, 1 }, strong = { 12, 4 } })[THEME.blur_strength] or { 6, 2 }
     hl.config({
         general = {
             gaps_in = THEME.gaps_in, gaps_out = THEME.gaps_out, border_size = THEME.border_size,
@@ -45,7 +47,7 @@ function apply_theme()
         decoration = {
             rounding = THEME.rounding,
             shadow = shadow,
-            blur = { enabled = THEME.blur },
+            blur = { enabled = THEME.blur, size = blur[1], passes = blur[2] },
         },
     })
     apply_motion(THEME.motion)   -- modules/animations.lua
@@ -57,8 +59,6 @@ hl.config({
         rounding_power = 2.4,           -- squircle-like corners where a theme rounds them
         active_opacity = 1.0,
         blur = {
-            size       = 12,
-            passes     = 4,
             noise      = 0.015,
             contrast   = 1.0,
             brightness = 1.0,

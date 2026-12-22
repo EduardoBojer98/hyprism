@@ -13,6 +13,7 @@ JsonAdapter {
         property bool terminal: true            // Ghostty follows the theme (ThemeSync writes ghostty/theme.conf)
         property bool wallpaper: true           // the theme's own wallpaper; off = keep yours (Settings > Wallpaper)
         property bool wallpaperColours: false   // the accents follow your own wallpaper (WallpaperColours.qml); off = the theme's own
+        property string blurStrength: "medium"   // blur behind see-through windows and panels: light | medium | strong (hypr/modules/look.lua); more costs the GPU more
         property real fontScale: 1
         property string motion: "full"          // full (the theme's own motion) | reduced (short fades, nothing moves) | off
         property string motionStyle: "theme"    // the motion look (Theme.qml looks): theme (its own) | smooth | snappy | springy | minimal
@@ -217,12 +218,14 @@ JsonAdapter {
         property bool snap: false               // floating windows snap to edges and each other
         property bool hideCursorTyping: false
         property bool titleBars: true           // hyprbars: title bar with buttons on apps that draw none
+        property string titleStyle: "soft"      // title bar buttons: soft (round plates) | lines (signs only) | quiet (signs while the pointer is on the bar) | dots (red, green, amber)
+        property string titleFill: "solid"      // the bar behind the title: solid | tint (a touch of the accent) | glass (the desktop blurred behind it)
         property string titleBarSize: "theme"   // title bar height: theme (its density) | small | medium | large
         property string titleButtons: "right"   // title bar buttons on the right or left (close outermost)
         property string maxButton: "float"   // title-bar and apps' maximise button: float, switch tiled / floating; or fill the screen
         property bool floatAll: false           // new windows open floating instead of tiled
         property bool edgeSnap: true            // a floating window dropped on the left or right screen edge tiles on that side, top: maximised
-        property string titleAlign: "center"    // window title in the bar: center | left
+        property string titleAlign: "center"    // window title in the bar: center | left | off
         property string border: "theme"         // focused window's frame: theme (its own) | accent | gradient (accent to accent2) | neon (accent with a glow) | mono (text colour) | rainbow | sunset | ocean | custom (borderColors)
         property int borderAngle: 45            // direction of a frame of several colours, in degrees
         property list<string> borderColors: ["#ff7a59", "#7a5cff"]   // custom frame: two or three colours like "#ff7a59"

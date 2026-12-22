@@ -174,7 +174,7 @@ Singleton {
         for (const [k, test] of [["accent", hexOk], ["accent2", hexOk], ["radius", v => num(v, 0, 40)], ["gapsIn", v => num(v, 0, 60)],
                                  ["gapsOut", v => num(v, 0, 80)], ["border", v => num(v, 0, 10)],
                                  ["size", v => num(v, 9, 24)], ["font", v => typeof v === "string" && /^[^'\n#]+$/.test(v)],
-                                 ["motion", v => ["instant", "crisp", "snappy", "slam", "ease", "spring", "fade"].includes(v)],
+                                 ["motion", v => ["instant", "crisp", "snappy", "slam", "ease", "spring", "fade", "minimal"].includes(v)],
                                  ["shadow", v => ["none", "soft", "paper", "hard"].includes(v)], ["blur", v => typeof v === "boolean"]])
             if (ok(o[k]) && !test(o[k])) delete o[k]   // a bad value is ignored, the theme's own stays
         // your colours stay readable in the half you're on: nudged lighter on dark, darker on light, to 3:1 on panels

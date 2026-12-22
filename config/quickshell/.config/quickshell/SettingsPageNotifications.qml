@@ -134,9 +134,8 @@ ColumnLayout {
         }
         SettingRow {
             label: "Coming and going"
-            hint: page.c.effect === "theme" ? "The style's own: " + ({ drop: "a short drop with a fade", slide: "a slide from the side", fade: "a fade" })[Notifications.effect]
-                : Theme.moves ? "" : "Animations are reduced (Settings > Appearance): only the fade shows"
-            ConfigChoice { section: "notifications"; key: "effect"; values: ["theme", "slide", "fade", "scale", "none"]; labels: ["Style's own", "Slide", "Fade", "Scale", "None"] }
+            hint: Theme.moves ? "" : "Animations are reduced (Settings > Appearance): only the fade shows"
+            ConfigChoice { section: "notifications"; key: "effect"; own: Notifications.effect; values: ["drop", "slide", "fade", "scale", "none"]; labels: ["Drop", "Slide", "Fade", "Scale", "None"] }
         }
         SettingRow {
             label: "App icons and pictures"
@@ -155,7 +154,7 @@ ColumnLayout {
         title: "Where and how many"
         SettingRow {
             label: "Position"
-            hint: page.c.position === "theme" ? "The default place. Click a spot on the screen to choose your own." : "Click a spot on the screen to move them."
+            hint: "Click a spot on the screen to move them"
             Column {
                 spacing: Theme.spaceS
                 Rectangle {   // the screen, its bar, and the six places a popup can go
@@ -210,11 +209,6 @@ ColumnLayout {
                             }
                         }
                     }
-                }
-                PillButton {
-                    visible: page.c.position !== "theme"
-                    text: "Back to the default place"
-                    onClicked: Config.set("notifications", "position", "theme")
                 }
             }
         }

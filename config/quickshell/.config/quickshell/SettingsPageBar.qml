@@ -3,8 +3,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // Menu Bar: the items are one layout for every theme; place, size and shape belong to each theme. First its items and the picked item's own settings, then where it
-// sits, its size and shape (all saved in Config.bar.layout by the first change; "Use the theme's" puts the theme's
-// own back), starting points, and a list of its own or no bar per screen.
+// sits, its size and shape (all saved in Config.bar.layout by the first change; starting points put a ready-made
+// one there), and a list of its own or no bar per screen.
 ColumnLayout {
     id: page
     spacing: 20

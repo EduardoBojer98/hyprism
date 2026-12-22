@@ -3,20 +3,18 @@ import QtQuick
 import QtQuick.Layouts
 
 // Menu Bar > Layout and Screens: the bar is one layout (Config.bar.layout: items, place, size, shape, dock) shared
-// by every screen and theme once you change it. "Start from" copies a set of items into it, a screen can have
-// a list of its own or no bar, and a layout you like can be kept as a starting point (Config.bar.presets).
+// by every screen and theme once you change it. "Start from" copies a set of items into it, and a
+// screen can have a list of its own or no bar.
 ColumnLayout {
     id: lay
     spacing: 20
 
-    required property var editor                       // the BarEditor: what "Save" keeps and what "Start from" fills
+    required property var editor                       // the BarEditor "Start from" fills
     readonly property var b: Config.bar
     readonly property var names: Object.keys(b.presets ?? {})
     readonly property var shipped: Object.keys(fresh.bar.presets)   // the built-in ones, as they ship
-    readonly property var mine: names.filter(n => !shipped.includes(n))
     readonly property var screens: Quickshell.screens.filter(s => Machine.realScreen(s.name))
     readonly property var ownScreens: Object.keys(b.monitors ?? {}).filter(n => typeof b.monitors[n] === "object")
-    property string message
 
     ConfigData { id: fresh }
 
@@ -34,18 +32,6 @@ ColumnLayout {
     function describe(p) {
         const side = l => Array.from(l ?? []).filter(i => i !== "controls").map(i => BarItems.info(i).name).join(", ") || "nothing"
         return `Left: ${side(p?.start)} · Middle: ${side(p?.center)} · Right: ${side(p?.end)}`
-    }
-    function save(name) {
-        if (!/^[A-Za-z0-9-]+$/.test(name)) { message = "Use letters, digits and dashes only."; return }
-        if (shipped.includes(name)) { message = "That name is built in."; return }
-        const all = clone(b.presets); all[name] = editor.lists()
-        message = Config.set("bar", "presets", all)
-        if (!message) newName.text = ""
-    }
-    function remove(name) {
-        const all = clone(b.presets)
-        delete all[name]
-        Config.set("bar", "presets", all)
     }
     function setScreen(name, pick) {
         const key = Displays.keyForName(name)   // hiddenOn keeps the screen's description; the per-screen items stay by connector
@@ -73,33 +59,9 @@ ColumnLayout {
             }
         }
         SettingRow {
-            visible: Theme.hasLayout
-            label: "Use " + Theme.current.name + "'s own bar"
-            hint: "Puts back the default items, place, size and shape"
-            PillButton { text: "Default bar"; onClicked: Theme.useThemeLayout() }
-        }
-        SettingRow {
-            label: "Keep this layout as a starting point"
-            hint: lay.message || "The three lists above, kept under a name"
-            Row {
-                spacing: 8
-                TextField { id: newName; width: 150; placeholder: "my-layout"; invalid: lay.message !== ""; onAccepted: saveBtn.clicked() }
-                PillButton { id: saveBtn; text: "Keep"; primary: true; onClicked: lay.save(newName.text.trim()) }
-            }
-        }
-        Repeater {
-            model: lay.mine
-            SettingRow {
-                id: kept
-                required property string modelData
-                label: modelData
-                hint: "A starting point you kept\n" + lay.describe(lay.b.presets[modelData])
-                RowLayout {
-                    spacing: Theme.spaceS
-                    PillButton { text: "Use"; Accessible.name: "Start from " + kept.modelData; onClicked: lay.startFrom(kept.modelData) }
-                    PillButton { text: "Delete"; Accessible.name: "Delete " + kept.modelData; onClicked: lay.remove(kept.modelData) }
-                }
-            }
+            label: "Standard"
+            hint: "The bar as it came: its items, place, size and shape"
+            PillButton { text: "Use"; Accessible.name: "Start from Standard"; onClicked: Theme.useThemeLayout() }
         }
     }
 

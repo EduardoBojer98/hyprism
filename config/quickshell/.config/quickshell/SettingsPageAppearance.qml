@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // Appearance: the desktop's one look (Lumen, Themes.qml) and your changes to it: light or dark, colours, shape,
-// text and window motion. Changes are saved in Config.appearance.custom and apply everywhere at once; each
-// control's first choice is the default.
+// text and window motion. Changes are saved in Config.appearance.custom and apply everywhere at once; Reset is
+// at the end.
 ColumnLayout {
     id: page
     spacing: 20
@@ -27,7 +27,7 @@ ColumnLayout {
 
     function adjust(key, value) { return Themes.adjust(key, value) }
 
-    // the default colour first (marked), then the palette; picking the first goes back to the default
+    // the desktop's own colour first, then the palette
     component Swatches: Flow {
         id: sws
         property string key
@@ -47,9 +47,8 @@ ColumnLayout {
                 width: 24; height: 24; radius: Math.min(12, Theme.radiusSmall + 4)
                 color: modelData
                 border { color: chosen ? Theme.text : Theme.stroke; width: chosen ? 2 : 1 }
-                Text { visible: sw.index === 0; anchors.centerIn: parent; text: "\u{F0674}"; color: Themes.textOn(sw.modelData, page.base.colour); font { family: Theme.iconFont; pixelSize: Theme.glyphXs } }
-                MouseArea { id: swArea; Accessible.role: Accessible.Button; Accessible.name: sws.name + " " + (sw.index === 0 ? "default" : sw.modelData); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.adjust(sws.key, sw.index === 0 ? undefined : sw.modelData) }
-                ToolTipText { shown: swArea.containsMouse; text: sw.index === 0 ? "Default (" + sws.own + ")" : sw.modelData }
+                MouseArea { id: swArea; Accessible.role: Accessible.Button; Accessible.name: sws.name + " " + sw.modelData; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.adjust(sws.key, sw.index === 0 ? undefined : sw.modelData) }
+                ToolTipText { shown: swArea.containsMouse; text: sw.modelData }
             }
         }
     }
@@ -63,12 +62,11 @@ ColumnLayout {
         title: "Mode"
         SettingRow {
             label: "Light or dark"
-            hint: page.a.mode === "theme" ? "Dark by default; the light version is there too. Everything follows: the island, its pills, the dock, panels, apps and the terminal"
-                : page.a.mode === "mixed" ? "The desktop in one version, apps in the other, as Windows' Custom mode does"
+            hint: page.a.mode === "mixed" ? "The desktop in one version, apps in the other, as Windows' Custom mode does"
                 : page.a.mode === "wallpaper" ? (WallpaperColours.bright < 0 ? "Works with a picture of your own; with the default picture it stays dark"
                     : "Your wallpaper is " + (Theme.light ? "bright, so the light" : "dark, so the dark") + " version shows; it changes with the picture")
-                : "The " + page.a.mode + " version; windows, apps, terminal and wallpaper follow"
-            ConfigChoice { section: "appearance"; key: "mode"; values: ["theme", "light", "dark", "wallpaper", "mixed"]; labels: ["Default", "Light", "Dark", "Wallpaper", "Mixed"] }
+                : "The " + (Theme.light ? "light" : "dark") + " version; panels, windows, apps, the terminal and the default wallpaper follow"
+            ConfigChoice { section: "appearance"; key: "mode"; own: page.base.dark ? "dark" : "light"; values: ["light", "dark", "wallpaper", "mixed"]; labels: ["Light", "Dark", "Wallpaper", "Mixed"] }
         }
         SettingRow {
             visible: page.a.mode === "mixed"
@@ -140,7 +138,6 @@ ColumnLayout {
         title: "Text"
         SettingRow {
             label: "Font"
-            hint: "Default: " + page.base.font.ui
             Dropdown { width: 200; options: page.fonts; current: page.r.font.ui; onPicked: v => page.adjust("font", v === page.base.font.ui ? undefined : v) }
         }
         AdjustSlider { label: "Text size"; hint: "Body text in the shell; the rest scales from it"; key: "size"; value: page.r.font.size; from: 11; to: 18; unit: " px" }
@@ -155,12 +152,12 @@ ColumnLayout {
         title: "Windows"
         SettingRow {
             label: "Window motion"
-            hint: page.a.motionStyle === "theme" ? "How windows and workspaces move" : "Used when Motion below is the default (it is " + Theme.m.name + " now)"
+            hint: Theme.moves ? "How windows and workspaces move. Picking a motion look below sets it too" : "Waiting for Animations on Full (below)"
             Choice {
-                readonly property var values: ["instant", "crisp", "snappy", "ease", "spring", "slam", "fade"]
-                options: ["Instant", "Crisp", "Snappy", "Ease", "Spring", "Slam", "Fade"]
-                index: values.indexOf(page.r.hypr.motion)
-                onPicked: i => page.adjust("motion", values[i] === page.base.hypr.motion ? undefined : values[i])
+                readonly property var values: ["instant", "crisp", "snappy", "ease", "spring", "slam", "fade", "minimal"]
+                options: ["Instant", "Crisp", "Snappy", "Ease", "Spring", "Slam", "Fade", "Minimal"]
+                index: values.indexOf(Theme.windowMotion)
+                onPicked: i => page.adjust("motion", values[i] === Theme.m.hypr ? undefined : values[i])
             }
         }
         SettingRow {
@@ -177,6 +174,18 @@ ColumnLayout {
             hint: "Translucent apps show a blurred desktop"
             Toggle { checked: page.r.hypr.blur; onToggled: c => page.adjust("blur", c === page.base.hypr.blur ? undefined : c) }
         }
+        SettingRow {
+            visible: page.r.hypr.blur
+            label: "Blur strength"
+            hint: "The stronger it is, the more the graphics chip works each time something moves"
+            ConfigChoice { section: "appearance"; key: "blurStrength"; values: ["light", "medium", "strong"]; labels: ["Light", "Medium", "Strong"] }
+        }
+    }
+
+    readonly property var lookKeys: ["accent", "accent2", "radius", "gapsIn", "gapsOut", "border", "font", "size", "motion", "shadow", "blur"]
+    function resetLook() {
+        Config.reset("appearance", ["mode", "desktopMode", "appMode", "wallpaper", "wallpaperColours", "fontScale", "motion", "motionStyle", "blurStrength"])
+        for (const k of lookKeys) adjust(k, undefined)   // the bar's and dock's places are kept in the same object
     }
 
     // ---- motion: one look for panels and windows ---------------------------------------------------
@@ -214,9 +223,17 @@ ColumnLayout {
                     label: spec.name
                     about: spec.about
                     chosen: (page.a.motionStyle ?? "theme") === modelData
-                    onPicked: Config.set("appearance", "motionStyle", modelData)
+                    onPicked: { Config.set("appearance", "motionStyle", modelData); page.adjust("motion", undefined) }
                 }
             }
+        }
+    }
+
+    SettingGroup {
+        SettingRow {
+            label: "Reset to defaults"
+            hint: "Only the options on this page"
+            PillButton { text: "Reset"; onClicked: page.resetLook() }
         }
     }
 

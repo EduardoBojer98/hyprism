@@ -52,7 +52,7 @@ ColumnLayout {
                 Image {
                     anchors.centerIn: parent
                     width: Config.appearance.cursorSize; height: width
-                    readonly property string name: cards.chosen === "theme" ? cards.own : cards.chosen
+                    readonly property string name: cards.chosen
                     readonly property string pic: cards.list.find(t => t.name === name)?.pics?.[0] ?? ""
                     source: pic ? "file://" + pic : ""
                     sourceSize { width: 96; height: 96 }

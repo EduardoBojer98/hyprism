@@ -12,9 +12,15 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The clipboard history lists in about 60 ms instead of 2 s with 300 entries (a few processes in all, not three per
   entry), and saving a copy prunes the history with one `du` instead of one per entry.
 - The notification history stays folded until you click Show history.
+- Title bars are redrawn, in four styles (Soft, Lines, Quiet, Dots) over a solid, tinted or glass bar, with real icons.
+- Settings lists only real choices: "Style's own", "Theme" and "Default" are gone, and what is in effect shows as picked.
+  Keeping your own bar layout as a starting point is gone too.
+- Blur is lighter by default (size 6, 2 passes; it was 12 and 4), which costs the GPU less than half.
 
 ### Fixed
 
+- A setting changed in the few milliseconds while another was being saved no longer goes back to its old value.
+- Window motion applies whichever motion look is picked, and the app picker for Control Center shortcuts works.
 - Ghostty no longer shows a dark band under the title bar: it blurs its whole window itself.
 - A second install no longer writes and records `/etc/sudoers.d/hyprism-pwfeedback` again (a root-only file is read
   through sudo).
@@ -22,6 +28,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- Settings > Appearance: Blur strength, and a reset for the page. Window Look sets the border's width.
 - The Control Center ends in a row of your own shortcuts (an app, an action, a Settings page or a command, up to 6),
   edited in Settings > Control Center > Shortcuts or from the pencil at its end; it fits without scrolling, extra
   buttons fold behind "N more", and its editor is fully modular (presets and layouts are gone).

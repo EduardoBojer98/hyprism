@@ -117,14 +117,14 @@ Hyprland config. Details opens a terminal with the failed services, the config e
 
 ### Window frame and launcher
 
-Settings → Window Look → Border: Theme's, Accent, Gradient, Neon (the accent with a glow), Mono, Rainbow, Sunset, Ocean or
+Settings → Window Look → Border: Accent, Gradient, Neon (the accent with a glow), Mono, Rainbow, Sunset, Ocean or
 your own two or three colours, each shown as a small preview. A frame of several colours runs at the angle you set, and
 turns only when you switch "Turn the colours" on, with animations on Full, the power mode not Silent, and on AC unless
-you allow it on battery. Its width is the theme's (Themes → Adjust → Window frame).
-Title bars (on apps that draw no buttons of their own) take the theme's surface, text and type; Window Look sets their
-size, which side the buttons sit on and where the title goes. The buttons themselves keep one neutral look in every
-theme: the title-bar plugin can't recolour a button until Hyprland next starts, so they are solid discs that read on
-any bar. Unfocused windows' buttons turn to the theme's quiet tone. The maximise button (and a double click on a
+you allow it on battery. Its width is there too.
+Title bars (on apps that draw no buttons of their own) come in four styles, each shown as a preview: Soft (signs on
+round plates), Lines (signs only), Quiet (signs while the pointer is on the bar) and Dots (red, green and amber). The
+bar behind them is solid, tinted with the accent or glass, and Window Look also sets the size, the buttons' side and
+where the title goes, or hides it. The maximise button (and a double click on a
 title bar, and an app's own button) switches a window between tiled and floating: a floating window tiles beside the
 others on its screen, a tiled one floats back where it was (centred the first time), like Super+T. F11 or Super+F
 makes a window fullscreen. Window Look → Maximise button switches it to filling the screen instead. Drag a floating
