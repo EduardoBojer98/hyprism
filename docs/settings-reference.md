@@ -87,9 +87,10 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
+| `style` | `string` | `"horizon"` | horizon: the action's name, huge \| tiles: a tile for each \| column: a panel down the left |
 | `actions` | `list<string>` | `["lock", "suspend", "hibernate", "logout", "reboot", "pow...` | shown, in order |
 | `confirm` | `bool` | `true` | Log out, Restart and Shut down ask for a second press |
-| `details` | `bool` | `true` | the computer's name and uptime under the title |
+| `details` | `bool` | `true` | the computer's name and how long it has been on |
 
 ## launcher
 
@@ -132,6 +133,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
+| `style` | `string` | `"tile"` | tile: a picture block beside the text \| capsule: one line, opens under the pointer \| feed: one joined list by time |
 | `dnd` | `bool` | `false` |  |
 | `timeoutSec` | `int` | `6` | how long a normal popup stays (s) |
 | `timeoutLowSec` | `int` | `4` | how long a low-priority popup stays (s) |

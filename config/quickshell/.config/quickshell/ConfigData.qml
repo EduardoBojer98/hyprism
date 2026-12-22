@@ -62,9 +62,10 @@ JsonAdapter {
         property string windows: "all"          // all: every open window when it opens | desktop: only this workspace's
     }
     property JsonObject powerMenu: JsonObject {
+        property string style: "horizon"        // horizon: the action's name, huge | tiles: a tile for each | column: a panel down the left
         property list<string> actions: ["lock", "suspend", "hibernate", "logout", "reboot", "poweroff"]   // shown, in order
         property bool confirm: true             // Log out, Restart and Shut down ask for a second press
-        property bool details: true             // the computer's name and uptime under the title
+        property bool details: true             // the computer's name and how long it has been on
     }
     property JsonObject launcher: JsonObject {
         property string webSearch: "https://duckduckgo.com/?q=%s"
@@ -101,6 +102,7 @@ JsonAdapter {
         property bool autoPaste: true
     }
     property JsonObject notifications: JsonObject {
+        property string style: "tile"                    // tile: a picture block beside the text | capsule: one line, opens under the pointer | feed: one joined list by time
         property bool dnd: false
         property int timeoutSec: 6                       // how long a normal popup stays (s)
         property int timeoutLowSec: 4                    // how long a low-priority popup stays (s)

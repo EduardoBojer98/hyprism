@@ -1,9 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 
-// Notifications: a live preview drawn with the real card (it replays its entrance as you change things), density, width, text size and effect as chips and sliders, where they appear,
-// a test through the shell's own server, how long each urgency stays and how it sounds, Do Not Disturb with a daily
-// schedule, apps kept quiet, the notification centre, and the on-screen display.
+// Notifications: your screen with the real cards on it (click a spot to move them; it replays their entrance as you
+// change things), the three designs as pictures of themselves, their size and motion, a row per priority (time, sound,
+// a test through the shell's own server), Do Not Disturb with a daily schedule, apps kept quiet, the notification
+// centre, and the on-screen display.
 ColumnLayout {
     id: page
     spacing: Theme.spaceXl
@@ -18,104 +20,191 @@ ColumnLayout {
                                      urgency: 1, actions: [], hints: ({}) })
     readonly property var sampleWithButtons: Object.assign({}, sample, { id: "sample-buttons",
         actions: [{ identifier: "reply", text: "Reply", invoke: () => {} }, { identifier: "later", text: "Later", invoke: () => {} }] })
-    readonly property var sampleMusic: ({ id: "sample-music", appName: "Music", appIcon: "multimedia-audio-player", image: "", desktopEntry: "",
-                                          summary: "Now playing", body: "Slow Morning — The Quiet Hours", urgency: 1, actions: [], hints: ({}) })
+    readonly property var sampleDownload: ({ id: "sample-download", appName: "Files", appIcon: "folder-download", image: "", desktopEntry: "",
+                                             summary: "Copying holiday.zip", body: "1.2 GB of 1.9 GB", urgency: 1, actions: [], hints: ({ value: 64 }) })
+    readonly property var sampleCall: ({ id: "sample-call", appName: "Calendar", appIcon: "office-calendar", image: "", desktopEntry: "",
+                                         summary: "Stand-up", body: "In 5 minutes", urgency: 1, actions: [], hints: ({}) })
+    readonly property var designs: [
+        { id: "tile",    name: "Tile",    hint: "A picture beside the text, buttons across the foot" },
+        { id: "capsule", name: "Capsule", hint: "One line; opens under the pointer" },
+        { id: "feed",    name: "Feed",    hint: "One joined list, read by time" },
+    ]
     readonly property var places: [["top-left", "Top left"], ["top", "Top"], ["top-right", "Top right"],
                                    ["bottom-left", "Bottom left"], ["bottom", "Bottom"], ["bottom-right", "Bottom right"]]
     readonly property string placeNow: Notifications.corner
 
-    // a sound for one urgency: picking one plays it
-    component SoundRow: SettingRow {
-        id: sr
-        property string key
-        Dropdown {
-            width: 160
-            accessibleName: sr.label
-            options: page.soundIds.map(id => id ? Notifications.sounds[id] : "None")
-            current: page.c[sr.key] ? (Notifications.sounds[page.c[sr.key]] ?? page.c[sr.key]) : "None"
-            onPicked: v => {
-                const id = page.soundIds[options.indexOf(v)]
-                Config.set("notifications", sr.key, id)
-                Notifications.lastSound = 0
-                Notifications.playSound(id)
+    // one priority: how long its popups stay, its sound (picking one plays it) and a real one to try
+    component Priority: SettingRow {
+        id: pr
+        property string kind        // low | normal | critical, for the test
+        property string timeKey
+        property string soundKey
+        property var times
+        Row {
+            spacing: Theme.spaceS
+            Dropdown {
+                width: 124
+                accessibleName: pr.label + " popups stay"
+                readonly property var labels: pr.times.map(t => t ? t + " s" : "Until closed")
+                options: labels
+                current: page.c[pr.timeKey] ? page.c[pr.timeKey] + " s" : "Until closed"
+                onPicked: v => Config.set("notifications", pr.timeKey, pr.times[labels.indexOf(v)])
             }
+            Dropdown {
+                width: 124
+                accessibleName: pr.label + " sound"
+                options: page.soundIds.map(id => id ? Notifications.sounds[id] : "No sound")
+                current: page.c[pr.soundKey] ? (Notifications.sounds[page.c[pr.soundKey]] ?? page.c[pr.soundKey]) : "No sound"
+                onPicked: v => {
+                    const id = page.soundIds[options.indexOf(v)]
+                    Config.set("notifications", pr.soundKey, id)
+                    Notifications.lastSound = 0
+                    Notifications.playSound(id)
+                }
+            }
+            PillButton { text: "Try"; Accessible.name: "Try a " + pr.label.toLowerCase() + " notification"; onClicked: Notifications.test(pr.kind) }
         }
     }
+    component Paper: Image {   // the desktop behind the cards
+        anchors.fill: parent
+        source: Wallpapers.current ? "file://" + Wallpapers.still(Wallpapers.current) : ""
+        fillMode: Image.PreserveAspectCrop
+        sourceSize.width: 1280   // one size, so the previews share one decoded picture
+        asynchronous: true
+    }
 
-    // ---- preview: the real card with your settings, at its real size where it fits -----------------------
-    SettingGroup {
-        title: "Preview"
-        Rectangle {
-            id: stage
-            Layout.fillWidth: true
-            Layout.margins: Theme.spaceM
-            implicitHeight: stack.height * stack.scale + Theme.spaceL * 2 + (page.c.groupByApp ? Theme.spaceM : 0)   // room for the folded stack
-            radius: Theme.radiusSmall
-            color: Theme.base
-            border { color: Theme.stroke; width: 1 }
-            clip: true
-            // the entrance, replayed when the look changes: t goes 0 -> 1 the way Notifications.effect brings a popup in
-            property real t: 1
-            readonly property string fx: Notifications.effect
-            readonly property real side: page.placeNow.endsWith("left") ? -1 : 1
-            function replay() { if (fx !== "none") { replayAnim.restart() } }
-            NumberAnimation { id: replayAnim; target: stage; property: "t"; from: 0; to: 1; duration: Math.max(Theme.enter, Theme.anim)
-                              easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve }
-            Connections {
-                target: Notifications
-                function onEffectChanged() { stage.replay() }
-                function onDensityChanged() { stage.replay() }
-                function onCornerChanged() { stage.replay() }
+    // ---- preview: your screen, with the real cards where they'd be ---------------------------------------
+    ClippingRectangle {
+        id: stage
+        Layout.fillWidth: true
+        implicitHeight: Math.max(Math.round(width * 0.5), stack.height * stack.scale + 2 * Theme.spaceXl)
+        radius: Theme.radiusLarge
+        color: Theme.base
+        // the entrance, replayed when the look changes: t goes 0 -> 1 the way Notifications.effect brings a popup in
+        property real t: 1
+        readonly property string fx: Notifications.effect
+        readonly property real side: page.placeNow.endsWith("left") ? -1 : 1
+        function replay() { if (fx !== "none") { replayAnim.restart() } }
+        NumberAnimation { id: replayAnim; target: stage; property: "t"; from: 0; to: 1; duration: Math.max(Theme.enter, Theme.anim)
+                          easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve }
+        Connections {
+            target: Notifications
+            function onEffectChanged() { stage.replay() }
+            function onDensityChanged() { stage.replay() }
+            function onCornerChanged() { stage.replay() }
+        }
+        Paper {}
+        Repeater {   // the six places: click one to move them there
+            model: page.places
+            Rectangle {
+                id: spot
+                required property var modelData
+                readonly property string where: modelData[0]
+                readonly property bool chosen: page.placeNow === where
+                function pick() { Config.set("notifications", "position", where) }
+                width: stage.width / 3 - Theme.spaceM; height: stage.height / 2 - Theme.spaceM
+                x: where.endsWith("left") ? Theme.spaceS : where.endsWith("right") ? stage.width - width - Theme.spaceS : (stage.width - width) / 2
+                y: where.startsWith("top") ? Theme.spaceS : stage.height - height - Theme.spaceS
+                radius: Theme.radius
+                color: !chosen && spotArea.containsMouse ? Qt.alpha(Theme.surfaceColor, 0.7) : "transparent"
+                activeFocusOnTab: true
+                Keys.onReturnPressed: pick()
+                Keys.onSpacePressed: pick()
+                FocusRing {}
+                Accessible.role: Accessible.RadioButton
+                Accessible.name: "Popups at the " + modelData[1].toLowerCase()
+                Accessible.checked: chosen
+                Accessible.onPressAction: pick()
+                Text {
+                    visible: !spot.chosen && (spotArea.containsMouse || spot.activeFocus)
+                    anchors.centerIn: parent
+                    text: "Move here"
+                    color: Theme.text
+                    font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
+                }
+                MouseArea { id: spotArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: spot.pick() }
             }
-            Column {
-                id: stack
-                readonly property real room: stage.width - Theme.spaceL * 2
-                scale: Math.min(1, room / Notifications.cardWidth)
-                transformOrigin: page.placeNow.endsWith("left") ? Item.TopLeft : page.placeNow.endsWith("right") ? Item.TopRight : Item.Top
-                width: Notifications.cardWidth
-                y: Theme.spaceL
-                x: page.placeNow.endsWith("left") ? Theme.spaceL : page.placeNow.endsWith("right") ? stage.width - width - Theme.spaceL : (stage.width - width) / 2
-                spacing: page.c.groupByApp ? Notifications.gap + Theme.spaceS : Notifications.gap
-                Repeater {
-                    model: [page.sampleWithButtons, page.sampleMusic]
-                    Item {
-                        id: slot
-                        required property var modelData
-                        required property int index
-                        width: stack.width
-                        height: shot.height
-                        NotificationCard {
-                            id: shot
-                            width: parent.width
-                            banner: true
-                            enabled: false
-                            notification: slot.modelData
-                            stacked: slot.index === 1 && page.c.groupByApp ? 2 : 0   // grouped: the second app's folded stack
-                            opacity: stage.fx === "none" ? 1 : stage.t
-                            x: stage.fx === "slide" && Theme.moves ? stage.side * (1 - stage.t) * stack.width : 0
-                            y: stage.fx === "drop" ? (page.placeNow.startsWith("bottom") ? 1 : -1) * (1 - stage.t) * Theme.travel : 0
-                            scale: stage.fx === "scale" && Theme.moves ? 0.85 + 0.15 * stage.t : 1
-                        }
+        }
+        Column {
+            id: stack
+            readonly property bool low: page.placeNow.startsWith("bottom")
+            readonly property bool atLeft: page.placeNow.endsWith("left")
+            readonly property bool atRight: page.placeNow.endsWith("right")
+            scale: Math.min(1, (stage.width - Theme.spaceL * 2) / width)
+            transformOrigin: atLeft ? (low ? Item.BottomLeft : Item.TopLeft) : atRight ? (low ? Item.BottomRight : Item.TopRight) : low ? Item.Bottom : Item.Top
+            width: Notifications.cardWidth
+            x: atLeft ? Theme.spaceL : atRight ? stage.width - width - Theme.spaceL : (stage.width - width) / 2
+            y: low ? stage.height - height - Theme.spaceXl : Theme.spaceL
+            spacing: Notifications.between
+            Repeater {
+                id: samples
+                model: [page.sampleWithButtons, page.sampleDownload]
+                NotificationCard {
+                    id: shot
+                    required property var modelData
+                    required property int index
+                    width: stack.width
+                    banner: true
+                    first: index === 0
+                    last: index === samples.count - 1
+                    forceOpen: index === 0
+                    enabled: false
+                    notification: modelData
+                    stacked: index === 1 && page.c.groupByApp ? 2 : 0   // grouped: the second app's folded stack
+                    opacity: stage.fx === "none" ? 1 : stage.t
+                    transform: Translate {
+                        x: stage.fx === "slide" && Theme.moves ? stage.side * (1 - stage.t) * stack.width : 0
+                        y: stage.fx === "drop" ? (stack.low ? 1 : -1) * (1 - stage.t) * Theme.travel : 0
                     }
+                    scale: stage.fx === "scale" && Theme.moves ? 0.85 + 0.15 * stage.t : 1
                 }
             }
         }
-        SettingRow {
-            label: "Send a test notification"
-            hint: Notifications.dnd ? "Do Not Disturb is on: only a critical one pops up" : "A real one, through the shell's own notification server"
-            Row {
-                spacing: Theme.spaceXs + 2
-                PillButton { text: "Normal"; primary: true; onClicked: Notifications.test("normal") }
-                PillButton { text: "Low"; onClicked: Notifications.test("low") }
-                PillButton { text: "Critical"; onClicked: Notifications.test("critical") }
-                PillButton { text: "Replay"; onClicked: stage.replay() }
+        Rectangle { anchors.fill: parent; radius: Theme.radiusLarge; color: "transparent"; border { color: Theme.stroke; width: 1 } }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.spaceL
+        Repeater {
+            model: page.designs
+            DesignCard {
+                id: design
+                chosen: page.c.style === modelData.id
+                onPicked: { Config.set("notifications", "style", modelData.id); stage.replay() }
+                ClippingRectangle {
+                    anchors.fill: parent
+                    radius: Theme.radiusSmall
+                    color: Theme.base
+                    Paper {}
+                    Column {
+                        anchors.centerIn: parent
+                        width: 340
+                        scale: (parent.width - 2 * Theme.spaceM) / width
+                        spacing: design.modelData.id === "feed" ? -1 : Theme.spaceS
+                        Repeater {
+                            id: minis
+                            model: design.modelData.id === "tile" ? [page.sampleWithButtons] : design.modelData.id === "feed" ? [page.sample, page.sampleDownload] : [page.sample, page.sampleDownload, page.sampleCall]
+                            NotificationCard {
+                                required property var modelData
+                                required property int index
+                                width: parent.width
+                                look: design.modelData.id
+                                banner: true
+                                first: index === 0
+                                last: index === minis.count - 1
+                                enabled: false
+                                notification: modelData
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 
     // ---- look -------------------------------------------------------------------------------------------
     SettingGroup {
-        title: "Look"
+        title: "Size and motion"
         SettingRow {
             label: "Density"
             hint: ({ compact: "Tight padding, small icons, two lines of text", regular: "More room, three lines of text",
@@ -147,93 +236,28 @@ ColumnLayout {
             hint: "Reply, Mark as read and the like. Off: click the notification to open it"
             ConfigToggle { section: "notifications"; key: "showActions" }
         }
-    }
-
-    // ---- place ------------------------------------------------------------------------------------------
-    SettingGroup {
-        title: "Where and how many"
         SettingRow {
-            label: "Position"
-            hint: "Click a spot on the screen to move them"
-            Column {
-                spacing: Theme.spaceS
-                Rectangle {   // the screen, its bar, and the six places a popup can go
-                    id: screen
-                    width: 216; height: 135
-                    radius: Theme.radiusSmall
-                    color: Theme.base
-                    border { color: Theme.stroke; width: 1 }
-                    readonly property real inset: Theme.spaceS
-                    Rectangle {   // the bar, at its edge
-                        readonly property string edge: Theme.barEdge
-                        x: edge === "right" ? parent.width - width - 3 : 3
-                        y: edge === "bottom" ? parent.height - height - 3 : 3
-                        width: edge === "left" || edge === "right" ? 6 : parent.width - 6
-                        height: edge === "left" || edge === "right" ? parent.height - 6 : 6
-                        radius: 2
-                        color: Theme.fillActive
-                    }
-                    Repeater {
-                        model: page.places
-                        Rectangle {
-                            id: spot
-                            required property var modelData
-                            readonly property string where: modelData[0]
-                            readonly property bool chosen: page.placeNow === where
-                            width: 64; height: 24
-                            radius: Math.min(Theme.radiusSmall, 5)
-                            x: where.endsWith("left") ? screen.inset + (Theme.barEdge === "left" ? 8 : 0)
-                             : where.endsWith("right") ? screen.width - width - screen.inset - (Theme.barEdge === "right" ? 8 : 0)
-                             : (screen.width - width) / 2
-                            y: where.startsWith("top") ? screen.inset + (Theme.barEdge === "top" ? 8 : 0)
-                                                       : screen.height - height - screen.inset - (Theme.barEdge === "bottom" ? 8 : 0)
-                            color: chosen ? Theme.accent : spotArea.containsMouse ? Theme.fillActive : Theme.fill
-                            border { color: chosen ? Theme.accent : Theme.stroke; width: 1 }
-                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                            Column {   // a title and a line of text, as a popup would read
-                                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; margins: 6 }
-                                spacing: 3
-                                Rectangle { width: parent.width * 0.6; height: 3; radius: 1.5; color: spot.chosen ? Theme.accentText : Theme.subtext }
-                                Rectangle { width: parent.width * 0.85; height: 3; radius: 1.5; color: spot.chosen ? Qt.alpha(Theme.accentText, 0.6) : Theme.muted }
-                            }
-                            MouseArea {
-                                id: spotArea
-                                anchors { fill: parent; margins: -4 }
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                Accessible.role: Accessible.RadioButton
-                                Accessible.name: "Popups at the " + spot.modelData[1].toLowerCase()
-                                Accessible.checked: spot.chosen
-                                Accessible.onPressAction: Config.set("notifications", "position", spot.where)
-                                onClicked: Config.set("notifications", "position", spot.where)
-                            }
-                        }
-                    }
-                }
-            }
+            label: "Group by app"
+            hint: "One popup per app with a count of the rest, and the notification centre folded by app"
+            ConfigToggle { section: "notifications"; key: "groupByApp" }
         }
         SettingRow {
-            label: "On screen at once"
+            label: "Popups on screen at once"
             hint: "More wait their turn; all of them are in the notification centre"
-            ConfigSlider { section: "notifications"; key: "maxVisible"; from: 1; to: 8; step: 1; format: v => v === 1 ? "1 popup" : v + " popups" }
+            ConfigSlider { section: "notifications"; key: "maxVisible"; from: 1; to: 8; step: 1; format: v => String(v) }
         }
     }
 
+    // ---- priorities ---------------------------------------------------------------------------------------
     SettingGroup {
-        title: "How long popups stay"
+        title: "Time on screen and sound"
+        Priority { label: "Low"; hint: "Background news"; kind: "low"; timeKey: "timeoutLowSec"; soundKey: "soundLow"; times: [2, 4, 6, 10] }
+        Priority { label: "Normal"; hint: Notifications.dnd ? "Held now: Do Not Disturb is on" : "An app can ask for its own time"; kind: "normal"; timeKey: "timeoutSec"; soundKey: "sound"; times: [4, 6, 10, 15] }
+        Priority { label: "Critical"; hint: "Low battery, failed backups. Shows and sounds during Do Not Disturb too"; kind: "critical"; timeKey: "timeoutCriticalSec"; soundKey: "soundCritical"; times: [0, 10, 30, 60] }
         SettingRow {
-            label: "Low priority"
-            ConfigChoice { section: "notifications"; key: "timeoutLowSec"; values: [2, 4, 6, 10]; labels: ["2 s", "4 s", "6 s", "10 s"] }
-        }
-        SettingRow {
-            label: "Normal"
-            hint: "An app can ask for its own time"
-            ConfigChoice { section: "notifications"; key: "timeoutSec"; values: [4, 6, 10, 15]; labels: ["4 s", "6 s", "10 s", "15 s"] }
-        }
-        SettingRow {
-            label: "Critical"
-            hint: "Low battery, failed backups: these keep this time whatever the app asks"
-            ConfigChoice { section: "notifications"; key: "timeoutCriticalSec"; values: [0, 10, 30, 60]; labels: ["Until dismissed", "10 s", "30 s", "60 s"] }
+            label: "Volume"
+            hint: "Relative to the system volume"
+            ConfigSlider { section: "notifications"; key: "volume"; from: 0; to: 100; step: 5; format: v => v + "%" }
         }
     }
 
@@ -277,22 +301,6 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Sound"
-        SoundRow { label: "Low priority"; key: "soundLow" }
-        SoundRow { label: "Normal"; key: "sound"; hint: "Not during Do Not Disturb" }
-        SoundRow { label: "Critical"; key: "soundCritical"; hint: "Plays during Do Not Disturb too" }
-        SettingRow {
-            label: "Volume"
-            hint: "Relative to the system volume"
-            Row {
-                spacing: 8
-                ConfigSlider { section: "notifications"; key: "volume"; from: 0; to: 100; step: 5; format: v => v + "%" }
-                PillButton { text: "Play"; enabled: page.c.sound !== ""; onClicked: { Notifications.lastSound = 0; Notifications.playSound(page.c.sound) } }
-            }
-        }
-    }
-
-    SettingGroup {
         title: "Apps"
         Text {
             visible: page.apps.length === 0
@@ -321,11 +329,6 @@ ColumnLayout {
 
     SettingGroup {
         title: "Notification centre"
-        SettingRow {
-            label: "Group by app"
-            hint: "One popup per app with a count of the rest, and the notification centre folded by app"
-            ConfigToggle { section: "notifications"; key: "groupByApp" }
-        }
         SettingRow {
             label: "Keep in history"
             ConfigChoice { section: "notifications"; key: "historyMax"; values: [50, 100, 300]; labels: ["50", "100", "300"] }

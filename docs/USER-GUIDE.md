@@ -29,7 +29,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
   - **System**: Clipboard history, Keyboard shortcuts, Do Not Disturb, Caffeine, Welcome, Update the system and
     Hyprism, Check this computer (doctor), ROG Control Center (ASUS only). Update and doctor open a terminal that
     stays open at the end.
-  - **Power**: Lock, Sleep, Hibernate (where it works), Log out, Restart, Shut down, Power menu.
+  - **Power**: Lock, Sleep, Hibernate (where it works), Log out, Restart, Shut down, Power menu. The menu has three
+    designs (Settings → Power → Power Menu); Log out, Restart and Shut down ask for a second press.
   - **Your actions**: buttons and toggles you make in Settings → Actions (a command, an app, a snippet to paste, a
     folder or link to open, a chain of actions). Show them in Spotlight, on a bar click or a hot corner, or give one
     a key in Keyboard Shortcuts → Your shortcuts. A failing action shows a notification; every run is logged in
@@ -45,7 +46,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
   Settings > Control Center > Shortcuts, or with the pencil at the end of the row.
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
-  the card. Settings → Notifications → Size makes popups and the panel bigger or smaller.
+  the card. Settings → Notifications picks one of three designs (Tile, Capsule, Feed), moves the popups (click a spot
+  on the preview) and sizes them. With the pointer on a popup, all of them stay.
   New ones you haven't seen yet (timed out, or held by Do Not Disturb) have a dot. Dismissed ones move to
   **Earlier** at the bottom of the panel, kept for 7 days (Settings → Notifications → Keep dismissed ones) with
   Clear history; a click there opens the app. Earlier stays folded until you click Show history.

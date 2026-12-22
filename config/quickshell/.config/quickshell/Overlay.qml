@@ -21,6 +21,7 @@ Scope {
     readonly property int margin: Math.max(Theme.spaceL, Math.min(win.width, win.height) * 0.04)
     readonly property real screenWidth: win.width
 
+    property bool bare: false                 // no card: the content gets the whole screen and draws its own backdrop and panels
     property bool dim: true                   // false: no dimmed backdrop (a quick switcher)
     property bool grab: true                  // false: clicks on the other screens don't dismiss it
     signal dismissed()
@@ -55,20 +56,21 @@ Scope {
             }
             Keys.onReleased: event => overlay.keyReleased(event)
 
-            Rectangle { anchors.fill: parent; color: overlay.dim ? Theme.backdrop : "transparent" }
+            Rectangle { anchors.fill: parent; color: overlay.dim && !overlay.bare ? Theme.backdrop : "transparent" }
             MouseArea { anchors.fill: parent; onClicked: overlay.dismissed(); Accessible.ignored: true }
 
             Glass {
                 id: card
-                width: Math.min(overlay.cardWidth, win.width - overlay.margin * 2)
-                height: Math.min(overlay.cardHeight, win.height - overlay.margin * 2)
+                width: overlay.bare ? win.width : Math.min(overlay.cardWidth, win.width - overlay.margin * 2)
+                height: overlay.bare ? win.height : Math.min(overlay.cardHeight, win.height - overlay.margin * 2)
                 anchors.centerIn: parent
                 strong: true
+                hung: overlay.bare   // draws nothing itself
                 radius: Theme.radiusPanel
-                scale: overlay.open ? 1 : Theme.startScale
+                scale: overlay.open || overlay.bare ? 1 : Theme.startScale
                 Behavior on scale { NumberAnimation { duration: overlay.open ? Theme.enter : Theme.exit
                                                       easing.type: overlay.open ? Easing.BezierSpline : Theme.easing; easing.bezierCurve: Theme.curve } }
-                MouseArea { anchors.fill: parent; z: -1 }   // clicks on the card don't close it
+                MouseArea { anchors.fill: parent; z: -1; enabled: !overlay.bare }   // clicks on the card don't close it
             }
         }
     }

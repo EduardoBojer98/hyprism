@@ -34,63 +34,6 @@ ColumnLayout {
     }
     property string field: "idle"   // the big preview's password field state (preview only)
 
-    // one design, drawn as the lock screen it gives
-    component Design: Item {
-        id: card
-        required property var modelData
-        readonly property bool chosen: LockScreen.style === modelData.id
-        function pick() { Config.set("lockscreen", "style", modelData.id) }
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1   // equal thirds, whatever the hints' length
-        Layout.alignment: Qt.AlignTop
-        implicitHeight: words.y + words.height
-        activeFocusOnTab: true
-        Keys.onReturnPressed: pick()
-        Keys.onSpacePressed: pick()
-        Accessible.role: Accessible.RadioButton
-        Accessible.name: modelData.name
-        Accessible.description: modelData.hint
-        Accessible.checked: chosen
-        Accessible.onPressAction: pick()
-        LockPreview {
-            id: pic
-            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
-            height: Math.round(width * 10 / 16)
-            radius: Theme.radiusSmall
-            source: page.picture
-            blur: page.l.blur
-            brightness: page.l.brightness
-            style: card.modelData.id
-        }
-        Rectangle {
-            id: frame
-            anchors { fill: pic; margins: card.chosen ? -4 : 0 }
-            radius: Theme.radiusSmall + (card.chosen && Theme.radiusSmall > 0 ? 4 : 0)
-            color: "transparent"
-            border { color: card.chosen ? Theme.accent : area.containsMouse ? Theme.strokeStrong : Theme.stroke; width: card.chosen ? 2 : 1 }
-            FocusRing { visible: card.activeFocus }
-        }
-        Column {
-            id: words
-            anchors { left: pic.left; right: pic.right; top: pic.bottom; topMargin: Theme.spaceM }
-            spacing: 2
-            Text {
-                width: parent.width
-                text: card.modelData.name
-                color: card.chosen ? Theme.accent : Theme.text
-                font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
-            }
-            Text {
-                width: parent.width
-                text: card.modelData.hint
-                wrapMode: Text.Wrap
-                color: Theme.subtext
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-        }
-        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.pick() }
-    }
-
     // one module: a click anywhere on it turns it on or off
     component Module: Rectangle {
         id: mod
@@ -153,7 +96,22 @@ ColumnLayout {
     RowLayout {
         Layout.fillWidth: true
         spacing: Theme.spaceL
-        Repeater { model: page.designs; Design {} }
+        Repeater {
+            model: page.designs
+            DesignCard {
+                id: card
+                chosen: LockScreen.style === modelData.id
+                onPicked: Config.set("lockscreen", "style", modelData.id)
+                LockPreview {
+                    anchors.fill: parent
+                    radius: Theme.radiusSmall
+                    source: page.picture
+                    blur: page.l.blur
+                    brightness: page.l.brightness
+                    style: card.modelData.id
+                }
+            }
+        }
     }
     // No "try it" button: hyprlock quit without a password (grace period, SIGUSR1) counts as a failed
     // login, and three of those lock the account for 10 minutes (pam_faillock, seen 2026-11-01).

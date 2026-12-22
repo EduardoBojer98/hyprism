@@ -95,7 +95,7 @@ What you can change on top of it:
     <td><img src="docs/screenshots/features/menu.webp" alt="Grouped menu of actions, starting with the Appearance group"></td>
   </tr>
   <tr>
-    <td><b>Notifications</b>: a centre with history grouped by app (folded until you ask), popups in six places with their own motion, Do Not Disturb on a schedule, per-urgency time and sound.</td>
+    <td><b>Notifications</b>: a centre with history grouped by app (folded until you ask), popups in three designs and six places with their own motion, Do Not Disturb on a schedule, per-urgency time and sound.</td>
     <td><b>Menu</b>: every action in one grouped list: themes, light or dark, bar layouts, capture, network, sound, update, power.</td>
   </tr>
   <tr>
@@ -111,7 +111,7 @@ What you can change on top of it:
     <td></td>
   </tr>
   <tr>
-    <td><b>Power menu</b>: lock, sleep, hibernate, log out, restart, shut down.</td>
+    <td><b>Power menu</b>: lock, sleep, hibernate, log out, restart, shut down, in three designs.</td>
     <td></td>
   </tr>
 </table>

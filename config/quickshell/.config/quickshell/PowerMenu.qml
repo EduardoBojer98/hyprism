@@ -1,15 +1,15 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
-import QtQuick.Layouts
 
 // Power menu (utility menu > Power…, the Control Center's power button, `qs ipc call power toggle`):
-// a glass card centred on the focused screen over a dimmed backdrop: one line of round buttons.
+// one of three designs over the focused screen (Config.powerMenu.style: horizon, tiles, column).
 //   Click or arrows + Enter, or an action's key (L S H O R P) or number (1-6) · Log out, Restart and
 //   Shut down ask for a second press · Esc or a click outside closes.
 // Which actions, in what order: Config.powerMenu.actions.
-// The contents are PowerMenuBody, which Settings also draws as its preview.
+// The designs are in PowerMenuBody, which Settings also draws as its preview.
 Singleton {
     id: root
 
@@ -25,22 +25,30 @@ Singleton {
         const list = ids.map(id => allActions.find(a => a.id === id)).filter(a => a && (a.id !== "hibernate" || Machine.canHibernate))
         return list.length ? list : allActions.filter(a => a.id !== "hibernate" || Machine.canHibernate)
     }
+    readonly property int confirmTime: 4000   // the second press has to come within this
+    // what an action does, in a line; the ones that close everything say how much is open
+    function note(a) {
+        if (!a.then) return a.about
+        const n = Hyprland.toplevels.values.length
+        return n ? "Closes " + n + (n === 1 ? " window, " : " windows, ") + a.then : a.then.charAt(0).toUpperCase() + a.then.slice(1)
+    }
     readonly property var actions: pickActions(Config.powerMenu.actions)
     readonly property var allActions: [
-        { id: "lock", key: "L",      icon: "\u{F033E}", label: "Lock",      cmd: "loginctl lock-session" },
-        { id: "suspend", key: "S",   icon: "\u{F04B2}", label: "Sleep",     cmd: "systemctl suspend" },
-        { id: "hibernate", key: "H", icon: "\u{F0717}", label: "Hibernate", cmd: "systemctl hibernate" },
-        { id: "logout", key: "O",    icon: "\u{F0343}", label: "Log out",   cmd: "hyprshutdown", confirm: true },
-        { id: "reboot", key: "R",    icon: "\u{F0709}", label: "Restart",   cmd: "systemctl reboot", confirm: true },
-        { id: "poweroff", key: "P",  icon: "\u{F0425}", label: "Shut down", cmd: "systemctl poweroff", confirm: true, danger: true },
+        { id: "lock", key: "L",      icon: "\u{F033E}", label: "Lock",      cmd: "loginctl lock-session", about: "Everything keeps running" },
+        { id: "suspend", key: "S",   icon: "\u{F04B2}", label: "Sleep",     cmd: "systemctl suspend", about: "Pauses here, wakes in a moment" },
+        { id: "hibernate", key: "H", icon: "\u{F0717}", label: "Hibernate", cmd: "systemctl hibernate", about: "Saves to disk and switches off" },
+        { id: "logout", key: "O",    icon: "\u{F0343}", label: "Log out",   cmd: "hyprshutdown", then: "back to sign-in", confirm: true },
+        { id: "reboot", key: "R",    icon: "\u{F0709}", label: "Restart",   cmd: "systemctl reboot", then: "starts again", confirm: true },
+        { id: "poweroff", key: "P",  icon: "\u{F0425}", label: "Shut down", cmd: "systemctl poweroff", then: "switches off", confirm: true, danger: true },
     ]
 
     function show() { selected = 0; confirming = ""; info.running = true; open = true }
     function hide() { open = false; confirming = "" }
     function toggle() { if (open) hide(); else show() }
+    function pick(i) { if (i !== selected) { selected = i; confirming = "" } }
     function activate(i) {
         const a = actions[i]
-        selected = i
+        pick(i)
         if (a.confirm && Config.powerMenu.confirm && confirming !== a.id) { confirming = a.id; confirmReset.restart(); return }
         hide()
         // after the fade, so the lock screen or logout doesn't capture the menu
@@ -57,45 +65,38 @@ Singleton {
         command: ["sh", "-c", "uname -n; uptime -p | sed 's/^up //'"]
         stdout: StdioCollector { onStreamFinished: { const l = text.trim().split("\n"); root.host = l[0] ?? ""; root.uptime = l[1] ?? "" } }
     }
-    Timer { id: confirmReset; interval: 4000; onTriggered: root.confirming = "" }
+    Timer { id: confirmReset; interval: root.confirmTime; onTriggered: root.confirming = "" }
 
     Overlay {
-        id: card
         name: "power"
         open: root.open
-        cardWidth: Math.max(440, root.actions.length * 104 + Theme.spaceXl * 2)
-        cardHeight: content.implicitHeight + pad * 2
+        bare: true
         onDismissed: root.hide()
-        readonly property int pad: screenWidth - margin * 2 < 360 ? Theme.spaceL : Theme.spaceXl
         onKeyPressed: event => {
-            const n = root.actions.length, cols = content.columns
-            const t = event.text.toUpperCase(), byKey = root.actions.findIndex(a => a.key === t)
             if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
+            const n = root.actions.length, t = event.text.toUpperCase()
+            const byKey = root.actions.findIndex((a, i) => a.key === t || String(i + 1) === t)
+            const enter = [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)
             if (event.key === Qt.Key_Escape) root.hide()
-            else if (byKey >= 0) root.activate(byKey)
-            else if (t >= "1" && t <= "9" && Number(t) <= n) root.activate(Number(t) - 1)
-            else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab) root.selected = (root.selected + 1) % n
-            else if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab) root.selected = (root.selected - 1 + n) % n
-            else if (event.key === Qt.Key_Down) root.selected = Math.min(n - 1, root.selected + cols)
-            else if (event.key === Qt.Key_Up) root.selected = Math.max(0, root.selected - cols)
-            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.activate(root.selected)
+            else if (byKey >= 0 || enter) {
+                // a key held down repeats: that must not count as the second press
+                if (!event.isAutoRepeat) root.activate(enter ? root.selected : byKey)
+            }
+            else if (event.key === Qt.Key_Tab) root.pick((root.selected + 1) % n)
+            else if (event.key === Qt.Key_Backtab) root.pick((root.selected - 1 + n) % n)
+            else if (event.key === Qt.Key_Right) root.pick(content.step(1, 0))
+            else if (event.key === Qt.Key_Left) root.pick(content.step(-1, 0))
+            else if (event.key === Qt.Key_Down) root.pick(content.step(0, 1))
+            else if (event.key === Qt.Key_Up) root.pick(content.step(0, -1))
             else return
-            if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter && event.key !== Qt.Key_Space && byKey < 0 && !(t >= "1" && t <= "9")) root.confirming = ""
             event.accepted = true
         }
 
-        Flickable {   // scrolls only on very short screens
-            anchors { fill: parent; margins: card.pad }
-            contentHeight: content.implicitHeight
-            clip: contentHeight > height
-            interactive: contentHeight > height
-            boundsBehavior: Flickable.StopAtBounds
-
-            PowerMenuBody {
-                id: content
-                width: parent.width
-                menu: root
-            }
+        PowerMenuBody {
+            id: content
+            anchors.fill: parent
+            menu: root
+            shown: root.open
         }
     }
 }

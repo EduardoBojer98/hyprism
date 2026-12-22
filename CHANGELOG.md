@@ -26,6 +26,15 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   layout, now playing. They replace the clock styles and positions, whose saved choices are ignored, and theme.json's
   `lock.clock`, `lock.align` and `lock.scene` (now `lock.style`). Its Settings page is new to match.
 
+- The power menu is redrawn as three designs, named like the lock screen's: Horizon (the action's name, huge, across the
+  screen), Tiles (a tile for each, the first one large) and Column (a panel down the left). They replace the row of round
+  buttons. Each says what the action does and how many windows it closes, and shows the time left for the second press. A
+  key held down no longer counts as that second press. Settings > Power > Power Menu has a preview you can try safely.
+- Notifications come in three designs: Tile (a picture beside the text, buttons across the foot), Capsule (one line that
+  opens under the pointer) and Feed (one joined list, read by time). They replace the soft card, in the popups and the
+  notification centre. They now show progress when the app sends it (copies, downloads), and the pointer on one popup
+  holds all of them. In Settings > Notifications the preview is your screen: click a spot to move the popups there. Each
+  priority has its time, sound and test on one row.
 - Settings > Wi-Fi & Network, Bluetooth and Phone are redrawn. Every network and device is a row that opens its details
   (a click copies a value), and each page has a button that searches again and shows when it is searching.
   - Wi-Fi: whether the internet answers, a sign-in button for hotel-style networks, addresses, band, channel and

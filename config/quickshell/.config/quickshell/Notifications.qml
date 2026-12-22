@@ -96,6 +96,8 @@ Singleton {
     readonly property int cardWidth: c.width
     readonly property int pad: [Theme.spaceS, Theme.spaceM, Theme.spaceL][dense]
     readonly property int gap: [Theme.spaceXs, Theme.spaceS, Theme.spaceM][dense]          // between banners and cards
+    readonly property bool peeks: c.groupByApp && c.style !== "feed"                       // folded ones show as edges under the card
+    readonly property int between: c.style === "feed" ? -1 : peeks ? gap + Theme.spaceS : gap   // between banners; the feed's share an edge
     readonly property int lines: [2, 3, 4][dense]                                           // body lines in a banner (the centre: one more)
     readonly property int fontMeta: Math.round([Theme.fontCaption, Theme.fontLabel, Theme.fontLabel][dense] * zoom)    // app name, age, buttons
     readonly property int fontBody: Math.round([Theme.fontLabel, Theme.fontSize, Theme.fontSize][dense] * zoom)
@@ -315,7 +317,7 @@ Singleton {
         margins { top: Theme.reserveTop + 10; bottom: Theme.reserveBottom + 10; right: Theme.reserveRight + 12; left: Theme.reserveLeft + 12 }
         implicitWidth: root.cardWidth
         // grouped: the last stack's peek
-        implicitHeight: Math.max(1, list.contentHeight + (root.c.groupByApp ? Theme.spaceM + 2 : 0) + list.anchors.bottomMargin)
+        implicitHeight: Math.max(1, list.contentHeight + (root.peeks ? Theme.spaceM + 2 : 0) + list.anchors.bottomMargin)
         exclusiveZone: 0
         color: "transparent"
         // held while the Control Center or the notification centre is open: they'd land on it, and the
@@ -329,8 +331,9 @@ Singleton {
         ListView {
             id: list
             anchors.fill: parent
+            HoverHandler { id: overList }
             // grouped: room for a folded stack peeking out underneath
-            spacing: root.c.groupByApp ? root.gap + Theme.spaceS : root.gap
+            spacing: root.between
             interactive: false
             model: ScriptModel { values: root.shown }
 
@@ -371,14 +374,17 @@ Singleton {
             delegate: NotificationCard {
                 id: banner
                 required property Notification modelData
+                required property int index
                 width: list.width
+                first: index === 0
+                last: index === list.count - 1
                 notification: modelData
                 banner: true
                 stacked: root.waiting(modelData)
 
                 Timer {
                     readonly property int ms: root.timeoutOf(banner.modelData)
-                    running: ms > 0 && !banner.hovered
+                    running: ms > 0 && !banner.hovered && !overList.hovered   // the pointer on one holds them all: none slips away while you read
                     interval: Math.max(1, ms)
                     onTriggered: root.expire(banner.modelData)
                 }
