@@ -97,6 +97,17 @@ touch "$t/clip/clipboard/$((now + 1))-abc1/pinned"
 CLIPSTORE_TOTAL_KB=2500 XDG_DATA_HOME="$t/clip" bash "$bin/clipstore" prune >/dev/null 2>&1
 check "clipstore keeps unpinned history under its size cap" '[[ -d $t/clip/clipboard/$((now + 4))-abc4 && -d $t/clip/clipboard/$((now + 3))-abc3 && -d $t/clip/clipboard/$((now + 1))-abc1 && ! -d $t/clip/clipboard/$((now + 2))-abc2 ]]'
 rm -rf "$t/clip/clipboard"/*-abc*
+# list: newest first, text without a final newline stays in its own entry, an image has no preview, pins and files
+c=$t/clip/clipboard
+mkdir -p "$c/100-aa1" "$c/200-aa2" "$c/300-aa3" "$c/400-aa4"
+printf 'one "quoted"\ttab' >"$c/100-aa1/data" && printf 'text/plain' >"$c/100-aa1/mime"
+printf '\x89PNG' >"$c/200-aa2/data" && printf 'image/png' >"$c/200-aa2/mime" && touch "$c/200-aa2/pinned"
+printf '# comment\nfile:///home/x/a.txt\n' >"$c/300-aa3/data" && printf 'text/uri-list' >"$c/300-aa3/mime"
+printf 'two\nlines\n\n' >"$c/400-aa4/data" && printf 'text/plain;charset=utf-8' >"$c/400-aa4/mime"
+got=$(XDG_DATA_HOME="$t/clip" bash "$bin/clipstore" list 2>/dev/null | jq -c 'map([.id, .kind, .preview, .pinned, .size])')
+want='[["400-aa4","text","two\nlines",false,11],["300-aa3","files","/home/x/a.txt",false,31],["200-aa2","image","",true,4],["100-aa1","text","one \"quoted\"\ttab",false,16]]'
+check "clipstore list gives each entry its own preview, kind and pin" '[[ $got == "$want" ]]'
+rm -rf "${c:?}"/*-aa*
 
 # settings-snapshot: a copy only when something changed, restore keeps the current settings first, import checks the file
 snap() { HYPRISM_SETTINGS="$t/snap/settings.json" XDG_STATE_HOME="$t/snap/state" bash "$bin/settings-snapshot" "$@"; }

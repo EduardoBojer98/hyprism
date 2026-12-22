@@ -40,11 +40,12 @@ prune() {
     age=$(setting maxAgeDays)
     age=${age:-30}
     local cutoff=$((($(date +%s) - age * 86400) * 1000)) kb=0 size
+    local -A sizes=()
+    while read -r size d; do sizes[${d##*/}]=$size; done < <(cd "$STORE" && find . -mindepth 1 -maxdepth 1 ! -name '.*' -exec du -sk -- {} +) # one du, not one per entry
     for d in $(find "$STORE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' | sort -r); do
         [[ -f "$STORE/$d/pinned" ]] && continue
         n=$((n + 1))
-        size=$(du -sk -- "$STORE/$d" | cut -f1)
-        kb=$((kb + size))
+        kb=$((kb + ${sizes[$d]:-0}))
         # newest first, so big old images go before anything recent once the store passes TOTAL_KB
         if ((n > max)) || ((kb > TOTAL_KB)) || { ((age > 0)) && ((${d%%-*} < cutoff)); }; then rm -rf -- "${STORE:?}/$d"; fi
     done
@@ -93,36 +94,43 @@ store() {
     prune
 }
 
-list() {
-    local first=1
-    printf '['
-    for d in $(find "$STORE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' | sort -r); do
-        [[ -f "$STORE/$d/mime" ]] || continue
-        local mime preview kind
-        mime=$(<"$STORE/$d/mime")
-        case "$mime" in
-            image/*)
-                kind=image
-                preview=""
-                ;;
-            text/uri-list)
-                kind=files
-                preview=$(grep -v '^#' "$STORE/$d/data" | sed 's|^file://||' | head -c 600)
-                ;;
-            *)
-                kind=text
-                preview=$(head -c 600 "$STORE/$d/data")
-                ;;
-        esac
-        ((first)) || printf ','
-        first=0
-        jq -cn --arg id "$d" --arg mime "$mime" --arg kind "$kind" --arg preview "$preview" \
-            --arg path "$STORE/$d/data" --argjson time "${d%%-*}" \
-            --argjson pinned "$([[ -f "$STORE/$d/pinned" ]] && echo true || echo false)" \
-            --argjson size "$(stat -c %s "$STORE/$d/data")" \
-            '{id:$id,mime:$mime,kind:$kind,preview:$preview,path:$path,time:$time,pinned:$pinned,size:$size}'
-    done
-    printf ']\n'
+list() { # a few processes in all, not three per entry: 300 entries took 2 s, opening the panel waited for it
+    local ids
+    mapfile -t ids < <(find "$STORE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' | sort -r)
+    ((${#ids[@]})) || {
+        echo '[]'; return
+    }
+    cd "$STORE"
+    local -A mime=()
+    local line texts=()
+    while IFS= read -r line; do mime[${line%%/mime:*}]=${line#*/mime:}; done < <(grep -H -m1 '' -- "${ids[@]/%//mime}" 2>/dev/null || true)
+    for d in "${ids[@]}"; do [[ ${mime[$d]:-image/} != image/* ]] && texts+=("$d/data"); done
+    # files and sizes from one find; the text entries' first 600 characters from one awk, as JSON (an image's bytes
+    # are never read; awk ends a file's last line at the file, where jq -R would run it into the next file)
+    jq -n -c --arg store "$STORE" --argjson order "$(printf '%s\n' "${ids[@]}" | jq -R . | jq -s -c .)" \
+        --rawfile files <(find "${ids[@]}" -maxdepth 1 -type f -printf '%h\t%f\t%s\n') \
+        --rawfile mimes <(for d in "${!mime[@]}"; do printf '%s\t%s\n' "$d" "${mime[$d]}"; done) \
+        --slurpfile previews <(((${#texts[@]})) && awk '
+            function emit(s) {
+                s = substr(buf, 1, 600); gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); gsub(/\t/, "\\t", s)
+                gsub(/\r/, "\\r", s); gsub(/\n/, "\\n", s); gsub(/[\001-\010\013\014\016-\037\177]/, " ", s)
+                printf "{\"id\":\"%s\",\"p\":\"%s\"}\n", id, s
+            }
+            FNR == 1 { if (id != "") emit(); id = FILENAME; sub(/\/data$/, "", id); buf = "" }
+            length(buf) < 600 { buf = buf (FNR > 1 ? "\n" : "") $0 }
+            END { if (id != "") emit() }' "${texts[@]}") '
+        ($mimes | split("\n") | map(select(. != "") | split("\t") | {key: .[0], value: .[1]}) | from_entries) as $m
+        | ($files | split("\n") | map(select(. != "") | split("\t")) | group_by(.[0])
+            | map({key: .[0][0], value: (map({key: .[1], value: (.[2] | tonumber)}) | from_entries)}) | from_entries) as $f
+        | ($previews | map({key: .id, value: (.p | split("\n"))}) | from_entries) as $t
+        | [$order[] | select($m[.] != null) | . as $id | $m[$id] as $mime
+            | ($mime | if startswith("image/") then "image" elif . == "text/uri-list" then "files" else "text" end) as $kind
+            | {id: $id, mime: $mime, kind: $kind,
+               preview: (if $kind == "image" then ""
+                         elif $kind == "files" then ($t[$id] // [] | map(select(startswith("#") | not) | sub("^file://"; "")) | join("\n") | sub("\n+$"; ""))[:600]
+                         else ($t[$id] // [] | join("\n") | sub("\n+$"; ""))[:600] end),
+               path: "\($store)/\($id)/data", time: ($id | split("-")[0] | tonumber),
+               pinned: ($f[$id].pinned != null), size: ($f[$id].data // 0)}]'
 }
 
 # $1 = 1 for terminals (Ctrl+Shift+V)
