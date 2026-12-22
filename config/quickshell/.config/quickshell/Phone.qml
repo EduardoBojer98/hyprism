@@ -17,7 +17,7 @@ Singleton {
     property bool installed: true    // kdeconnect-cli on the PATH (until the first read says otherwise)
     property bool daemon: false      // kdeconnectd answers on D-Bus
     property bool read: false        // the first read is in
-    property var devices: []         // { id, name, type, reachable, paired, requested, charge, charging, clipboard, notifications, remote }
+    property var devices: []         // { id, name, type, reachable, paired, requested, asks, key, address, charge, charging, clipboard, notifications, remote }
     readonly property var paired: devices.filter(d => d.paired)
     readonly property var nearby: devices.filter(d => !d.paired && d.reachable)
     // the phone: the one picked in Settings, else the first paired one, reachable first
@@ -45,10 +45,21 @@ Singleton {
     function watch(on) { watchers = Math.max(0, watchers + (on ? 1 : -1)); if (on) refresh() }
     function refresh() { if (enabled && !reader.running) reader.running = true }
 
+    // ask the network for phones (KDE Connect answers nothing back: read again once they had time to reply)
+    readonly property bool searching: finder.running
+    function search() { if (enabled) { cli("--refresh"); finder.restart() } }
+    Timer { id: finder; interval: 4000; onTriggered: root.refresh() }
+
     function cli(...args) { Quickshell.execDetached(["kdeconnect-cli"].concat(args)) }
     function pair(id) { cli("-d", id, "--pair"); later.restart() }
+    // the phone asked to pair: "acceptPairing", or "cancelPairing" to refuse (also takes back our own request)
+    function answer(id, method) {
+        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.kdeconnect", "/modules/kdeconnect/devices/" + id, "org.kde.kdeconnect.device", method])
+        later.restart()
+    }
     function unpair(id) { cli("-d", id, "--unpair"); later.restart() }
     function ring() { if (ready) cli("-d", phone.id, "--ring") }
+    function sendClipboard() { if (ready) cli("-d", phone.id, "--send-clipboard") }
     function send(paths) {
         if (!ready || !paths.length) return
         if (sender.running) { sender.queue = sender.queue.concat([paths]); return }   // one share at a time, the rest wait
@@ -91,9 +102,10 @@ echo ok
 j() { r=$(busctl --user -j "$@" 2>/dev/null) && printf '%s' "$r" | jq -c '.data | if type == "array" then .[0] else . end' || echo null; }
 for id in $(printf '%s' "$ids" | jq -r '.data[0][]'); do
   p=/modules/kdeconnect/devices/$id
-  printf '{"id":"%s","name":%s,"type":%s,"reachable":%s,"paired":%s,"requested":%s,"charge":%s,"charging":%s,"clipboard":%s,"notifications":%s,"remote":%s}\\n' "$id" \\
+  printf '{"id":"%s","name":%s,"type":%s,"reachable":%s,"paired":%s,"requested":%s,"asks":%s,"key":%s,"address":%s,"charge":%s,"charging":%s,"clipboard":%s,"notifications":%s,"remote":%s}\\n' "$id" \\
     "$(j get-property $k $p $k.device name)" "$(j get-property $k $p $k.device type)" "$(j get-property $k $p $k.device isReachable)" \\
     "$(j get-property $k $p $k.device isPaired)" "$(j get-property $k $p $k.device isPairRequested)" \\
+    "$(j get-property $k $p $k.device isPairRequestedByPeer)" "$(j get-property $k $p $k.device verificationKey)" "$(j get-property $k $p $k.device reachableAddresses)" \\
     "$(j get-property $k $p/battery $k.device.battery charge)" "$(j get-property $k $p/battery $k.device.battery isCharging)" \\
     "$(j call $k $p $k.device isPluginEnabled s kdeconnect_clipboard)" "$(j call $k $p $k.device isPluginEnabled s kdeconnect_notifications)" \\
     "$(j call $k $p $k.device isPluginEnabled s kdeconnect_mpriscontrol)"
@@ -110,6 +122,7 @@ done`]
             if (!/^[A-Za-z0-9_-]{1,80}$/.test(d.id)) continue   // ids go to kdeconnect-cli and D-Bus paths
             out.push({ id: d.id, name: typeof d.name === "string" && d.name ? d.name : "Phone", type: d.type ?? "phone",
                        reachable: d.reachable === true, paired: d.paired === true, requested: d.requested === true,
+                       asks: d.asks === true, key: typeof d.key === "string" ? d.key : "", address: typeof d.address === "string" ? d.address : "",
                        charge: typeof d.charge === "number" ? d.charge : -1, charging: d.charging === true,
                        clipboard: d.clipboard !== false, notifications: d.notifications !== false, remote: d.remote !== false })
         }
@@ -118,8 +131,8 @@ done`]
         read = true
     }
     Timer { id: later; interval: 1500; onTriggered: root.refresh() }
-    // fresh every 10 s while something shows the phone, else every minute (battery in the tile, a phone coming home)
-    Timer { interval: root.watchers > 0 ? 10000 : 60000; running: root.enabled && root.installed; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // fresh every 10 s while something shows the phone (2 s while a pairing waits for an answer), else every minute (battery in the tile, a phone coming home)
+    Timer { interval: root.watchers > 0 ? (root.nearby.some(d => d.requested || d.asks) ? 2000 : 10000) : 60000; running: root.enabled && root.installed; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
 
     Process {
         id: picker

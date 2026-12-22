@@ -26,8 +26,21 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   layout, now playing. They replace the clock styles and positions, whose saved choices are ignored, and theme.json's
   `lock.clock`, `lock.align` and `lock.scene` (now `lock.style`). Its Settings page is new to match.
 
+- Settings > Wi-Fi & Network, Bluetooth and Phone are redrawn. Every network and device is a row that opens its details
+  (a click copies a value), and each page has a button that searches again and shows when it is searching.
+  - Wi-Fi: whether the internet answers, a sign-in button for hotel-style networks, addresses, band, channel and
+    security, joining automatically or not, the password and a code to share a network with a phone, and saved networks
+    that are out of range. A wrong password says so and asks again under the network.
+  - Bluetooth: being visible to other devices, renaming, connecting automatically, battery, and a message when connecting
+    or pairing fails. A new device connects as soon as it is paired; devices without a name are folded away.
+  - Phone: accept or refuse a phone that asks to pair, with the key to compare, and send the clipboard.
+- The Wi-Fi password can be shown while you type it, in Settings and in the Control Center.
+
 ### Fixed
 
+- Settings stops looking for Wi-Fi networks and Bluetooth devices when it is closed, and a scan no longer rebuilds the
+  list under the pointer.
+- Tab reaches the text fields in Settings, and goes on from them to the next control.
 - The screenshot editor no longer starts with two error messages: Satty had renamed or dropped two options in its config.
 - A setting changed in the few milliseconds while another was being saved no longer goes back to its old value.
 - Window motion applies whichever motion look is picked, and the app picker for Control Center shortcuts works.

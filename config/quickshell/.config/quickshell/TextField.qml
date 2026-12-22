@@ -3,6 +3,7 @@ import QtQuick
 // One-line text input in the Settings style.
 Rectangle {
     property alias text: input.text
+    property alias echoMode: input.echoMode
     property string placeholder
     property bool invalid: false
     signal accepted()
@@ -20,6 +21,7 @@ Rectangle {
         id: input
         anchors { fill: parent; leftMargin: Theme.spaceS + 2; rightMargin: Theme.spaceS + 2 }
         verticalAlignment: TextInput.AlignVCenter
+        activeFocusOnTab: true
         clip: true
         color: Theme.text
         selectionColor: Theme.accent

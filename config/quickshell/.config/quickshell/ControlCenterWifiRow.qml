@@ -38,6 +38,7 @@ ColumnLayout {
     }
     RowLayout {   // password, under the network it's for
         visible: wr.host ? wr.host.passwordFor === wr.modelData : false
+        onVisibleChanged: if (!visible) reveal.active = false   // dots again next time
         Layout.fillWidth: true
         Layout.leftMargin: 44
         Layout.rightMargin: 6
@@ -53,7 +54,7 @@ ColumnLayout {
                 id: psk
                 anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                 verticalAlignment: TextInput.AlignVCenter
-                echoMode: TextInput.Password
+                echoMode: reveal.active ? TextInput.Normal : TextInput.Password
                 color: Theme.text
                 font { family: ControlCenter.textFont; pixelSize: Theme.fontSize }
                 focus: parent.parent.visible
@@ -63,6 +64,7 @@ ColumnLayout {
                 Text { visible: !psk.text; anchors.verticalCenter: parent.verticalCenter; text: "Password"; color: Theme.muted; font: psk.font }
             }
         }
+        Chip { id: reveal; label: active ? "Hide" : "Show"; onClicked: active = !active }
         Chip { label: "Join"; active: psk.text !== ""; onClicked: psk.join() }
     }
 }

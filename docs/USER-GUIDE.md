@@ -279,6 +279,17 @@ Hardware features appear on their own (`Machine.qml`):
 | Keyboard light button | a `/sys/class/leds/*kbd_backlight` exists |
 | Shared monitor button, `Super+M` | `~/.config/monswitch.conf` exists |
 
+### Wi-Fi and Bluetooth
+
+Settings > Network & Bluetooth. Click a network or device to open its details; click a value there to copy it.
+
+- **Wi-Fi & Network**: **Refresh** scans again. **Show** beside the password field shows what you type (the Control
+  Center's list has it too). The connected network's details hold its addresses, **Join automatically**, **Share this
+  network** (its password and a code for a phone's camera) and **Forget**. VPN, hidden networks and static addresses
+  are under **Advanced**.
+- **Bluetooth**: **Search** looks for new devices for 30 seconds; it starts by itself when nothing is connected.
+  To pair from the other side, turn on **Visible to other devices**. Rename or forget a device in its details.
+
 ### Your phone
 
 Settings > Network & Bluetooth > **Phone** links an Android phone (or an iPhone) through KDE Connect. Install the
@@ -291,6 +302,7 @@ Phone page or tile. Open the app on the phone on the same Wi-Fi, then **Pair** o
 - **Clipboard**: copy on one, paste on the other. **Remote**: the phone's KDE Connect app plays, pauses and skips
   this computer's music and video. The phone's own player shows in the Control Center's media card.
 - `qs ipc call phone status | ring | pick | send <file> | refresh`.
+- When the phone asks to pair, the Phone page shows **Accept** and a key: accept only if the phone shows the same one.
 - Phone not found with a firewall on? KDE Connect uses ports **1714-1764, TCP and UDP**. Hyprism doesn't change
   firewall rules; allow them yourself, e.g. `sudo ufw allow 1714:1764/udp && sudo ufw allow 1714:1764/tcp`, or
   `sudo firewall-cmd --permanent --add-service=kdeconnect && sudo firewall-cmd --reload`.
