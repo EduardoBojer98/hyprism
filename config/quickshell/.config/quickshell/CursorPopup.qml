@@ -37,7 +37,8 @@ Scope {
     Timer {
         running: popup.prewarm
         interval: Theme.startQuiet + Array.from(name).reduce((a, c) => a + c.charCodeAt(0), 0) % 6 * Theme.warmFor   // popups warm one after another
-        onTriggered: if (!popup.open) {
+        // a window mapping drops Hyprland's focus grab, which would close an open island or popup: wait until none is open
+        onTriggered: if (popup.open) return; else if (Popups.current || IslandState.view !== "") restart(); else {
             popup.targetScreen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
             popup.warming = true
             warmEnd.start()
