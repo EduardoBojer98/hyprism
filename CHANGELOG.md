@@ -41,7 +41,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Displays: adaptive sync per screen takes effect; "Only <screen>" from the switcher or a preset no longer undoes itself;
   only scales the resolution can have are offered; a screen that comes back from off and mirroring shows its bar again;
   a second change during the countdown still goes back to the layout you had; a screen that is off keeps its sync and
-  10-bit choices.
+  10-bit choices. Renaming a preset puts the cursor in the field, Esc cancels, and the field closes after Enter.
 - Settings stops looking for Wi-Fi networks and Bluetooth devices when it is closed, and a scan no longer rebuilds the
   list under the pointer.
 - Tab reaches the text fields in Settings, and goes on from them to the next control.

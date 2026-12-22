@@ -29,8 +29,9 @@ SettingGroup {
                     visible: row.editing
                     Layout.preferredWidth: 160
                     accessibleName: "New name for " + row.modelData.name
-                    Component.onCompleted: text = row.modelData.name
-                    onAccepted: { group.run(Displays.rename(row.modelData.id, text)); group.renaming = "" }
+                    onVisibleChanged: if (visible) { text = row.modelData.name; forceActiveFocus() }   // ready to type; Esc cancels
+                    Keys.onEscapePressed: group.renaming = ""
+                    onAccepted: { const id = row.modelData.id, to = text; group.renaming = ""; group.run(Displays.rename(id, to)) }   // close first: saving rebuilds this row
                 }
                 Toggle {
                     visible: !row.editing
