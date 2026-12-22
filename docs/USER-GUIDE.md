@@ -72,7 +72,8 @@ let go of Alt to switch. One Alt+Tab goes back to the window before. Escape or a
 
 Mission Control (`Super+W`, a three-finger swipe up) lays out this workspace's windows, with every screen's
 workspaces along the top, grouped under each screen's name. Click a workspace to go there, or "New workspace" to
-start one; drag a window onto either to move it. Settings > Mission Control: which screens, what a click does
+start one; drag a window onto either to move it, or press `Ctrl+1`–`Ctrl+9` for the picked one. Type to find a window,
+arrows pick one, `Enter` goes to it, `Delete` closes it. Settings > Mission Control: which screens, what a click does
 ("See its windows" first), the New tile, and the picture size.
 
 ### Screenshots

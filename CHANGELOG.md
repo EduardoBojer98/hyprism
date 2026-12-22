@@ -38,6 +38,10 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The workspaces in the bar are redrawn: a capsule for each one with apps, so icons stay with their number, and an accent
   badge under the current number instead of a solid pill behind the icons. The badge is an outline while you work on
   another screen; one that needs attention pulses a few times.
+- Mission Control opens in about half the time and costs less while open: it no longer waits for a copy of the screen or
+  blurs it on every frame, each window is pictured once, and only the picked one plays live. The windows sit in rows that
+  fill the screen, each with its app's icon, over the softened wallpaper. Arrows go to the window that way, Ctrl+1–9
+  send the picked window to a workspace, and windows glide into place when you filter, close or move one.
 - Settings > Wi-Fi & Network, Bluetooth and Phone are redrawn. Every network and device is a row that opens its details
   (a click copies a value), and each page has a button that searches again and shows when it is searching.
   - Wi-Fi: whether the internet answers, a sign-in button for hotel-style networks, addresses, band, channel and

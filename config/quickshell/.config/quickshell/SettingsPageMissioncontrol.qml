@@ -44,7 +44,7 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        text: "Open it with Super+W, a three-finger swipe up, or a hot corner. Keys: type to filter windows, arrows pick one, Enter goes to it, Delete or a middle click closes it, 1–9 go to a workspace, Escape clears the filter, then closes."
+        text: "Open it with Super+W, a three-finger swipe up, or a hot corner. Keys: type to filter windows, arrows pick one, Enter goes to it, Delete or a middle click closes it, 1–9 go to a workspace, Ctrl+1–9 send the picked window there, Escape clears the filter, then closes."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontCaption }
