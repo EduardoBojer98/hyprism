@@ -224,13 +224,12 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `clock` | `string` | `"theme"` | theme \| big \| stacked \| terminal \| readout \| small |
-| `position` | `string` | `"theme"` | theme \| split (clock up top, sign-in low down) \| center \| top \| bottom \| left |
+| `style` | `string` | `"theme"` | theme \| horizon (a huge clock up top) \| tiles (a tile per module) \| column (a panel on the left) |
 | `date` | `bool` | `true` |  |
-| `greeting` | `bool` | `false` | "Welcome back, <name>" above the clock |
-| `user` | `bool` | `true` | your name over the password field, on your picture or your initial |
+| `greeting` | `bool` | `false` | "Good evening, <name>" in place of your name |
+| `user` | `bool` | `true` | your name over the password field, with your picture or your initial |
 | `avatar` | `string` | `""` | a picture of you (path), "" = none |
-| `widgets` | `list<string>` | `["battery", "layout"]` | battery (top-right corner), layout (in the password field), media |
+| `widgets` | `list<string>` | `["battery", "layout"]` | battery, layout (the keyboard's), media (now playing) |
 | `wallpaper` | `string` | `""` | full path; empty = the desktop wallpaper |
 | `blur` | `int` | `3` | blur passes, 0 = sharp |
 | `brightness` | `real` | `0.72` |  |

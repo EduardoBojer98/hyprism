@@ -168,9 +168,7 @@
     "frame": "accent"
   },
   "lock": {
-    "clock": "big",
-    "align": "split",
-    "scene": "soft"
+    "style": "horizon"
   },
   "term": {
     "palette": [

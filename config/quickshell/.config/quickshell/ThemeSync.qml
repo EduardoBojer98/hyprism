@@ -55,7 +55,7 @@ Scope {
         + "$ground = rgb(" + hex(Theme.base) + ")\n$surface = rgb(" + hex(Theme.surfaceColor) + ")\n"
         + "$fail = rgb(" + hex(Theme.error) + ")\n$rounding = " + Theme.radius + "\n"
         + "$wall = " + (/^~?[A-Za-z0-9 ._\/+-]+$/.test(lock.wallpaper) ? lock.wallpaper : "~/.config/hypr/settings/wallpaper")   // a plain path only
-        + "\n$blur = " + lock.blur + "\n$dim = " + lock.brightness
+        + "\n$blur = " + lock.blur
         + "\n$font = " + safeFont(Theme.font) + "\n$display = " + safeFont(Theme.displayFont) + "\n$mono = " + safeFont(Theme.monoFont)
         + "\n\n" + LockScreen.conf
     onLockConfChanged: debounce.restart()

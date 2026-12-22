@@ -84,7 +84,7 @@ Singleton {
         controlCenter: { showHardware: "bool", style: ["panel", "compact", "borderless"], width: [280, 460], sections: "list", tiles: "list", sliders: "list", toggles: "list", folded: "list", hidden: "list", shortcuts: "ccShortcuts" },
         keybinds: { overrides: "object", custom: "shortcuts", portal: "portalShortcuts" },
         actions: { list: "actions" },
-        lockscreen: { clock: ["theme", "big", "stacked", "terminal", "readout", "small"], position: ["theme", "split", "center", "top", "bottom", "left"],
+        lockscreen: { style: ["theme", "horizon", "tiles", "column"],
                       date: "bool", greeting: "bool", user: "bool", avatar: "string", widgets: "list", wallpaper: "string",
                       blur: [0, 6], brightness: [0.3, 1], wallpaperColours: "bool" },
         windows: { layout: ["dwindle", "master", "scrolling"], newSplit: [0, 2], smartSplit: "bool",

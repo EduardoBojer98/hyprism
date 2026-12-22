@@ -32,7 +32,7 @@ over ornament, one icon language, motion that confirms an action and never makes
 | `motion` | enter / exit ms, curve (cubic bezier), travel px out of the trigger's side, start scale, press scale |
 | `launcher`, `notify` | placement, view (home = suggestions first), header (query set large), select (wash or inverse), prompt; corner, kind |
 | `hypr` | gaps, border, rounding, active/inactive frame colours, shadow, blur, window motion preset, frame: `accent`, `gradient` or `rainbow` |
-| `lock`, `term`, `wall` | lock clock style + alignment, Ghostty palette, `theme-wallpaper` design |
+| `lock`, `term`, `wall` | lock screen style (horizon, tiles, column), Ghostty palette, `theme-wallpaper` design |
 
 `Theme.qml` turns the active theme plus Settings (bar items; dock edge and size;
 animation level) into tokens. No component knows which theme is on.

@@ -108,7 +108,7 @@ Singleton {
         { id: "keybinds", name: "Keyboard Shortcuts", words: "keybinds shortcuts hotkeys keys bindings keyboard" },
         { id: "asus", name: "ASUS Hardware", words: "asus rog fan fans curve power mode quiet balanced performance gpu nvidia temperature" },
         { id: "power", name: "Battery & Power", words: "battery power charge limit health" },
-        { id: "lockscreen", name: "Lock Screen", words: "lock screen hyprlock design clock password background blur" },
+        { id: "lockscreen", name: "Lock Screen", words: "lock screen hyprlock design tiles column clock password background blur" },
         { id: "wallpaper", name: "Wallpaper", words: "wallpaper background" },
         { id: "weather", name: "Weather", words: "weather forecast city temperature" },
         { id: "calendar", name: "Calendar", words: "calendar holidays events moon week" },

@@ -80,7 +80,7 @@ What you can change on top of it:
   </tr>
   <tr>
     <td><b>Calendar</b> (click the clock): public holidays for your country, observances, moon phases, week numbers, what's coming up.</td>
-    <td><b>Lock screen</b>: clock style and position, date, greeting, your picture, widgets, background, blur and brightness, with a live preview.</td>
+    <td><b>Lock screen</b>: three designs (Horizon, Tiles, Column) built from modules you turn on and off, your picture, background, blur and brightness, with a live preview.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/system.webp" alt="System panel with CPU, memory, graphics, battery, processor cores and storage"></td>
@@ -161,7 +161,7 @@ and the file way.
 | **Sound** | volume and mute, balance, a left/right test, the device to play through, the mic and who is listening, each app's volume |
 | **Network & Bluetooth** | Wi-Fi & Network, Bluetooth, Phone |
 | **Power** | Battery & Power (power mode, charge limit, low battery, lid), ASUS Hardware (only with asusctl) |
-| **Lock Screen** | Lock Screen (clock, picture, widgets, background), Lock & Sleep (lock and sleep times, Caffeine) |
+| **Lock Screen** | Lock Screen (design, modules, your picture, background), Lock & Sleep (lock and sleep times, Caffeine) |
 | **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
 | **Apps** | Installed Apps (where each came from, uninstall), Default Apps, Startup Apps, Terminal |
 | **System** | About (the system, update and doctor), Language & Region |

@@ -3,231 +3,186 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
-// Lock Screen: a live preview (with the password field's states), its position and clock picked from pictures
-// of the real layout (LockScreen.layout), what it shows as chips, and your background: the desktop wallpaper
-// or any picture from the wallpaper folders, with blur and brightness. Saved in Config.lockscreen;
-// ThemeSync writes hypr/settings/hyprlock-theme.conf, read the next time the screen locks.
-// The 24-hour setting is shared with the menu bar's clock; fonts and colours come from the theme.
+// Lock Screen: a live preview (with the password field's states), the three designs as pictures of themselves
+// (LockScreen.layout), the modules each one is built from, and your background: the desktop wallpaper or any
+// picture from the wallpaper folders, with blur and brightness. Saved in Config.lockscreen; ThemeSync writes
+// hypr/settings/hyprlock-theme.conf, read the next time the screen locks. Fonts and colours come from the theme.
 ColumnLayout {
     id: page
     spacing: 20
 
     readonly property var l: Config.lockscreen
     readonly property string picture: l.wallpaper || Wallpapers.still(Wallpapers.current)
-    readonly property var def: Theme.current.lock
-    readonly property string positionNow: l.position === "theme" ? def.align : l.position
-    readonly property string clockNow: l.clock === "theme" ? def.clock : l.clock
-    readonly property var positions: [
-        { id: "split",  name: "Split",       align: "split",  hint: "The clock up top, your name and the password field low down" },
-        { id: "center", name: "Centre",      align: "center", hint: "Everything in one column in the middle" },
-        { id: "top",    name: "Top",         align: "top",    hint: "One column from the top, the picture free below" },
-        { id: "bottom", name: "Bottom",      align: "bottom", hint: "One column along the bottom, the picture free above" },
-        { id: "left",   name: "Left",        align: "left",   hint: "One column on the left, the picture free on the right" },
+    readonly property var designs: [
+        { id: "horizon", name: "Horizon", hint: "A huge clock on the picture" },
+        { id: "tiles",   name: "Tiles",   hint: "A tile for each module" },
+        { id: "column",  name: "Column",  hint: "A panel beside the picture" },
     ]
-    readonly property var clocks: [
-        { id: "big",      name: "Big",         clock: "big" },
-        { id: "small",    name: "Small",       clock: "small" },
-        { id: "stacked",  name: "Stacked",     clock: "stacked" },
-        { id: "terminal", name: "Terminal",    clock: "terminal" },
-        { id: "readout",  name: "Readout",     clock: "readout" },
-    ]
-    // what the lock screen shows: on/off settings and the widgets list, as one row of chips
-    readonly property var parts: [
-        { key: "date",     name: "Date",            icon: "\u{F00ED}" },
-        { key: "greeting", name: "Greeting",        icon: "\u{F1821}" },
-        { key: "user",     name: "Your name",       icon: "\u{F0004}" },
-        { widget: "battery", name: "Battery",       icon: "\u{F0079}" },
-        { widget: "layout",  name: "Keyboard layout", icon: "\u{F030C}" },
-        { widget: "media",   name: "Now playing",   icon: "\u{F075A}" },
-    ]
-    function isOn(p) { return p.key ? page.l[p.key] : page.l.widgets.includes(p.widget) }
-    function flip(p) {
-        if (p.key) Config.set("lockscreen", p.key, !page.l[p.key])
-        else Config.set("lockscreen", "widgets", isOn(p) ? page.l.widgets.filter(w => w !== p.widget) : Array.from(page.l.widgets).concat([p.widget]))
+    // what every design is built from: on/off settings and the widgets list. `where` = its place in each design
+    readonly property var modules: [
+        { key: "date",       name: "Date",            icon: "\u{F00ED}", where: { horizon: "Over the clock", tiles: "The coloured tile", column: "Top of the panel" } },
+        { key: "user",       name: "You",             icon: "\u{F0004}", where: { horizon: "Over the password", tiles: "Over the password", column: "Over the password" } },
+        { key: "greeting",   name: "Greeting",        icon: "\u{F1821}", where: { horizon: "In place of your name", tiles: "In place of your name", column: "In place of your name" } },
+        { widget: "battery", name: "Battery",         icon: "\u{F0079}", where: { horizon: "Top-right corner", tiles: "A small tile", column: "Top-right corner" } },
+        { widget: "layout",  name: "Keyboard layout", icon: "\u{F030C}", where: { horizon: "In the password field", tiles: "A small tile", column: "In the password field" } },
+        { widget: "media",   name: "Now playing",     icon: "\u{F075A}", where: { horizon: "Bottom of the screen", tiles: "A small tile", column: "Bottom-right corner" } },
+    ].filter(m => m.widget !== "battery" || Sys.hasBattery)
+    function isOn(m) { return m.key ? page.l[m.key] : page.l.widgets.includes(m.widget) }
+    function flip(m) {
+        if (m.key) Config.set("lockscreen", m.key, !page.l[m.key])
+        else Config.set("lockscreen", "widgets", isOn(m) ? page.l.widgets.filter(w => w !== m.widget) : Array.from(page.l.widgets).concat([m.widget]))
     }
     property string field: "idle"   // the big preview's password field state (preview only)
 
-    // one choice drawn as the lock screen it gives
-    component Thumb: Item {
-        id: th
-        property string name
-        property bool chosen
-        property string clock: LockScreen.clock
-        property string align: LockScreen.align
-        signal picked()
+    // one design, drawn as the lock screen it gives
+    component Design: Item {
+        id: card
+        required property var modelData
+        readonly property bool chosen: LockScreen.style === modelData.id
+        function pick() { Config.set("lockscreen", "style", modelData.id) }
         Layout.fillWidth: true
+        Layout.preferredWidth: 1   // equal thirds, whatever the hints' length
         Layout.alignment: Qt.AlignTop
-        implicitHeight: pic.height + Theme.spaceXl + 2
+        implicitHeight: words.y + words.height
         activeFocusOnTab: true
-        Keys.onReturnPressed: picked()
-        Keys.onSpacePressed: picked()
+        Keys.onReturnPressed: pick()
+        Keys.onSpacePressed: pick()
         Accessible.role: Accessible.RadioButton
-        Accessible.name: name
+        Accessible.name: modelData.name
+        Accessible.description: modelData.hint
         Accessible.checked: chosen
-        Accessible.onPressAction: picked()
-        Rectangle {
-            id: pic
-            width: parent.width
-            height: Math.round(width * 10 / 16)
-            radius: Theme.radiusSmall + 2
-            color: "transparent"
-            border { color: th.chosen ? Theme.accent : area.containsMouse ? Theme.strokeStrong : Theme.stroke; width: th.chosen ? 2 : 1 }
-            clip: true
-            LockPreview {
-                anchors { fill: parent; margins: th.chosen ? 2 : 1 }
-                z: -1
-                source: page.picture
-                blur: page.l.blur
-                brightness: page.l.brightness
-                live: false
-                clock: th.clock
-                align: th.align
-            }
-        }
-        MouseArea { id: area; anchors.fill: pic; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: th.picked() }
-        Text {
-            anchors { left: parent.left; top: pic.bottom; topMargin: Theme.spaceS - 2 }
-            text: th.name
-            color: th.chosen ? Theme.accent : Theme.text
-            font { family: Theme.font; pixelSize: Theme.fontLabel; weight: th.chosen ? Font.DemiBold : Font.Normal }
-        }
-        FocusRing {}
-    }
-
-    // ---- preview ------------------------------------------------------------------------------
-    Rectangle {
-        Layout.fillWidth: true
-        Layout.maximumWidth: 860
-        Layout.alignment: Qt.AlignHCenter
-        Layout.preferredHeight: width * 10 / 16
-        radius: Theme.radiusLarge
-        color: "transparent"
-        border { color: Theme.stroke; width: 1 }
-        clip: true
+        Accessible.onPressAction: pick()
         LockPreview {
-            anchors { fill: parent; margins: 1 }
-            z: -1
+            id: pic
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 4 }
+            height: Math.round(width * 10 / 16)
+            radius: Theme.radiusSmall
             source: page.picture
             blur: page.l.blur
             brightness: page.l.brightness
-            field: page.field
+            style: card.modelData.id
         }
+        Rectangle {
+            id: frame
+            anchors { fill: pic; margins: card.chosen ? -4 : 0 }
+            radius: Theme.radiusSmall + (card.chosen && Theme.radiusSmall > 0 ? 4 : 0)
+            color: "transparent"
+            border { color: card.chosen ? Theme.accent : area.containsMouse ? Theme.strokeStrong : Theme.stroke; width: card.chosen ? 2 : 1 }
+            FocusRing { visible: card.activeFocus }
+        }
+        Column {
+            id: words
+            anchors { left: pic.left; right: pic.right; top: pic.bottom; topMargin: Theme.spaceM }
+            spacing: 2
+            Text {
+                width: parent.width
+                text: card.modelData.name
+                color: card.chosen ? Theme.accent : Theme.text
+                font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
+            }
+            Text {
+                width: parent.width
+                text: card.modelData.hint
+                wrapMode: Text.Wrap
+                color: Theme.subtext
+                font { family: Theme.font; pixelSize: Theme.fontCaption }
+            }
+        }
+        MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: card.pick() }
+    }
+
+    // one module: a click anywhere on it turns it on or off
+    component Module: Rectangle {
+        id: mod
+        required property var modelData
+        readonly property bool on: page.isOn(modelData)
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        implicitHeight: Math.max(56, modWords.implicitHeight + 2 * Theme.spaceM)
+        radius: Theme.radiusSmall
+        color: modArea.containsMouse ? Theme.fillHover : on ? Theme.fill : "transparent"
+        border { color: modArea.containsMouse ? Theme.strokeStrong : Theme.stroke; width: 1 }
+        activeFocusOnTab: true
+        Keys.onReturnPressed: page.flip(modelData)
+        Keys.onSpacePressed: page.flip(modelData)
+        Accessible.role: Accessible.CheckBox
+        Accessible.name: modelData.name
+        Accessible.checked: on
+        Accessible.onPressAction: page.flip(modelData)
+        Text {
+            id: modIcon
+            anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+            width: 24
+            horizontalAlignment: Text.AlignHCenter
+            text: mod.modelData.icon
+            color: mod.on ? Theme.accent : Theme.muted
+            font { family: Theme.iconFont; pixelSize: Theme.glyphL }
+        }
+        Column {
+            id: modWords
+            anchors { left: modIcon.right; leftMargin: Theme.spaceM; right: modSwitch.left; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
+            Text { width: parent.width; elide: Text.ElideRight; text: mod.modelData.name; color: mod.on ? Theme.text : Theme.subtext
+                   font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium } }
+            Text { width: parent.width; elide: Text.ElideRight; text: mod.on ? mod.modelData.where[LockScreen.style] : "Off"; color: Theme.subtext
+                   font { family: Theme.font; pixelSize: Theme.fontCaption } }
+        }
+        Toggle {
+            id: modSwitch
+            anchors { right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+            activeFocusOnTab: false   // the tile is the control
+            Accessible.ignored: true
+            checked: mod.on
+        }
+        MouseArea { id: modArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.flip(mod.modelData) }
+        FocusRing {}
+    }
+
+    // ---- preview and designs --------------------------------------------------------------------
+    LockPreview {
+        Layout.fillWidth: true
+        Layout.maximumWidth: 620   // the designs below stay in view with it
+        Layout.alignment: Qt.AlignHCenter
+        Layout.preferredHeight: width * 10 / 16
+        radius: Theme.radiusLarge
+        source: page.picture
+        blur: page.l.blur
+        brightness: page.l.brightness
+        field: page.field
+        Rectangle { anchors.fill: parent; radius: Theme.radiusLarge; color: "transparent"; border { color: Theme.stroke; width: 1 } }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Theme.spaceL
+        Repeater { model: page.designs; Design {} }
     }
     // No "try it" button: hyprlock quit without a password (grace period, SIGUSR1) counts as a failed
     // login, and three of those lock the account for 10 minutes (pam_faillock, seen 2026-11-01).
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Theme.spaceM
-        Text {
-            Layout.fillWidth: true
-            text: "Live preview. The real lock screen follows it the next time the screen locks (Super+L)."
-            wrapMode: Text.Wrap
-            color: Theme.subtext
-            font { family: Theme.font; pixelSize: Theme.fontLabel }
-        }
-        Choice {   // how the password field looks as you use it
-            accessibleName: "Show the password field"
-            options: ["Waiting", "Typing", "Wrong", "Caps Lock"]
-            index: ["idle", "typing", "wrong", "caps"].indexOf(page.field)
-            onPicked: i => page.field = ["idle", "typing", "wrong", "caps"][i]
-        }
-    }
-
-    // ---- layout -------------------------------------------------------------------------------
     SettingGroup {
-        title: "Layout"
         SettingRow {
-            label: "Position"
-            hint: page.positions.find(p => p.id === page.positionNow)?.hint ?? ""
-        }
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.margins: Theme.spaceM
-            Layout.topMargin: 0
-            columns: page.width >= 720 ? 3 : 2
-            columnSpacing: Theme.spaceM
-            rowSpacing: Theme.spaceM
-            Repeater {
-                model: page.positions
-                Thumb {
-                    required property var modelData
-                    name: modelData.name
-                    align: modelData.align
-                    chosen: page.positionNow === modelData.id
-                    onPicked: Config.set("lockscreen", "position", modelData.id)
-                }
-            }
-        }
-        SettingRow {
-            label: "Clock"
-        }
-        GridLayout {
-            Layout.fillWidth: true
-            Layout.margins: Theme.spaceM
-            Layout.topMargin: 0
-            columns: page.width >= 720 ? 3 : 2
-            columnSpacing: Theme.spaceM
-            rowSpacing: Theme.spaceM
-            Repeater {
-                model: page.clocks
-                Thumb {
-                    required property var modelData
-                    name: modelData.name
-                    clock: modelData.clock
-                    chosen: page.clockNow === modelData.id
-                    onPicked: Config.set("lockscreen", "clock", modelData.id)
-                }
+            label: "Preview the password field"
+            hint: "Changes are used the next time the screen locks (Super+L)"
+            Choice {   // how the password field looks as you use it
+                options: ["Waiting", "Typing", "Wrong", "Caps Lock"]
+                index: ["idle", "typing", "wrong", "caps"].indexOf(page.field)
+                onPicked: i => page.field = ["idle", "typing", "wrong", "caps"][i]
             }
         }
     }
 
-    // ---- what it shows ------------------------------------------------------------------------
+    // ---- modules --------------------------------------------------------------------------------
     SettingGroup {
-        title: "On the lock screen"
-        SettingRow {
-            label: "Shown"
-            hint: "Click to turn one on or off. Caps Lock always warns under the password field"
-        }
-        Flow {
+        title: "Modules"
+        GridLayout {
             Layout.fillWidth: true
             Layout.margins: Theme.spaceM
-            Layout.topMargin: 0
-            spacing: Theme.spaceS - 2
-            Repeater {
-                model: page.parts
-                Rectangle {
-                    id: chip
-                    required property var modelData
-                    readonly property bool on: page.isOn(modelData)
-                    width: chipRow.implicitWidth + Theme.spaceL + 2
-                    height: Math.max(Theme.hit, chipRow.implicitHeight + Theme.spaceM)
-                    radius: Theme.radius === 0 ? 0 : height / 2
-                    color: chipArea.containsMouse ? Theme.fillHover : on ? Theme.fill : "transparent"
-                    border { color: on ? Theme.accent : chipArea.containsMouse ? Theme.strokeStrong : Theme.stroke; width: 1 }
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: page.flip(modelData)
-                    Keys.onSpacePressed: page.flip(modelData)
-                    Accessible.role: Accessible.CheckBox
-                    Accessible.name: modelData.name
-                    Accessible.checked: on
-                    Accessible.onPressAction: page.flip(modelData)
-                    Row {
-                        id: chipRow
-                        anchors.centerIn: parent
-                        spacing: Theme.spaceS - 2
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: chip.on ? chip.modelData.icon : "\u{F0415}"
-                               color: chip.on ? Theme.accent : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: chip.modelData.name; color: chip.on ? Theme.text : Theme.subtext
-                               font { family: Theme.font; pixelSize: Theme.fontLabel } }
-                    }
-                    MouseArea { id: chipArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: page.flip(chip.modelData) }
-                    FocusRing {}
-                }
-            }
+            columns: page.width >= 520 ? 2 : 1
+            columnSpacing: Theme.spaceS
+            rowSpacing: Theme.spaceS
+            Repeater { model: page.modules; Module {} }
         }
         SettingRow {
             label: "Your picture"
-            hint: page.l.avatar !== "" ? page.l.avatar.split("/").pop() : page.l.user ? "None: your initial on a disc" : "A round picture over the password field"
+            hint: page.l.avatar !== "" ? page.l.avatar.split("/").pop() : page.l.user ? "None: your initial on a disc" : "Shown with the You module"
             Row {
                 spacing: Theme.spaceS
                 PillButton { text: page.l.avatar !== "" ? "Change…" : "Choose…"; onClicked: avatarPick.running = true }
@@ -239,6 +194,11 @@ ColumnLayout {
                 command: ["zenity", "--file-selection", "--title=Your picture", "--filename=" + Quickshell.env("HOME") + "/Pictures/", "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp"]
                 stdout: StdioCollector { onStreamFinished: { const f = text.trim(); if (f && /^[^\n#]+$/.test(f)) Config.set("lockscreen", "avatar", f) } }
             }
+        }
+        SettingRow {   // the same setting as the island clock's (Settings › Menu Bar › Island)
+            label: "24-hour time"
+            hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". Shared with the island's clock in the top bar"
+            ConfigToggle { section: "bar"; key: "clock24" }
         }
     }
 
@@ -272,7 +232,7 @@ ColumnLayout {
                 anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
                 spacing: 8
                 Repeater {
-                    model: Wallpapers.images.filter(p => !Wallpapers.isVideo(p))   // hyprlock shows pictures only
+                    model: Wallpapers.images.filter(p => !Wallpapers.isVideo(p))   // the lock screen shows pictures only
                     Rectangle {
                         id: pic
                         required property string modelData
@@ -304,25 +264,12 @@ ColumnLayout {
         }
         SettingRow {
             label: "Colours from its picture"
-            hint: !Config.lockscreen.wallpaperColours ? "Off: the desktop's accent colours"
-                : WallpaperColours.lockAccent ? "The clock and password field take their accents from the picture behind them"
+            hint: !page.l.wallpaperColours ? "Off: the desktop's accent colours"
+                : WallpaperColours.lockAccent ? "The accents come from the picture behind them"
                 : "Nothing colourful in this picture: the desktop's accents stay"
             ConfigToggle { section: "lockscreen"; key: "wallpaperColours" }
-        }
-        SettingRow {   // the same setting as the island clock's (Settings › Menu Bar › Island)
-            label: "24-hour time"
-            hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". Shared with the island's clock in the top bar"
-            ConfigToggle { section: "bar"; key: "clock24" }
         }
     }
 
     ResetGroup { sections: ["lockscreen"] }
-
-    Text {
-        Layout.fillWidth: true
-        text: "Fonts and colours come from the theme (accents from the picture with Colours from its picture on)."
-        color: Theme.subtext
-        wrapMode: Text.Wrap
-        font { family: Theme.font; pixelSize: Theme.fontCaption }
-    }
 }

@@ -186,13 +186,12 @@ JsonAdapter {
     }
     // Lock screen: LockScreen.qml lays it out, ThemeSync writes it to hypr/settings/hyprlock-theme.conf
     property JsonObject lockscreen: JsonObject {
-        property string clock: "theme"          // theme | big | stacked | terminal | readout | small
-        property string position: "theme"       // theme | split (clock up top, sign-in low down) | center | top | bottom | left
+        property string style: "theme"          // theme | horizon (a huge clock up top) | tiles (a tile per module) | column (a panel on the left)
         property bool date: true
-        property bool greeting: false           // "Welcome back, <name>" above the clock
-        property bool user: true                // your name over the password field, on your picture or your initial
+        property bool greeting: false           // "Good evening, <name>" in place of your name
+        property bool user: true                // your name over the password field, with your picture or your initial
         property string avatar: ""              // a picture of you (path), "" = none
-        property list<string> widgets: ["battery", "layout"]   // battery (top-right corner), layout (in the password field), media
+        property list<string> widgets: ["battery", "layout"]   // battery, layout (the keyboard's), media (now playing)
         property string wallpaper: ""           // full path; empty = the desktop wallpaper
         property int blur: 3                    // blur passes, 0 = sharp
         property real brightness: 0.72

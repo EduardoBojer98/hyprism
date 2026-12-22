@@ -12,19 +12,30 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The clipboard history lists in about 60 ms instead of 2 s with 300 entries (a few processes in all, not three per
   entry), and saving a copy prunes the history with one `du` instead of one per entry.
 - The notification history stays folded until you click Show history.
+- Screenshots open their picker from the running shell instead of starting hyprpicker and slurp and waiting for them:
+  it is up about 3 times sooner and draws on the graphics card. Click the empty desktop or press Enter for the whole
+  screen, see the size in real pixels, drag across screens. Pins, text from the screen and Record area use it too; slurp stays for when the shell isn't
+  running. Pictures are compressed faster (somewhat larger files), and the editor opens in about half the time.
 - Title bars are redrawn, in four styles (Soft, Lines, Quiet, Dots) over a solid, tinted or glass bar, with real icons.
 - Settings lists only real choices: "Style's own", "Theme" and "Default" are gone, and what is in effect shows as picked.
   Keeping your own bar layout as a starting point is gone too.
 - Blur is lighter by default (size 6, 2 passes; it was 12 and 4), which costs the GPU less than half.
+- The lock screen is redrawn as three designs: Horizon (a huge clock on the picture), Tiles (a tile for each module)
+  and Column (a panel beside the picture). Each is built from the same modules: date, you, greeting, battery, keyboard
+  layout, now playing. They replace the clock styles and positions, whose saved choices are ignored, and theme.json's
+  `lock.clock`, `lock.align` and `lock.scene` (now `lock.style`). Its Settings page is new to match.
 
 ### Fixed
 
+- The screenshot editor no longer starts with two error messages: Satty had renamed or dropped two options in its config.
 - A setting changed in the few milliseconds while another was being saved no longer goes back to its old value.
 - Window motion applies whichever motion look is picked, and the app picker for Control Center shortcuts works.
 - Ghostty no longer shows a dark band under the title bar: it blurs its whole window itself.
 - A second install no longer writes and records `/etc/sudoers.d/hyprism-pwfeedback` again (a root-only file is read
   through sudo).
 - The Control Center tile tooltips, and the Control Center preview in Settings, show as they really look.
+- The lock screen's Brightness works with Blur off, its size follows the screen (it was tiny on a 4K one), a photo that
+  isn't square is cropped to a circle, and the preview in Settings is as bright as the real thing.
 
 ### Added
 
