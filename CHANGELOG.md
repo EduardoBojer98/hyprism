@@ -35,6 +35,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   notification centre. They now show progress when the app sends it (copies, downloads), and the pointer on one popup
   holds all of them. In Settings > Notifications the preview is your screen: click a spot to move the popups there. Each
   priority has its time, sound and test on one row.
+- The workspaces in the bar are redrawn: a capsule for each one with apps, so icons stay with their number, and an accent
+  badge under the current number instead of a solid pill behind the icons. The badge is an outline while you work on
+  another screen; one that needs attention pulses a few times.
 - Settings > Wi-Fi & Network, Bluetooth and Phone are redrawn. Every network and device is a row that opens its details
   (a click copies a value), and each page has a button that searches again and shows when it is searching.
   - Wi-Fi: whether the internet answers, a sign-in button for hotel-style networks, addresses, band, channel and

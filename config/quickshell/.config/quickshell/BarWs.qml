@@ -3,12 +3,17 @@ import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 
-// Workspaces of one monitor, across a horizontal bar or down a vertical one: a recessed pill with a cell per
-// workspace. A cell shows its number and the apps open on it (small icons); the current one is an accent pill
-// that springs from cell to cell, like the island. Settings (the item's `cfg`): `numbers`, `icons`, `empty`.
-// Empty workspaces are faint, one needing attention is amber. Hover lists the windows, click goes there,
-// scroll steps through them. A + at the end (Settings > Workspaces > New workspace button, dynamic workspaces
-// only) opens the lowest free workspace on this screen and goes there.
+// Workspaces of one monitor, across a horizontal bar or down a vertical one, straight on the bar's ground. What a
+// workspace looks like:
+//   empty       a faint number, no ground
+//   with apps   a quiet capsule: its number, then small icons of its apps (they stay with their number)
+//   current     an accent badge under the number, springing from one to the next like the island; with apps the
+//               capsule is lit too. When you are working on another screen the badge is only an outline
+//   urgent      an amber badge that breathes a few times, then stays
+//   pointed at  a lit capsule (and its windows in a tooltip); pressed it sinks a little
+// Settings (the item's `cfg`): `numbers` (off: a dot, or the icons alone, the current one outlined), `icons`, `empty`.
+// Click goes there, scroll steps through them. A + at the end (Settings > Workspaces > New workspace button, dynamic
+// workspaces only) opens the lowest free workspace on this screen and goes there.
 Item {
     id: ws
     required property var monitor
@@ -20,7 +25,10 @@ Item {
     readonly property bool showNumbers: cfg.numbers !== false
     readonly property bool showIcons: cfg.icons !== false
     readonly property bool showEmpty: cfg.empty !== false
-    readonly property int track: Math.min(thickness - Theme.spaceS, Theme.iconMedium + Theme.spaceS)   // the pill's thickness
+    readonly property int size: Math.min(thickness - Theme.spaceM, Theme.iconMedium + Theme.spaceXs)   // a capsule's thickness
+    readonly property int badge: size - Theme.spaceXs                                                   // the number's disc in it
+    readonly property bool here: monitor?.focused ?? true                                               // you are working on this screen
+    function round(side) { return Theme.radius === 0 ? 0 : side / 2 }
     readonly property int maxIcons: 3
     property int built: 0
     readonly property var all: Sys.workspacesOf(monitor)
@@ -35,33 +43,28 @@ Item {
     function apps(w) { return Array.from(new Set(w.toplevels.values.map(t => appOf(t)).filter(a => a !== ""))) }
     function tip(w) {
         const t = w.toplevels.values
-        if (t.length === 0) return "Workspace " + w.id + " (empty)"
+        if (t.length === 0) return "Workspace " + w.id + ", empty"
         const rows = t.slice(0, 6).map(x => "\u2022 " + String(x.title || appOf(x)).slice(0, 48))
-        return "Workspace " + w.id + "\n" + rows.join("\n") + (t.length > 6 ? "\n+" + (t.length - 6) + " more" : "")
+        return "Workspace " + w.id + (w.urgent ? ", needs attention" : w.hasFullscreen ? ", full screen" : "") + "\n" + rows.join("\n") + (t.length > 6 ? "\n+" + (t.length - 6) + " more" : "")
     }
 
-    implicitWidth: pill.width
-    implicitHeight: pill.height
+    implicitWidth: flow.implicitWidth
+    implicitHeight: flow.implicitHeight
 
-    Rectangle {   // the recessed pill behind the set
-        id: pill
-        anchors.centerIn: parent
-        width: ws.vertical ? ws.track : flow.implicitWidth + Theme.spaceXs
-        height: ws.vertical ? flow.implicitHeight + Theme.spaceXs : ws.track
-        radius: Math.min(width, height) / 2
-        color: Theme.fill
-        border { color: Theme.stroke; width: 1 }
-    }
-
-    Rectangle {   // the current one: one accent pill that springs between cells
+    Rectangle {   // the current one's mark: under its number or dot, or round the whole capsule when it has only icons
         id: thumb
+        z: 1
         readonly property Item at: { ws.built; return cells.itemAt(ws.current) }   // itemAt() doesn't notify: `built` re-asks
+        readonly property rect mark: at?.mark ?? Qt.rect(0, 0, 0, 0)
+        readonly property bool outline: !ws.here || (at?.bare ?? false)
         readonly property real damping: Math.min(1, Theme.islandDamping + 0.22)
         visible: at !== null
-        x: flow.x + (at?.x ?? 0); y: flow.y + (at?.y ?? 0)
-        width: at?.width ?? 0; height: at?.height ?? 0
-        radius: Math.min(width, height) / 2
-        color: Theme.barAccent
+        x: flow.x + (at?.x ?? 0) + mark.x; y: flow.y + (at?.y ?? 0) + mark.y
+        width: mark.width; height: mark.height
+        radius: ws.round(Math.min(width, height))
+        color: outline ? Qt.alpha(Theme.barAccent, 0) : Theme.barAccent
+        border { width: outline ? 1.5 : 0; color: ws.here ? Theme.barAccent : Qt.alpha(Theme.barAccent, 0.75) }
+        Behavior on color { ColorAnimation { duration: Theme.animFast } }
         Behavior on x { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: thumb.damping; mass: Theme.islandMass; epsilon: 0.25 } }
         Behavior on y { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: thumb.damping; mass: Theme.islandMass; epsilon: 0.25 } }
         Behavior on width { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: thumb.damping; mass: Theme.islandMass; epsilon: 0.25 } }
@@ -70,10 +73,11 @@ Item {
 
     Grid {
         id: flow
+        z: 2   // the numbers over the badge
         anchors.centerIn: parent
         // one row or one column: only `columns` is set (setting rows too adds spacing for empty rows)
         columns: ws.vertical ? 1 : Math.max(1, visibleChildren.filter(c => c.width > 0).length)
-        spacing: 0
+        spacing: Theme.spaceXs / 2
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
 
@@ -90,65 +94,100 @@ Item {
                 readonly property var tops: ws.apps(modelData)
                 readonly property bool busy: modelData.toplevels.values.length > 0
                 readonly property bool icons: ws.showIcons && tops.length > 0
-                // with neither number nor icons a cell is a dot, so it never collapses to nothing
-                readonly property bool number: ws.showNumbers || !icons
+                readonly property bool number: ws.showNumbers
+                readonly property bool bare: !number && icons        // icons alone: nothing for the badge to sit under
+                readonly property bool urgent: modelData.urgent && !on
+                readonly property color ink: urgent ? Themes.textOn(Theme.warning, Theme.c)
+                    : on && ws.here ? Theme.accentText : on ? Theme.barAccent : busy || area.containsMouse ? ws.tone : Qt.alpha(ws.dim, 0.75)
+                // where the badge goes, in this cell
+                readonly property rect mark: bare ? Qt.rect(0, 0, width, height)
+                    : Qt.rect(content.x + head.x, content.y + head.y, head.width, head.height)
+                readonly property int tail: icons ? Theme.spaceS : 0   // room after the last icon, so the round end clears it
 
-                implicitWidth: ws.vertical ? ws.track - Theme.spaceXs : Math.max(content.implicitWidth + Theme.spaceM, ws.track - Theme.spaceXs)
-                implicitHeight: ws.vertical ? Math.max(content.implicitHeight + Theme.spaceM, ws.track - Theme.spaceXs) : ws.track - Theme.spaceXs
+                implicitWidth: ws.vertical ? ws.size : bare ? content.implicitWidth + 2 * Theme.spaceS : Math.max(ws.size, content.implicitWidth + Theme.spaceXs + tail)
+                implicitHeight: !ws.vertical ? ws.size : bare ? content.implicitHeight + 2 * Theme.spaceS : Math.max(ws.size, content.implicitHeight + Theme.spaceXs + tail)
+                scale: area.pressed ? Theme.pressScale : 1
+                Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } }
                 Behavior on implicitWidth { enabled: Theme.animate && !ws.vertical; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
                 Behavior on implicitHeight { enabled: Theme.animate && ws.vertical; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
 
-                Rectangle {   // hover wash on a cell that isn't current
+                Rectangle {   // the capsule: only where there are apps, or under the pointer
                     anchors.fill: parent
-                    radius: Math.min(width, height) / 2
-                    color: Qt.alpha(ws.tone, 0.11)
-                    opacity: area.containsMouse && !cell.on ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+                    z: -1
+                    radius: ws.round(ws.size)
+                    color: Qt.alpha(ws.tone, area.containsMouse ? 0.18 : !cell.busy ? 0 : cell.on ? 0.15 : 0.08)
+                    Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }
                 Grid {
                     id: content
-                    anchors.centerIn: parent
-                    columns: ws.vertical ? 1 : 4
+                    x: ws.vertical || !cell.icons ? (parent.width - width) / 2 : cell.bare ? Theme.spaceS : Theme.spaceXs / 2
+                    y: !ws.vertical || !cell.icons ? (parent.height - height) / 2 : cell.bare ? Theme.spaceS : Theme.spaceXs / 2
+                    columns: ws.vertical ? 1 : Math.max(1, visibleChildren.filter(c => c.width > 0).length)   // no more than there are: spare ones add spacing
                     spacing: Theme.spaceXs
                     verticalItemAlignment: Grid.AlignVCenter
                     horizontalItemAlignment: Grid.AlignHCenter
-                    Text {
-                        visible: cell.number
-                        text: String(cell.modelData.id)
-                        color: cell.on ? Theme.accentText : cell.modelData.urgent ? Theme.warning : cell.busy || area.containsMouse ? ws.tone : Qt.alpha(ws.dim, 0.6)
-                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: cell.on || cell.busy ? Font.DemiBold : Font.Normal; features: { "tnum": 1 } }
-                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                    }
-                    Rectangle {   // number off, nothing to show: occupancy as a dot
-                        visible: !cell.number
-                        width: Theme.spaceS; height: Theme.spaceS; radius: width / 2
-                        color: cell.on ? Theme.accentText : cell.modelData.urgent ? Theme.warning : cell.busy ? ws.tone : Qt.alpha(ws.dim, 0.45)
+                    Item {   // the number, or a dot for it
+                        id: head
+                        visible: !cell.bare
+                        width: cell.number ? Math.max(ws.badge, digits.implicitWidth + Theme.spaceS) : ws.badge * 0.7
+                        height: cell.number ? ws.badge : ws.badge * 0.7
+                        Rectangle {   // needs attention
+                            id: alarm
+                            visible: cell.urgent
+                            anchors.fill: parent
+                            radius: ws.round(height)
+                            color: Theme.warning
+                            SequentialAnimation on opacity {
+                                running: cell.urgent && Theme.animate
+                                loops: 4
+                                NumberAnimation { to: 0.7; duration: Theme.pulse; easing.type: Easing.InOutSine }
+                                NumberAnimation { to: 1; duration: Theme.pulse; easing.type: Easing.InOutSine }
+                            }
+                        }
+                        Text {
+                            id: digits
+                            visible: cell.number
+                            anchors.centerIn: parent
+                            text: String(cell.modelData.id)
+                            color: cell.ink
+                            font { family: Theme.font; pixelSize: Theme.fontLabel; weight: cell.on || cell.busy ? Font.DemiBold : Font.Medium; features: { "tnum": 1 } }
+                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        }
+                        Rectangle {   // a ring when empty, filled with windows on it
+                            visible: !cell.number && !cell.on && !cell.urgent
+                            anchors.centerIn: parent
+                            width: Theme.spaceS; height: width; radius: ws.round(width)
+                            color: cell.busy ? cell.ink : "transparent"
+                            border { width: cell.busy ? 0 : 1.5; color: cell.ink }
+                        }
                     }
                     Repeater {
                         model: cell.icons ? cell.tops.slice(0, ws.maxIcons) : []
                         IconImage {
                             required property string modelData
-                            implicitSize: Theme.glyphS
+                            implicitSize: Theme.glyph
+                            opacity: cell.on || cell.urgent || area.containsMouse ? 1 : 0.8
                             source: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon ?? "", "application-x-executable")
                         }
                     }
                     Text {   // more apps than icons
                         visible: cell.icons && cell.tops.length > ws.maxIcons
                         text: "+" + (cell.tops.length - ws.maxIcons)
-                        color: cell.on ? Theme.accentText : ws.dim
+                        color: ws.dim
                         font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
                     }
                 }
-                Rectangle {   // needs attention: a small amber mark on the cell's corner
-                    visible: cell.modelData.urgent && !cell.on
-                    width: Theme.spaceXs + 2; height: width; radius: width / 2
-                    color: Theme.warning
-                    anchors { top: parent.top; right: parent.right; margins: 1 }
+                Rectangle {   // icons alone and needs attention: the mark goes round them
+                    visible: cell.bare && cell.urgent
+                    anchors.fill: parent
+                    radius: ws.round(ws.size)
+                    color: "transparent"
+                    border { width: 1.5; color: Theme.warning }
                 }
                 MouseArea {
                     id: area
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Workspace " + cell.modelData.id
+                    Accessible.name: "Workspace " + cell.modelData.id + (cell.on ? ", current" : cell.urgent ? ", needs attention" : cell.busy ? "" : ", empty")
                     Accessible.onPressAction: cell.modelData.activate()
                     anchors.fill: parent
                     hoverEnabled: true
@@ -162,17 +201,18 @@ Item {
 
         Item {   // new workspace
             visible: ws.adds
-            implicitWidth: ws.track - Theme.spaceXs; implicitHeight: implicitWidth
+            implicitWidth: ws.size; implicitHeight: ws.size
             Rectangle {
                 anchors.fill: parent
-                radius: width / 2
-                color: addArea.pressed ? Qt.alpha(ws.tone, 0.18) : addArea.containsMouse ? Qt.alpha(ws.tone, 0.11) : "transparent"
+                radius: ws.round(width)
+                scale: addArea.pressed ? Theme.pressScale : 1
+                color: addArea.containsMouse ? Qt.alpha(ws.tone, 0.18) : "transparent"
                 Behavior on color { ColorAnimation { duration: Theme.animFast } }
             }
             Text {
                 anchors.centerIn: parent
                 text: "\u{F0415}"
-                color: addArea.containsMouse ? ws.tone : ws.dim
+                color: addArea.containsMouse ? ws.tone : Qt.alpha(ws.dim, 0.75)
                 font { family: Theme.iconFont; pixelSize: Theme.glyphS }
             }
             MouseArea {
@@ -184,7 +224,9 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: ws.addOne()
+                onWheel: w => ws.step(w.angleDelta.y)
             }
+            ToolTipText { shown: addArea.containsMouse; text: "New workspace" }
         }
     }
 }
