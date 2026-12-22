@@ -2,6 +2,8 @@
 
 All notable changes to Hyprism. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
 ## 2.0.0 (2026-12-22)
 
 ### Changed
