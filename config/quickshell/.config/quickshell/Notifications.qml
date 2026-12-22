@@ -291,6 +291,8 @@ Singleton {
 
     Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = new Date() }
 
+    GlobalShortcut { appid: "hyprism"; name: "notifications"; description: "Notification centre"; onPressed: NotificationCenter.toggle() }
+    GlobalShortcut { appid: "hyprism"; name: "notifications-dnd"; description: "Do Not Disturb"; onPressed: root.toggleDnd() }
     IpcHandler {
         target: "notifications"
         function toggle(): void { NotificationCenter.toggle() }

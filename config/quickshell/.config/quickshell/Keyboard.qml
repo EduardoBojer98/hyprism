@@ -85,6 +85,7 @@ Singleton {
         }
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "keyboard-locks"; description: "Lock keys note"; onReleased: lockLater.restart() }
     IpcHandler {
         target: "keyboard"
         function toggle(): void { root.toggle() }

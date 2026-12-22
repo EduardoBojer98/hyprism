@@ -18,6 +18,7 @@ Singleton {
     }
     function leave() { active = false }
 
+    GlobalShortcut { appid: "hyprism"; name: "dock-focus"; description: "Keyboard to the dock"; onPressed: root.enter() }
     IpcHandler {
         target: "dock"
         function focus(): void { root.enter() }

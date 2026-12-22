@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC
@@ -158,6 +159,7 @@ Singleton {
         open = true
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "settings"; description: "Settings"; onPressed: root.open = !root.open }
     IpcHandler {
         target: "settings"
         function open(section: string): void { root.show(section) }

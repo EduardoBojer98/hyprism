@@ -17,6 +17,7 @@ Singleton {
     }
     function leave() { active = false }
 
+    GlobalShortcut { appid: "hyprism"; name: "bar-focus"; description: "Keyboard to the bar"; onPressed: root.enter() }
     IpcHandler {
         target: "bar"
         function focus(): void { root.enter() }

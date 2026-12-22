@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
@@ -31,6 +32,7 @@ Singleton {
     ]
 
     function show() { reader.running = true }
+    GlobalShortcut { appid: "hyprism"; name: "windowmenu"; description: "Window menu"; onPressed: root.show() }
     IpcHandler {
         target: "windowmenu"
         function open(): void { root.show() }

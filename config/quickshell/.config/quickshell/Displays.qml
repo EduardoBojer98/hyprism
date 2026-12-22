@@ -420,6 +420,7 @@ Singleton {
     }
 
     // `qs ipc call displays preset <id|name>` · `mode extend|mirror|only:<screen>` · `list` · `identify` · `snap`
+    GlobalShortcut { appid: "hyprism"; name: "displays-switcher"; description: "Display switcher"; onPressed: root.switcherOpen = !root.switcherOpen }
     IpcHandler {
         target: "displays"
         function preset(what: string): string { return root.run(what) || "ok" }

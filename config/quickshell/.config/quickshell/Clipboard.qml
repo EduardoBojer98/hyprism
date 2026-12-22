@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 
@@ -40,6 +41,7 @@ Singleton {
     function pasteText(text) { Quickshell.execDetached(["clipstore", "text", text, root.terminalFocused ? "1" : "0"]) }
     function run(args) { Quickshell.execDetached(["clipstore"].concat(args)); refresh.restart() }
 
+    GlobalShortcut { appid: "hyprism"; name: "clipboard"; description: "Clipboard history"; onPressed: root.toggle() }
     IpcHandler {
         target: "clipboard"
         function toggle(): void { root.toggle() }

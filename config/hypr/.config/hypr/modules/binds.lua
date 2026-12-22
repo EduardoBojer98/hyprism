@@ -37,17 +37,17 @@ add("dropterm",  "Apps", "Drop-down terminal",           key("grave"), exec("dro
 add("spotlight-tap", "Apps", "Spotlight (tap Super)",    "SUPER + Super_L", hl.dsp.global("hyprism:launcher-tap"), { release = true })
 add("spotlight", "Apps", "Spotlight",                    key("Space"), hl.dsp.global("hyprism:launcher"))
 add("files-app", "Apps", "File manager",                 key("E"), exec("gtk-launch \"$(xdg-mime query default inode/directory)\""))  -- Settings > Default Apps
-add("settings",  "Apps", "Settings",                     key("I"), exec("qs ipc call settings toggle"))
+add("settings",  "Apps", "Settings",                     key("I"), hl.dsp.global("hyprism:settings"))
 add("browser",   "Apps", "Web browser",                  key("B"), exec("gtk-launch \"$(xdg-settings get default-web-browser)\""))  -- Settings > Default Apps
-add("clipboard", "Apps", "Clipboard history",            key("V"), exec("qs ipc call clipboard toggle"))
+add("clipboard", "Apps", "Clipboard history",            key("V"), hl.dsp.global("hyprism:clipboard"))
 add("emoji",     "Apps", "Emoji picker",                 key("period"), exec("emojipick"))
 add("find-files","Apps", "Spotlight: files",             key("SHIFT + Space"), hl.dsp.global("hyprism:launcher-files"))
 add("all-apps",  "Apps", "All applications",             key("A"), hl.dsp.global("hyprism:launcher-apps"))
-add("control-center", "Apps", "Control Center",          key("C"), exec("qs ipc call controlcenter toggle"))
-add("notifications", "Apps", "Notification centre",       key("N"), exec("qs ipc call notifications toggle"))
-add("dnd",           "Apps", "Do Not Disturb on / off",   key("SHIFT + N"), exec("qs ipc call notifications dnd"))
-add("overview",      "Windows", "Mission Control",          key("W"), exec("qs ipc call overview toggle"))
-add("cheatsheet",    "Apps", "Keyboard shortcuts (this list)", key("slash"), exec("qs ipc call cheatsheet toggle"))
+add("control-center", "Apps", "Control Center",          key("C"), hl.dsp.global("hyprism:controlcenter"))
+add("notifications", "Apps", "Notification centre",       key("N"), hl.dsp.global("hyprism:notifications"))
+add("dnd",           "Apps", "Do Not Disturb on / off",   key("SHIFT + N"), hl.dsp.global("hyprism:notifications-dnd"))
+add("overview",      "Windows", "Mission Control",          key("W"), hl.dsp.global("hyprism:overview"))
+add("cheatsheet",    "Apps", "Keyboard shortcuts (this list)", key("slash"), hl.dsp.global("hyprism:cheatsheet"))
 add("layout-next",   "Keyboard", "Next keyboard layout",      key("CTRL + Space"), exec("hyprctl switchxkblayout all next"))
 
 -- Windows
@@ -58,7 +58,7 @@ add("maximise",   "Windows", "Maximise",                 key("SHIFT + F"), hl.ds
 add("float",      "Windows", "Float / tile",             key("T"), function() float_toggle() end)   -- windows.lua: back where it floated
 add("split",      "Windows", "Swap split direction",     key("J"), hl.dsp.layout("togglesplit"))
 add("minimise",   "Windows", "Minimise (restore from the dock)", key("H"), hl.dsp.window.move({ workspace = "special:minimized", follow = false }))
-add("window-menu", "Windows", "Window menu: snap, move, opacity", key("Z"), exec("qs ipc call windowmenu open"))
+add("window-menu", "Windows", "Window menu: snap, move, opacity", key("Z"), hl.dsp.global("hyprism:windowmenu"))
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
     add("focus-" .. dir, "Windows", "Focus " .. dir,     key(dir), hl.dsp.focus({ direction = dir }))
     add("move-" .. dir,  "Windows", "Move window " .. dir, key("SHIFT + " .. dir), hl.dsp.window.move({ direction = dir }))
@@ -76,13 +76,13 @@ add("workspace-previous", "Workspaces", "Previous workspace",        key("Tab"),
 -- Caps Lock and Num Lock: Hyprland tells the shell when the key is let go, and the shell reads the new state
 -- for its pop-up and the bar (the keys still work as usual). Once a lock is on, its own modifier (CAPS / MOD2)
 -- is held on the release too, so each key has a bind with and without it.
-add("caps-osd",    "Keyboard", "Caps Lock note",       "Caps_Lock",        exec("qs ipc call keyboard locks"), { release = true, non_consuming = true, fixed = true })
-add("caps-osd-on", "Keyboard", "Caps Lock note (on)",  "CAPS + Caps_Lock", exec("qs ipc call keyboard locks"), { release = true, non_consuming = true, fixed = true })
-add("num-osd",     "Keyboard", "Num Lock note",        "Num_Lock",         exec("qs ipc call keyboard locks"), { release = true, non_consuming = true, fixed = true })
-add("num-osd-on",  "Keyboard", "Num Lock note (on)",   "MOD2 + Num_Lock",  exec("qs ipc call keyboard locks"), { release = true, non_consuming = true, fixed = true })
+add("caps-osd",    "Keyboard", "Caps Lock note",       "Caps_Lock",        hl.dsp.global("hyprism:keyboard-locks"), { release = true, non_consuming = true, fixed = true })
+add("caps-osd-on", "Keyboard", "Caps Lock note (on)",  "CAPS + Caps_Lock", hl.dsp.global("hyprism:keyboard-locks"), { release = true, non_consuming = true, fixed = true })
+add("num-osd",     "Keyboard", "Num Lock note",        "Num_Lock",         hl.dsp.global("hyprism:keyboard-locks"), { release = true, non_consuming = true, fixed = true })
+add("num-osd-on",  "Keyboard", "Num Lock note (on)",   "MOD2 + Num_Lock",  hl.dsp.global("hyprism:keyboard-locks"), { release = true, non_consuming = true, fixed = true })
 -- Alt+Tab: hold Alt, Tab through the open windows (most recent first), let go to switch (AltTab.qml)
-add("window-switch",      "Windows", "Switch windows (hold Alt)", "ALT + Tab", exec("qs ipc call alttab next"))
-add("window-switch-back", "Windows", "Switch windows backwards",  "ALT + SHIFT + Tab", exec("qs ipc call alttab prev"))
+add("window-switch",      "Windows", "Switch windows (hold Alt)", "ALT + Tab", hl.dsp.global("hyprism:alttab-next"))
+add("window-switch-back", "Windows", "Switch windows backwards",  "ALT + SHIFT + Tab", hl.dsp.global("hyprism:alttab-prev"))
 add("workspace-empty",    "Workspaces", "Next empty workspace",      key("CTRL + down"), hl.dsp.focus({ workspace = "empty" }))
 add("workspace-next-wheel", "Workspaces", "Next workspace (wheel)",  key("mouse_down"), hl.dsp.focus({ workspace = "e+1" }), { fixed = true })
 add("workspace-prev-wheel", "Workspaces", "Previous workspace (wheel)", key("mouse_up"), hl.dsp.focus({ workspace = "e-1" }), { fixed = true })
@@ -94,19 +94,19 @@ add("send-scratchpad", "Workspaces", "Send window to scratchpad",    key("ALT + 
 -- The screen freezes while you pick: drag an area or click a window. What happens next (annotate, copy, save) is
 -- Settings > Screenshots (Config.capture).
 add("screenshot",          "Screen", "Screenshot: drag an area or click a window", "ALT + SHIFT + S", exec("screenshot"))
-add("capture-bar",         "Screen", "Capture bar: area, window, screen, delay, record", "Print", exec("qs ipc call capture toggle"))
+add("capture-bar",         "Screen", "Capture bar: area, window, screen, delay, record", "Print", hl.dsp.global("hyprism:capture"))
 add("screenshot-copy",     "Screen", "Screenshot an area, copy only", "CTRL + Print", exec("screenshot area --copy"))
 add("screenshot-screen",   "Screen", "Screenshot this screen", "SHIFT + Print", exec("screenshot screen"))
 add("screenshot-window",   "Screen", "Screenshot a window (click it)", key("Print"), exec("screenshot window"))
 add("screenshot-all",      "Screen", "Screenshot both screens", "CTRL + SHIFT + Print", exec("screenshot all"))
 add("screenshot-delay",    "Screen", "Screenshot in 5 seconds", "ALT + Print", exec("screenshot delay 5"))
 add("screenshot-pin",      "Screen", "Pin an area of the screen on top", key("CTRL + S"), exec("screenshot pin"))
-add("task-manager",       "Apps",   "Task manager",                 "CTRL + SHIFT + Escape", exec("qs ipc call system taskmanager"))
+add("task-manager",       "Apps",   "Task manager",                 "CTRL + SHIFT + Escape", hl.dsp.global("hyprism:taskmanager"))
 add("ocr",                 "Screen", "Copy text from the screen",    key("SHIFT + T"), exec("screentext"))
 add("record",              "Screen", "Record the screen (again: stop)", key("ALT + R"), exec("record screen"))
 add("record-area",         "Screen", "Record an area (again: stop)", key("ALT + SHIFT + R"), exec("record area"))
 add("colour-picker",       "Screen", "Colour picker",                key("SHIFT + C"), exec("hyprpicker -a"))
-add("displays-switch",    "Screen", "Display switcher: extend, mirror, one screen, presets", key("P"), exec("qs ipc call displays switcher"))
+add("displays-switch",    "Screen", "Display switcher: extend, mirror, one screen, presets", key("P"), hl.dsp.global("hyprism:displays-switcher"))
 
 -- Shared monitor: hand it to the other computer and back (~/.local/bin/monswitch; off without ~/.config/monswitch.conf)
 if file_exists(config .. "/monswitch.conf") then
@@ -121,8 +121,8 @@ if has(HW.power.profiles) then
 end
 
 -- Keyboard access to the bar (Quickshell BarFocus)
-add("focus-bar", "Desktop", "Move the keyboard to the bar (arrows, Enter, Esc)", key("F6"), exec("qs ipc call bar focus"))
-add("focus-dock", "Desktop", "Move the keyboard to the dock (arrows, Enter, menu key, Esc)", key("SHIFT + F6"), exec("qs ipc call dock focus"))
+add("focus-bar", "Desktop", "Move the keyboard to the bar (arrows, Enter, Esc)", key("F6"), hl.dsp.global("hyprism:bar-focus"))
+add("focus-dock", "Desktop", "Move the keyboard to the dock (arrows, Enter, menu key, Esc)", key("SHIFT + F6"), hl.dsp.global("hyprism:dock-focus"))
 
 -- Session
 add("lock",  "Session", "Lock the screen",  key("L"), exec("loginctl lock-session"))

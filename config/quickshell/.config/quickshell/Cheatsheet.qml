@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Controls as QQC
 import QtQuick.Layouts
@@ -44,6 +45,7 @@ Singleton {
         return mods.concat([names[key] ?? key.replace(/^XF86/, "")]).join(" + ").replace("Super + (tap)", "Super (tap)")
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "cheatsheet"; description: "Keyboard shortcuts"; onPressed: root.toggle() }
     IpcHandler {
         target: "cheatsheet"
         function toggle(): void { root.toggle() }
