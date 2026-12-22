@@ -18,13 +18,7 @@ ColumnLayout {
     Component.onCompleted: Updates.refresh(false)
     property bool showAll: false
     readonly property var waiting: Array.from(Updates.packages).concat(Array.from(Updates.aur), Array.from(Updates.flatpaks))
-    property var qt: []             // [built for, has], when they differ
     property var firmware: []       // device names with new firmware, from what fwupd already knows
-    Process {
-        running: true
-        command: ["sh", "-c", 'qs -p "$1" log 2>/dev/null | grep -m1 -oE "built against Qt [0-9.]+ but the system has updated to Qt [0-9.]+" | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" | paste -sd" "', "sh", Quickshell.shellDir]
-        stdout: StdioCollector { onStreamFinished: page.qt = text.trim().split(" ").filter(x => x) }
-    }
     Process {
         running: true
         command: ["sh", "-c", 'command -v fwupdmgr >/dev/null && timeout 20 fwupdmgr get-updates --json 2>/dev/null </dev/null']
@@ -64,9 +58,9 @@ ColumnLayout {
             PillButton { enabled: !Updates.checking; text: Updates.checking ? "Checking…" : "Check now"; onClicked: Updates.refresh(true) }
         }
         SettingRow {   // Quickshell only runs well with the Qt it was built for
-            visible: page.qt.length === 2
+            visible: Updates.qt.length === 2
             label: "The desktop needs a newer Quickshell"
-            hint: "Yours was made for Qt " + page.qt[0] + " and the system has " + page.qt[1] + ". An update usually brings it; until then the desktop can restart by itself now and then"
+            hint: "Yours was made for Qt " + Updates.qt[0] + " and the system has " + Updates.qt[1] + ". An update usually brings it; until then the desktop can restart by itself now and then"
         }
         SettingRow {
             visible: Updates.system > 0
@@ -124,6 +118,7 @@ ColumnLayout {
             label: "Restore points"
             hint: page.backupNote !== "" ? page.backupNote
                 : "Your settings are copied when the desktop starts and before big changes; the newest 10 are kept"
+            ConfirmButton { visible: page.points.length > 1; enabled: !backup.running; label: "Delete all"; ask: "Delete all " + page.points.length + "?"; onConfirmed: page.snapshot(["delete", "all"], "All restore points are deleted") }
             PillButton { enabled: !backup.running; text: "Make one now"; onClicked: page.snapshot(["take", "manual"], "Restore point made") }
         }
         Repeater {
@@ -132,7 +127,8 @@ ColumnLayout {
                 required property var modelData
                 label: modelData.time
                 hint: page.reasons[modelData.reason] ?? modelData.reason
-                PillButton { enabled: !backup.running; text: "Restore"; onClicked: page.snapshot(["restore", modelData.id], "Settings from " + modelData.time + " are back") }
+                PillButton { enabled: !backup.running; text: "Restore"; Accessible.name: "Restore " + modelData.time; onClicked: page.snapshot(["restore", modelData.id], "Settings from " + modelData.time + " are back") }
+                ConfirmButton { enabled: !backup.running; label: "Delete"; ask: "Delete for good?"; Accessible.name: text + " " + modelData.time; onConfirmed: page.snapshot(["delete", modelData.id], "The restore point from " + modelData.time + " is deleted") }
             }
         }
         SettingRow {

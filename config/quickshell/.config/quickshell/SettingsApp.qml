@@ -366,6 +366,11 @@ Singleton {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     QQC.ScrollBar.vertical: GlassScrollBar {}
+                    function reveal(item) {   // the page you're on, when its line is outside the view
+                        if (!item?.current) return
+                        const y = item.mapToItem(contentItem, 0, 0).y, room = 24
+                        contentY = Math.max(0, Math.min(contentHeight - height, Math.max(y + item.height + room - height, Math.min(contentY, y - room))))
+                    }
 
                     Column {
                         id: navColumn
@@ -496,6 +501,8 @@ Singleton {
                                     Rectangle {
                                         required property string modelData
                                         readonly property bool current: root.pageId === modelData
+                                        onCurrentChanged: if (current) Qt.callLater(nav.reveal, this)
+                                        Component.onCompleted: if (current) Qt.callLater(nav.reveal, this)
                                         width: parent.width
                                         height: Math.max(30, Theme.hit)
                                         radius: Theme.radiusSmall

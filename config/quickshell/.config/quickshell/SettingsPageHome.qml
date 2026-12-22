@@ -24,9 +24,7 @@ ColumnLayout {
             + 'echo "os=$(. /etc/os-release; echo $PRETTY_NAME)"; echo "disk=$(df --output=pcent / | tail -1 | tr -dc 0-9)"; '
             + 'echo "free=$(df -h --output=avail / | tail -1 | tr -d " ")"; '
             // a kernel update removes the running kernel's modules: new hardware may not work until a restart
-            + '[ -d "/usr/lib/modules/$(uname -r)" ] || echo "restart=1"; '
-            // Quickshell itself says when Qt has moved on without it
-            + 'echo "qt=$(qs -p "$1" log 2>/dev/null | grep -m1 -oE "built against Qt [0-9.]+ but the system has updated to Qt [0-9.]+" | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" | paste -sd" ")"', "sh", Quickshell.shellDir]
+            + '[ -d "/usr/lib/modules/$(uname -r)" ] || echo "restart=1"']
         stdout: StdioCollector {
             onStreamFinished: {
                 const o = {}
@@ -46,7 +44,7 @@ ColumnLayout {
 
     // [title, why, button, what it does]
     readonly property var attention: {
-        const out = [], qt = (info.qt ?? "").split(" ")
+        const out = [], qt = Updates.qt
         if (hasBattery && UPower.onBattery && charge <= Config.battery.warnAt) out.push(["Battery at " + charge + "%", "Plug the computer in soon", "Battery", () => SettingsApp.show("power")])
         if (info.restart) out.push(["Restart to finish an update", "The system core was updated; some hardware may not work until then", "Restart…", () => PowerMenu.show()])
         if (Number(info.disk) >= 90) out.push(["The disk is " + info.disk + "% full", info.free + " left", "Installed Apps", () => SettingsApp.show("installed")])

@@ -32,6 +32,15 @@ Singleton {
             + 'qs ipc call updates refresh >/dev/null 2>&1; echo; read -p "Press Enter to close" _'])
     }
 
+    // Quickshell only runs well with the Qt it was built for: [built for, installed] when they differ, else empty
+    property var qt: []
+    Process {
+        running: true
+        command: ["sh", "-c", 'b=$(tr -c "[:print:]" "\\n" <"$(readlink -f "/proc/$1/exe")" | grep -m1 -xE "6\\.[0-9]+\\.[0-9]+"); '
+            + 'for d in /usr/lib64 /usr/lib /usr/lib/x86_64-linux-gnu; do s=$(readlink -f "$d/libQt6Core.so.6") && [ -f "$s" ] && break; done; echo "$b ${s##*.so.}"', "sh", String(Quickshell.processId)]
+        stdout: StdioCollector { onStreamFinished: { const v = text.trim().split(" "); root.qt = v.length === 2 && v[0] !== v[1] ? v : [] } }
+    }
+
     IpcHandler {
         target: "updates"
         function refresh(): void { root.refreshAll() }

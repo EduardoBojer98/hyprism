@@ -339,7 +339,7 @@ A broken setting or theme never needs a reinstall. More: [troubleshooting.md](tr
 | What | Do |
 |---|---|
 | The desktop looks wrong or unusable | `desktop-reset` in a terminal (`Super+Return`): your Settings files move to `~/.local/state/hyprism/reset-<time>/` (nothing is deleted), and the shell and Hyprland restart on the defaults. `desktop-reset shell` resets only the bar, dock, theme and panels. Copy a file back to undo. |
-| A settings change went wrong | Settings → Updates & Backups: restore points are made at every start and before a change of displays, shortcuts or actions (the newest 10 are kept). Restore one, or export your settings to a file and import them on another computer. `settings-snapshot list` / `restore ID` from a terminal. |
+| A settings change went wrong | Settings → Updates & Backups: restore points are made at every start and before a change of displays, shortcuts or actions (the newest 10 are kept). Restore one, delete the ones you don't need, or export your settings to a file and import them on another computer. `settings-snapshot list` / `restore ID` from a terminal. |
 | `settings.json` was damaged | The shell keeps it as `settings.json.broken` and starts on the defaults. Repair it and copy it back, or leave it. |
 | One part is wrong (keys, displays, input, idle) | Delete that file in `~/.config/hypr/settings/`; Settings writes it again. |
 | Hyprland shows a red error bar | `hyprctl configerrors` names the file and line. |

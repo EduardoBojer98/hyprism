@@ -120,7 +120,11 @@ snap restore "$first"
 check "settings-snapshot restore brings the old settings back and keeps the newer ones" '[[ $(jq .a "$t/snap/settings.json") == 1 && $(snap list | jq -r ".[0].reason") == before-restore ]]'
 echo 'not json' >"$t/snap/bad.json"
 check "settings-snapshot import refuses a file that isn't settings" '! snap import "$t/snap/bad.json" 2>/dev/null && [[ $(jq .a "$t/snap/settings.json") == 1 ]]'
-check "settings-snapshot refuses an id outside its folder" '! snap restore "../../etc" 2>/dev/null'
+check "settings-snapshot refuses an id outside its folder" '! snap restore "../../etc" 2>/dev/null && ! snap delete "../../etc" 2>/dev/null && ! snap delete "" 2>/dev/null'
+snap delete "$first"
+check "settings-snapshot delete removes only the copy asked for" '[[ $(snap list | jq length) == 1 && $(snap list | jq -r ".[0].id") != "$first" ]]'
+snap delete all
+check "settings-snapshot delete all removes every copy and leaves the settings" '[[ $(snap list) == "[]" && $(jq .a "$t/snap/settings.json") == 1 ]]'
 
 # the emoji picker builds its list from Unicode's own file (no desktop environment's data)
 mkdir -p "$t/emoji"

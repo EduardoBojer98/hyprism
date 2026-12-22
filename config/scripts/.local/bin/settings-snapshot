@@ -5,6 +5,7 @@
 #   settings-snapshot take REASON     keep a copy now (skipped when nothing changed since the last one)
 #   settings-snapshot list            JSON, newest first: [{ id, time, reason }]
 #   settings-snapshot restore ID      go back to that copy (the current settings are kept as a copy first)
+#   settings-snapshot delete ID|all   remove that copy, or every copy, for good (your current settings stay)
 #   settings-snapshot export FILE     save the settings to FILE (to move them to another computer)
 #   settings-snapshot import FILE     use FILE's settings (checked first; the current ones are kept as a copy)
 # The shell reloads settings.json by itself when it changes, and fixes or drops values it doesn't accept.
@@ -39,6 +40,10 @@ valid() { # a settings file: a JSON object (what's inside is checked by the shel
     jq -e 'type == "object"' "$1" >/dev/null 2>&1
 }
 
+known() { # an id from `list`, never a path
+    [[ $1 =~ ^[0-9]{8}-[0-9]{9}-[a-z0-9-]+$ && -d $DIR/$1 ]] || die "no such restore point: $1"
+}
+
 case ${1:-list} in
     take) take "${2:-manual}" ;;
     list)
@@ -47,13 +52,23 @@ case ${1:-list} in
                 | { id: ., time: ($m.d[0:4] + "-" + $m.d[4:6] + "-" + $m.d[6:8] + " " + $m.t[0:2] + ":" + $m.t[2:4]), reason: $m.reason })'
         ;;
     restore)
-        [[ ${2:-} =~ ^[0-9]{8}-[0-9]{9}-[a-z0-9-]+$ && -f $DIR/${2:-}/settings.json ]] || die "no such restore point: ${2:-}"
+        known "${2:-}"
         valid "$DIR/$2/settings.json" || die "that restore point isn't a settings file"
         src=$(mktemp)
         cp -- "$DIR/$2/settings.json" "$src" # taking a copy below may push this one out of the newest 10
         take before-restore
         cp -- "$src" "$SETTINGS"
         rm -f -- "$src"
+        ;;
+    delete)
+        if [[ ${2:-} == all ]]; then
+            find "$DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | while read -r id; do
+                if [[ $id =~ ^[0-9]{8}-[0-9]{9}-[a-z0-9-]+$ ]]; then rm -rf -- "${DIR:?}/$id"; fi
+            done
+        else
+            known "${2:-}"
+            rm -rf -- "${DIR:?}/$2"
+        fi
         ;;
     export)
         [[ -n ${2:-} ]] || usage 1
