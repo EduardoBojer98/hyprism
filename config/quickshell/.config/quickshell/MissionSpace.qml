@@ -110,7 +110,7 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
         // the apps on it by name, so a full row of workspaces says what is where
         readonly property var apps: Array.from(new Set(tile.mine.map(c => tile.mc.appName(c))))
-        text: tile.fresh ? "New workspace" : tile.space.id + "  " + (apps.length ? apps.join(", ") : "Empty")
+        text: tile.fresh ? "New workspace" : tile.space.id + "  " + (Sys.workspaceName(tile.space.id) ? Sys.workspaceName(tile.space.id) : apps.length ? apps.join(", ") : "Empty")
         width: Math.min(implicitWidth, tile.space.w * tile.s)
         elide: Text.ElideRight
         color: tile.shown ? Theme.text : Theme.subtext

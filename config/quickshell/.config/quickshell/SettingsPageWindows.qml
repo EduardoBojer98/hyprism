@@ -12,12 +12,21 @@ ColumnLayout {
 
     SettingGroup {
         title: "Layout"
-        SettingRow {
-            label: "Arrange windows"
-            hint: page.layout === "dwindle" ? "Each new window splits the one you're in, in half"
-                : page.layout === "master" ? "One main window, the others stacked beside it"
-                : "Windows sit in columns side by side; scroll to the ones off screen"
-            ConfigChoice { section: "windows"; key: "layout"; values: ["dwindle", "master", "scrolling"]; labels: ["Split", "Main + stack", "Scrolling"] }
+        RowLayout {   // each layout drawn with its own options, so a change below shows here
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceM
+            spacing: Theme.spaceM
+            Repeater {
+                model: [{ id: "dwindle", name: "Split", hint: "Each new window splits the one you're in" },
+                        { id: "master", name: "Main + stack", hint: "One main window, the others beside it" },
+                        { id: "scrolling", name: "Scrolling", hint: "Columns side by side; scroll to the ones off screen" }]
+                DesignCard {
+                    id: card
+                    chosen: page.layout === modelData.id
+                    onPicked: Config.set("windows", "layout", modelData.id)
+                    LayoutPicture { anchors.fill: parent; layout: card.modelData.id }
+                }
+            }
         }
         SettingRow {
             label: "Open new windows floating"
@@ -46,10 +55,22 @@ ColumnLayout {
             ConfigChoice { section: "windows"; key: "masterSide"; values: ["left", "right", "top", "center"]; labels: ["Left", "Right", "Top", "Centre"] }
         }
         SettingRow {
+            visible: page.layout === "master"
+            label: "Main window's size"
+            hint: "Its share of the screen"
+            ConfigSlider { section: "windows"; key: "masterSize"; from: 0.3; to: 0.8; step: 0.05; format: v => Math.round(v * 100) + "%" }
+        }
+        SettingRow {
             visible: page.layout === "scrolling"
             label: "Column width"
             hint: "Share of the screen each new column takes"
             ConfigSlider { section: "windows"; key: "columnWidth"; from: 0.3; to: 1; step: 0.05; format: v => Math.round(v * 100) + "%" }
+        }
+        SettingRow {
+            label: "A window on its own"
+            hint: ({ normal: "Fills the workspace, with the usual gaps", edge: "Fills it to the edges: no gaps, border or round corners",
+                     narrow: "Stays in the middle, no wider than 4:3. For wide screens" })[Config.windows.alone]
+            ConfigChoice { section: "windows"; key: "alone"; values: ["normal", "edge", "narrow"]; labels: ["Normal", "Edge to edge", "Narrow"] }
         }
     }
 
@@ -62,18 +83,18 @@ ColumnLayout {
         }
         SettingRow {
             label: "Let apps bring themselves forward"
-            hint: "For example a link opening in the browser on another desktop takes you there"
+            hint: "For example a link opening in the browser on another workspace takes you there"
             ConfigToggle { section: "windows"; key: "focusOnActivate" }
+        }
+        SettingRow {
+            label: "New window while one is full screen"
+            hint: ["It waits behind the full-screen window", "It opens full screen in its place", "Full screen ends and both show"][Config.windows.underFullscreen]
+            ConfigChoice { section: "windows"; key: "underFullscreen"; values: [0, 1, 2]; labels: ["Wait behind", "Take over", "End full screen"] }
         }
         SettingRow {
             label: "Move the pointer to the focused window"
             hint: "When you switch windows from the keyboard"
             ConfigToggle { section: "windows"; key: "warpCursor" }
-        }
-        SettingRow {
-            label: "Desktop shortcut goes back"
-            hint: "Pressing the shortcut of the desktop you're on returns to the last one"
-            ConfigToggle { section: "windows"; key: "backAndForth" }
         }
     }
 
@@ -85,24 +106,38 @@ ColumnLayout {
             ConfigToggle { section: "windows"; key: "resizeOnBorder" }
         }
         SettingRow {
-            label: "Floating windows snap"
-            hint: "To the screen edges and to each other"
+            label: "Line up floating windows"
+            hint: "Dragged close to a screen edge or another window, they stick to it"
             ConfigToggle { section: "windows"; key: "snap" }
         }
         SettingRow {
-            label: "Snap to screen edges"
-            hint: "Drop a floating window on the left or right edge to tile it on that side, on the top edge to maximise it"
-            ConfigToggle { section: "windows"; key: "edgeSnap" }
+            visible: Config.windows.snap
+            label: "How close"
+            ConfigSlider { section: "windows"; key: "snapDistance"; from: 5; to: 60; step: 5; format: v => v + " px" }
         }
         SettingRow {
-            label: "Hide the pointer while typing"
+            label: "Tile by dropping on a screen edge"
+            hint: "Left or right edge: it takes that half. Top edge: it is maximised"
+            ConfigToggle { section: "windows"; key: "edgeSnap" }
+        }
+    }
+
+    SettingGroup {
+        title: "Pointer"
+        SettingRow {
+            label: "Hide it while typing"
             ConfigToggle { section: "windows"; key: "hideCursorTyping" }
+        }
+        SettingRow {
+            label: "Hide it when it rests"
+            hint: "Until you move it again"
+            ConfigChoice { section: "windows"; key: "pointerIdle"; values: [0, 3, 10, 30]; labels: ["Never", "3 s", "10 s", "30 s"] }
         }
     }
 
     ResetGroup {
         sections: ["windows"]
-        keys: ["layout", "newSplit", "smartSplit", "masterNew", "masterSide", "columnWidth", "followMouse", "focusOnActivate",
-               "warpCursor", "backAndForth", "resizeOnBorder", "snap", "edgeSnap", "floatAll", "hideCursorTyping"]
+        keys: ["layout", "newSplit", "smartSplit", "masterNew", "masterSide", "masterSize", "alone", "columnWidth", "followMouse", "focusOnActivate",
+               "warpCursor", "underFullscreen", "pointerIdle", "resizeOnBorder", "snap", "snapDistance", "edgeSnap", "floatAll", "hideCursorTyping"]
     }
 }

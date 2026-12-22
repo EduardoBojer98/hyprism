@@ -5,7 +5,8 @@
 
 -- Defaults for a fresh install, the same as the Settings app's (quickshell ConfigData.qml)
 WINDOWS = { layout = "dwindle", newSplit = 0, smartSplit = false, masterNew = "slave", masterSide = "left",
-            columnWidth = 0.5, followMouse = true, focusOnActivate = false, warpCursor = true,
+            columnWidth = 0.5, masterSize = 0.55, alone = "normal", underFullscreen = 2, pointerIdle = 0, followSent = true,
+            snapDistance = 10, followMouse = true, focusOnActivate = false, warpCursor = true,
             backAndForth = false, inactiveOpacity = 1, dimInactive = false, dimStrength = 0.2,
             resizeOnBorder = true, snap = false, hideCursorTyping = false, apps = {}, titleBars = true, titleStyle = "soft", titleFill = "solid", maxButton = "float",
             edgeSnap = true, floatAll = false }
@@ -14,6 +15,7 @@ if ok and type(saved) == "table" then for k, v in pairs(saved) do WINDOWS[k] = v
 
 -- Rules made from WINDOWS.apps; switched off before they are made again (Hyprland can't delete one)
 local app_rules = {}
+local alone_rules = {}   -- WINDOWS.alone = "edge": made once, then switched on and off
 
 -- Where a floating window sat before it was tiled, so floating it again puts it back (float_toggle below)
 local float_spot = {}
@@ -209,16 +211,25 @@ end
 function apply_windows()
     local w = WINDOWS
     hl.config({
-        general    = { layout = w.layout, resize_on_border = w.resizeOnBorder, snap = { enabled = w.snap } },
+        general    = { layout = w.layout, resize_on_border = w.resizeOnBorder, snap = { enabled = w.snap, window_gap = w.snapDistance, monitor_gap = w.snapDistance } },
         dwindle    = { force_split = w.newSplit, smart_split = w.smartSplit },
-        master     = { new_status = w.masterNew, orientation = w.masterSide },
+        master     = { new_status = w.masterNew, orientation = w.masterSide, mfact = w.masterSize },
         scrolling  = { column_width = w.columnWidth },
         input      = { follow_mouse = w.followMouse and 1 or 0 },
-        cursor     = { no_warps = not w.warpCursor, hide_on_key_press = w.hideCursorTyping },
+        cursor     = { no_warps = not w.warpCursor, hide_on_key_press = w.hideCursorTyping, inactive_timeout = w.pointerIdle },
         binds      = { workspace_back_and_forth = w.backAndForth },
         decoration = { inactive_opacity = w.inactiveOpacity, dim_inactive = w.dimInactive, dim_strength = w.dimStrength },
-        misc       = { focus_on_activate = w.focusOnActivate },
+        misc       = { focus_on_activate = w.focusOnActivate, on_focus_under_fullscreen = w.underFullscreen },
+        layout     = { single_window_aspect_ratio = w.alone == "narrow" and { 4, 3 } or { 0, 0 } },
     })
+    -- a window with its workspace to itself (also maximised: f[1]): no gaps, frame or corners
+    if w.alone == "edge" and #alone_rules == 0 then
+        for _, ws in ipairs({ "w[tv1]", "f[1]" }) do
+            alone_rules[#alone_rules + 1] = hl.workspace_rule({ workspace = ws, gaps_in = 0, gaps_out = 0 })
+            alone_rules[#alone_rules + 1] = hl.window_rule({ name = "settings-alone-" .. ws, match = { float = false, workspace = ws }, border_size = 0, rounding = 0 })
+        end
+    end
+    for _, r in ipairs(alone_rules) do r:set_enabled(w.alone == "edge") end
     if setup_plugins then setup_plugins() end   -- title bars on or off (plugins.lua, loaded after this)
 
     for _, r in ipairs(app_rules) do r:set_enabled(false) end

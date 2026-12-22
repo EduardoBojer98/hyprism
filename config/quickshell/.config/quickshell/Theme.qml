@@ -248,8 +248,7 @@ Singleton {
     readonly property string dockEdge: dockMode
     readonly property bool dockVertical: dockEdge === "left" || dockEdge === "right"
     readonly property int dockPad: ({ compact: 5, regular: 8, roomy: 12 })[Config.dock.size] ?? 8
-    // with the island the dock is its mirror, flush on the bottom edge (Dock.qml `hung`)
-    readonly property int dockLift: dockEdge === "bottom" ? 0 : dockStyle.shape === "pill" || dockStyle.shape === "tile" ? 8 : 6   // gap to the edge
+    readonly property int dockLift: Config.dock.look === "theme" ? 0 : 8   // gap to the edge: none when attached (Dock.qml `hung`)
     readonly property int dockThickness: Config.dock.iconSize + dockPad * 2 + 8                      // icon + padding + marks
     readonly property var dockWidgets: ({   // dock.widgets ids, in the order Settings lists the unused ones
     // options: what its Edit sheet offers (dock.widgetOptions[id][key]); def, or the first value, is the default

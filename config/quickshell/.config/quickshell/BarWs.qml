@@ -41,10 +41,10 @@ Item {
     // the distinct apps on a workspace, in window order
     function apps(w) { return Array.from(new Set(w.toplevels.values.map(t => appOf(t)).filter(a => a !== ""))) }
     function tip(w) {
-        const t = w.toplevels.values
-        if (t.length === 0) return "Workspace " + w.id + ", empty"
+        const t = w.toplevels.values, own = Sys.workspaceName(w.id), called = own ? w.id + "  " + own : "Workspace " + w.id
+        if (t.length === 0) return called + ", empty"
         const rows = t.slice(0, 6).map(x => "\u2022 " + String(x.title || appOf(x)).slice(0, 48))
-        return "Workspace " + w.id + (w.urgent ? ", needs attention" : w.hasFullscreen ? ", full screen" : "") + "\n" + rows.join("\n") + (t.length > 6 ? "\n+" + (t.length - 6) + " more" : "")
+        return called + (w.urgent ? ", needs attention" : w.hasFullscreen ? ", full screen" : "") + "\n" + rows.join("\n") + (t.length > 6 ? "\n+" + (t.length - 6) + " more" : "")
     }
 
     implicitWidth: flow.implicitWidth

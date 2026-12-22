@@ -70,7 +70,8 @@ add("resize", "Windows", "Resize window",                key("mouse:273"), hl.ds
 for i = 1, 10 do
     local k = tostring(i % 10)
     add("workspace-" .. i, "Workspaces", "Go to workspace " .. i,          key(k), hl.dsp.focus({ workspace = i }))
-    add("send-" .. i,      "Workspaces", "Send window to workspace " .. i, key("SHIFT + " .. k), hl.dsp.window.move({ workspace = i }))
+    add("send-" .. i,      "Workspaces", "Send window to workspace " .. i, key("SHIFT + " .. k),
+        function() hl.dispatch(hl.dsp.window.move({ workspace = i, follow = WINDOWS.followSent ~= false })) end)   -- Settings > Workspaces
 end
 add("workspace-previous", "Workspaces", "Previous workspace",        key("Tab"), hl.dsp.focus({ workspace = "previous" }))
 -- Caps Lock and Num Lock: Hyprland tells the shell when the key is let go, and the shell reads the new state

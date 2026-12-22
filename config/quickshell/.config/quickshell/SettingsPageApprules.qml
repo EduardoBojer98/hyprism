@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Widgets
 import QtQuick
@@ -17,7 +18,7 @@ ColumnLayout {
         { value: "pin", name: "Floating, on top" }, { value: "maximize", name: "Maximised" },
         { value: "fullscreen", name: "Fullscreen" },
     ]
-    readonly property var desktops: ["Any desktop"].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => "Desktop " + n))
+    readonly property var desktops: ["Any workspace"].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => "Workspace " + n + (Sys.workspaceName(n) ? " · " + Sys.workspaceName(n) : "")))
     readonly property var rules: Config.windows.apps ?? []
 
     property string query: ""
@@ -65,7 +66,7 @@ ColumnLayout {
         return Object.keys(r).filter(k => k !== "name" && k !== "match" && r[k] !== false).map(k => {
             const v = r[k]
             if (k === "size") return "Opens at " + String(v).replace(" ", " × ")
-            if (k === "workspace") return "Opens on desktop " + v
+            if (k === "workspace") return "Opens on workspace " + v
             if (k === "suppress_event") return "Can't " + String(v).replace("maximize", "maximise") + " itself"
             if (k === "border_size" && Number(v) === 0) return "No border"
             if (k === "rounding" && Number(v) === 0) return "Square corners"
@@ -153,8 +154,8 @@ ColumnLayout {
             Layout.fillWidth: true
             label: "On"
             Dropdown {
-                width: 130
-                accessibleName: "Desktop"
+                width: 200
+                accessibleName: "Workspace"
                 options: page.desktops
                 current: page.desktops[page.rules[page.editing]?.workspace ?? 0] ?? page.desktops[0]
                 onPicked: v => page.change(page.editing, "workspace", page.desktops.indexOf(v))
@@ -167,8 +168,20 @@ ColumnLayout {
         }
     }
 
+    // apps with a window open now, without a rule yet
+    readonly property var running: Array.from(new Set(Hyprland.toplevels.values.map(t => DesktopEntries.heuristicLookup(t.wayland?.appId ?? "")).filter(e => e && !rules.some(r => r.id === e.id)))).slice(0, 8)
+
     SettingGroup {
         title: "Add an app"
+        SettingRow {
+            visible: page.running.length > 0
+            label: "Open now"
+            Flow {
+                width: Math.min(implicitWidth, 340)
+                spacing: Theme.spaceS
+                Repeater { model: page.running; PillButton { required property var modelData; text: "+ " + modelData.name; onClicked: page.add(modelData) } }
+            }
+        }
         SettingRow {
             label: "Search"
             hint: "Type part of the app's name"

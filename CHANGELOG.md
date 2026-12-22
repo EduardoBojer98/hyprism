@@ -35,6 +35,14 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   notification centre. They now show progress when the app sends it (copies, downloads), and the pointer on one popup
   holds all of them. In Settings > Notifications the preview is your screen: click a spot to move the popups there. Each
   priority has its time, sound and test on one row.
+- Settings > Windows & Workspaces is redrawn: the window layouts, Window Look and Mission Control are pictures that follow
+  your options. New options: a window on its own can go edge to edge or stay narrow, the main window's size, what happens
+  when a window opens behind a full-screen one, how close floating windows stick, hiding the pointer when it rests, gaps
+  in Window Look, whether you go along with a window you send, and names for workspaces (shown in the bar's tooltip,
+  Mission Control and App Rules). App Rules offers the apps you have open.
+- The dock's looks are named for what they are and picked from pictures: Attached (was Glass), Floating (new), Frosted
+  glass, See-through (was Clear) and Icons only (was None). Floating ones keep a gap to the screen's edge, and Attached
+  joins the left and right edges too.
 - The workspaces in the bar are redrawn: a capsule for each one with apps, so icons stay with their number. The
   current one is tinted with the accent and its number is accent too; the tint is grey while you work on another screen.
   One that needs attention turns amber and pulses a few times.
@@ -54,6 +62,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- Fixed workspaces: giving a workspace a screen (Settings > Workspaces) was refused and never saved.
 - Displays: adaptive sync per screen takes effect; "Only <screen>" from the switcher or a preset no longer undoes itself;
   only scales the resolution can have are offered; a screen that comes back from off and mirroring shows its bar again;
   a second change during the countdown still goes back to the layout you had; a screen that is off keeps its sync and

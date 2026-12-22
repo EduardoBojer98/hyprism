@@ -137,6 +137,7 @@ Singleton {
     }
 
     // ---- workspaces of one monitor, in order ---------------------------------------------------
+    function workspaceName(id) { return Config.workspaces.names[String(id)] ?? "" }   // yours (Settings > Workspaces), or ""
     function workspacesOf(monitor) {
         return Hyprland.workspaces.values.filter(w => w.id > 0 && !!monitor && w.monitor?.name === monitor.name).sort((a, b) => a.id - b.id)
     }

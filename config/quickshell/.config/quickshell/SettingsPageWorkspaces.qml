@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 
@@ -32,8 +33,95 @@ ColumnLayout {
         assign(n, columns[(i + 1) % columns.length])
     }
 
+    // the rows below: the fixed ones, or those that exist now and those you named
+    readonly property var numbers: Array.from(new Set((fixed ? Array.from({ length: c.count }, (_, i) => i + 1) : Object.keys(c.names).map(Number))
+        .concat(Hyprland.workspaces.values.map(w => w.id).filter(id => id > 0)))).sort((a, b) => a - b)
+    function rename(n, text) {
+        const name = text.trim().slice(0, 24), all = Object.assign({}, c.names)
+        if (name === (all[String(n)] ?? "")) return
+        if (name) all[String(n)] = name; else delete all[String(n)]
+        Config.set("workspaces", "names", all)
+    }
+
     SettingGroup {
-        title: "Workspaces"
+        title: "Your workspaces"
+        Repeater {
+            model: ScriptModel { values: page.numbers }
+            Item {
+                id: line
+                required property int modelData
+                required property int index
+                readonly property var ws: Hyprland.workspaces.values.find(w => w.id === modelData) ?? null
+                readonly property bool here: ws?.focused ?? false
+                readonly property var apps: Array.from(new Set((ws?.toplevels.values ?? []).map(t => t.wayland?.appId ?? "").filter(a => a)))
+                Layout.fillWidth: true
+                implicitHeight: 52
+                Rectangle { visible: line.index > 0; anchors { left: parent.left; right: parent.right; leftMargin: 16 } height: 1; color: Theme.stroke }
+                Rectangle {   // as in the bar: tinted with an accent number where you are
+                    id: badge
+                    anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                    width: 40; height: 28
+                    radius: Theme.radius === 0 ? 0 : height / 2
+                    color: line.here ? Qt.alpha(Theme.accent, 0.24) : Theme.fillHover
+                    Text {
+                        anchors.centerIn: parent
+                        text: line.modelData
+                        color: line.here ? Theme.accent : Theme.text
+                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
+                    }
+                }
+                TextField {
+                    id: name
+                    anchors { left: badge.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                    width: Math.min(220, parent.width * 0.36)
+                    placeholder: "Name it"
+                    accessibleName: "Name of workspace " + line.modelData
+                    readonly property string saved: page.c.names[String(line.modelData)] ?? ""
+                    onSavedChanged: if (text.trim() !== saved) text = saved
+                    Component.onCompleted: text = saved
+                    onTextChanged: page.rename(line.modelData, text)
+                }
+                Row {
+                    anchors { left: name.right; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                    spacing: Theme.spaceXs
+                    Repeater {
+                        model: line.apps.slice(0, 5)
+                        IconImage { required property string modelData; implicitSize: Theme.iconMedium; source: Quickshell.iconPath(DesktopEntries.heuristicLookup(modelData)?.icon ?? "", "application-x-executable") }
+                    }
+                    Text {
+                        visible: line.apps.length === 0
+                        text: "Empty"
+                        color: Theme.subtext
+                        font { family: Theme.font; pixelSize: Theme.fontCaption }
+                    }
+                }
+                Text {
+                    anchors { right: go.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                    visible: page.connected.length > 1
+                    text: line.ws?.monitor ? page.label(Displays.keyOf(line.ws.monitor, Hyprland.monitors.values)) : ""
+                    color: Theme.subtext
+                    font { family: Theme.font; pixelSize: Theme.fontCaption }
+                }
+                PillButton {
+                    id: go
+                    anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                    enabled: !line.here
+                    text: line.here ? "You're here" : "Go"
+                    onClicked: Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.focus({ workspace = "${line.modelData}" })`])
+                }
+            }
+        }
+    }
+    Text {
+        Layout.fillWidth: true
+        text: "Names show when you point at a workspace in the menu bar, in Mission Control and in App Rules."
+        wrapMode: Text.WordWrap
+        color: Theme.subtext
+        font { family: Theme.font; pixelSize: Theme.fontCaption }
+    }
+
+    SettingGroup {
+        title: "How they work"
         SettingRow {
             label: "Kind"
             hint: page.fixed ? "Always there, each on the screen you give it below" : "Made when you go to one, on the screen you're working on; gone when empty"
@@ -55,6 +143,20 @@ ColumnLayout {
                 index: Math.max(0, page.c.count - 2)
                 onPicked: i => Config.set("workspaces", "count", i + 2)
             }
+        }
+    }
+
+    SettingGroup {
+        title: "Shortcuts"
+        SettingRow {
+            label: "Go along with a window you send"
+            hint: "Super+Shift+number moves the window. Off: you stay where you are"
+            ConfigToggle { section: "windows"; key: "followSent" }
+        }
+        SettingRow {
+            label: "Same shortcut goes back"
+            hint: "Pressing the shortcut of the workspace you're on returns to the last one"
+            ConfigToggle { section: "windows"; key: "backAndForth" }
         }
     }
 
@@ -157,5 +259,5 @@ ColumnLayout {
         font { family: Theme.font; pixelSize: Theme.fontCaption }
     }
 
-    ResetGroup { sections: ["workspaces"] }
+    ResetGroup { sections: ["workspaces", "windows"]; keys: ["mode", "count", "screens", "names", "newButton", "followSent", "backAndForth"] }
 }

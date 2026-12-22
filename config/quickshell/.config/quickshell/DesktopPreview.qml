@@ -115,8 +115,14 @@ Item {
             width: vertical ? t : len
             height: vertical ? len : t
             radius: Theme.dockStyle.shape === "pill" ? Math.min(width, height) / 2 : Theme.dockStyle.shape === "tile" ? Math.min(Theme.radius, 14) * pv.s : 0
-            color: pv.show === "dock" ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, 0.12)) : Theme.base
-            border { color: pv.show === "dock" ? Theme.accent : Theme.strokeStrong; width: 1 }
+            // attached: square where it meets the edge
+            readonly property bool attached: Config.dock.look === "theme"
+            topLeftRadius: attached && Theme.dockEdge === "left" ? 0 : radius
+            topRightRadius: attached && Theme.dockEdge === "right" ? 0 : radius
+            bottomLeftRadius: attached && Theme.dockEdge !== "right" ? 0 : radius
+            bottomRightRadius: attached && Theme.dockEdge !== "left" ? 0 : radius
+            color: Qt.alpha(pv.show === "dock" ? Qt.tint(Theme.base, Qt.alpha(Theme.accent, 0.12)) : Theme.base, ({ none: 0, clear: Config.dock.tint / 100, frosted: 0.3 + Config.dock.tint / 150 })[Config.dock.look] ?? 1)
+            border { color: pv.show === "dock" ? Theme.accent : Theme.strokeStrong; width: Config.dock.look === "none" ? 0 : 1 }
             opacity: pv.dim("dock")
             Glide on x {}
             Glide on y {}

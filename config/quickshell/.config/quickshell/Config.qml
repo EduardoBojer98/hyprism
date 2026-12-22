@@ -56,7 +56,7 @@ Singleton {
             iconTheme: "string", monoTray: "bool", cursorTheme: "string", cursorSize: [16, 64]
         },
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
-                iconSize: [24, 72], autoHide: "bool", look: ["theme", "clear", "frosted", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
+                iconSize: [24, 72], autoHide: "bool", look: ["theme", "solid", "frosted", "clear", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
         launcher: { webSearch: "string", showFiles: "bool", usage: "object",
                     style: ["spotlight", "panel", "launchpad"],
                     columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool",
@@ -88,10 +88,10 @@ Singleton {
                       date: "bool", greeting: "bool", user: "bool", avatar: "string", widgets: "list", wallpaper: "string",
                       blur: [0, 6], brightness: [0.3, 1], wallpaperColours: "bool" },
         windows: { layout: ["dwindle", "master", "scrolling"], newSplit: [0, 2], smartSplit: "bool",
-                   masterNew: ["master", "slave"], masterSide: ["left", "right", "top", "center"], columnWidth: [0.3, 1],
-                   followMouse: "bool", focusOnActivate: "bool", warpCursor: "bool", backAndForth: "bool",
+                   masterNew: ["master", "slave"], masterSide: ["left", "right", "top", "center"], columnWidth: [0.3, 1], masterSize: [0.3, 0.8], alone: ["normal", "edge", "narrow"],
+                   followMouse: "bool", focusOnActivate: "bool", warpCursor: "bool", backAndForth: "bool", followSent: "bool", underFullscreen: [0, 2], pointerIdle: [0, 60],
                    inactiveOpacity: [0.6, 1], dimInactive: "bool", dimStrength: [0.05, 0.6], resizeOnBorder: "bool",
-                   snap: "bool", hideCursorTyping: "bool", titleBars: "bool", edgeSnap: "bool", floatAll: "bool", apps: "list",
+                   snap: "bool", snapDistance: [5, 60], hideCursorTyping: "bool", titleBars: "bool", edgeSnap: "bool", floatAll: "bool", apps: "list",
                    titleBarSize: ["theme", "small", "medium", "large"], titleButtons: ["right", "left"], titleAlign: ["center", "left", "off"], titleStyle: ["soft", "lines", "quiet", "dots"], titleFill: ["solid", "tint", "glass"], maxButton: ["float", "fill"],
                    border: ["theme", "accent", "gradient", "neon", "mono", "rainbow", "sunset", "ocean", "custom"], borderAngle: [0, 359],
                    borderColors: "list", borderAnimate: "bool", rainbowSpeed: [1, 10], rainbowOnBattery: "bool" },
@@ -124,7 +124,7 @@ Singleton {
         displays: { layout: "displays", autoHdr: "bool", sendContentType: "bool", xwaylandNativeScale: "bool",
                     vrr: ["off", "on", "fullscreen"], preferHighRefresh: "bool", presets: "presets", defaultPreset: "string",
                     newScreen: ["right", "left", "above", "below", "mirror"], main: "string", barOnMainOnly: "bool", imported: "bool" },
-        workspaces: { mode: ["dynamic", "fixed"], count: [1, 10], screens: "displays", newButton: "bool" },
+        workspaces: { mode: ["dynamic", "fixed"], count: [1, 10], screens: "workspaceScreens", names: "workspaceNames", newButton: "bool" },
         apps: { terminal: "command" },
         monitorShare: { enabled: "bool", output: "name", thisInput: "ddc", otherInput: "ddc", mirror: "name", mirrorMode: "mode", more: "sharedMonitors", imported: "bool" }
     })
@@ -174,6 +174,10 @@ Singleton {
         if (rule === "portalShortcuts") return value && typeof value.length === "number" && value.length <= 100
             && Array.from(value).every(c => /^[A-Za-z0-9_+: ]{1,60}$/.test(c?.keys ?? "") && /^[A-Za-z0-9._:+@ -]{3,160}$/.test(c?.name ?? "") && c.name.includes(":")) ? "" : "Shortcuts need keys and an app's shortcut name"
         if (rule === "displays") return value !== null && typeof value === "object" && Object.keys(value).every(displayKeyOk) ? (Object.values(value).every(v => v !== null && typeof v === "object" && !Array.isArray(v)) ? "" : "Each display needs its own settings") : "Unknown display names"
+        if (rule === "workspaceScreens") return value !== null && typeof value === "object" && Object.keys(value).every(k => /^([1-9]|10)$/.test(k))
+                && Object.values(value).every(v => typeof v === "string" && displayKeyOk(v)) ? "" : "Each workspace needs a screen's name"
+        if (rule === "workspaceNames") return value !== null && typeof value === "object" && Object.keys(value).every(k => /^[1-9]\d{0,3}$/.test(k))
+                && Object.values(value).every(v => typeof v === "string" && v.trim().length > 0 && v.length <= 24 && !/[\x00-\x1f]/.test(v)) ? "" : "Names of up to 24 characters"
         if (rule === "screenWallpapers") return value !== null && typeof value === "object" && !Array.isArray(value)
                 && Object.keys(value).every(k => /^[A-Za-z0-9._-]{1,40}$/.test(k)) && Object.values(value).every(v => typeof v === "string" && v.startsWith("/"))
                 ? "" : "Each screen needs a full file path"

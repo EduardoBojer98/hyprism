@@ -134,33 +134,46 @@ ColumnLayout {
             hint: "Each open window shows just its app's name, without an icon, picture or title"
             ConfigToggle { section: "dock"; key: "nameOnly" }
         }
-        SettingRow {
-            visible: Config.dock.enabled
-            label: "Look"
-            hint: ({ theme: "Glass that grows out of the screen's edge",
-                     clear: "An even overlay, or nothing at all at 0%",
-                     frosted: "Frosted glass: what's behind the dock blurred, a light rim and a soft shadow",
-                     none: "No background: the icons float on their own" })[Config.dock.look] ?? ""
-            ConfigChoice { section: "dock"; key: "look"; values: ["theme", "clear", "frosted", "none"]; labels: ["Glass", "Clear", "Frosted", "None"] }
+    }
+
+    SettingGroup {
+        visible: Config.dock.enabled
+        title: "Look"
+        GridLayout {   // each one drawn with your wallpaper and apps
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceM
+            columns: width >= 560 ? 5 : 3
+            columnSpacing: Theme.spaceM; rowSpacing: Theme.spaceM
+            Repeater {
+                model: [{ id: "theme", name: "Attached", hint: "Grows out of the screen's edge" },
+                        { id: "solid", name: "Floating", hint: "A solid panel, off the edge" },
+                        { id: "frosted", name: "Frosted glass", hint: "Blurs what's behind it" },
+                        { id: "clear", name: "See-through", hint: "Tinted, without the blur" },
+                        { id: "none", name: "Icons only", hint: "No background" }]
+                DesignCard {
+                    id: lookCard
+                    chosen: Config.dock.look === modelData.id
+                    onPicked: Config.set("dock", "look", modelData.id)
+                    DockPicture { anchors.fill: parent; look: lookCard.modelData.id }
+                }
+            }
         }
         SettingRow {
-            visible: Config.dock.enabled && Config.dock.look !== "theme" && Config.dock.look !== "none"
-            label: "Overlay"
-            hint: Config.dock.tint === 0 ? "None: completely transparent" + (Config.dock.look === "frosted" ? " over the blur" : "")
-                                         : "The dock's own colour over what's behind it"
+            visible: Config.dock.look === "clear" || Config.dock.look === "frosted"
+            label: "Tint"
+            hint: Config.dock.tint > 0 ? "How strongly the dock's own colour covers what's behind it"
+                : Config.dock.look === "frosted" ? "None: only the blur" : "None: the same as Icons only"
             ConfigSlider { section: "dock"; key: "tint"; from: 0; to: 100; step: 5; format: v => v + "%" }
         }
         SettingRow {
-            visible: Config.dock.enabled
-            label: "Active window mark"
-            hint: "Under each open app's icon; bigger on the focused one"
+            label: "Open app mark"
+            hint: "By each open app's icon; bigger on the one you're using"
             ThemeChoice { key: "dockMark"; own: Theme.dockStyle.mark ?? "dot"; values: ["dot", "line", "bar", "ring", "diamond"]; labels: ["Dot", "Line", "Bar", "Ring", "Diamond"] }
         }
         SettingRow {
-            visible: Config.dock.enabled
             label: "Mark position"
-            hint: "Edge: the side toward the screen edge. Inner: the other side. Left: beside the icon (the top on a vertical bar or dock)"
-            ThemeChoice { key: "dockMarkSide"; own: Theme.dockStyle.markSide ?? "edge"; values: ["edge", "inner", "left"]; labels: ["Edge", "Inner", "Left"] }
+            hint: ({ edge: "Between the icon and the screen's edge", inner: "On the side away from the screen's edge", left: Theme.dockVertical ? "Above the icon" : "Left of the icon" })[Theme.dockStyle.markSide ?? "edge"]
+            ThemeChoice { key: "dockMarkSide"; own: Theme.dockStyle.markSide ?? "edge"; values: ["edge", "inner", "left"]; labels: ["Screen edge", "Inner side", "Beside"] }
         }
     }
 

@@ -31,6 +31,8 @@ ColumnLayout {
         property var colours: []
         property real angle: 45
         property bool glow: false
+        property real line: 2.5   // the frame's width
+        property bool strip: true // a hint of a title in it
         property real radius: Math.min(Theme.current.hypr.rounding ?? 8, 10)
         readonly property real inset: 7   // room for the glow
         width: 76; height: 54
@@ -38,6 +40,8 @@ ColumnLayout {
         onAngleChanged: requestPaint()
         onGlowChanged: requestPaint()
         onRadiusChanged: requestPaint()
+        onLineChanged: requestPaint()
+        onWidthChanged: requestPaint()
         Connections { target: Theme; function onCurrentChanged() { fp.requestPaint() } }
         onPaint: {
             const ctx = getContext("2d"), x = inset, y = inset, w = width - 2 * inset, h = height - 2 * inset
@@ -53,11 +57,72 @@ ColumnLayout {
             ctx.beginPath(); ctx.roundedRect(x, y, w, h, radius, radius); ctx.fill()
             ctx.shadowBlur = 0
             // the window: a title strip on its surface
-            const b = 2.5, ir = Math.max(0, radius - b)
+            const b = line, ir = Math.max(0, radius - b)
             ctx.fillStyle = Theme.surfaceColor
             ctx.beginPath(); ctx.roundedRect(x + b, y + b, w - 2 * b, h - 2 * b, ir, ir); ctx.fill()
             ctx.fillStyle = Theme.raised
-            ctx.fillRect(x + b + 5, y + b + 5, (w - 2 * b) * 0.45, 3)
+            if (strip) ctx.fillRect(x + b + 5, y + b + 5, (w - 2 * b) * 0.45, 3)
+        }
+    }
+
+    // two windows with everything on this page: the one you're using, and one you're not
+    DeskPicture {
+        id: scene
+        readonly property real s: width / 1000   // drawn as on a screen 1000 px wide, so gaps and frames read
+        readonly property real out: page.hypr.gapsOut * s
+        readonly property real half: page.hypr.gapsIn * s
+        readonly property real corner: (page.hypr.rounding ?? 8) * s
+        Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
+        Layout.maximumWidth: 640
+        implicitHeight: width * 0.42
+        shade: 0.1
+        Accessible.role: Accessible.Graphic
+        Accessible.name: "Preview: the window you're using on the left, another on the right"
+        component Body: Column {   // a title bar's buttons, and lines of text
+            property bool bar: page.w.titleBars
+            spacing: 6
+            Row {
+                visible: parent.bar
+                x: page.w.titleButtons === "left" ? 0 : parent.width - width
+                spacing: 4
+                Repeater { model: 3; Rectangle { required property int index; width: 7; height: 7; radius: 3.5; color: page.w.titleStyle === "dots" ? ["#ff5f57", "#28c840", "#febc2e"][index] : Theme.subtext } }   // palette: plugins.lua's dots
+            }
+            Repeater { model: [0.55, 0.8, 0.7, 0.4]; Rectangle { required property real modelData; width: parent.width * modelData; height: 4; radius: 2; color: Theme.muted; opacity: 0.6 } }
+        }
+        FramePreview {   // its canvas is `inset` larger on every side, for the glow
+            id: used
+            x: scene.out - inset; y: scene.out - inset
+            width: (scene.width - 2 * scene.out) / 2 - scene.half + 2 * inset; height: scene.height - 2 * scene.out + 2 * inset
+            colours: page.current; angle: page.w.borderAngle; glow: page.picked === "neon"
+            radius: scene.corner; line: page.hypr.border; strip: false
+            Body { anchors { fill: parent; margins: used.inset + 12 } }
+        }
+        Rectangle {
+            x: scene.width / 2 + scene.half; y: scene.out
+            width: scene.width / 2 - scene.half - scene.out; height: scene.height - 2 * scene.out
+            radius: scene.corner
+            opacity: page.w.inactiveOpacity
+            color: Theme.surfaceColor
+            border { width: page.hypr.border; color: Theme.strokeStrong }
+            Body { anchors { fill: parent; margins: 12 } }
+            Rectangle { anchors.fill: parent; radius: parent.radius; color: "black"; opacity: page.w.dimInactive ? page.w.dimStrength : 0; Behavior on opacity { NumberAnimation { duration: Theme.anim } } }
+        }
+    }
+
+    SettingGroup {
+        title: "Space around windows"
+        SettingRow {
+            label: "Gaps"
+            hint: (gaps.index < 0 ? "Your own: " : "") + page.hypr.gapsIn * 2 + " px between windows, " + page.hypr.gapsOut + " px at the screen's edge. Fine-tune in Appearance"
+            Choice {
+                id: gaps
+                readonly property var sets: [[0, 0], [3, 6], [6, 12], [12, 24]]
+                accessibleName: "Gaps"
+                options: ["None", "Small", "Medium", "Large"]
+                index: sets.findIndex(g => g[0] === page.hypr.gapsIn && g[1] === page.hypr.gapsOut)
+                onPicked: i => { Themes.adjust("gapsIn", sets[i][0]); Themes.adjust("gapsOut", sets[i][1]) }
+            }
         }
     }
 
@@ -75,7 +140,7 @@ ColumnLayout {
                     required property string modelData
                     required property int index
                     readonly property bool chosen: page.picked === modelData
-                    width: 92; height: 82
+                    width: 80; height: 82
                     radius: Theme.radiusSmall
                     color: tileArea.containsMouse || tileArea.activeFocus ? Theme.fillHover : "transparent"
                     border { color: chosen ? Theme.text : "transparent"; width: chosen ? 2 : 0 }

@@ -58,7 +58,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `hiddenOn` | `list<string>` | `[]` | monitor names (e.g. "eDP-1") without a dock |
 | `iconSize` | `int` | `44` | the dock's size: Settings presets 36 / 44 / 52 / 60, or any size 24-72 on its slider |
 | `autoHide` | `bool` | `false` | visible by default; true slides it away until the pointer reaches its edge |
-| `look` | `string` | `"theme"` | the island: theme (its own fill) \| clear (a flat overlay) \| frosted (the desktop blurred under the overlay) \| none (icons only) |
+| `look` | `string` | `"theme"` | theme (attached: grows out of the screen's edge) \| solid (a floating panel) \| frosted (floating, the desktop blurred behind it) \| clear (floating, see-through) \| none (icons only) |
 | `tint` | `int` | `30` | clear / frosted: the overlay's strength in the dock's colour, % (0: none) |
 | `launcher` | `bool` | `true` | the launcher button at the dock's start |
 | `launcherIcon` | `string` | `"grid"` | the launcher button's design: grid \| orbit \| bloom \| search (a lens) \| stack \| pulse; each animates on hover |
@@ -246,16 +246,22 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `smartSplit` | `bool` | `false` | dwindle: split by where in the window the mouse is |
 | `masterNew` | `string` | `"slave"` | master: new windows join the stack ("slave") or become main |
 | `masterSide` | `string` | `"left"` | master: where the main window sits |
+| `masterSize` | `real` | `0.55` | master: the main window's share of the screen |
+| `alone` | `string` | `"normal"` | a tiled window with its workspace to itself: normal \| edge (no gaps, frame or corners) \| narrow (4:3 at most, centred: wide screens) |
 | `columnWidth` | `real` | `0.5` | scrolling: share of the screen per column |
 | `followMouse` | `bool` | `true` |  |
 | `focusOnActivate` | `bool` | `false` | apps may bring themselves to the front |
 | `warpCursor` | `bool` | `true` | pointer jumps to the window focused from the keyboard |
+| `underFullscreen` | `int` | `2` | a window opens or asks for focus behind a full-screen one: 0 it waits behind, 1 it takes over full screen, 2 full screen ends |
+| `pointerIdle` | `int` | `0` | seconds without movement before the pointer hides; 0 = never |
+| `followSent` | `bool` | `true` | Super+Shift+number: go to the workspace along with the window |
 | `backAndForth` | `bool` | `false` | the current desktop's shortcut goes back to the last one |
 | `inactiveOpacity` | `real` | `1` |  |
 | `dimInactive` | `bool` | `false` |  |
 | `dimStrength` | `real` | `0.2` |  |
 | `resizeOnBorder` | `bool` | `true` |  |
 | `snap` | `bool` | `false` | floating windows snap to edges and each other |
+| `snapDistance` | `int` | `10` | snap: how near, in px |
 | `hideCursorTyping` | `bool` | `false` |  |
 | `titleBars` | `bool` | `true` | hyprbars: title bar with buttons on apps that draw none |
 | `titleStyle` | `string` | `"soft"` | title bar buttons: soft (round plates) \| lines (signs only) \| quiet (signs while the pointer is on the bar) \| dots (red, green, amber) |
@@ -453,6 +459,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `mode` | `string` | `"dynamic"` | dynamic: made when needed on the screen you're on \| fixed: always there, each on its screen |
 | `count` | `int` | `10` | fixed: how many (Super+1..0 reach the first ten) |
 | `screens` | `var` | `{}` | fixed: workspace number -> output name; missing = the screen you're on |
+| `names` | `var` | `{}` | workspace number -> your name for it (bar tooltip, Mission Control, App Rules) |
 | `newButton` | `bool` | `true` | dynamic: a + after the bar's workspaces opens a new one |
 
 ## capture

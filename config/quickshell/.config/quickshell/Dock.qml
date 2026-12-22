@@ -21,7 +21,7 @@ PanelWindow {
     readonly property string markSide: ds.markSide ?? "edge"   // edge | inner | left
     readonly property string hoverStyle: ds.hover     // lift | grow | plate
     readonly property int lift: Theme.dockLift
-    readonly property string look: Config.dock.look         // theme | clear | frosted | none (Settings > Dock > Look)
+    readonly property string look: Config.dock.look         // theme (attached) | solid | frosted | clear | none (Settings > Dock > Look)
     readonly property real tint: Config.dock.tint / 100
     readonly property color tintBase: ds.fill === "ink" ? Theme.text : Theme.surfaceColor        // gap to the screen edge
     readonly property string edge: Theme.dockEdge
@@ -240,12 +240,16 @@ PanelWindow {
     Glass {
         id: island
         flat: root.look === "none"   // no glass sheen or rim: only the icons
-        // with the island: the island's notch turned over, rising from the bottom edge, black like the top edge
-        hung: root.edge === "bottom" && root.look === "theme"
-        Notch {
+        // attached: the island's notch turned to the dock's edge and grown out of it, in the menu bar's colour
+        hung: root.look === "theme"
+        Item {
             visible: island.hung
             z: -1
-            transform: Scale { yScale: -1; origin.y: island.height / 2 }
+            anchors.centerIn: parent
+            width: root.vertical ? island.height : island.width
+            height: root.vertical ? island.width : island.height
+            rotation: ({ bottom: 180, left: -90, right: 90 })[root.edge] ?? 0
+            Notch {}
         }
         // along the dock: centred; across: at the edge, or just past it while hidden. The hide is a
         // translate (no layout), out of the way towards the edge, faster out than in.
@@ -264,15 +268,15 @@ PanelWindow {
         width: root.vertical ? Theme.dockThickness : row.implicitWidth + pad * 2 + (root.shape === "pill" ? 8 : 0) + grown
         height: root.vertical ? row.implicitHeight + pad * 2 + (root.shape === "pill" ? 8 : 0) + grown : Theme.dockThickness
         radius: root.shape === "pill" ? across / 2 : root.shape === "tile" ? Theme.radiusPanel : Theme.radius
-        color: hung ? "transparent" : root.look === "theme" ? (({ glass: Theme.glass, surface: Theme.surfaceColor, ink: Theme.text })[root.ds.fill] ?? Theme.glass)
+        color: hung ? "transparent" : root.look === "solid" ? (({ glass: Theme.glass, surface: Theme.surfaceColor, ink: Theme.text })[root.ds.fill] ?? Theme.glass)
              : root.look === "clear" ? Qt.alpha(root.tintBase, root.tint) : "transparent"   // frosted: the overlay is on the blur layer
-        border { width: root.look === "none" || hung ? 0 : Theme.line
+        border { width: root.look === "none" || hung || root.look === "clear" && root.tint === 0 ? 0 : Theme.line
                  color: root.look === "frosted" ? Qt.alpha(Theme.light ? "#ffffff" : Theme.text, Theme.light ? 0.55 : 0.14)   // palette: a glass rim
                       : root.ds.fill === "ink" ? Theme.text : Theme.stroke }
 
         // the theme's depth: a soft shadow (glass themes) or a hard offset block (Poster), under the island
         RectangularShadow {
-            visible: !island.hung && (((Theme.depth === "soft" || Theme.depth === "glow") && root.look === "theme") || root.look === "frosted")
+            visible: ((Theme.depth === "soft" || Theme.depth === "glow") && root.look === "solid") || root.look === "frosted"
             z: -1
             anchors.fill: parent
             offset.y: Theme.depth === "glow" ? 0 : 6
@@ -283,7 +287,7 @@ PanelWindow {
         }
         // Poster's hard offset shadow: a block of the line colour drawn under the island (z < 0)
         Rectangle {
-            visible: Theme.depth === "hard" && root.look === "theme"
+            visible: Theme.depth === "hard" && root.look === "solid"
             z: -1
             x: 6; y: 6; width: parent.width; height: parent.height
             color: Theme.stroke
