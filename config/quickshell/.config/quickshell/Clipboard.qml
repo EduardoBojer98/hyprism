@@ -47,8 +47,9 @@ Singleton {
 
     Process {
         id: lister
+        property string last: ""
         command: ["clipstore", "list"]
-        stdout: StdioCollector { onStreamFinished: { try { root.entries = JSON.parse(text) } catch (e) { root.entries = [] } } }
+        stdout: StdioCollector { onStreamFinished: { if (text === lister.last) return; lister.last = text; try { root.entries = JSON.parse(text) } catch (e) { root.entries = [] } } }   // an unchanged list leaves the open one alone
     }
     Process {
         id: focused

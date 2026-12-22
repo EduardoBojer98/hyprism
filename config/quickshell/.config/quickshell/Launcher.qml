@@ -227,20 +227,20 @@ Singleton {
         Office: ["Office"], Graphics: ["Graphics"], Multimedia: ["AudioVideo", "Audio", "Video"], Games: ["Game"],
         Utilities: ["Utility", "Accessories"], System: ["System", "Settings"] })
 
+    // the visible apps by name: sorted once per change of the app list, not on every keystroke or category
+    readonly property var appsByName: DesktopEntries.applications.values.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
     readonly property var appGrid: {
         const q = Search.query.trim().toLowerCase()
-        return DesktopEntries.applications.values
-            .filter(e => !e.noDisplay)
+        return appsByName
             .filter(e => category === "All" || (categoryOf[category] ?? []).some(c => e.categories.includes(c)))
             .filter(e => !q || Search.match(e.name, q) > 0 || Search.match(e.genericName, q) > 0)
-            .sort((a, b) => a.name.localeCompare(b.name))
     }
 
     // Launchpad's own order: your arrangement (Config.launcher.padLayout: app ids and folders { name, apps: [ids] }),
     // then the apps it doesn't hold yet, by name. Apps gone are dropped; a folder left with one app is that app.
     // Entries: { app } or { folder: name, apps: [DesktopEntry] } (LauncherPad.qml)
     readonly property var padEntries: {
-        const all = DesktopEntries.applications.values.filter(e => !e.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
+        const all = appsByName
         const byId = new Map(all.map(e => [e.id, e])), used = new Set(), out = []
         const take = id => { const e = byId.get(id); if (!e || used.has(id)) return null; used.add(id); return e }
         for (const it of Array.from(Config.launcher.padLayout ?? [])) {

@@ -476,7 +476,9 @@ Singleton {
                     Loader {
                         id: pageLoader
                         Layout.fillWidth: true
-                        active: root.open
+                        property bool built: false   // opened once: the page stays loaded across close / open
+                        active: root.open || built
+                        Connections { target: root; function onOpenChanged() { if (root.open) pageLoader.built = true } }
                         source: "SettingsPage" + root.pageId.charAt(0).toUpperCase() + root.pageId.slice(1) + ".qml"
                         // a new page fades in and rises a few pixels, so the swap reads as a change, not a flash
                         onLoaded: pageIn.restart()
