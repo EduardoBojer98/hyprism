@@ -151,9 +151,9 @@ Singleton {
     readonly property real islandMass: 1
     readonly property int islandFadeIn: moves ? 220 : animate ? 120 : 0
     readonly property int islandFadeOut: animate ? 60 : 0
-    readonly property int islandStagger: moves ? 35 : 0
+    readonly property int islandStagger: moves ? 20 : 0
     // island timings, ms (motion off: Theme.animate false skips them)
-    readonly property int islandPartDelay: 100       // a view's first part waits this long for the island to grow
+    readonly property int islandPartDelay: 20        // a view's first part waits this long for the island to grow
     readonly property int islandReveal: 230          // the collapsed content comes back once the island has nearly shrunk
     readonly property int islandRevealIn: 200
     readonly property int islandHide: 45             // the collapsed content leaving
