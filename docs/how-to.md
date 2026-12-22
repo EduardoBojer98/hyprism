@@ -32,7 +32,7 @@ See [THEMES.md](THEMES.md).
 `appearance.cursorSize`.
 
 **How Spotlight looks.** Settings → Search & Launcher → Style (a picture of each). File: `launcher.style` =
-`"spotlight"` (the default: one compact search bar that grows into results, three suggestions), `"panel"` (wider, with a detail
+`"spotlight"` (the default: one compact search bar that grows into results, three suggestions plus your quick actions), `"panel"` (wider, with a detail
 pane beside the results) or `"launchpad"` (a big sheet of every app over a dark screen). Older `"drawer"`, `"sidebar"`, `"terminal"` and `"theme"` become the nearest of these. A style picks only the place and shape; colours and fonts stay the theme's. It always opens in the
 middle of the screen the mouse pointer is on, never joined to the bar. What it shows before you type:
 `launcher.startView`, suggestions (`"home"`) by default in every theme; apps per row: `launcher.columns`. From a

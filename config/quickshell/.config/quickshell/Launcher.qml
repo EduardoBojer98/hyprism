@@ -72,9 +72,9 @@ Singleton {
     // at most three suggestions in all (frequent apps first, then recent, then quick actions)
     readonly property var homeParts: {
         const all = { frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions }
-        let left = 3
+        // three suggestions per kind; the quick actions are the user's own shortcuts, all of them shown
         const out = {}
-        for (const h of homeOrder) { out[h] = homeSections.includes(h) ? all[h].slice(0, left) : []; left -= out[h].length }
+        for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, 3)) : []
         return out
     }
     // the home sections in the order the home view draws them (grid: the Recent row first)

@@ -105,7 +105,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `clipboardInside` | `bool` | `true` | Spotlight's clipboard button shows history in the panel |
 | `size` | `int` | `100` | percent of the style's width, search height and icons (80..130) |
 | `rows` | `string` | `"style"` | style \| standard \| compact (one line) \| cards (tall, big icons) \| text (no icons) |
-| `home` | `list<string>` | `["frequent", "recent", "quick"]` | suggestions allowed (three at most are shown): frequent, recent, quick (actions) |
+| `home` | `list<string>` | `["frequent", "recent", "quick"]` | what the empty launcher shows: frequent and recent (three each), quick (the quick actions, all) |
 | `dim` | `string` | `"style"` | style \| none \| light \| dark: the screen behind it |
 | `corners` | `string` | `"style"` | style \| sharp \| soft \| round |
 | `hints` | `bool` | `true` | the key hints under the results |

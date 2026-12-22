@@ -80,7 +80,7 @@ JsonAdapter {
         // your adjustments over the style (Search & Launcher > Adjust); "style" = what the style does
         property int size: 100                  // percent of the style's width, search height and icons (80..130)
         property string rows: "style"           // style | standard | compact (one line) | cards (tall, big icons) | text (no icons)
-        property list<string> home: ["frequent", "recent", "quick"]   // suggestions allowed (three at most are shown): frequent, recent, quick (actions)
+        property list<string> home: ["frequent", "recent", "quick"]   // what the empty launcher shows: frequent and recent (three each), quick (the quick actions, all)
         property string dim: "style"            // style | none | light | dark: the screen behind it
         property string corners: "style"        // style | sharp | soft | round
         property bool hints: true               // the key hints under the results
