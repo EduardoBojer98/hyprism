@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 
@@ -26,6 +27,7 @@ Singleton {
     function run(cmd) { pending = cmd; popup.hide(); go.restart() }
     Timer { id: go; interval: 280; onTriggered: Quickshell.execDetached(root.pending) }
 
+    GlobalShortcut { appid: "hyprism"; name: "capture"; description: "Capture bar"; onPressed: root.toggle() }
     IpcHandler {
         target: "capture"
         function toggle(): void { root.toggle() }
@@ -34,6 +36,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "capture"
+        prewarm: true
         placement: "cursor"
         boxWidth: 340
         boxHeight: col.implicitHeight + Theme.spaceM * 2

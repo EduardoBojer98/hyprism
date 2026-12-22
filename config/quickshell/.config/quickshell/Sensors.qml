@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 
@@ -98,6 +99,7 @@ Singleton {
             "systemctl --user --failed; systemctl --failed; hyprctl configerrors; hypr-crashlog; echo; read -p 'Press Enter to close' _"])
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "taskmanager"; description: "Task manager"; onPressed: root.taskManager?.execute() }
     IpcHandler {
         target: "system"
         function toggle(): void { root.toggle() }

@@ -17,7 +17,7 @@ Item {
     ParallelAnimation {
         id: arrive
         SequentialAnimation {
-            PauseAnimation { duration: Theme.islandPartDelay + part.order * Theme.islandStagger }
+            PauseAnimation { duration: Theme.islandPartDelay + Math.min(part.order, 1) * Theme.islandStagger }
             ParallelAnimation {
                 NumberAnimation { target: part; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Theme.easing }
                 NumberAnimation { target: part; property: "rise"; to: 0; duration: Theme.islandFadeIn + Theme.islandStagger; easing.type: Easing.OutQuint }

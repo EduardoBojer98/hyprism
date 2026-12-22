@@ -170,7 +170,7 @@ ColumnLayout {
     Process {
         id: apps
         command: ["hyprctl", "-j", "globalshortcuts"]
-        stdout: StdioCollector { onStreamFinished: { try { page.registered = JSON.parse(text) } catch (e) { page.registered = [] } } }
+        stdout: StdioCollector { onStreamFinished: { try { page.registered = JSON.parse(text).filter(r => !r.name.startsWith("hyprism:")) } catch (e) { page.registered = [] } } }
     }
 
     Process {

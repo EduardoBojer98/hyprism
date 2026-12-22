@@ -51,6 +51,8 @@ Singleton {
         }
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "alttab-next"; description: "Switch windows"; onPressed: root.next() }
+    GlobalShortcut { appid: "hyprism"; name: "alttab-prev"; description: "Switch windows backwards"; onPressed: root.prev() }
     IpcHandler {
         target: "alttab"
         function next(): void { root.next() }

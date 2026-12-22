@@ -97,6 +97,7 @@ Singleton {
         })
     }
 
+    GlobalShortcut { appid: "hyprism"; name: "overview"; description: "Mission Control"; onPressed: root.toggle() }
     IpcHandler {
         target: "overview"
         function toggle(): void { root.toggle() }

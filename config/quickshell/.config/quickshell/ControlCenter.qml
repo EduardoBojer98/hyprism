@@ -152,6 +152,7 @@ Singleton {
     function unhint(item) { view.unhint(item) }
     function hide() { IslandState.close() }
 
+    GlobalShortcut { appid: "hyprism"; name: "controlcenter"; description: "Control Center"; onPressed: cc.toggle() }
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { cc.toggle() }

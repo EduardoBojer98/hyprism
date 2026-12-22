@@ -44,6 +44,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "utilitymenu"
+        prewarm: true
         placement: "topLeft"
         boxWidth: 236
         boxHeight: frame.implicitHeight + Theme.spaceS * 2
