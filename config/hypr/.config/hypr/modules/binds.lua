@@ -89,20 +89,20 @@ add("workspace-prev-wheel", "Workspaces", "Previous workspace (wheel)", key("mou
 add("scratchpad",      "Workspaces", "Show / hide scratchpad",       key("S"), hl.dsp.workspace.toggle_special("scratch"))
 add("send-scratchpad", "Workspaces", "Send window to scratchpad",    key("ALT + S"), hl.dsp.window.move({ workspace = "special:scratch" }))
 
--- Screenshots (~/.local/bin/screenshot: grim + slurp, edited in Satty) and colour picker.
+-- Screenshots (~/.local/bin/screenshot: the shell's picker + grim, edited in Satty) and colour picker.
 -- In the editor: Enter copies and saves, Ctrl+S saves, Esc cancels.
 -- The screen freezes while you pick: drag an area or click a window. What happens next (annotate, copy, save) is
 -- Settings > Screenshots (Config.capture).
-add("screenshot",          "Screen", "Screenshot: drag an area or click a window", "ALT + SHIFT + S", exec("screenshot"))
+add("screenshot",          "Screen", "Screenshot: drag an area or click a window", "ALT + SHIFT + S", hl.dsp.global("hyprism:shot"))
 add("capture-bar",         "Screen", "Capture bar: area, window, screen, delay, record", "Print", hl.dsp.global("hyprism:capture"))
-add("screenshot-copy",     "Screen", "Screenshot an area, copy only", "CTRL + Print", exec("screenshot area --copy"))
+add("screenshot-copy",     "Screen", "Screenshot an area, copy only", "CTRL + Print", hl.dsp.global("hyprism:shot-copy"))
 add("screenshot-screen",   "Screen", "Screenshot this screen", "SHIFT + Print", exec("screenshot screen"))
-add("screenshot-window",   "Screen", "Screenshot a window (click it)", key("Print"), exec("screenshot window"))
+add("screenshot-window",   "Screen", "Screenshot a window (click it)", key("Print"), hl.dsp.global("hyprism:shot-window"))
 add("screenshot-all",      "Screen", "Screenshot both screens", "CTRL + SHIFT + Print", exec("screenshot all"))
 add("screenshot-delay",    "Screen", "Screenshot in 5 seconds", "ALT + Print", exec("screenshot delay 5"))
-add("screenshot-pin",      "Screen", "Pin an area of the screen on top", key("CTRL + S"), exec("screenshot pin"))
+add("screenshot-pin",      "Screen", "Pin an area of the screen on top", key("CTRL + S"), hl.dsp.global("hyprism:shot-pin"))
 add("task-manager",       "Apps",   "Task manager",                 "CTRL + SHIFT + Escape", hl.dsp.global("hyprism:taskmanager"))
-add("ocr",                 "Screen", "Copy text from the screen",    key("SHIFT + T"), exec("screentext"))
+add("ocr",                 "Screen", "Copy text from the screen",    key("SHIFT + T"), hl.dsp.global("hyprism:shot-text"))
 add("record",              "Screen", "Record the screen (again: stop)", key("ALT + R"), exec("record screen"))
 add("record-area",         "Screen", "Record an area (again: stop)", key("ALT + SHIFT + R"), exec("record area"))
 add("colour-picker",       "Screen", "Colour picker",                key("SHIFT + C"), exec("hyprpicker -a"))

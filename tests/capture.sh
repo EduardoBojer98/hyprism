@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The capture helpers (config/scripts/.local/lib/hyprism/capture.sh) against a made-up settings.json and a stand-in
-# hyprctl: the settings are read, the folder is made, and click-to-pick boxes are the windows showing now.
+# hyprctl: the settings are read, the folder is made, click-to-pick boxes are the windows showing now, and
+# `screenshot` hands the picking to the shell and saves what the shell picked.
 #   tests/capture.sh
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
@@ -37,4 +38,24 @@ expect "an unset folder falls back" "$(folder recordFolder "$t/videos")" "$t/vid
 expect "boxes: shown workspaces only, newest focus first" "$(window_boxes | paste -sd'|')" "900,10 300x200|0,0 800x600|50,50 100x100"
 SETTINGS=$t/none.json
 expect "no settings file is fine" "$(cap after)" ""
+
+# the shell's picker: asked first, and slurp only when it isn't there
+printf '#!/bin/sh\necho "$*" >>"%s/qs.log"\necho ok\n' "$t" >"$t/bin/qs"
+printf '#!/bin/sh\ncat >/dev/null\n' >"$t/bin/wl-copy"
+printf '#!/bin/sh\n' >"$t/bin/notify-send"
+chmod +x "$t"/bin/*
+SETTINGS=$t/settings.json
+export HYPRISM_LIB=$PWD/config/scripts/.local/lib/hyprism
+shot=config/scripts/.local/bin/screenshot
+bash "$shot" area --save
+expect "the shell is asked to pick, with what happens after" "$(cat "$t/qs.log")" "ipc call picker open screenshot area --save"
+echo picture >"$t/picked.png"
+bash "$shot" area --save --at "1,2 3x4" --from "$t/picked.png"
+expect "a picked picture is saved as it is" "$(cat "$t"/shots/Screenshot_*.png)" picture
+expect "and its hand-over file is gone" "$(ls "$t/picked.png" 2>/dev/null)" ""
+printf '#!/bin/sh\nexit 1\n' >"$t/bin/qs"
+if ask_shell screenshot area; then
+    echo "xx no shell must mean the slurp picker"
+    fail=1
+else echo "ok: no shell means the slurp picker"; fi
 exit "$fail"

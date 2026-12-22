@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Screenshots: grim captures, slurp picks, Satty annotates. Wayland-native, works across both monitors at
+# Screenshots: the shell's picker (ScreenPicker.qml; slurp without it) picks, grim captures, Satty annotates. Wayland-native, works across both monitors at
 # different scales (grim captures at the sharpest scale of the screens it covers).
 #
 #   screenshot [area]     the screen freezes; drag an area or click a window -> editor
@@ -12,7 +12,8 @@
 #                         on the pin: drag moves it, scroll zooms, middle or double click closes, right click copies
 #   --edit | --copy | --save   what happens after (default: Settings > Screenshots, "edit"): annotate in Satty,
 #                         clipboard only, or save to the folder and copy
-#   --delay N             wait N seconds first, to open a menu (default: Settings, 0) (default: Settings, 0)
+#   --delay N             wait N seconds first, to open a menu (default: Settings, 0)
+#   --at "x,y WxH" --from FILE   already picked: the place and its picture (the shell's picker calls it like this)
 #
 # Settings (Config.capture in ~/.config/quickshell/settings.json): folder, after, delay, notify.
 # In the editor (Satty): Enter copies and saves, Ctrl+S saves, Ctrl+C copies, Esc cancels,
@@ -32,7 +33,7 @@ file="$dir/Screenshot_$(date +%F_%H-%M-%S).png"
 tmp=$(mktemp --suffix=.png)
 trap 'rm -f "$tmp"; pick_done' EXIT
 
-mode=area
+mode=area at="" from=""
 delay=$(cap delay)
 delay=${delay:-0}
 after=$(cap after)
@@ -45,6 +46,8 @@ for ((i = 1; i <= $#; i++)); do
         --copy) after=copy ;;
         --save) after=save ;;
         --delay) i=$((i + 1)) delay=${!i:-0} ;;
+        --at) i=$((i + 1)) at=${!i:-} ;;
+        --from) i=$((i + 1)) from=${!i:-} ;;
         area) [[ $mode == pin ]] || mode=area ;; # `pin area` is `pin`
         screen | window | all | delay | pin) mode=$a ;;
         *)
@@ -60,6 +63,7 @@ done
 [[ $mode == delay && $delay == 0 ]] && delay=5
 [[ $after =~ ^(edit|copy|save)$ ]] || after=edit
 [[ $delay =~ ^[0-9]+$ ]] || delay=0
+[[ -n $from ]] && delay=0 # it counted down before the picking
 fail() {
     notify-send -a Screenshot -u critical "Screenshot failed" "$1"
     exit 1
@@ -86,45 +90,43 @@ monitor_under_mouse() {
          + map(select(.focused)))[0].name // empty'
 }
 
+# area, window and pin: the shell's picker takes over and runs this script again with --at and --from
+if [[ -z $from && $mode =~ ^(area|window|pin)$ ]]; then
+    [[ $mode == pin ]] || countdown
+    if ask_shell screenshot "$mode" "--$after"; then exit 0; fi
+fi
+
 case $mode in
-    area)
-        countdown
-        # the screen is frozen; the freeze is lifted after grim has taken the picture. Esc or a right click cancels.
-        pick || exit 0
-        geo=$PICKED
-        grim -g "$geo" "$tmp" || fail "grim couldn't capture that selection"
-        pick_done
-        ;;
-    pin)
-        pick || exit 0
-        geo=$PICKED
-        pins="${XDG_RUNTIME_DIR:?}/hyprism-pins"
-        mkdir -p "$pins"
-        chmod 700 "$pins"
-        pinfile=$(mktemp -p "$pins" pin-XXXXXX.png)
-        grim -g "$geo" "$pinfile" || {
-            rm -f "$pinfile"
-            fail "grim couldn't capture that selection"
-        }
-        pick_done
-        # slurp prints "x,y WxH" in layout coordinates: the shell puts the pin exactly there
-        IFS=', x' read -r px py pw ph <<<"$geo"
-        qs ipc call pins add "$pinfile" "$px" "$py" "$pw" "$ph" || fail "the shell could not show the pin"
-        exit 0
+    area | window | pin)
+        if [[ -n $from ]]; then
+            cat "$from" >"$tmp" # into the private file: a moved one would be readable by other accounts in /tmp
+            rm -f "$from"
+        else
+            # the screen is frozen; the freeze is lifted after grim has taken the picture. Esc or a right click cancels.
+            if [[ $mode == window ]]; then pick windows || exit 0; else pick || exit 0; fi
+            at=$PICKED
+            grim -l 1 -g "$at" "$tmp" || fail "grim couldn't capture that selection"
+            pick_done
+        fi
+        if [[ $mode == pin ]]; then
+            pins="${XDG_RUNTIME_DIR:?}/hyprism-pins"
+            mkdir -p "$pins"
+            chmod 700 "$pins"
+            pinfile=$(mktemp -p "$pins" pin-XXXXXX.png)
+            mv -f "$tmp" "$pinfile"
+            # "x,y WxH" in layout coordinates: the shell puts the pin exactly there
+            IFS=', x' read -r px py pw ph <<<"$at"
+            qs ipc call pins add "$pinfile" "$px" "$py" "$pw" "$ph" || fail "the shell could not show the pin"
+            exit 0
+        fi
         ;;
     screen | delay)
         countdown
-        grim -o "$(monitor_under_mouse)" "$tmp" || fail "grim couldn't capture the screen"
-        ;;
-    window)
-        countdown
-        pick windows || exit 0 # click a window
-        grim -g "$PICKED" "$tmp" || fail "grim couldn't capture that window"
-        pick_done
+        grim -l 1 -o "$(monitor_under_mouse)" "$tmp" || fail "grim couldn't capture the screen"
         ;;
     all)
         countdown
-        grim "$tmp" || fail "grim couldn't capture the screens"
+        grim -l 1 "$tmp" || fail "grim couldn't capture the screens"
         ;;
 esac
 
@@ -141,7 +143,8 @@ case $after in
         ;;
     edit)
         # Satty writes $file only if you save (Enter or Ctrl+S); Esc leaves nothing behind
-        satty --filename "$tmp" --output-filename "$file" \
+        # no-portals: the settings portal's answers took half of the editor's start-up time
+        GDK_DEBUG=no-portals satty --filename "$tmp" --output-filename "$file" \
             --actions-on-enter save-to-clipboard,save-to-file,exit --actions-on-escape exit \
             --copy-command wl-copy --disable-notifications --no-window-decoration --initial-tool arrow || true
         ;;

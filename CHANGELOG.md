@@ -14,8 +14,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The notification history stays folded until you click Show history.
 - Screenshots open their picker from the running shell instead of starting hyprpicker and slurp and waiting for them:
   it is up about 3 times sooner and draws on the graphics card. Click the empty desktop or press Enter for the whole
-  screen, see the size in real pixels, drag across screens. Pins, text from the screen and Record area use it too; slurp stays for when the shell isn't
-  running. Pictures are compressed faster (somewhat larger files), and the editor opens in about half the time.
+  screen, see the size in real pixels, drag across screens. Pins, text from the screen and Record area use it too;
+  slurp stays for when the shell isn't running. Pictures are compressed faster (somewhat larger files), and the editor
+  opens in about half the time.
 - Title bars are redrawn, in four styles (Soft, Lines, Quiet, Dots) over a solid, tinted or glass bar, with real icons.
 - Settings lists only real choices: "Style's own", "Theme" and "Default" are gone, and what is in effect shows as picked.
   Keeping your own bar layout as a starting point is gone too.

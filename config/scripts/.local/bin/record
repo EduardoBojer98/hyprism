@@ -6,6 +6,7 @@
 #                      microphone, or nothing; --mic is --audio=mic. Default: Settings > Screenshots (capture.audio;
 #                      the old "both" means desktop: wf-recorder takes one audio device)
 #   --delay N          count down N seconds first
+#   --at "x,y WxH"     the area, already picked (the shell's picker calls it like this)
 # Files: <capture.recordFolder>/Recording_YYYY-MM-DD_HH-MM-SS.mp4 (default ~/Videos/Recordings). GPU encoding when available, else software.
 set -euo pipefail
 # shellcheck source=config/scripts/.local/lib/hyprism/common.sh
@@ -21,7 +22,7 @@ trap pick_done EXIT
 running() { [[ -f $pidfile ]] && [[ $(ps -o comm= -p "$(cat "$pidfile")" 2>/dev/null) == wf-recorder ]]; }
 tell_shell() { qs ipc call recorder recording "$1" >/dev/null 2>&1 || true; }
 
-mode=screen audio=$(cap audio) delay=0
+mode=screen audio=$(cap audio) delay=0 at=""
 audio=${audio:-none}
 for ((i = 1; i <= $#; i++)); do
     a=${!i}
@@ -31,11 +32,13 @@ for ((i = 1; i <= $#; i++)); do
         --audio=*) audio=${a#--audio=} ;;
         --mic) audio=mic ;;
         --delay) i=$((i + 1)) delay=${!i:-0} ;;
+        --at) i=$((i + 1)) at=${!i:-} ;;
         *) usage 2 >&2 ;;
     esac
 done
 [[ $audio == both ]] && audio=desktop # one device only
 [[ $delay =~ ^[0-9]+$ ]] || delay=0
+sound=$audio # as a word, for the picker's second call
 case $audio in
     desktop) audio="--audio=$(pactl get-default-sink 2>/dev/null).monitor" ;;
     mic) audio="--audio=$(pactl get-default-source 2>/dev/null)" ;;
@@ -60,9 +63,13 @@ mkdir -p "$dir"
 file="$dir/Recording_$(date +%F_%H-%M-%S).mp4"
 case $mode in
     area)
-        pick || exit 0
-        pick_done # the recorder films the live screen, not the freeze
-        target=(-g "$PICKED")
+        if [[ -z $at ]]; then
+            if ask_shell record area "--audio=$sound" --delay "$delay"; then exit 0; fi
+            pick || exit 0
+            pick_done # the recorder films the live screen, not the freeze
+            at=$PICKED
+        fi
+        target=(-g "$at")
         ;;
     screen)
         IFS=', ' read -r x y < <(hyprctl cursorpos)

@@ -17,7 +17,7 @@ Singleton {
     function toggle() { popup.toggle() }
     function run(cmd, delayed) {
         popup.hide()
-        Quickshell.execDetached(delayed ? ["sh", "-c", "sleep 0.3; " + cmd] : ["sh", "-c", cmd])
+        Quickshell.execDetached(delayed ? ["sh", "-c", "sleep " + (Theme.exit + 50) / 1000 + "; " + cmd] : ["sh", "-c", cmd])
     }
 
     readonly property var tools: [

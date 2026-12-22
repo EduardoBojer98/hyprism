@@ -36,11 +36,11 @@ hl.layer_rule({
     ignore_alpha = 0,
 })
 
--- slurp's area picker (~/.local/bin/screenshot): no fade-out, so the dimmed veil and the accent
+-- the screenshot picker (ScreenPicker.qml; slurp's "selection" without the shell): no fade-out, so the dimmed veil and the accent
 -- selection are gone the moment grim captures (a fading layer showed up tinted in the screenshot)
 hl.layer_rule({
     name    = "screenshot-picker",
-    match   = { namespace = "^selection$" },
+    match   = { namespace = "^(selection|hyprism-picker)$" },
     no_anim = true,
 })
 

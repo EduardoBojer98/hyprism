@@ -25,7 +25,17 @@ Singleton {
     // close first, then run, so the panel is gone from the picture
     property var pending: []
     function run(cmd) { pending = cmd; popup.hide(); go.restart() }
-    Timer { id: go; interval: 280; onTriggered: Quickshell.execDetached(root.pending) }
+    Timer {
+        id: go
+        interval: Theme.exit + 50
+        // what needs picking goes straight to the picker (a delay counts down in the script first)
+        onTriggered: {
+            const c = root.pending
+            if (c[0] === "screenshot" && c[1] !== "screen") ScreenPicker.shoot(c.slice(1))
+            else if (c[0] === "record" && c[1] === "area") ScreenPicker.open(c)
+            else Quickshell.execDetached(c)
+        }
+    }
 
     GlobalShortcut { appid: "hyprism"; name: "capture"; description: "Capture bar"; onPressed: root.toggle() }
     IpcHandler {

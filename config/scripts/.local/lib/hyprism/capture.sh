@@ -32,6 +32,10 @@ accent_colour() { grep -oE 'accent = "[0-9a-fA-F]{6}"' "$HOME/.config/hypr/setti
 # window. Leaves "x,y WxH" in PICKED (a variable: the freeze's pid must stay in the caller's shell); fails (quietly) when cancelled. The freeze stays until pick_done, so the capture that
 # follows sees the frozen picture; callers run pick_done when the capture is taken.
 FREEZE_PID="" PICKED=""
+# ask_shell COMMAND...: the shell's own picker (ScreenPicker.qml), up in a frame or two. It runs COMMAND again with
+# --at "x,y WxH" (and --from FILE, the picture); fails when the shell isn't running, and slurp picks instead.
+ask_shell() { [[ $(timeout 2 qs ipc call picker open "$*" 2>/dev/null) == ok ]]; }
+
 pick() { # pick [windows]: windows = only a click on a window counts
     local accent r=()
     [[ ${1:-} == windows ]] && r=(-r)
@@ -39,7 +43,11 @@ pick() { # pick [windows]: windows = only a click on a window counts
     if command -v hyprpicker >/dev/null; then
         hyprpicker -r -z >/dev/null 2>&1 &
         FREEZE_PID=$!
-        sleep 0.35 # its layer must be up before slurp's, or the freeze would sit above the picker
+        # its layer must be up before slurp's, or the freeze would sit above the picker
+        for _ in $(seq 25); do
+            sleep 0.02
+            hyprctl layers | grep -q 'namespace: hyprpicker' && break
+        done
     fi
     PICKED=$(window_boxes | slurp "${r[@]}" -d -c "${accent}ff" -b 0b0d0a66 -s "${accent}1f" -w 2 -B 00000000) || {
         pick_done

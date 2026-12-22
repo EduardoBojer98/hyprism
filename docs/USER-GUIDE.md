@@ -75,7 +75,8 @@ start one; drag a window onto either to move it. Settings > Mission Control: whi
 
 ### Screenshots
 
-`Alt+Shift+S`: the screen freezes (menus and tooltips stay); drag an area or click a window, then annotate (arrow, shapes,
+`Alt+Shift+S`: the screen freezes (menus and tooltips stay); drag an area, click a window, or click the empty desktop
+(or press **Enter**) for the whole screen. The size shows in real pixels; Esc or a right click cancels. Then annotate (arrow, shapes,
 pen, highlighter, text, numbered markers, blur, crop). **Enter** copies and saves, **Ctrl+S** saves, **Esc** cancels.
 `Print` opens the capture bar: Area / Window / Screen, a delay, Record (area or screen) and the sound to record
 (none, desktop, microphone). After a capture the picture is annotated, copied, or saved and copied, as set in
@@ -86,7 +87,8 @@ In a terminal: `screenshot area|screen|window|all|delay N`; add `--edit`, `--cop
 middle or double click to close, right click to copy. Up to 12 pins; the menu has "Remove all pinned screenshots".
 
 Settings → Screenshots: what happens after a capture, the folder, the delay, the notification, and the recording's
-sound and folder. Screenshots use grim, slurp and Satty. Flameshot is not used: its single overlay window
+sound and folder. The picker is the shell's own (`ScreenPicker.qml`); grim takes the picture and Satty
+edits it. Without the shell running, `screenshot` in a terminal picks with slurp. Flameshot is not used: its single overlay window
 misbehaves with mixed scaling such as 1.2 next to 1.0 (see `docs/history/audit/v3/research.md`).
 
 ### Panels, menus and flyouts
