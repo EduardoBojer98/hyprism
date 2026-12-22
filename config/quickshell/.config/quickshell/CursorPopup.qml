@@ -36,7 +36,7 @@ Scope {
     property bool warming: false
     Timer {
         running: popup.prewarm
-        interval: Theme.startQuiet
+        interval: Theme.startQuiet + Array.from(name).reduce((a, c) => a + c.charCodeAt(0), 0) % 6 * Theme.warmFor   // popups warm one after another
         onTriggered: if (!popup.open) {
             popup.targetScreen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
             popup.warming = true

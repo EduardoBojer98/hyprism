@@ -69,6 +69,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "clipboard"
+        prewarm: true
         boxWidth: 400
         // as tall as the history needs (a small box when it is empty), up to 540
         boxHeight: Math.min(540, popup.maxHeight, Theme.spaceM * 2 + header.height + Theme.spaceS * 3 + Theme.controlHeight + Math.max(clipView.list.contentHeight, 64))

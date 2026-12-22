@@ -31,7 +31,7 @@ Singleton {
         [[0, 0, 1, 1/2], [0, 1/2, 1, 1/2]],
     ]
 
-    function show() { reader.running = true }
+    function show() { reader.running = true; popup.show() }   // at once; the window's details fill in when they arrive
     GlobalShortcut { appid: "hyprism"; name: "windowmenu"; description: "Window menu"; onPressed: root.show() }
     IpcHandler {
         target: "windowmenu"
@@ -48,13 +48,12 @@ Singleton {
             onStreamFinished: {
                 let d
                 try { d = JSON.parse(text) } catch (e) { return }
-                if (!d.win?.address) return   // nothing focused
+                if (!d.win?.address) { popup.hide(); return }   // nothing focused
                 root.win = d.win
                 root.monitors = d.monitors ?? []
                 root.bars = d.bars ?? { on: false }
                 const o = parseFloat(d.opacity)
                 root.opacity = isNaN(o) ? 1 : Math.max(0.3, Math.min(1, o))
-                popup.show()
             }
         }
     }
@@ -93,6 +92,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "windowmenu"
+        prewarm: true
         boxWidth: 340
         boxHeight: menu.implicitHeight + Theme.spaceM * 2
 

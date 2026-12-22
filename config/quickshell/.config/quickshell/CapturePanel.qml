@@ -36,6 +36,7 @@ Singleton {
     CursorPopup {
         id: popup
         name: "capture"
+        prewarm: true
         placement: "cursor"
         boxWidth: 340
         boxHeight: col.implicitHeight + Theme.spaceM * 2

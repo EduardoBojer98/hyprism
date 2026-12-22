@@ -104,10 +104,13 @@ Scope {
                     Loader {
                         id: ld
                         required property string modelData
+                        required property int index
                         readonly property bool mine: h.name === modelData
                         property bool used: false   // opened once: the view stays loaded from then on
                         onMineChanged: if (mine) { used = true; h.cur = ld }
                         visible: mine
+                        // built unseen one after another soon after start, so even the first open is as quick as the rest
+                        Timer { running: true; interval: Theme.startQuiet + ld.index * Theme.warmFor; onTriggered: ld.used = true }
                         active: used
                         source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml" })[modelData]
                         onLoaded: {
