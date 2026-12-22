@@ -50,7 +50,8 @@ small=(-gravity Center -crop "900x600+0-40" +repage) # Spotlight sits a little a
 
 for mode in light dark; do
     $n ipc config set appearance mode "$mode" >/dev/null
-    for _ in $(seq 120); do # up to 60 s for the wallpaper (drawn on first use)
+    # up to 60 s for the wallpaper (drawn on first use)
+    for _ in $(seq 120); do
         wp=$($n ipc config get wallpaper current 2>/dev/null | tr -d '"' || true)
         [[ -f $wp && ($mode == dark || $(basename "$wp") == *light*) ]] && break
         sleep 0.5
