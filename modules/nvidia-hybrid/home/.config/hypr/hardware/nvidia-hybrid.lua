@@ -10,5 +10,8 @@ if f then
     f:close()
     if HW.gpu.discrete == "nvidia" and HW.gpu.primary ~= "" and HW.gpu.primary ~= "nvidia" then
         hl.env("__EGL_VENDOR_LIBRARY_FILENAMES", mesa)
+        -- GTK 4 asks every Vulkan driver at start, which woke the card and made Files open 1.5 s later; it draws
+        -- with OpenGL instead. GTK only: hiding the driver itself would move Steam games to the built-in GPU.
+        hl.env("GDK_DISABLE", "vulkan")
     end
 end

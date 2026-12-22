@@ -173,7 +173,9 @@ ColumnLayout {
         index: Machine.asus ? page.asusModes[battery ? "battery" : "ac"] ?? -1 : page.modeIds.indexOf(Config.battery[key]) + 1
         onPicked: i => {
             if (!Machine.asus) { Config.set("battery", key, ["keep"].concat(page.modeIds)[i]); return }
-            asusSet.command = ["asusctl", "profile", "set", battery ? "--battery" : "--ac", ["LowPower", "Balanced", "Performance"][i]]
+            // asusctl also switches to that mode now; for the power source not in use, go back to the one that was on
+            asusSet.command = ["sh", "-c", 'asusctl profile set "$1" "$2" && { [ -z "$3" ] || powermode "$3"; }', "sh",
+                battery ? "--battery" : "--ac", ["LowPower", "Balanced", "Performance"][i], battery === UPower.onBattery ? "" : page.modeIds[PowerMode.profile]]
             asusSet.running = true
         }
     }

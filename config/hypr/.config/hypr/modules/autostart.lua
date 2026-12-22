@@ -29,7 +29,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("[ -f ~/.config/monswitch.conf ] && monswitch watch")                          -- follows input switches made on the monitor itself
     -- Give user services this session's display and Hyprland socket
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE __EGL_VENDOR_LIBRARY_FILENAMES"
-        .. " XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
+        .. " GDK_DISABLE XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
     -- Secret Service (browsers, Git, apps): unlock KWallet with the login password when it is installed,
     -- else start GNOME Keyring's secrets store. Neither needs a desktop environment around it.
     -- After the line above: run at the very start, ksecretd never joined the bus (2026-10-31 audit).

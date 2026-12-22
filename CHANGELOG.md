@@ -4,6 +4,13 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Fixed
+
+- Laptops with an NVIDIA card next to a built-in one: Files and other GTK 4 apps no longer wake the sleeping card when
+  they start, so they open about twice as fast (log out and in once).
+- ASUS laptops: picking the power mode for "When unplugged" while plugged in (or the other way round) no longer
+  switches to it at once, which left the laptop slow in Silent.
+
 ## 2.0.0 (2026-12-22)
 
 ### Changed
