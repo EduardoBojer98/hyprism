@@ -1,7 +1,9 @@
 import Quickshell
+import Quickshell.Io
 import Quickshell.Bluetooth
 import QtQuick
 import QtQuick.Layouts
+import "Audio.js" as Audio
 
 // Bluetooth: on/off, being visible, your devices (connect, rename, forget), and a search for new ones to pair.
 ColumnLayout {
@@ -60,6 +62,16 @@ ColumnLayout {
         onTriggered: { const d = page.pairing; page.pairing = null; if (d && !d.paired) page.setFailure(d, "Couldn't pair. Put it in pairing mode and try again.") }
     }
 
+    // the sound modes of connected headphones, from PipeWire's PulseAudio side
+    property string cards: "[]"
+    function modesOf(address) { return Audio.modes(cards, address) }
+    readonly property string linked: mine.filter(d => d.connected).map(d => d.address).join()
+    onLinkedChanged: soon.restart()
+    onExpandedChanged: soon.restart()
+    Timer { id: soon; interval: 800; running: true; onTriggered: if (page.linked !== "") cardList.running = true }   // the sound card shows up a moment after the device
+    Process { id: cardList; command: ["pactl", "-f", "json", "list", "cards"]; environment: ({ LC_ALL: "C.UTF-8", LANGUAGE: "" }); stdout: StdioCollector { onStreamFinished: page.cards = text } }
+    Process { id: setMode; onExited: soon.restart() }
+
     function kind(icon) {
         return ({ "audio-headset": "Headset", "audio-headphones": "Headphones", "audio-card": "Speaker", "input-mouse": "Mouse", "input-keyboard": "Keyboard",
                   "input-gaming": "Game controller", "input-tablet": "Drawing tablet", "phone": "Phone", "computer": "Computer", "camera-photo": "Camera", "printer": "Printer" })[icon] ?? ""
@@ -117,6 +129,19 @@ ColumnLayout {
                 SettingsFacts {
                     items: [["Type", page.kind(dev.modelData?.icon)], ["Battery", dev.charge >= 0 ? dev.charge + "%" : ""],
                             ["Own name", dev.modelData?.deviceName !== dev.title ? dev.modelData?.deviceName : ""], ["Address", dev.address]]
+                }
+                SettingRow {   // headphones: great sound, or a microphone too with worse sound
+                    visible: dev.connected && page.modesOf(dev.address).length > 1
+                    label: "Sound mode"
+                    hint: "Calls need the microphone, which makes everything else sound worse"
+                    Dropdown {
+                        width: 240
+                        accessibleName: "Sound mode"
+                        readonly property var modes: page.modesOf(dev.address)
+                        options: modes.map(m => m.name)
+                        current: modes.find(m => m.on)?.name ?? ""
+                        onPicked: v => { setMode.command = ["pactl", "set-card-profile", Audio.card(dev.address), modes.find(m => m.name === v).id]; setMode.running = true }
+                    }
                 }
                 SettingRow {
                     label: "Name"

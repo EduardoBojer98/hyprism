@@ -27,7 +27,7 @@ Singleton {
     // entry in allSections, and its id in one group here.
     readonly property var allGroups: [
         { id: "home",       name: "Home",                  glyph: "\u{F02DC}", pages: ["home"] },
-        { id: "network",    name: "Network",               glyph: "\u{F05A9}", pages: ["network", "bluetooth", "phone"] },
+        { id: "network",    name: "Network",               glyph: "\u{F05A9}", pages: ["network", "vpn", "bluetooth", "phone"] },
         { id: "appearance", name: "Appearance",            glyph: "\u{F03D8}", pages: ["appearance", "wallpaper", "icons", "windowlook"] },
         { id: "desktop",    name: "Desktop",               glyph: "\u{F10A9}", pages: ["bar", "dock", "controlcenter", "weather", "calendar"] },
         { id: "windows",    name: "Windows & Workspaces",  glyph: "\u{F05AF}", pages: ["windows", "workspaces", "missioncontrol", "hotcorners", "apprules"] },
@@ -83,7 +83,8 @@ Singleton {
         { id: "touch",         name: "Touch & Tablet",      glyph: "\u{F0741}", keys: "touchscreen touch screen pen stylus tablet mode rotate rotation on-screen keyboard osk squeekboard swipe 2-in-1" },
         { id: "keybinds",      name: "Keyboard Shortcuts",  glyph: "\u{F0313}", keys: "keys binds hotkeys shortcuts screenshot print capture record" },
         { id: "sound",         name: "Sound",               glyph: "\u{F057E}", keys: "volume output input microphone speakers audio mute headphones" },
-        { id: "network",       name: "Wi-Fi & Network",     glyph: "\u{F05A9}", keys: "wifi ethernet internet vpn" },
+        { id: "network",       name: "Wi-Fi & Network",     glyph: "\u{F05A9}", keys: "wifi ethernet internet password share" },
+        { id: "vpn",           name: "VPN & Connection",    glyph: "\u{F0582}", keys: "vpn wireguard openvpn dns ip address static fixed router hotspot tethering share internet data usage wired ethernet" },
         { id: "bluetooth",     name: "Bluetooth",           glyph: "\u{F00AF}", keys: "devices headphones pair" },
         { id: "phone",         name: "Phone",               glyph: "\u{F011C}", keys: "phone kde connect kdeconnect android iphone mobile pair battery ring find send file clipboard notifications remote media" },
         { id: "power",         name: "Battery & Power",     glyph: "\u{F0079}", keys: "battery charge limit power profile performance warning laptop energy saver" },

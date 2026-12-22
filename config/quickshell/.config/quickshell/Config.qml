@@ -43,6 +43,7 @@ Singleton {
     readonly property alias monitorShare: adapter.monitorShare
     readonly property alias capture: adapter.capture
     readonly property alias battery: adapter.battery
+    readonly property alias sound: adapter.sound
     readonly property alias hotCorners: adapter.hotCorners
     readonly property alias missionControl: adapter.missionControl
     readonly property alias powerMenu: adapter.powerMenu
@@ -52,7 +53,7 @@ Singleton {
     readonly property var schema: ({
         appearance: {
             theme: Themes.ids,
-            mode: ["theme", "light", "dark", "wallpaper", "mixed"], desktopMode: ["light", "dark"], appMode: ["light", "dark"], custom: "object", terminal: "bool", wallpaper: "bool", wallpaperColours: "bool", fontScale: [0.85, 1.25], blurStrength: ["light", "medium", "strong"], motion: ["full", "reduced", "off"], motionStyle: ["theme", "smooth", "snappy", "springy", "minimal"],
+            mode: ["theme", "light", "dark", "wallpaper", "mixed"], desktopMode: ["light", "dark"], appMode: ["light", "dark"], custom: "object", looks: "object", terminal: "bool", wallpaper: "bool", wallpaperColours: "bool", fontScale: [0.85, 1.25], blurStrength: ["light", "medium", "strong"], motion: ["full", "reduced", "off"], motionStyle: ["theme", "smooth", "snappy", "springy", "minimal"],
             iconTheme: "string", monoTray: "bool", cursorTheme: "string", cursorSize: [16, 64]
         },
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
@@ -106,7 +107,9 @@ Singleton {
         bar: { margin: [0, 40], hiddenOn: "list", batteryPercent: ["inside", "beside", "off"],
                clock24: "bool", seconds: "bool", windowTitle: "bool", pillsAtEdge: "bool",
                items: "object", preset: "string", presets: "object", monitors: "object", layout: "object" },
-        battery: { warn: "bool", warnAt: [5, 50], criticalAt: [2, 20] },
+        battery: { warn: "bool", warnAt: [5, 50], criticalAt: [2, 20],
+                   modeOnPower: ["keep", "quiet", "balanced", "performance"], modeOnBattery: ["keep", "quiet", "balanced", "performance"] },
+        sound: { boost: "bool", names: "object" },
         powerMenu: { style: ["horizon", "tiles", "column"], actions: "list", confirm: "bool", details: "bool" },
         missionControl: { screens: ["all", "this"], click: ["switch", "browse"], newTile: "bool", size: ["small", "medium", "large"], windows: ["all", "desktop"] },
         hotCorners: { topLeft: "string", topRight: "string", bottomLeft: "string", bottomRight: "string" },

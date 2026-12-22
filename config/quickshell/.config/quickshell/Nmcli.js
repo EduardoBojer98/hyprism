@@ -43,6 +43,14 @@ function blocks(text) {
     return out
 }
 
+// `-f NAME,UUID,TYPE,ACTIVE,DEVICE connection show`
+function connections(text) {
+    return text.split("\n").map(fields).filter(f => f.length === 5).map(f => ({ name: f[0], uuid: f[1], type: f[2], active: f[3] === "yes", device: f[4] }))
+}
+function words(s) { return String(s ?? "").trim().split(/[\s,]+/).filter(w => w).join(" ") }   // "a, b" -> "a b"
+function ipv4(s) { const p = String(s).trim().split("."); return p.length === 4 && p.every(n => /^\d{1,3}$/.test(n) && Number(n) < 256) }
+function cidr(s) { const [a, n, more] = String(s).trim().split("/"); return more === undefined && ipv4(a) && /^\d{1,2}$/.test(n ?? "") && Number(n) >= 1 && Number(n) <= 32 }
+
 // `nmcli --colors yes dev wifi show-password` -> { password, code: rows of booleans, true = a dark module }.
 // It draws two rows per line with half blocks, light on dark; the last line's lower half is outside the code.
 function share(text) {

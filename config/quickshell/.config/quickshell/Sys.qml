@@ -16,10 +16,12 @@ Singleton {
 
     // ---- sound -------------------------------------------------------------------------------------
     readonly property var sink: Pipewire.defaultAudioSink
+    readonly property real volumeMax: Config.sound.boost ? 1.5 : 1
+    function deviceName(n) { return Config.sound.names?.[n?.name] || n?.description || n?.nickname || n?.name || "" }   // yours (Settings > Sound), else its own
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property string volumeGlyph: muted || volume === 0 ? "\u{F075F}" : volume < 0.34 ? "\u{F057F}" : volume < 0.67 ? "\u{F0580}" : "\u{F057E}"
-    function nudgeVolume(d) { const a = sink?.audio; if (a) a.volume = Math.max(0, Math.min(1, a.volume + d * 0.05)) }
+    function nudgeVolume(d) { const a = sink?.audio; if (a) a.volume = Math.max(0, Math.min(Math.max(volumeMax, a.volume), a.volume + d * 0.05)) }
     function toggleMute() { const a = sink?.audio; if (a) a.muted = !a.muted }
     readonly property var source: Pipewire.defaultAudioSource
     readonly property var streams: Pipewire.nodes.values.filter(n => n.type === PwNodeType.AudioOutStream)   // apps playing

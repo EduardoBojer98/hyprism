@@ -133,7 +133,9 @@ add("logout", "Session", "Log out",          key("SHIFT + E"), exec("hyprshutdow
 -- Media, volume and brightness keys (laptop and Keychron)
 local held = { locked = true, repeating = true }
 local osd = " && qs ipc call osd brightness $(brightnessctl -m | cut -d, -f4 | tr -d %)"
-add("volume-up",       "Media", "Volume up",       "XF86AudioRaiseVolume",  exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), held)
+-- the top is 100%, or 150% with Settings > Sound > Louder than 100%
+local top = "$(jq -r 'if .sound.boost then 1.5 else 1 end' ~/.config/quickshell/settings.json 2>/dev/null || echo 1)"
+add("volume-up",       "Media", "Volume up",       "XF86AudioRaiseVolume",  exec("wpctl set-volume -l " .. top .. " @DEFAULT_AUDIO_SINK@ 5%+"), held)
 add("volume-down",     "Media", "Volume down",     "XF86AudioLowerVolume",  exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      held)
 add("mute",            "Media", "Mute",            "XF86AudioMute",         exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true })
 add("mic-mute",        "Media", "Mute microphone", "XF86AudioMicMute",      exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true })

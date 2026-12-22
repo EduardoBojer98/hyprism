@@ -3,8 +3,8 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import QtQuick.Layouts
 
-// Sound: the output (volume, balance, a left/right test, the device to play through), the input (volume, the
-// device, which apps are listening), each app's volume, and where the alert sounds are set.
+// Sound: the output (volume, balance, a left/right test, the device to play through and your name for it), the input
+// (volume, a level meter, the device, which apps are listening), each app's volume and where it plays, and the alert sounds.
 ColumnLayout {
     id: page
     spacing: 20
@@ -16,7 +16,7 @@ ColumnLayout {
     readonly property var out: Pipewire.defaultAudioSink?.audio ?? null
     readonly property var mic: Pipewire.defaultAudioSource?.audio ?? null
 
-    function name(n) { return n?.description || n?.nickname || n?.name || "" }
+    function name(n) { return Sys.deviceName(n) }
     function app(n) { return n.properties["application.name"] || name(n) }
     // what kind of device, from its PipeWire name and description
     function kind(n, input) {
@@ -45,6 +45,18 @@ ColumnLayout {
         Quickshell.execDetached(["sh", "-c", "canberra-gtk-play -i \"$1\" -d Hyprism 2>/dev/null || pw-play \"/usr/share/sounds/freedesktop/stereo/$1.oga\"", "sh", sound])
     }
 
+    // the microphone's level: only while you ask for it, and it stops by itself, so no app looks like it is listening
+    PwNodePeakMonitor {
+        id: meter
+        readonly property real shown: Math.pow(Math.min(1, peak), 0.5)   // speech sits low on a straight scale
+        property real top: 0
+        node: Pipewire.defaultAudioSource
+        enabled: meterOff.running && SettingsApp.open
+        onEnabledChanged: top = 0
+        onPeakChanged: top = Math.max(peak, top * 0.98)
+    }
+    Timer { id: meterOff; interval: 30000 }
+
     PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource, ...page.streams, ...page.listeners] }
 
     SettingGroup {
@@ -55,10 +67,21 @@ ColumnLayout {
             Slider {
                 width: 300
                 accessibleName: "Output volume"
-                value: page.out?.muted ? 0 : page.level(page.out)
-                onMoved: v => page.setLevel(page.out, v)
+                value: page.out?.muted ? 0 : page.level(page.out) / Sys.volumeMax
+                onMoved: v => page.setLevel(page.out, v * Sys.volumeMax)
+                Rectangle {   // where 100% is
+                    visible: Config.sound.boost
+                    x: 9 + (parent.width - 18) / Sys.volumeMax - 1; y: parent.height / 2 + 6
+                    width: 2; height: 5; radius: 1
+                    color: Theme.subtext
+                }
             }
             Readout { audio: page.out }
+        }
+        SettingRow {
+            label: "Louder than 100%"
+            hint: "Up to 150%, for quiet videos. Can crackle, and is hard on small speakers"
+            ConfigToggle { section: "sound"; key: "boost"; onToggled: on => { if (!on && page.level(page.out) > 1) page.setLevel(page.out, 1) } }
         }
         SettingRow {
             visible: page.stereo
@@ -97,14 +120,8 @@ ColumnLayout {
         title: "Play sound through"
         visible: page.sinks.length > 0
         Repeater {
-            model: page.sinks
-            SettingRow {
-                required property var modelData
-                label: page.name(modelData)
-                hint: page.kind(modelData, false)
-                // pick one: the one in use is marked, the others offer to switch
-                InUse { current: modelData === Pipewire.defaultAudioSink; onPicked: Pipewire.preferredDefaultAudioSink = modelData }
-            }
+            model: ScriptModel { values: page.sinks }
+            Device { input: false }
         }
     }
 
@@ -113,7 +130,7 @@ ColumnLayout {
         SettingRow {
             visible: page.sources.length === 0
             label: "No microphone found"
-            hint: "The built-in mic needs the sound card on its duplex profile (home/wireplumber sets this)"
+            hint: "Plug one in, or check that the built-in one isn't switched off"
         }
         SettingRow {
             visible: page.sources.length > 0
@@ -127,14 +144,29 @@ ColumnLayout {
             }
             Readout { audio: page.mic }
         }
-        Repeater {
-            model: page.sources.length > 1 ? page.sources : []
-            SettingRow {
-                required property var modelData
-                label: page.name(modelData)
-                hint: page.kind(modelData, true)
-                InUse { current: modelData === Pipewire.defaultAudioSource; onPicked: Pipewire.preferredDefaultAudioSource = modelData }
+        SettingRow {
+            visible: page.sources.length > 0
+            label: "Check your microphone"
+            hint: !meter.enabled ? "Shows how loud it hears you. Nothing is recorded" : meter.top > 0.98 ? "Too loud: turn the microphone down a little"
+                : meter.top > 0.05 ? "It hears you" : "Say something…"
+            Row {   // 20 marks that fill with the level
+                visible: meter.enabled
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 3
+                Repeater {
+                    model: 20
+                    Rectangle {
+                        required property int index
+                        width: 6; height: 16; radius: Math.min(2, Theme.radiusSmall)
+                        color: index / 20 < meter.shown ? (index > 17 ? Theme.error : index > 14 ? Theme.warning : Theme.accent) : Theme.fillActive
+                    }
+                }
             }
+            PillButton { text: meter.enabled ? "Stop" : "Start"; onClicked: meter.enabled ? meterOff.stop() : meterOff.restart() }
+        }
+        Repeater {
+            model: ScriptModel { values: page.sources }
+            Device { input: true }
         }
         SettingRow {
             visible: page.sources.length > 0
@@ -150,18 +182,31 @@ ColumnLayout {
             label: "No app is playing sound right now"
         }
         Repeater {
-            model: page.streams
+            model: ScriptModel { values: page.streams }
             SettingRow {
+                id: stream
                 required property var modelData
+                // where it plays now: the device its link goes to
+                PwNodeLinkTracker { id: links; node: stream.modelData }
+                readonly property var device: links.linkGroups.map(g => g.target).find(n => n && page.sinks.includes(n)) ?? null
                 label: page.app(modelData)
                 hint: modelData.properties["media.name"] ?? ""
                 Slider {
-                    width: 260
+                    width: page.sinks.length > 1 ? 180 : 260
                     accessibleName: page.app(modelData) + " volume"
                     value: modelData.audio?.muted ? 0 : page.level(modelData.audio)
                     onMoved: v => page.setLevel(modelData.audio, v)
                 }
                 Readout { audio: modelData.audio }
+                Dropdown {
+                    visible: page.sinks.length > 1
+                    width: 170
+                    accessibleName: page.app(stream.modelData) + " plays through"
+                    options: page.sinks.map(n => page.name(n))
+                    current: stream.device ? page.name(stream.device) : "Choose a device"
+                    // PulseAudio's side of PipeWire knows a stream by its serial number
+                    onPicked: v => Quickshell.execDetached(["pactl", "move-sink-input", String(stream.modelData.properties["object.serial"]), page.sinks.find(n => page.name(n) === v).name])
+                }
             }
         }
     }
@@ -173,6 +218,53 @@ ColumnLayout {
             hint: "One sound for each priority, and Do Not Disturb, are set with the notifications"
             PillButton { text: "Open Notifications"; onClicked: SettingsApp.show("notifications") }
         }
+    }
+
+    property string expanded: ""   // the device whose details are open, by its PipeWire name
+    // one output or input: in use or a button to switch, and your own name for it
+    component Device: SettingsDeviceRow {
+        id: dev
+        required property var modelData
+        property bool input
+        readonly property bool used: modelData === (input ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink)
+        readonly property string key: modelData?.name ?? ""
+        readonly property string what: page.kind(modelData, input)
+        glyph: input ? "\u{F036C}" : ({ Bluetooth: "\u{F00AF}", Headphones: "\u{F02CB}", "On a screen (HDMI or DisplayPort)": "\u{F0379}" })[what] ?? "\u{F04C3}"
+        title: page.name(modelData)
+        selected: used
+        status: (used ? "In use · " : "") + what
+        open: page.expanded === key
+        onToggled: page.expanded = open ? "" : key
+        actions: PillButton {
+            visible: !dev.used
+            text: "Use"
+            Accessible.name: "Use " + dev.title
+            onClicked: dev.input ? Pipewire.preferredDefaultAudioSource = dev.modelData : Pipewire.preferredDefaultAudioSink = dev.modelData
+        }
+        SettingRow {
+            label: "Name"
+            hint: "What this computer calls it. Empty: its own name"
+            TextField {
+                id: nameField
+                width: 220
+                text: Config.sound.names?.[dev.key] ?? ""
+                placeholder: dev.modelData?.description ?? ""
+                accessibleName: "Name"
+                onAccepted: rename.clicked()
+            }
+            PillButton {
+                id: rename
+                text: "Rename"
+                enabled: nameField.text.trim() !== (Config.sound.names?.[dev.key] ?? "")
+                onClicked: {
+                    if (!enabled) return
+                    const all = Object.assign({}, Config.sound.names), n = nameField.text.trim().slice(0, 60)
+                    if (n) all[dev.key] = n; else delete all[dev.key]
+                    Config.set("sound", "names", all)
+                }
+            }
+        }
+        SettingsFacts { items: [["Own name", dev.modelData?.description], ["Type", dev.what]] }
     }
 
     // the volume beside a slider, with a speaker to click to mute or unmute
@@ -201,22 +293,5 @@ ColumnLayout {
             color: ro.audio?.muted ? Theme.warning : Theme.subtext
             font { family: Theme.font; pixelSize: Theme.fontLabel; features: { "tnum": 1 } }
         }
-    }
-    // a device row's control: "In use" with a check, or a button to switch to it
-    component InUse: Item {
-        id: iu
-        property bool current
-        signal picked()
-        implicitWidth: current ? used.implicitWidth : use.implicitWidth
-        implicitHeight: use.implicitHeight
-        Row {
-            id: used
-            visible: iu.current
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 6
-            Text { text: "\u{F012C}"; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter; font { family: Theme.iconFont; pixelSize: Theme.iconSmall } }
-            Text { text: "In use"; color: Theme.text; anchors.verticalCenter: parent.verticalCenter; font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium } }
-        }
-        PillButton { id: use; visible: !iu.current; text: "Use"; onClicked: iu.picked() }
     }
 }

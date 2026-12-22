@@ -173,15 +173,6 @@ Item {
             color: Theme.subtext
             font { family: Theme.font; pixelSize: Theme.fontCaption }
         }
-        Text {   // the numbers behind it, for the curious
-            width: parent.width
-            text: card.spec.enter + " / " + card.spec.exit + " ms · " + card.spec.travel + " px · windows: " + card.spec.hypr
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            elide: Text.ElideRight
-            color: Theme.subtext
-            font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
-        }
     }
 
     MouseArea {

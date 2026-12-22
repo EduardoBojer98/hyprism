@@ -18,6 +18,16 @@ Singleton {
         Quickshell.execDetached(["powermode", names[i]])
     }
 
+    // plugged in or unplugged: the mode picked for it (Settings > Battery & Power). On ASUS laptops asusd does this itself
+    Connections {
+        target: UPower
+        enabled: !Machine.asus
+        function onOnBatteryChanged() {
+            const i = names.indexOf(UPower.onBattery ? Config.battery.modeOnBattery : Config.battery.modeOnPower)
+            if (i >= 0) PowerProfiles.profile = i
+        }
+    }
+
     Process {   // `powermode watch` ends by itself once this reader is gone (a reload), so watchers never pile up
         running: Machine.asus
         command: ["powermode", "watch"]

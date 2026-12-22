@@ -10,6 +10,7 @@ JsonAdapter {
         property string desktopMode: "dark"     // mode "mixed": the bar, dock, panels, lock screen and window frames
         property string appMode: "light"        // mode "mixed": apps (GTK, Qt, KDE, the terminal) and their title bars
         property var custom: ({})               // your adjustments per theme: { lumen: { accent: "#ff9e7a", radius: 12, ... } } (Themes.adjustable)
+        property var looks: ({})                // looks you saved (Settings > Theme): name -> { custom, mode, desktopMode, appMode, wallpaperColours, fontScale }
         property bool terminal: true            // Ghostty follows the theme (ThemeSync writes ghostty/theme.conf)
         property bool wallpaper: true           // the theme's own wallpaper; off = keep yours (Settings > Wallpaper)
         property bool wallpaperColours: false   // the accents follow your own wallpaper (WallpaperColours.qml); off = the theme's own
@@ -321,6 +322,12 @@ JsonAdapter {
         property bool warn: true                 // a notification when the battery runs low
         property int warnAt: 15                  // %
         property int criticalAt: 5               // %, a critical notification that stays
+        property string modeOnPower: "keep"      // power mode when plugged in: keep | quiet | balanced | performance (ASUS laptops: asusd keeps its own)
+        property string modeOnBattery: "keep"    // and when unplugged
+    }
+    property JsonObject sound: JsonObject {
+        property bool boost: false               // the volume goes up to 150%, on the slider and the volume keys
+        property var names: ({})                 // your name for a sound device: PipeWire's node name -> name
     }
     // what pushing the pointer into a screen corner does: HotCorners.actions ("" = nothing)
     property JsonObject hotCorners: JsonObject {

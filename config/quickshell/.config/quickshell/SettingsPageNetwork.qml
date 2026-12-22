@@ -162,11 +162,10 @@ ids=$(nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p')
     }
 
     SettingGroup {
-        title: "Advanced"
         SettingRow {
-            label: "VPN, hidden networks, static IP, DNS, hotspot"
-            hint: "Opens NetworkManager's connection editor"
-            PillButton { text: "Open"; onClicked: Quickshell.execDetached(["nm-connection-editor"]) }
+            label: "VPN, hotspot, DNS and fixed address"
+            hint: "And how much data was used"
+            PillButton { text: "VPN & Connection"; onClicked: SettingsApp.show("vpn") }
         }
     }
 }

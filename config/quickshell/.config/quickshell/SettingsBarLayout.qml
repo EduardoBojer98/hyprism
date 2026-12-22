@@ -23,16 +23,12 @@ ColumnLayout {
     function startFrom(name) { editor.save(lists(b.presets[name])) }
     // what each ready-made layout is for (Config.bar.presets as they ship)
     readonly property var about: ({
-        minimal: "The fewest items: for a small screen, or when you want the desktop quiet",
-        full: "Everything at a glance: for a big screen with room to spare",
-        laptop: "Battery, brightness and power mode up front: for working on battery",
-        external: "Weather, music and the tray: for a desk monitor, no battery or brightness"
+        minimal: "The fewest items, for a small screen or a quiet desktop",
+        full: "Everything at a glance, for a big screen",
+        laptop: "Battery, brightness and power mode up front",
+        external: "For a desk monitor: weather, music and the tray"
     })
-    // "Left: Launcher, Workspaces · Middle: Clock · Right: …" from a layout's three lists (the Controls button is always there)
-    function describe(p) {
-        const side = l => Array.from(l ?? []).filter(i => i !== "controls").map(i => BarItems.info(i).name).join(", ") || "nothing"
-        return `Left: ${side(p?.start)} · Middle: ${side(p?.center)} · Right: ${side(p?.end)}`
-    }
+    function same(p) { return JSON.stringify(lists(p)) === JSON.stringify(lists(editor.lists())) }
     function setScreen(name, pick) {
         const key = Displays.keyForName(name)   // hiddenOn keeps the screen's description; the per-screen items stay by connector
         const hidden = Array.from(b.hiddenOn).filter(n => n !== name && n !== key), map = clone(b.monitors)
@@ -45,17 +41,21 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Start from a ready-made layout · copies its items into the bar you are editing"
-        // one row per ready-made layout: who it suits, then what each side of the bar holds
-        Repeater {
-            model: lay.shipped.filter(n => lay.names.includes(n))
-            SettingRow {
-                id: ready
-                required property string modelData
-                readonly property var p: lay.b.presets[modelData]
-                label: modelData.charAt(0).toUpperCase() + modelData.slice(1)
-                hint: (lay.about[modelData] ?? "") + "\n" + lay.describe(p)
-                PillButton { text: "Use"; Accessible.name: "Start from " + ready.label; onClicked: lay.startFrom(ready.modelData) }
+        title: "Ready-made layouts"
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceL
+            spacing: Theme.spaceM
+            Repeater {
+                model: lay.shipped.filter(n => lay.names.includes(n))
+                LayoutStrip {
+                    required property string modelData
+                    name: modelData.charAt(0).toUpperCase() + modelData.slice(1)
+                    about: lay.about[modelData] ?? ""
+                    sides: lay.b.presets[modelData]
+                    chosen: lay.same(sides)
+                    onPicked: lay.startFrom(modelData)
+                }
             }
         }
         SettingRow {

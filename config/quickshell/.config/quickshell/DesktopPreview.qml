@@ -7,17 +7,17 @@ import QtQuick
 Item {
     id: pv
 
-    property string show: "bar"          // bar | dock | osd | corners
+    property string show: "bar"          // theme (everything) | bar | dock | osd | corners
     property var corners: ({})          // show: "corners": { topLeft: "Mission Control", ... } ("" = nothing)
 
     readonly property real sw: Math.min(width, 400)
     readonly property real sh: sw * 0.5625
     readonly property real s: sw / 1920 * 1.6     // screen scale, a little exaggerated so a 30 px bar still reads
-    function dim(part) { return pv.show === part ? 1 : 0.45 }
+    function dim(part) { return pv.show === part || pv.show === "theme" ? 1 : 0.45 }
 
     implicitHeight: sh + Theme.spaceM * 2
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Preview of the " + ({ bar: "menu bar", dock: "dock", osd: "on-screen display", corners: "hot corners" })[show]
+    Accessible.name: "Preview of the " + ({ theme: "desktop", bar: "menu bar", dock: "dock", osd: "on-screen display", corners: "hot corners" })[show]
 
     component Glide: Behavior { enabled: Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
 
@@ -48,12 +48,37 @@ Item {
             radius: Math.min(Theme.radius, 18) * pv.s
             color: Qt.alpha(Theme.surfaceColor, 0.9)
             border { color: Theme.strokeStrong; width: 1 }
-            opacity: 0.5
+            opacity: pv.show === "theme" ? 1 : 0.5
             Glide on x {}
             Glide on y {}
             Glide on width {}
             Glide on height {}
+            Column {   // show: "theme": what the look changes inside a window: type, a button, a switch, a chosen row
+                visible: pv.show === "theme"
+                anchors { fill: parent; margins: 14 }
+                spacing: 9
+                Text { text: "Aa  Your look"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
+                Rectangle {
+                    width: parent.width; height: 20; radius: Theme.radiusSmall
+                    color: Theme.fillActive
+                    Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.4; height: 4; radius: 2; color: Theme.text }
+                }
+                Row {
+                    spacing: 8
+                    Rectangle {
+                        width: 58; height: 20; radius: Math.min(10, Theme.radius)
+                        color: Theme.accent
+                        Text { anchors.centerIn: parent; text: "Done"; color: Theme.accentText; font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold } }
+                    }
+                    Rectangle {
+                        width: 34; height: 20; radius: Theme.radius === 0 ? 0 : 10; color: Theme.accent
+                        Rectangle { anchors { right: parent.right; verticalCenter: parent.verticalCenter; margins: 3 } width: 14; height: 14; radius: Theme.radius === 0 ? 0 : 7; color: Theme.thumb }
+                    }
+                    Rectangle { width: 20; height: 20; radius: Theme.radius === 0 ? 0 : 10; color: Theme.accent2 }
+                }
+            }
             Column {
+                visible: pv.show !== "theme"
                 x: 10 * pv.s + 4; y: 10 * pv.s + 4
                 spacing: 4
                 Repeater { model: [0.5, 0.35, 0.42]; Rectangle { required property real modelData; width: screen.width * modelData * 0.6; height: 3; radius: 1.5; color: Theme.muted; opacity: 0.6 } }

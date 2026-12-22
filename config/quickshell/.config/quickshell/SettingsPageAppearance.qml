@@ -58,6 +58,71 @@ ColumnLayout {
         return /^[0-9a-fA-F]{6}$/.test(h) ? "#" + h.toLowerCase() : ""
     }
 
+    // ---- looks you saved: everything this page sets, under a name
+    readonly property var savedKeys: ["mode", "desktopMode", "appMode", "wallpaperColours", "fontScale"]
+    function lookNow() {
+        const o = { custom: JSON.parse(JSON.stringify(mine)) }
+        for (const k of savedKeys) o[k] = a[k]
+        return o
+    }
+    // the same whatever order the parts are in
+    function sorted(o) { return o && typeof o === "object" ? Object.keys(o).sort().map(k => [k, sorted(o[k])]) : o }
+    function wears(look) { return JSON.stringify(sorted(look)) === JSON.stringify(sorted(lookNow())) }
+    function saveLook(name) {
+        const all = JSON.parse(JSON.stringify(a.looks ?? {}))
+        all[name] = lookNow()
+        Config.set("appearance", "looks", all)
+    }
+    function dropLook(name) {
+        const all = JSON.parse(JSON.stringify(a.looks ?? {}))
+        delete all[name]
+        Config.set("appearance", "looks", all)
+    }
+    function useLook(look) {
+        const all = JSON.parse(JSON.stringify(a.custom ?? {}))
+        if (Object.keys(look.custom ?? {}).length) all[a.theme] = look.custom; else delete all[a.theme]
+        Config.set("appearance", "custom", all)
+        for (const k of savedKeys) if (look[k] !== undefined) Config.set("appearance", k, look[k])
+    }
+
+    DesktopPreview { Layout.fillWidth: true; show: "theme" }
+
+    SettingGroup {
+        title: "My looks"
+        Repeater {
+            model: Object.keys(page.a.looks ?? {})
+            SettingRow {
+                id: saved
+                required property string modelData
+                readonly property var look: page.a.looks[modelData] ?? {}
+                readonly property bool worn: page.wears(look)
+                label: modelData
+                hint: worn ? "In use" : ""
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 4
+                    Repeater {
+                        model: saved.look.wallpaperColours ? [] : [saved.look.custom?.accent ?? page.base.colour.accent, saved.look.custom?.accent2 ?? saved.look.custom?.accent ?? page.base.colour.accent2]
+                        Rectangle { required property string modelData; width: 16; height: 16; radius: Theme.radius === 0 ? 0 : 8; color: modelData; border { color: Theme.stroke; width: 1 } }
+                    }
+                }
+                PillButton { visible: !saved.worn; text: "Use"; Accessible.name: "Use " + saved.modelData; onClicked: page.useLook(saved.look) }
+                PillButton { text: "Remove"; Accessible.name: "Remove " + saved.modelData; onClicked: page.dropLook(saved.modelData) }
+            }
+        }
+        SettingRow {
+            label: "Save this look"
+            hint: "Mode, colours, corners, font and motion, to come back to"
+            TextField { id: lookName; width: 170; placeholder: "Name"; accessibleName: "Name of the look"; onAccepted: saveIt.clicked() }
+            PillButton {
+                id: saveIt
+                text: page.a.looks?.[lookName.text.trim()] ? "Replace" : "Save"
+                enabled: lookName.text.trim() !== ""
+                onClicked: { if (!enabled) return; page.saveLook(lookName.text.trim().slice(0, 40)); lookName.text = "" }
+            }
+        }
+    }
+
     SettingGroup {
         title: "Mode"
         SettingRow {

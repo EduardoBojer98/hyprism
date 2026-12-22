@@ -153,7 +153,7 @@ and the file way.
 | Group | Pages |
 |---|---|
 | **Home** | what needs attention, the state of the network, sound, screens and battery, the switches used most, what you changed lately |
-| **Network** | Wi-Fi & Network, Bluetooth, Phone |
+| **Network** | Wi-Fi & Network, VPN & Connection, Bluetooth, Phone |
 | **Appearance** | Theme (light or dark, colours, corners, text, motion), Wallpaper (folders, slideshow, one per screen if you like, blur), Icons & Cursor, Window Look (gaps, border, title bars, shadow, blur, opacity) |
 | **Desktop** | Menu Bar (edge, size, items, presets, per screen, system monitor), Dock (place, pinned apps, previews, auto-hide, widgets and their options), Control Center (modules, shortcuts), Weather, Calendar |
 | **Windows & Workspaces** | Window Behaviour (layout, focus, snapping), Workspaces, Mission Control, Hot Corners, App Rules |

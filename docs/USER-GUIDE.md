@@ -180,7 +180,7 @@ change a choice or a slider, Page Up and Page Down scroll the page.
 | Group (sidebar) | Pages |
 |---|---|
 | **Home** | What needs attention, the state of things, quick switches, what you changed lately |
-| **Network** | Wi-Fi & Network, Bluetooth, Phone |
+| **Network** | Wi-Fi & Network, VPN & Connection, Bluetooth, Phone |
 | **Appearance** | Theme, Wallpaper, Icons & Cursor, Window Look |
 | **Desktop** | Menu Bar (with the system monitor), Dock, Control Center, Weather, Calendar |
 | **Windows & Workspaces** | Window Behaviour, Workspaces, Mission Control, Hot Corners, App Rules |
@@ -287,6 +287,8 @@ Hardware features appear on their own (`Machine.qml`):
 
 ### Wi-Fi and Bluetooth
 
+- **VPN & Connection**: add a VPN from its `.ovpn` or WireGuard `.conf` file and switch it on and off, pick the DNS
+  servers, keep a fixed address, share your internet as a hotspot (with a code to scan), and see the data used.
 Settings > Network. Click a network or device to open its details; click a value there to copy it.
 
 - **Wi-Fi & Network**: **Refresh** scans again. **Show** beside the password field shows what you type (the Control

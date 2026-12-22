@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Self-check for reading nmcli's output (config/quickshell/.config/quickshell/Nmcli.js): runs it in Qt's own
+# Self-check for reading nmcli's and pactl's output (Nmcli.js and Audio.js in config/quickshell/.config/quickshell): runs it in Qt's own
 # JavaScript engine (the `qml` tool from qt6-declarative, no display needed) against fixed answers. Run by tests/lint.sh.
 #   tests/nmcli.sh
 set -uo pipefail
@@ -20,6 +20,7 @@ trap 'rm -rf "$dir"' EXIT
 cat >"$dir/check.qml" <<QML
 import QtQuick
 import "file://$PWD/config/quickshell/.config/quickshell/Nmcli.js" as C
+import "file://$PWD/config/quickshell/.config/quickshell/Audio.js" as A
 QtObject {
     Component.onCompleted: {
         let bad = 0
@@ -32,6 +33,17 @@ QtObject {
         is("else the strongest", [ap["a:b\\\\c"].bssid, ap["a:b\\\\c"].band, ap["a:b\\\\c"].security], ["AA:05", "6 GHz", ""])
         is("blocks", C.blocks("GENERAL.DEVICE:wlan0\\nGENERAL.HWADDR:AA:BB\\nIP4.DNS[1]:1.1.1.1\\nIP4.DNS[2]:9.9.9.9\\nIP4.GATEWAY:\\n\\nGENERAL.DEVICE:lo\\n"),
             [{ "GENERAL.DEVICE": "wlan0", "GENERAL.HWADDR": "AA:BB", "IP4.DNS": "1.1.1.1, 9.9.9.9" }, { "GENERAL.DEVICE": "lo" }])
+        is("connections", C.connections("Work\\\\: x:u-1:vpn:no:\nHome:u-2:802-11-wireless:yes:wlan0\n"), [{ name: "Work: x", uuid: "u-1", type: "vpn", active: false, device: "" },
+            { name: "Home", uuid: "u-2", type: "802-11-wireless", active: true, device: "wlan0" }])
+        is("addresses", ["192.168.1.5", "1.2.3", "1.2.3.256", "a.b.c.d", ""].map(C.ipv4), [true, false, false, false, false])
+        is("with a mask", ["192.168.1.5/24", "192.168.1.5", "192.168.1.5/33", "1.2.3/8", "192.168.1.5/24/1"].map(C.cidr), [true, false, false, false, false])
+        is("words", C.words(" 1.1.1.1,  1.0.0.1 "), "1.1.1.1 1.0.0.1")
+        const card = JSON.stringify([{ name: "alsa_card.x", active_profile: "off", profiles: {} }, { name: "bluez_card.AA_BB", active_profile: "a2dp-sink", profiles: {
+            "off": { description: "Off", priority: 0, available: true }, "headset-head-unit": { description: "Headset Head Unit (HSP/HFP, codec mSBC)", priority: 2, available: true },
+            "a2dp-sink-sbc": { description: "High Fidelity Playback (A2DP Sink, codec SBC)", priority: 1, available: true },
+            "a2dp-sink": { description: "High Fidelity Playback (A2DP Sink, codec AAC)", priority: 3, available: true } } }])
+        is("sound modes", A.modes(card, "AA:BB").map(m => [m.id, m.name, m.on]), [["a2dp-sink", "Best sound (AAC)", true], ["a2dp-sink-sbc", "Best sound (SBC)", false], ["headset-head-unit", "With microphone (mSBC)", false]])
+        is("no such card", [A.modes(card, "CC:DD"), A.modes("oops", "AA:BB")], [[], []])
         // a made-up 21x21 code drawn the way nmcli draws it (nm-client-utils.c), read back
         const n = 21, on = (x, y) => x >= 0 && y >= 0 && x < n && y < n && (x * 7 + y * 3 + x * y) % 3 === 0
         let text = "SSID: Home\\nSecurity: WPA\\nPassword: a: b \\n\\n"
@@ -45,7 +57,7 @@ QtObject {
         is("password", s.password, "a: b ")
         is("code", s.code, want)
         is("no code", C.share("Error: no Wi-Fi device\\n"), { password: "", code: [] })
-        console.log(bad ? "xx nmcli: " + bad + " wrong" : "ok: nmcli")
+        console.log(bad ? "xx nmcli: " + bad + " wrong" : "ok: nmcli and pactl")
         Qt.exit(bad ? 1 : 0)
     }
 }

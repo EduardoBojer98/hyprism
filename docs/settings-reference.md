@@ -24,6 +24,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `desktopMode` | `string` | `"dark"` | mode "mixed": the bar, dock, panels, lock screen and window frames |
 | `appMode` | `string` | `"light"` | mode "mixed": apps (GTK, Qt, KDE, the terminal) and their title bars |
 | `custom` | `var` | `{}` | your adjustments per theme: { lumen: { accent: "#ff9e7a", radius: 12, ... } } (Themes.adjustable) |
+| `looks` | `var` | `{}` | looks you saved (Settings > Theme): name -> { custom, mode, desktopMode, appMode, wallpaperColours, fontScale } |
 | `terminal` | `bool` | `true` | Ghostty follows the theme (ThemeSync writes ghostty/theme.conf) |
 | `wallpaper` | `bool` | `true` | the theme's own wallpaper; off = keep yours (Settings > Wallpaper) |
 | `wallpaperColours` | `bool` | `false` | the accents follow your own wallpaper (WallpaperColours.qml); off = the theme's own |
@@ -362,6 +363,15 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `warn` | `bool` | `true` | a notification when the battery runs low |
 | `warnAt` | `int` | `15` | % |
 | `criticalAt` | `int` | `5` | %, a critical notification that stays |
+| `modeOnPower` | `string` | `"keep"` | power mode when plugged in: keep \| quiet \| balanced \| performance (ASUS laptops: asusd keeps its own) |
+| `modeOnBattery` | `string` | `"keep"` | and when unplugged |
+
+## sound
+
+| Setting | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `boost` | `bool` | `false` | the volume goes up to 150%, on the slider and the volume keys |
+| `names` | `var` | `{}` | your name for a sound device: PipeWire's node name -> name |
 
 ## hotCorners
 

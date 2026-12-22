@@ -18,7 +18,7 @@
 # never covers your work. HYPRISM_TEST_NAME=x runs a second, separate session (pass it to every command).
 # Kept away from the real session: its own D-Bus session, GTK settings kept in memory, and stand-ins on the
 # PATH for every command that would act on the real machine (pkill, systemctl, brightness, power, DDC…),
-# which only write what they were asked to do into <home>/shims.log.
+# which only write what they were asked to do into <home>/shims.log (nmcli, asusctl and pactl still answer questions).
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 run=${XDG_RUNTIME_DIR:?needs a graphical session}
@@ -120,9 +120,14 @@ case ${1:-} in
         T=$(mktemp -d "$run/hyprism-home.XXXXXX")
         mkdir -p "$T/shims" "$T/.config" "$T/.local/state" "$T/.local/share" "$T/.cache"
         for c in pkill killall systemctl loginctl hypridle hyprlock gsettings brightnessctl ddcutil asusctl powerprofilesctl \
-            nmcli bluetoothctl wpctl playerctl udiskie monswitch powermode notify-send xdg-open gtk-launch hyprshutdown sudo; do
+            nmcli bluetoothctl wpctl playerctl udiskie monswitch powermode notify-send xdg-open gtk-launch hyprshutdown sudo pkexec pactl; do
             printf '#!/bin/sh\necho "%s $*" >>"%s/shims.log"\n' "$c" "$T" >"$T/shims/$c"
             chmod +x "$T/shims/$c"
+        done
+        # these may answer questions, so pages show real data; anything that changes something stays a note
+        for c in nmcli asusctl pactl; do
+            real=$(command -v "$c") || continue
+            printf 'case "$*" in *show-password*) ;; *" show"* | *"profile get"* | *" list"*) exec %s "$@" ;; esac\n' "$real" >>"$T/shims/$c"
         done
         env HOME="$T" XDG_CONFIG_HOME="$T/.config" XDG_STATE_HOME="$T/.local/state" "$repo/install.sh" --yes --only links >"$T/install.log" 2>&1 || {
             echo "linking failed: $T/install.log" >&2
