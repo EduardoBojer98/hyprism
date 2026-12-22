@@ -91,7 +91,7 @@ Glass {
         clip: true
         anchors { top: parent.top; bottom: parent.bottom; right: parent.right; bottomMargin: keys.height }
         // grows from nothing on the same spring as the sheet's width, so the list beside it narrows smoothly
-        width: shown ? Math.round(parent.width * 0.38) : 0
+        width: shown ? Math.round(Launcher.look.width * 0.38) : 0   // of the sheet's final width, not its springing one: one spring, not two stacked
         Behavior on width { enabled: Theme.animate && Launcher.open; SpringAnimation { spring: Theme.islandSpring; damping: Theme.islandDamping; mass: Theme.islandMass; epsilon: 0.25 } }
         opacity: shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: detail.shown ? Theme.enter : Theme.exit } }

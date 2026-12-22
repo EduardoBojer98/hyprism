@@ -19,7 +19,9 @@ Item {
     property bool closeOnSave: true   // false: the page checks the form first and calls close() itself when it is fine
     property string saveText: "Save"
     property var snapshot
-    onShownChanged: SettingsApp.sheetOpen = shown   // the page and sidebar stop taking clicks and Tab while it is open
+    onShownChanged: SettingsApp.sheetOpen = shown
+    // Settings keeps its page while closed: closing it with a sheet open cancels the sheet, so it isn't there on reopen
+    Connections { target: SettingsApp; function onOpenChanged() { if (!SettingsApp.open && sh.shown) sh.cancel() } }   // the page and sidebar stop taking clicks and Tab while it is open
     Component.onDestruction: if (shown) SettingsApp.sheetOpen = false
     default property alias content: body.data
 
