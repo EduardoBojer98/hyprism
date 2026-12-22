@@ -5,12 +5,12 @@ import QtQuick.Layouts
 // The Control Center, host-agnostic (ControlCenter.qml puts it in a popup; a pill or the island can show it the
 // same way), built like IslandNotifications: the battery big (the Wi-Fi glyph without one), the title and what is
 // connected, Arrange / Lock / Power as round buttons at its end, then the sections in the order Settings gives
-// them (ControlCenterBody), and a link to the settings.
+// them (ControlCenterBody), and a foot of the user's shortcuts (ControlCenterShortcuts).
 //
 //   87%  Control Center
 //        Home · Bluetooth · Balanced
 //   tiles · sliders · buttons · media · power mode
-//                              ⚙ Control Center settings
+//   ⚙ shortcut · shortcut · …                   ✎
 Item {
     id: v
     property var host: null             // the PanelState of the surface it sits in
@@ -61,7 +61,7 @@ Item {
 
         PanelPart {
             shown: v.shown; order: 5
-            PanelFoot { width: parent.width; page: "controlcenter"; label: "Control Center settings"; onActivated: v.close() }
+            ControlCenterShortcuts { width: parent.width; host: v.host; onActivated: v.close() }
         }
     }
 }

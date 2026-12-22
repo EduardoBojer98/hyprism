@@ -180,6 +180,8 @@ JsonAdapter {
         property list<string> toggles: []
         property list<string> folded: ["screen", "power"]   // cards folded to one line (click a card's title): screen, sound, power
         property list<string> hidden: ["colorpicker", "mission", "airplane", "clipboard", "ocr", "emoji"]
+        // the round buttons in its foot, up to 6: { kind: app | action | settings | command, id, label?, icon?, command? }
+        property var shortcuts: [{ kind: "settings", id: "controlcenter" }, { kind: "action", id: "shot" }, { kind: "action", id: "picker" }, { kind: "action", id: "lock" }]
     }
     // Lock screen: LockScreen.qml lays it out, ThemeSync writes it to hypr/settings/hyprlock-theme.conf
     property JsonObject lockscreen: JsonObject {

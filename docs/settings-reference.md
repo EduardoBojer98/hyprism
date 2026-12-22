@@ -217,6 +217,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `toggles` | `list<string>` | `[]` |  |
 | `folded` | `list<string>` | `["screen", "power"]` | cards folded to one line (click a card's title): screen, sound, power |
 | `hidden` | `list<string>` | `["colorpicker", "mission", "airplane", "clipboard", "ocr"...` |  |
+| `shortcuts` | `var` | `[{ kind: "settings", id: "controlcenter" }, { kind: "acti...` |  |
 
 ## lockscreen
 

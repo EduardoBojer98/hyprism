@@ -81,7 +81,7 @@ Singleton {
         focus: { modes: "focusModes", active: "string", last: "string", auto: "bool", restore: "object" },
         phone: { enabled: "bool", device: "string" },
         nightLight: { mode: ["off", "on", "sun", "schedule"], temperature: [2500, 6000], from: "time", to: "time" },
-        controlCenter: { showHardware: "bool", style: ["panel", "compact", "borderless"], width: [280, 460], sections: "list", tiles: "list", sliders: "list", toggles: "list", folded: "list", hidden: "list" },
+        controlCenter: { showHardware: "bool", style: ["panel", "compact", "borderless"], width: [280, 460], sections: "list", tiles: "list", sliders: "list", toggles: "list", folded: "list", hidden: "list", shortcuts: "ccShortcuts" },
         keybinds: { overrides: "object", custom: "shortcuts", portal: "portalShortcuts" },
         actions: { list: "actions" },
         lockscreen: { clock: ["theme", "big", "stacked", "terminal", "readout", "small"], position: ["theme", "split", "center", "top", "bottom", "left"],
@@ -162,6 +162,12 @@ Singleton {
         // keys and an action id go into hypr/settings/keybinds.lua: plain characters only (binds.lua checks again)
         if (rule === "shortcuts") return value && typeof value.length === "number" && value.length <= 100
             && Array.from(value).every(c => /^[A-Za-z0-9_+: ]{1,60}$/.test(c?.keys ?? "") && /^[a-z0-9][a-z0-9-]*$/.test(c?.action ?? "")) ? "" : "Shortcuts need keys and an action id"
+        // the Control Center's foot: ids are plain names, a command (run as sh's $1) and a label are single-line text
+        if (rule === "ccShortcuts") return value && typeof value.length === "number" && value.length <= 6
+            && Array.from(value).every(c => ["app", "action", "settings", "command"].includes(c?.kind) && /^[A-Za-z0-9._:+@-]{0,120}$/.test(c.id ?? "")
+                && (c.kind === "settings" || c.kind === "command" || (c.id ?? "") !== "")
+                && ["label", "icon", "command"].every(k => c[k] === undefined || (typeof c[k] === "string" && c[k].length <= 500 && !/[\x00-\x08\x0b-\x1f]/.test(c[k]))))
+            ? "" : "Up to 6 shortcuts, each an app, action, settings page or command"
         if (rule === "focusModes") return value && typeof value.length === "number" && value.length <= 20
             && Array.from(value).every((m, i, all) => focusModeOk(m) && all.findIndex(o => o.id === m.id) === i) ? "" : "Up to 20 modes, each with an id and a name"
         // a portal shortcut's name ("appid:id", from hyprctl globalshortcuts) goes into keybinds.lua too: no quotes or backslashes

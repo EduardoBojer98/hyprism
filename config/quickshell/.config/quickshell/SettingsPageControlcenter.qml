@@ -78,6 +78,121 @@ ColumnLayout {
         }
     }
 
+    // ---- the foot's shortcuts: the list below edits Config.controlCenter.shortcuts, one in a sheet at a time ----
+    property int scEdit: -2                 // the one being edited: its index, -1 a new one, -2 none
+    property var draft: ({ kind: "app", id: "" })
+    property string query
+    function setDraft(k, v) { const d = Object.assign({}, draft); d[k] = v; draft = d }
+    function setKind(k) { draft = { kind: k, id: "" }; query = ""; search.text = "" }
+    function openShortcut(i) {
+        scEdit = i
+        draft = i < 0 ? { kind: "app", id: "" } : JSON.parse(JSON.stringify(CcShortcuts.list[i]))
+        query = ""; search.text = ""
+        labelField.text = draft.label ?? ""; iconField.text = draft.icon ?? ""; commandField.text = draft.command ?? ""
+        scSheet.show()
+    }
+    readonly property bool draftOk: draft.kind === "settings" || (draft.kind === "command" ? (draft.command ?? "").trim() !== "" : (draft.id ?? "") !== "")
+    function saveShortcut() {
+        if (!draftOk) return
+        const d = { kind: draft.kind, id: draft.id ?? "" }
+        if (draft.kind === "command") { d.id = ""; d.command = draft.command.trim(); if ((draft.label ?? "").trim()) d.label = draft.label.trim(); if ((draft.icon ?? "").trim()) d.icon = draft.icon.trim() }
+        const l = CcShortcuts.list.slice()
+        if (scEdit < 0) l.push(d); else l[scEdit] = d
+        CcShortcuts.save(l)
+        scSheet.close()
+    }
+    function moveShortcut(i, step) {
+        const l = CcShortcuts.list.slice(), j = i + step
+        if (j < 0 || j >= l.length) return
+        l.splice(j, 0, l.splice(i, 1)[0])
+        CcShortcuts.save(l)
+    }
+    // what the picker lists for the chosen kind, matching the words typed (first few only)
+    readonly property var matches: {
+        const q = query.trim().toLowerCase(), k = draft.kind
+        const all = k === "app" ? DesktopEntries.applications.values.filter(e => !e.noDisplay).map(e => ({ id: e.id, name: e.name, words: e.id, icon: e.icon, glyph: "" }))
+            : k === "action" ? Actions.all.filter(a => Actions.available(a)).map(a => ({ id: a.id, name: a.name, words: a.words ?? "", icon: "", glyph: a.icon }))
+            : k === "settings" ? SettingsApp.allSections.map(p => ({ id: p.id, name: p.name, words: p.keys ?? "", icon: "", glyph: p.glyph })).concat([{ id: "", name: "Settings (all)", words: "home", icon: "", glyph: "\u{F0493}" }])
+            : []
+        return all.filter(e => !q || (e.name + " " + e.words).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6)
+    }
+    SettingsSheet {
+        id: scSheet
+        section: "controlCenter"; key: "shortcuts"
+        title: page.scEdit === -1 ? "Add a shortcut" : "Edit shortcut"
+        closeOnSave: false
+        onSaved: page.saveShortcut()
+        SettingRow {
+            label: "Opens"
+            Choice { options: CcShortcuts.kindNames; index: Math.max(0, CcShortcuts.kinds.indexOf(page.draft.kind)); onPicked: i => page.setKind(CcShortcuts.kinds[i]) }
+        }
+        SettingRow {
+            visible: page.draft.kind !== "command"
+            label: "Search"
+            hint: page.draft.kind === "app" ? "An app from the menu" : page.draft.kind === "action" ? "Anything from Settings > Actions, built in or yours" : "A Settings page"
+            TextField { id: search; width: 220; placeholder: "Type part of a name"; onTextChanged: page.query = text }
+        }
+        Repeater {
+            model: page.matches
+            Item {
+                id: pick
+                required property var modelData
+                readonly property bool chosen: page.draft.id === modelData.id   // a new Settings shortcut starts on the home page
+                Layout.fillWidth: true
+                implicitHeight: 40
+                Text {
+                    id: pg
+                    anchors { left: parent.left; leftMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
+                    width: 24
+                    horizontalAlignment: Text.AlignHCenter
+                    text: pick.modelData.glyph
+                    color: Theme.accent
+                    font { family: Theme.iconFont; pixelSize: Theme.glyph }
+                }
+                Text {
+                    anchors { left: pg.right; leftMargin: Theme.spaceS; right: choose.left; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
+                    text: pick.modelData.name
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font { family: Theme.font; pixelSize: Theme.fontSize }
+                }
+                PillButton {
+                    id: choose
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: pick.chosen ? "Chosen" : "Choose"
+                    primary: !pick.chosen
+                    onClicked: page.setDraft("id", pick.modelData.id)
+                }
+            }
+        }
+        Text {
+            visible: page.draft.kind !== "command" && page.matches.length === 0
+            Layout.fillWidth: true
+            text: "Nothing matches"
+            color: Theme.muted
+            font { family: Theme.font; pixelSize: Theme.fontLabel }
+        }
+        SettingRow { visible: page.draft.kind === "command"; label: "Name"; hint: "Shown when you hover it"; TextField { id: labelField; width: 220; placeholder: "e.g. Backup"; onTextChanged: page.setDraft("label", text) } }
+        SettingRow {
+            visible: page.draft.kind === "command"
+            label: "Icon"
+            hint: "A Nerd Font glyph, pasted in (nerdfonts.com/cheat-sheet)"
+            RowLayout {
+                spacing: Theme.spaceS
+                Text { text: iconField.text || "\u{F018D}"; color: Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
+                TextField { id: iconField; width: 80; placeholder: "glyph"; onTextChanged: page.setDraft("icon", text) }
+            }
+        }
+        SettingRow { visible: page.draft.kind === "command"; label: "Command"; hint: "Runs through sh, so pipes and && work"; TextField { id: commandField; width: 320; placeholder: "e.g. notify-send hi"; onTextChanged: page.setDraft("command", text) } }
+        Text {
+            visible: !page.draftOk
+            Layout.fillWidth: true
+            text: page.draft.kind === "command" ? "Type the command to run" : "Choose one from the list"
+            color: Theme.muted
+            font { family: Theme.font; pixelSize: Theme.fontCaption }
+        }
+    }
+
     // a tile in the editor: shown ones drag (between Large and Small too) and click to hide; hidden ones click to add.
     // Keyboard: Left / Right move it, Space shows or hides it.
     component Chip: DragItem {
@@ -164,6 +279,44 @@ ColumnLayout {
                 label: "CPU temperature in Power mode"
                 hint: "Shown beside the power mode; click it for the hardware settings"
                 ConfigToggle { section: "controlCenter"; key: "showHardware" }
+            }
+        }
+
+        // ---- the foot of the panel: round buttons you choose ------------------------------------------
+        SettingGroup {
+            title: "Shortcuts"
+            Layout.fillWidth: true
+            Text {
+                Layout.fillWidth: true
+                Layout.margins: 12
+                Layout.bottomMargin: 0
+                text: "The round buttons at the bottom of the panel: an app, an action, a Settings page or your own command. Up to " + CcShortcuts.max + " are shown, and a pencil after them brings you back here."
+                color: Theme.subtext
+                wrapMode: Text.Wrap
+                font { family: Theme.font; pixelSize: Theme.fontCaption }
+            }
+            Repeater {
+                model: CcShortcuts.list
+                SettingRow {
+                    id: scRow
+                    required property var modelData
+                    required property int index
+                    readonly property var d: CcShortcuts.describe(modelData)
+                    label: d.label
+                    hint: CcShortcuts.kindNames[Math.max(0, CcShortcuts.kinds.indexOf(modelData.kind))] + (d.ok ? "" : " \u00B7 not available here") + (index >= CcShortcuts.max ? " \u00B7 not shown, over the limit" : "")
+                    Row {
+                        spacing: 2
+                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0143}"; label: "Move " + scRow.d.label + " up"; onClicked: page.moveShortcut(scRow.index, -1) }
+                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0140}"; label: "Move " + scRow.d.label + " down"; onClicked: page.moveShortcut(scRow.index, 1) }
+                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F03EB}"; label: "Edit " + scRow.d.label; onClicked: page.openShortcut(scRow.index) }
+                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0156}"; label: "Remove " + scRow.d.label
+                                       onClicked: CcShortcuts.save(CcShortcuts.list.filter((x, i) => i !== scRow.index)) }
+                    }
+                }
+            }
+            SettingRow {
+                label: ""
+                PillButton { text: "+ Add shortcut"; primary: true; enabled: CcShortcuts.list.length < CcShortcuts.max; onClicked: page.openShortcut(-1) }
             }
         }
 
