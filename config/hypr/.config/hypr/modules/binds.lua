@@ -102,6 +102,8 @@ add("screenshot-window",   "Screen", "Screenshot a window (click it)", key("Prin
 add("screenshot-all",      "Screen", "Screenshot both screens", "CTRL + SHIFT + Print", exec("screenshot all"))
 add("screenshot-delay",    "Screen", "Screenshot in 5 seconds", "ALT + Print", exec("screenshot delay 5"))
 add("screenshot-pin",      "Screen", "Pin an area of the screen on top", key("CTRL + S"), hl.dsp.global("hyprism:shot-pin"))
+add("zoom-in",            "Screen", "Zoom in at the pointer",       key("equal"), function() zoom_by(1.25) end, { repeating = true })
+add("zoom-out",           "Screen", "Zoom out",                     key("minus"), function() zoom_by(0.8) end, { repeating = true })
 add("task-manager",       "Apps",   "Task manager",                 "CTRL + SHIFT + Escape", hl.dsp.global("hyprism:taskmanager"))
 add("ocr",                 "Screen", "Copy text from the screen",    key("SHIFT + T"), hl.dsp.global("hyprism:shot-text"))
 add("record",              "Screen", "Record the screen (again: stop)", key("ALT + R"), exec("record screen"))

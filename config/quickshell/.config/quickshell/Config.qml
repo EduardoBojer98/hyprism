@@ -42,6 +42,7 @@ Singleton {
     readonly property alias apps: adapter.apps
     readonly property alias monitorShare: adapter.monitorShare
     readonly property alias capture: adapter.capture
+    readonly property alias access: adapter.access
     readonly property alias battery: adapter.battery
     readonly property alias sound: adapter.sound
     readonly property alias hotCorners: adapter.hotCorners
@@ -107,6 +108,7 @@ Singleton {
         bar: { margin: [0, 40], hiddenOn: "list", batteryPercent: ["inside", "beside", "off"],
                clock24: "bool", seconds: "bool", windowTitle: "bool", pillsAtEdge: "bool",
                items: "object", preset: "string", presets: "object", monitors: "object", layout: "object" },
+        access: { contrast: "bool", appText: [1, 2], filter: ["none", "grey", "invert", "protan", "deutan", "tritan"] },
         battery: { warn: "bool", warnAt: [5, 50], criticalAt: [2, 20],
                    modeOnPower: ["keep", "quiet", "balanced", "performance"], modeOnBattery: ["keep", "quiet", "balanced", "performance"] },
         sound: { boost: "bool", names: "object" },

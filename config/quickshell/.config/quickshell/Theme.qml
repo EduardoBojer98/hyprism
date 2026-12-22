@@ -14,11 +14,12 @@ Singleton {
     readonly property var c: current.colour
     readonly property bool light: !current.dark
 
+    readonly property bool contrast: Config.access.contrast   // Settings > Accessibility: stronger text and lines, nothing see-through
     // ---- colour ----------------------------------------------------------------------------------
     readonly property color base: c.ground                   // desktop / bar ground
-    readonly property color text: c.text
-    readonly property color subtext: c.muted
-    readonly property color muted: c.faint
+    readonly property color text: contrast ? (light ? "#000000" : "#ffffff") : c.text
+    readonly property color subtext: contrast ? Qt.alpha(text, 0.88) : c.muted
+    readonly property color muted: contrast ? Qt.alpha(text, 0.72) : c.faint
     readonly property color accent: c.accent
     readonly property color accent2: c.accent2
     readonly property color accentText: c.onAccent           // text on an accent fill
@@ -36,7 +37,7 @@ Singleton {
 
     // ---- surfaces: solid tone steps, glass only where the theme is about glass ----------------------
     readonly property string material: current.shape.material
-    readonly property bool glassy: material === "glass"
+    readonly property bool glassy: material === "glass" && !contrast
     readonly property color surfaceColor: c.surface
     // glass stays above the blur layer rule's ignore_alpha (0.5, modules/rules.lua) or it loses its blur
     // dark with the island: every surface is the top bar's own black (owner, D22), not tinted glass
@@ -46,16 +47,16 @@ Singleton {
     readonly property color menu: glassy ? glassStrong : c.surface                                         // menus, lists
     readonly property color raised: c.raised
     readonly property color sidebar: islandDark ? Qt.alpha("#ffffff", 0.03) : Qt.alpha("#000000", light ? 0.035 : 0.18)
-    readonly property color stroke: c.line
-    readonly property color strokeStrong: light ? Qt.darker(c.line, 1.25) : Qt.lighter(c.line, 1.5)
+    readonly property color stroke: contrast ? Qt.alpha(text, 0.45) : c.line
+    readonly property color strokeStrong: contrast ? Qt.alpha(text, 0.8) : light ? Qt.darker(c.line, 1.25) : Qt.lighter(c.line, 1.5)
     readonly property color highlight: glassy ? Qt.rgba(1, 1, 1, 0.06) : "transparent"   // inner top rim on glass
     readonly property color backdrop: light ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.42)   // behind full-screen modes
     readonly property int line: current.shape.line                                           // panel border px
     function surface(tint) { return tint === "solid" ? menu : glass }
 
-    readonly property color fill: Qt.alpha(c.text, light ? 0.06 : 0.07)        // idle control / track
-    readonly property color fillHover: Qt.alpha(c.text, light ? 0.10 : 0.11)
-    readonly property color fillActive: Qt.alpha(c.text, light ? 0.16 : 0.17)
+    readonly property color fill: Qt.alpha(c.text, contrast ? 0.14 : light ? 0.06 : 0.07)        // idle control / track
+    readonly property color fillHover: Qt.alpha(c.text, contrast ? 0.22 : light ? 0.10 : 0.11)
+    readonly property color fillActive: Qt.alpha(c.text, contrast ? 0.3 : light ? 0.16 : 0.17)
 
     // toggles and slider fills: the accent
     readonly property color selected: accent
@@ -123,13 +124,13 @@ Singleton {
     // the island, its pills and the dock follow the theme like everything else: the half you're on (light or dark),
     // your accent and adjustments (owner, D23)
     readonly property var islandColour: c
-    readonly property color islandGround: Qt.alpha(light ? islandColour.surface : islandColour.ground, 0.97)   // light: the whiter tone, so it stands off a light wallpaper   // black, like the screen's own edge it hangs from
-    readonly property color islandRim: Qt.alpha(islandInk, 0.075)   // hairline around the object
+    readonly property color islandGround: Qt.alpha(light ? islandColour.surface : islandColour.ground, contrast ? 1 : 0.97)   // light: the whiter tone, so it stands off a light wallpaper   // black, like the screen's own edge it hangs from
+    readonly property color islandRim: Qt.alpha(islandInk, contrast ? 0.6 : 0.075)   // hairline around the object
     readonly property color islandRimTop: Qt.alpha(islandInk, 0.16)  // the same hairline where light catches the top edge
     readonly property color islandGlow: Qt.alpha(islandAccent, 0.11)   // accent light washing in from the top of an open view
     readonly property color islandInk: islandColour.text
-    readonly property color islandDim: Qt.alpha(islandInk, 0.58)
-    readonly property color islandFaint: Qt.alpha(islandInk, 0.36)
+    readonly property color islandDim: Qt.alpha(islandInk, contrast ? 0.88 : 0.58)
+    readonly property color islandFaint: Qt.alpha(islandInk, contrast ? 0.72 : 0.36)
     readonly property color islandAccent: accent
     readonly property color islandAccentText: Themes.textOn(islandAccent, c)
     readonly property color barAccent: islandAccent       // bar items' accent on their ground

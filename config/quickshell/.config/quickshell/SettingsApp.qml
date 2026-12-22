@@ -38,7 +38,8 @@ Singleton {
         { id: "power",      name: "Power & Lock",          glyph: "\u{F0079}", pages: ["power", "idle", "lockscreen", "powermenu", "asus"] },
         { id: "applications", name: "Apps",                glyph: "\u{F003B}", pages: ["installed", "apps", "startup", "terminal"] },
         { id: "tools",      name: "Search & Tools",        glyph: "\u{F0349}", pages: ["launcher", "actions", "clipboard", "capture"] },
-        { id: "system",     name: "System",                glyph: "\u{F02FD}", pages: ["about", "updates", "language"] },
+        { id: "care",       name: "Privacy & Accessibility", glyph: "\u{F0483}", pages: ["privacy", "accessibility"] },
+        { id: "system",     name: "System",                glyph: "\u{F02FD}", pages: ["about", "updates", "storage", "language", "datetime", "account"] },
     ]
     // Pages that became part of another one: their ids still open it, at that group (shortcuts, history, scripts keep working)
     readonly property var moved: ({ cursor: ["icons", "Cursor theme"], sysmonitor: ["bar", "System monitor"], lockGroup: ["lockscreen", ""] })
@@ -94,7 +95,12 @@ Singleton {
         { id: "installed",     name: "Installed Apps",      glyph: "\u{F003B}", keys: "uninstall remove packages" },
         { id: "apps",          name: "Default Apps",        glyph: "\u{F003B}", keys: "browser mail terminal file manager task manager open with default" },
         { id: "startup",       name: "Startup Apps",        glyph: "\u{F040A}", keys: "autostart login start on login" },
-        { id: "language",      name: "Language & Region",   glyph: "\u{F05CA}", keys: "locale formats date numbers timezone time zone region clock format" },
+        { id: "language",      name: "Language & Region",   glyph: "\u{F05CA}", keys: "locale formats date numbers region" },
+        { id: "privacy",       name: "Privacy",             glyph: "\u{F0483}", keys: "camera microphone screen recording sharing history clear recent files online location mute" },
+        { id: "accessibility", name: "Accessibility",       glyph: "\u{F0A19}", keys: "large text bigger contrast colour blind color filter greyscale invert zoom magnifier motion reduce pointer cursor size on-screen keyboard vision" },
+        { id: "storage",       name: "Storage",             glyph: "\u{F02CA}", keys: "disk space free full clean cleanup trash cache packages logs flatpak snapshots drive" },
+        { id: "datetime",      name: "Date & Time",         glyph: "\u{F0954}", keys: "clock timezone time zone automatic internet ntp 24 hour set date" },
+        { id: "account",       name: "Your Account",        glyph: "\u{F0004}", keys: "user name picture photo avatar face password login profile" },
         { id: "about",         name: "About",               glyph: "\u{F02FD}", keys: "system version hardware computer name processor memory storage kernel modules gaming ai ollama docker nvidia hibernate login" },
         { id: "updates",       name: "Updates & Backups",   glyph: "\u{F06B0}", keys: "update upgrade packages channel stable dev develop beta doctor reinstall repo backup restore point export import" },
     ]

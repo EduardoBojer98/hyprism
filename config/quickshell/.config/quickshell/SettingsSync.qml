@@ -74,6 +74,7 @@ Scope {
     readonly property string displaysLua: displaysTable(Config.displays)
     readonly property string appsLua: SettingsApp.lua({ terminal: Config.apps.terminal })   // read by modules/binds.lua at load
     readonly property string workspacesLua: SettingsApp.lua({ mode: Config.workspaces.mode, count: Config.workspaces.count, screens: Config.workspaces.screens })
+    readonly property string accessLua: SettingsApp.lua({ filter: Config.access.filter })
     readonly property string share: shareText(Config.monitorShare) + (Config.monitorShare.enabled ? "" : "#off\n")
 
     // ---- writing: each section once its old file has been read, and only when the text changed ----------
@@ -104,6 +105,17 @@ Scope {
     function writeWorkspaces() {   // a reload drops the old rules (dynamic after fixed) and makes the fixed ones
         put("hypr/settings/workspaces.lua", "-- Written by Quickshell from Settings > Displays > Workspaces (settings.json workspaces).\nreturn " + workspacesLua, ["hyprctl", "reload"])
     }
+    function writeAccess() {
+        put("hypr/settings/access.lua", "-- Written by Quickshell from Settings > Accessibility (settings.json access).\nreturn " + accessLua,
+            ["hyprctl", "eval", "ACCESS = " + accessLua.replace(/\n/g, " ") + "; apply_access()"])
+    }
+    // apps keep these themselves, so they are only sent when you change them
+    Connections {
+        target: Config.access
+        enabled: Config.loaded
+        function onAppTextChanged() { Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "text-scaling-factor", String(Config.access.appText)]) }
+        function onContrastChanged() { Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.a11y.interface", "high-contrast", String(Config.access.contrast)]) }
+    }
     function writeShare() {
         const s = Config.monitorShare
         if (!s.imported || !s.output) return
@@ -114,8 +126,9 @@ Scope {
              "sh", on ? "monswitch.conf.off" : "monswitch.conf", on ? "on" : "off"])
         Machine.refresh()
     }
-    Timer { id: later; interval: 300; onTriggered: { sync.writeIdle(); sync.writeInput(); sync.writeDisplays(); sync.writeApps(); sync.writeWorkspaces(); sync.writeShare() } }
+    Timer { id: later; interval: 300; onTriggered: { sync.writeIdle(); sync.writeInput(); sync.writeDisplays(); sync.writeApps(); sync.writeWorkspaces(); sync.writeAccess(); sync.writeShare() } }
     onAppsLuaChanged: if (Config.loaded) later.restart()
+    onAccessLuaChanged: if (Config.loaded) later.restart()
     onIdleChanged: if (Config.loaded) later.restart()
     onInputLuaChanged: if (Config.loaded) later.restart()
     onDisplaysLuaChanged: if (Config.loaded) later.restart()
@@ -125,7 +138,7 @@ Scope {
     // ---- once, at load: what is on disk now, and the old files' values for sections not imported yet --------
     Connections { target: Config; function onLoadedChanged() { if (Config.loaded) reader.running = true } }
     Component.onCompleted: if (Config.loaded) reader.running = true
-    readonly property var files: ["hypr/settings/hypridle.conf", "hypr/settings/input.lua", "hypr/settings/displays.lua", "hypr/settings/apps.lua", "hypr/settings/workspaces.lua", "monswitch.conf", "monswitch.conf.off"]
+    readonly property var files: ["hypr/settings/hypridle.conf", "hypr/settings/input.lua", "hypr/settings/displays.lua", "hypr/settings/apps.lua", "hypr/settings/workspaces.lua", "hypr/settings/access.lua", "monswitch.conf", "monswitch.conf.off"]
     Process {
         id: reader
         command: ["sh", "-c", 'for f; do printf "\\036%s\\n" "$f"; cat "$HOME/.config/$f" 2>/dev/null; done', "sh"].concat(sync.files)

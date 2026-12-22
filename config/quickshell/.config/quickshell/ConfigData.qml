@@ -321,6 +321,11 @@ JsonAdapter {
         property var layout: ({})
         property var monitors: ({})             // screen name (e.g. "eDP-1") -> preset name; unlisted or "" follows `preset`
     }
+    property JsonObject access: JsonObject {     // Settings > Accessibility
+        property bool contrast: false            // stronger text and lines, no see-through panels; apps that support it follow
+        property real appText: 1                 // text size in apps (GTK's text-scaling-factor); the shell's own is appearance.fontScale
+        property string filter: "none"           // colours of every screen: none | grey | invert | protan | deutan | tritan (hypr/shaders)
+    }
     property JsonObject battery: JsonObject {
         property bool warn: true                 // a notification when the battery runs low
         property int warnAt: 15                  // %

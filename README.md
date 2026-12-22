@@ -164,7 +164,8 @@ and the file way.
 | **Power & Lock** | Battery & Power (power mode, charge limit, low battery, lid), Lock & Sleep (lock and sleep times, Caffeine), Lock Screen (design, modules, your picture, background), Power Menu, ASUS Hardware (only with asusctl) |
 | **Apps** | Installed Apps (where each came from, uninstall), Default Apps, Startup Apps, Terminal |
 | **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
-| **System** | About (the system and optional parts), Updates & Backups (updates, doctor, restore points), Language & Region |
+| **Privacy & Accessibility** | Privacy, Accessibility |
+| **System** | About, Updates & Backups, Storage, Language & Region, Date & Time, Your Account |
 
 ## Quick start
 

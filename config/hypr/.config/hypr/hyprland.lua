@@ -24,7 +24,7 @@ end
 -- your saved settings are found in ~/.config/hypr, also when Hyprland was started with the path of a linked config
 package.path = os.getenv("HOME") .. "/.config/hypr/?.lua;" .. package.path
 
-for _, name in ipairs({ "hardware", "env", "monitors", "input", "look", "animations", "binds", "rules", "windows", "plugins", "autostart" }) do
+for _, name in ipairs({ "hardware", "env", "monitors", "input", "access", "look", "animations", "binds", "rules", "windows", "plugins", "autostart" }) do
     require("modules." .. name)
 end
 

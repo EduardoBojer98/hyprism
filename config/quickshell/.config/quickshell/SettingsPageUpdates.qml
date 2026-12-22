@@ -16,6 +16,20 @@ ColumnLayout {
     }
 
     Component.onCompleted: Updates.refresh(false)
+    property bool showAll: false
+    readonly property var waiting: Array.from(Updates.packages).concat(Array.from(Updates.aur), Array.from(Updates.flatpaks))
+    property var qt: []             // [built for, has], when they differ
+    property var firmware: []       // device names with new firmware, from what fwupd already knows
+    Process {
+        running: true
+        command: ["sh", "-c", 'qs -p "$1" log 2>/dev/null | grep -m1 -oE "built against Qt [0-9.]+ but the system has updated to Qt [0-9.]+" | grep -oE "[0-9]+\\.[0-9]+\\.[0-9]+" | paste -sd" "', "sh", Quickshell.shellDir]
+        stdout: StdioCollector { onStreamFinished: page.qt = text.trim().split(" ").filter(x => x) }
+    }
+    Process {
+        running: true
+        command: ["sh", "-c", 'command -v fwupdmgr >/dev/null && timeout 20 fwupdmgr get-updates --json 2>/dev/null </dev/null']
+        stdout: StdioCollector { onStreamFinished: { try { page.firmware = (JSON.parse(text).Devices ?? []).map(d => d.Name) } catch (e) { page.firmware = [] } } }
+    }
     // what Updates found, in words: the first line is the row's label, the rest its hint
     readonly property var updateText: {
         const u = Updates, notes = []
@@ -48,6 +62,23 @@ ColumnLayout {
             hint: page.updateText[1]
             Value { visible: Updates.count > 0; text: Updates.count + " new"; color: Theme.accent; font.weight: Font.DemiBold }
             PillButton { enabled: !Updates.checking; text: Updates.checking ? "Checking…" : "Check now"; onClicked: Updates.refresh(true) }
+        }
+        SettingRow {   // Quickshell only runs well with the Qt it was built for
+            visible: page.qt.length === 2
+            label: "The desktop needs a newer Quickshell"
+            hint: "Yours was made for Qt " + page.qt[0] + " and the system has " + page.qt[1] + ". An update usually brings it; until then the desktop can restart by itself now and then"
+        }
+        SettingRow {
+            visible: Updates.system > 0
+            label: Updates.system + (Updates.system === 1 ? " system update" : " system updates")
+            hint: page.showAll ? page.waiting.join("\n") : page.waiting.slice(0, 3).join("\n") + (page.waiting.length > 3 ? "\nand " + (page.waiting.length - 3) + " more" : "")
+            PillButton { visible: page.waiting.length > 3; text: page.showAll ? "Show less" : "Show all"; onClicked: page.showAll = !page.showAll }
+        }
+        SettingRow {
+            visible: page.firmware.length > 0
+            label: "New firmware for " + page.firmware.join(", ")
+            hint: "Installed in a terminal by fwupd; keep the computer plugged in"
+            PillButton { text: "Install"; onClicked: Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c", 'fwupdmgr update; echo; printf "Press Enter to close"; read -r _']) }
         }
         SettingRow {
             label: "Update everything"

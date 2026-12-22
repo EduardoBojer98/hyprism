@@ -191,7 +191,8 @@ change a choice or a slider, Page Up and Page Down scroll the page.
 | **Power & Lock** | Battery & Power, Lock & Sleep, Lock Screen, Power Menu, ASUS Hardware (only with `asusctl`) |
 | **Apps** | Installed Apps, Default Apps, Startup Apps, Terminal |
 | **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
-| **System** | About, Updates & Backups, Language & Region |
+| **Privacy & Accessibility** | Privacy, Accessibility |
+| **System** | About, Updates & Backups, Storage, Language & Region, Date & Time, Your Account |
 
 A dot after a setting means you changed it: click the dot to put its default back. **Undo** (`Ctrl+Z`, or the button that
 shows after a change) takes back the last change. `Alt+Left` and `Alt+Right`, or the mouse's side buttons, go back and forward.
