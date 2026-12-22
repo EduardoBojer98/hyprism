@@ -5,167 +5,186 @@
 **One Wayland desktop with a Dynamic Island, designed as a whole.**
 Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install command, one Settings app, no config files to edit.
 
+[![Release](https://img.shields.io/github/v/release/EduardoBojer98/hyprism?color=3DD598&label=release)](https://github.com/EduardoBojer98/hyprism/releases/latest)
 [![CI](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml/badge.svg)](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml)
 ![Hyprland 0.57](https://img.shields.io/badge/Hyprland-0.57-58E1FF?logo=hyprland&logoColor=white)
 ![Quickshell 0.3](https://img.shields.io/badge/Quickshell-0.3-7E57C2)
 ![Arch / CachyOS](https://img.shields.io/badge/Arch%20%2F%20CachyOS-supported-1793D1?logo=archlinux&logoColor=white)
 ![Fedora 44+](https://img.shields.io/badge/Fedora%2044%2B-supported-51A2DA?logo=fedora&logoColor=white)
 
-[Themes](#themes) · [Features](#features) · [Settings](#settings) · [Quick start](#quick-start) · [Keys](#keys) · [Recovery](#uninstall-and-recovery) · [Docs](docs/README.md)
+[What you get](#what-you-get) · [Look](#the-look) · [Features](#features) · [Settings](#settings) · [Quick start](#quick-start) · [Keys](#keys) · [Recovery](#uninstall-and-recovery) · [Docs](docs/README.md)
 
-<img src="docs/screenshots/features/desktop.webp" alt="Hyprism: the black island with the clock at the top, the workspaces pill on the left, the status pill on the right, the dock below" width="100%">
+<img src="docs/screenshots/features/desktop.webp" alt="Hyprism in use: the island with the time at the top, workspaces on the left, status on the right, a terminal and the file manager side by side, the dock below" width="100%">
 
 </div>
 
-## Why Hyprism
+## What you get
 
-- **Set up for your hardware.** The installer looks at the computer once (`./install.sh detect`) and writes what
-  it found to `~/.config/hyprism/hardware.toml`. Laptop, desktop, NVIDIA, hybrid graphics, touch screen, ASUS:
-  each gets what it needs, and nothing is installed for hardware you do not have.
-- **Modules.** Hardware support and optional extras (dev tools, gaming, local AI, a themed login screen) are
-  folders that switch on by themselves or with `--with`. See [docs/modules.md](docs/modules.md).
-- **Themes are whole designs.** Each one sets the bar, panels, type, shapes, colours, motion, window frames, lock
-  screen, terminal, wallpaper, icons and cursor, in a light and a dark version. Make your own by copying one folder.
-- **A modular bar.** Every item is its own folder with its own settings, on any screen edge, as many times as you
-  like.
-- **One settings file.** Everything you change in Settings (`Super+I`) is saved to
-  `~/.config/quickshell/settings.json`, never in the repo. [docs/settings-reference.md](docs/settings-reference.md)
-  lists every key.
+- **A Dynamic Island instead of a bar.** A pill on the left, the island in the middle and a pill on the right, along
+  the top of the screen. The calendar, the player and the notifications grow out of the island; Weather, the Control
+  Center and the system panel grow out of their pill.
+- **One Settings app for everything.** 51 pages, applied live, with search, undo and a default to go back to for
+  every option. No config files to edit.
+- **Set up for your hardware.** The installer looks at the computer once (`./install.sh detect`) and writes what it
+  found to `~/.config/hyprism/hardware.toml`. Laptop, desktop, NVIDIA, hybrid graphics, touch screen, ASUS: each gets
+  what it needs, and nothing is installed for hardware you do not have.
+- **Modules.** Hardware support and optional extras (dev tools, gaming, local AI, a themed login screen) switch on by
+  themselves or with `--with`. See [docs/modules.md](docs/modules.md).
+- **Your choices stay yours.** Settings are saved to `~/.config/quickshell/settings.json`, never in the repo, with a
+  restore point at every start. [docs/settings-reference.md](docs/settings-reference.md) lists every key.
 - **Free software only.** No paid apps, trials or subscriptions.
-- **Arch, CachyOS and Fedora 44+.** CI installs on both and tests an update from the last release.
+- **Arch, CachyOS and Fedora 44+.** CI installs on Arch and Fedora and tests an update from the last release.
 
-## Themes
+What it is made of:
 
-One theme, **Lumen**: black and charcoal with one emerald accent, the look of the Dynamic Island at the top of the
-screen. Every menu, panel, notification and the dock share it. Dark is its own half; a light half is there for
-those who want it (Control Center or Settings → Appearance).
+| Part | Made with |
+|---|---|
+| Windows, workspaces, gestures | [Hyprland](https://hypr.land) 0.57, configured in Lua, with `hypridle`, `hyprlock`, `hyprsunset` and `hyprpaper` |
+| Island, dock, launcher, panels, notifications, Settings | [Quickshell](https://quickshell.org) 0.3 (QML), written for this desktop |
+| Terminal and shell | Ghostty, fish, starship, fastfetch, `fzf`, `zoxide`, `ripgrep` |
+| Sound, network, Bluetooth | PipeWire and WirePlumber, NetworkManager, BlueZ |
+| Screenshots and recording | `grim`, `slurp`, Satty, `wf-recorder`, Tesseract (text from the screen) |
+| Apps in the full setup | Nautilus, Text Editor, Loupe, Papers, Celluloid, Amberol and other GTK4 apps, KDE Connect |
+
+Every package and why it is there: [packages/manifest.txt](packages/manifest.txt).
+
+## The look
+
+There is one look, **Lumen**: black and charcoal with one emerald accent, shared by the island, every panel, the dock,
+the windows, the lock screen and your apps. Dark is the default; the light half is one click away.
 
 | Dark (default) | Light |
 |---|---|
-| <img src="docs/screenshots/themes/lumen-dark.webp" alt="Lumen, dark"> | <img src="docs/screenshots/themes/lumen-light.webp" alt="Lumen, light"> |
+| <img src="docs/screenshots/themes/lumen-dark.webp" alt="Lumen, dark, with Spotlight open"> | <img src="docs/screenshots/themes/lumen-light.webp" alt="Lumen, light, with Spotlight open"> |
 
-What you can change on top of it:
+Make it yours in **Settings → Appearance**:
 
-- **Light or dark:** dark by default, light if you prefer (also a Control Center button).
-- **Adjust:** accent and second colour, corners, gaps between windows and at the screen edge, window frame, font,
-  text size, window motion, window shadow, blur behind windows and terminal colours. **Reset** puts it back.
-- **Animations:** Full, Reduced (short fades, nothing moves) or Off.
-- **Icons and cursor:** Breeze and Capitaine by default. Settings → Appearance → Icons & Cursor picks another or adds your own.
-- **Colours from the wallpaper** (Settings → Appearance → Themes or Wallpaper, off by default): the accents follow
-  your own picture; Light or dark → Wallpaper picks the light or dark half by how bright it is (Light or dark → Mixed: the desktop in one half, apps in the other, like Windows' Custom mode), and Settings → Lock
-  Screen → Colours from its picture gives the lock screen accents from the picture behind it.
+- **Theme:** light, dark, by the wallpaper's brightness, or mixed (the desktop in one half, apps in the other); accent and
+  second colour, corners, font, text size, and animations (Full, Reduced or Off). Save a look and come back to it.
+- **Colours from the wallpaper:** the accents follow your own picture. Off by default.
+- **Wallpaper:** the Lumen picture, your own pictures or videos, a slideshow, one per screen.
+- **Icons & Cursor:** Breeze icons and the Capitaine cursor by default; pick another or add your own.
+- **Window Look:** gaps, border (accent, gradient, neon, rainbow or your own colours), four title bar styles, shadow, blur.
+
+It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. More in [docs/THEMES.md](docs/THEMES.md).
 
 ## Features
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/features/launcher.webp" alt="Launcher with every app in a grid and category filters"></td>
-    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with Wi-Fi and Bluetooth tiles, a sound slider, a grid of small buttons and the power mode"></td>
+    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with Wi-Fi and Bluetooth tiles, sound sliders, small toggles and the power mode"></td>
   </tr>
   <tr>
-    <td><b>Spotlight</b> (tap <code>Super</code>): opens at once in the middle of the screen, in one of three styles (Spotlight, Panel, Launchpad); suggestions first, then apps, files, calculator, settings, actions and web search. Every app by category; right-click an app to pin it, run its actions, show it in Files, see its info or uninstall it.</td>
-    <td><b>Control Center</b> (<code>Super+C</code>): Wi-Fi, Bluetooth, screen and sound sliders, Focus, Night Light, Caffeine, Dark mode, microphone, recording, screenshot, power mode, and more you can show. Rearrange it in Settings: any tile large or small, sections and buttons hidden; it fits without scrolling and ends in a row of your own shortcuts.</td>
+    <td><b>Spotlight</b> (tap <code>Super</code>): apps, files, settings, actions, a calculator with unit, money and time zone conversion, and web search. Three styles: Spotlight, Panel and Launchpad. Space previews a file; right-click an app to pin it, see its info or uninstall it.</td>
+    <td><b>Control Center</b> (<code>Super+C</code>): Wi-Fi, Bluetooth, sound and screen sliders, Focus, Night Light, Caffeine, Phone, Dark mode, power mode and more. Rearrange the tiles in Settings; the last row holds your own shortcuts.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/features/settings-themes.webp" alt="Settings app, Themes page with the three themes and the Adjust controls"></td>
-    <td><img src="docs/screenshots/features/settings-bar.webp" alt="Settings app, Menu Bar page with three zones of bar items and a list of items to add"></td>
+    <td><img src="docs/screenshots/features/settings-home.webp" alt="Settings app, Home page: what needs attention, the state of the computer and quick switches"></td>
+    <td><img src="docs/screenshots/features/mission-control.webp" alt="Mission Control with the workspaces along the top and two open windows below"></td>
   </tr>
   <tr>
-    <td><b>Settings</b> (<code>Super+I</code>): 41 pages in 13 groups (more with ASUS hardware or a touchscreen), searchable, applied live, each with Reset to defaults.</td>
-    <td><b>Menu bar</b>: drag items between three zones, any item more than once, each copy with its own settings; "Start from" presets and different items per screen.</td>
+    <td><b>Settings</b> (<code>Super+I</code>): opens on what needs attention, the state of things and the switches you use most. A dot marks each option you changed; click it for the default, or press <code>Ctrl+Z</code> to undo.</td>
+    <td><b>Mission Control</b> (<code>Super+W</code>, three fingers up): every window at a glance, workspaces along the top. Type to find a window, drag it or press <code>Ctrl+1</code> to <code>9</code> to move it.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/features/calendar.webp" alt="Calendar panel with a month grid, week numbers and upcoming holidays"></td>
-    <td><img src="docs/screenshots/features/lock-screen.webp" alt="Settings app, Lock Screen page with a live preview"></td>
+    <td><img src="docs/screenshots/features/settings-themes.webp" alt="Settings app, Theme page with a live picture of the look"></td>
+    <td><img src="docs/screenshots/features/settings-bar.webp" alt="Settings app, Menu Bar page with the left pill, the island and the right pill, and items to add"></td>
   </tr>
   <tr>
-    <td><b>Calendar</b> (click the clock): public holidays for your country, observances, moon phases, week numbers, what's coming up.</td>
-    <td><b>Lock screen</b>: three designs (Horizon, Tiles, Column) built from modules you turn on and off, your picture, background, blur and brightness, with a live preview.</td>
+    <td><b>Theme</b>: every change shows at once, on a small picture of your desktop and on the desktop itself.</td>
+    <td><b>Menu Bar</b>: drag items between the left pill, the island and the right pill. Any item more than once, each copy with its own settings; ready-made layouts, and different items per screen.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/features/system.webp" alt="System panel with CPU, memory, graphics, battery, processor cores and storage"></td>
-    <td><img src="docs/screenshots/features/bar-sysinfo.webp" alt="Desktop with a system-info item in the bar showing CPU, temperature, memory and network"></td>
+    <td><img src="docs/screenshots/features/notifications.webp" alt="Notification centre with three notifications, one of them showing the progress of a copy"></td>
+    <td><img src="docs/screenshots/features/calendar.webp" alt="Calendar with a month grid, week number and the holidays coming up"></td>
   </tr>
   <tr>
-    <td><b>System panel</b>: CPU per core, memory, each graphics card by name (a sleeping dGPU stays asleep), battery, storage, network and the top processes.</td>
-    <td><b>System-info bar item</b>: pick from 25 readings, their order, compact or detailed, and warning levels.</td>
+    <td><b>Notifications</b> (<code>Super+N</code>): grouped by app, with progress and buttons, and a history that survives a restart. Three designs (Tile, Capsule, Feed), six places, time and sound per priority, Do Not Disturb on a schedule.</td>
+    <td><b>Calendar</b> (click the time): public holidays for your country, observances, moon phases, week numbers and what is coming up.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/features/notifications.webp" alt="Notification centre panel under the bell"></td>
-    <td><img src="docs/screenshots/features/menu.webp" alt="Grouped menu of actions, starting with the Appearance group"></td>
+    <td><img src="docs/screenshots/features/system.webp" alt="System panel with processor, memory, graphics, battery and each processor core"></td>
+    <td><img src="docs/screenshots/features/lock-screen.webp" alt="Settings app, Lock Screen page with a live preview and three designs"></td>
   </tr>
   <tr>
-    <td><b>Notifications</b>: a centre with history grouped by app (folded until you ask), popups in three designs and six places with their own motion, Do Not Disturb on a schedule, per-urgency time and sound.</td>
-    <td><b>Menu</b>: every action in one grouped list: themes, light or dark, bar layouts, capture, network, sound, update, power.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/features/cheatsheet.webp" alt="Keyboard shortcut cheatsheet grouped by apps, windows and workspaces"></td>
-    <td><img src="docs/screenshots/features/welcome.webp" alt="First-run welcome panel with a theme picker, light or dark, bar layout and keyboard layouts"></td>
-  </tr>
-  <tr>
-    <td><b>Shortcut cheatsheet</b> (<code>Super+/</code>): every binding on screen; type to filter. All rebindable in Settings.</td>
-    <td><b>Welcome</b>: on first start, pick a look, light or dark, a bar layout and your keyboard layouts.</td>
+    <td><b>System panel</b>: each processor core, memory, each graphics card by name (a sleeping one stays asleep), battery, storage, network and the busiest programs.</td>
+    <td><b>Lock screen</b>: three designs (Horizon, Tiles, Column) from modules you turn on and off, your picture, background, blur and brightness, with a live preview.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/power.webp" alt="Power menu with lock, sleep, hibernate, log out, restart and shut down"></td>
-    <td></td>
+    <td><img src="docs/screenshots/features/menu.webp" alt="Actions in Spotlight, grouped: Phone, Focus and more"></td>
   </tr>
   <tr>
-    <td><b>Power menu</b>: lock, sleep, hibernate, log out, restart, shut down, in three designs.</td>
-    <td></td>
+    <td><b>Power menu</b>: lock, sleep, hibernate, log out, restart, shut down, in the same three designs. Log out, Restart and Shut down ask for a second press.</td>
+    <td><b>Actions</b> (Tab in Spotlight): everything the desktop can do in one list: phone, focus, capture, network, sound, updates, power. Add your own commands and put any of them on a key, a bar click, a hot corner or a Control Center tile.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/features/cheatsheet.webp" alt="Keyboard shortcut list grouped by apps, windows, workspaces, screen, keyboard and session"></td>
+    <td><img src="docs/screenshots/features/welcome.webp" alt="First-run welcome with light or dark, bar layout, keyboard layouts and this computer's modules"></td>
+  </tr>
+  <tr>
+    <td><b>Shortcut list</b> (<code>Super+/</code>): every key on screen; type to filter.</td>
+    <td><b>Welcome</b>: on the first start, pick light or dark, a bar layout and your keyboard layouts, and see which modules were set up for this computer.</td>
   </tr>
 </table>
 
 <details>
 <summary><b>Everything else</b></summary>
 
-- **Bar items:** apps (the dock in the bar), apps button, quick tools, workspaces (each with its apps' icons), active window, clock (choose what
-  it shows, or a date pattern of your own), date, weather, media, tray, keyboard layout, notifications, status icons,
-  network, Bluetooth, volume, brightness, battery, power mode, CPU, memory, GPU, system info, recording, power menu.
-  Each works on a horizontal or vertical bar. Volume, network, Bluetooth, brightness, media and battery open their
-  own small flyout. More in [docs/bar.md](docs/bar.md).
-- **Dock:** on a screen edge or inside the bar. Pinned apps (drag to reorder), open windows as icons or names, one
-  tile per window or combined into the app icon, live window previews on hover, auto-hide, size, spacing and mark
-  style, small widget tiles with their own options, per screen.
-- **Mission Control** (`Super+W`, three fingers up): every window at a glance.
-- **Screenshots:** `Print` opens a capture bar (area, window, screen, delay, record with sound), edited in Satty.
-  Pin an area on top of the screen, copy text from the screen, pick a colour.
-- **Weather:** several saved places, cached for offline use (Open-Meteo, no API key).
-- **Clipboard history** with images (`Super+V`, opens at once even with hundreds of entries), an emoji picker (`Super+.`), an on-screen keyboard.
-- **Window behaviour:** tiling (split, main + stack or scrolling) or floating, focus follows the mouse, snapping,
-  per-app rules; title bars and window borders that follow the theme (four title bar styles; accent, gradient, rainbow, neon or
-  your own colours).
-- **Hot corners**, workspaces made as needed or fixed per screen, a scratchpad, touchpad gestures.
+- **Bar items:** quick tools, apps button, workspaces (each with its apps' icons), active window, media, clock, date,
+  weather, notifications, tray, Caps Lock and Num Lock, keyboard layout, updates, status (network, Bluetooth, sound and
+  battery in one), network, Bluetooth, volume, brightness, battery, power mode, processor, memory, graphics, system info,
+  floating windows, recording, power menu. Sound, network, Bluetooth, brightness, media and battery open a small panel of
+  their own. More in [docs/bar.md](docs/bar.md).
+
+  <img src="docs/screenshots/features/bar-sysinfo.webp" alt="The right pill with a system info item: processor, temperature, memory and network" width="70%">
+
+  **System info** shows any of 27 readings (processor, temperatures, graphics, memory, drives, network, battery, fans…)
+  in your order, as icons or words, with warning levels.
+- **Dock:** at the bottom, left or right, on the screens you choose. Pinned apps (drag to reorder), open windows as pictures,
+  icons or names, previews on hover, auto-hide, five looks, and widgets (clock, weather, media, downloads and more).
+- **Windows:** tiled (split, main + stack or scrolling) or floating, focus that follows the mouse, snapping, rules per app,
+  a window switcher (`Alt+Tab`), hot corners, touchpad gestures, a scratchpad, workspaces made as needed or fixed per screen.
+- **Displays:** arrange, scale, rotate, adaptive sync, HDR, layouts remembered per monitor, a quick switcher (`Super+P`), and
+  a monitor shared with another computer over DDC/CI.
+- **Screenshots:** `Print` opens a capture bar (area, window, screen, delay, record with sound), edited in Satty. Pin an area
+  on top of the screen, copy text from the screen, pick a colour.
+- **Focus** modes (Work, Client call, Sleep or your own), on a schedule or while an app is open; **Night Light**; **Caffeine**.
+- **Phone:** link it through KDE Connect for its battery, notifications, files, clipboard and ringing it.
+- **Network:** VPN from a file, DNS servers, a fixed address, a hotspot, sharing Wi-Fi with a code.
+- **Clipboard history** with images (`Super+V`), an emoji picker (`Super+.`), an on-screen keyboard.
+- **Weather:** several saved places, kept for offline use (Open-Meteo, no account needed).
+- **Accessibility:** larger text, higher contrast, colour filters, zoom (`Super+=` and `Super+-`), less motion, and the bar,
+  dock and Settings from the keyboard.
 - **Small tools:** `record` (screen recording), `dropterm` (drop-down terminal), `webapp add "Name" URL` (a site as
   its own app), `remind 20m "Stand up"` (a reminder notification), `nv app` (run one app on the NVIDIA card),
-  `powermode`, `monswitch` (hand a shared monitor to another computer over DDC/CI).
-- **The theme reaches your apps:** GTK4/libadwaita, Qt and KDE apps, the Ghostty terminal, btop and the starship
-  prompt.
+  `powermode`, `monswitch` (the shared monitor), `settings-snapshot` (restore points).
 
 </details>
 
 ## Settings
 
-`Super+I`, or type a setting's name in Spotlight. Every page is listed with its keys in
-[docs/settings-reference.md](docs/settings-reference.md); [docs/how-to.md](docs/how-to.md) shows the Settings way
-and the file way.
+`Super+I`, or type a setting's name in Spotlight. 51 pages in 14 groups; ASUS Hardware and Touch & Tablet show only on
+computers that have them. Every option with its key is in [docs/settings-reference.md](docs/settings-reference.md);
+[docs/how-to.md](docs/how-to.md) shows the Settings way and the file way.
 
 | Group | Pages |
 |---|---|
-| **Home** | what needs attention, the state of the network, sound, screens and battery, the switches used most, what you changed lately |
+| **Home** | what needs attention, the state of the network, sound, screens and battery, quick switches, what you changed lately |
 | **Network** | Wi-Fi & Network, VPN & Connection, Bluetooth, Phone |
-| **Appearance** | Theme (light or dark, colours, corners, text, motion), Wallpaper (folders, slideshow, one per screen if you like, blur), Icons & Cursor, Window Look (gaps, border, title bars, shadow, blur, opacity) |
-| **Desktop** | Menu Bar (edge, size, items, presets, per screen, system monitor), Dock (place, pinned apps, previews, auto-hide, widgets and their options), Control Center (modules, shortcuts), Weather, Calendar |
-| **Windows & Workspaces** | Window Behaviour (layout, focus, snapping), Workspaces, Mission Control, Hot Corners, App Rules |
+| **Appearance** | Theme, Wallpaper, Icons & Cursor, Window Look |
+| **Desktop** | Menu Bar (items, layouts, per screen, system monitor), Dock, Control Center, Weather, Calendar |
+| **Windows & Workspaces** | Window Behaviour, Workspaces, Mission Control, Hot Corners, App Rules |
 | **Notifications & Focus** | Notifications, Focus, On-Screen Display (the volume and brightness pop-up) |
 | **Displays** | Displays (resolution, scale, rotation, arrangement, adaptive sync, HDR), Night Light, Shared Monitor |
-| **Sound** | volume and mute, balance, a left/right test, the device to play through, the mic and who is listening, each app's volume |
-| **Keyboard & Mouse** | Keyboard (layouts, repeat, Caps Lock, Num Lock), Keyboard Shortcuts, Mouse & Touchpad (speed, acceleration, wheel, touchpad, gestures; a switch to leave the mouse to its own app), Touch & Tablet (touchscreen, tablet mode, on-screen keyboard) |
-| **Power & Lock** | Battery & Power (power mode, charge limit, low battery, lid), Lock & Sleep (lock and sleep times, Caffeine), Lock Screen (design, modules, your picture, background), Power Menu, ASUS Hardware (only with asusctl) |
-| **Apps** | Installed Apps (where each came from, uninstall), Default Apps, Startup Apps, Terminal |
+| **Sound** | volume, balance, a left/right test, output and microphone, each app's volume |
+| **Keyboard & Mouse** | Keyboard, Keyboard Shortcuts, Mouse & Touchpad, Touch & Tablet |
+| **Power & Lock** | Battery & Power (power mode, charge limit, history, lid), Lock & Sleep, Lock Screen, Power Menu, ASUS Hardware |
+| **Apps** | Installed Apps, Default Apps, Startup Apps, Terminal |
 | **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
-| **Privacy & Accessibility** | Privacy, Accessibility |
-| **System** | About, Updates & Backups, Storage, Language & Region, Date & Time, Your Account |
+| **Privacy & Accessibility** | Privacy (what uses the microphone, camera and screen; clear histories), Accessibility |
+| **System** | About (this computer, modules), Updates & Backups (channel, waiting updates, restore points), Storage, Language & Region, Date & Time, Your Account |
 
 ## Quick start
 
@@ -199,7 +218,7 @@ After the install, `hyprism` works from any folder: it is `install.sh` with the 
 The first run asks **full or base**:
 
 - **Full** also installs everyday apps that follow the theme (Nautilus, Text Editor, Loupe, Papers, File Roller,
-  Celluloid, Amberol, Calculator, Disks, Disk Usage Analyzer, Resources) and offers a themed login screen (greetd +
+  Celluloid, Amberol, Calculator, Disks, Disk Usage Analyzer, Resources, KDE Connect) and offers a themed login screen (greetd +
   ReGreet, asked before it replaces yours).
 - **Base** sets up only the desktop and keeps your own apps and login screen.
 
@@ -215,6 +234,7 @@ Then log out and pick **Hyprland** at the login screen (starting it without one:
 | `./install.sh modules` | lists the modules and which are on; `--with NAME` / `--without NAME` override |
 | `./install.sh channel [stable\|dev]` | shows the update channel, or switches to it and updates (stable = `main`, dev = `develop`) |
 | `./install.sh rollback` | goes back to the version before the last update |
+| `./install.sh backups` | lists the files it moved aside |
 | `./install.sh uninstall` | removes the links, puts backups back, undoes the system changes |
 
 All commands and flags: `./install.sh --help`. Each also runs as `hyprism <command>` once installed.
@@ -228,7 +248,7 @@ All commands and flags: `./install.sh --help`. Each also runs as `hyprism <comma
 ## Keys
 
 `Super` = Windows key. All of these can be changed in **Settings → Keyboard & Mouse → Keyboard Shortcuts**; **`Super+/` shows
-every one on screen**. Generated from `config/hypr/.config/hypr/modules/binds.lua`.
+every one on screen**. They are defined in `config/hypr/.config/hypr/modules/binds.lua`.
 
 **Apps**
 
@@ -262,6 +282,7 @@ every one on screen**. Generated from `config/hypr/.config/hypr/modules/binds.lu
 | Keys | Action |
 |---|---|
 | `Super+W` | Mission Control |
+| `Alt+Tab` / `Alt+Shift+Tab` | Switch windows, forwards / backwards (hold `Alt`) |
 | `Super+Q` | Close window |
 | `Super+F` / `F11` | Fullscreen |
 | `Super+Shift+F` | Maximise |
@@ -301,6 +322,8 @@ every one on screen**. Generated from `config/hypr/.config/hypr/modules/binds.lu
 | `Super+Alt+R` | Record the screen (again: stop) |
 | `Super+Alt+Shift+R` | Record an area (again: stop) |
 | `Super+Shift+C` | Colour picker |
+| `Super+P` | Display switcher: extend, mirror, one screen, presets |
+| `Super+=` / `Super+-` | Zoom in at the pointer / out |
 | `Super+M` | Hand the shared monitor over and back (only when a shared monitor is set up) |
 
 **Hardware, desktop, session, media**
@@ -324,8 +347,8 @@ Three fingers sideways switch workspace; three fingers up open Mission Control.
 
 - [Install](docs/install.md): the full steps for Arch and Fedora, update, remove, virtual machines.
 - [User guide](docs/USER-GUIDE.md): the desktop, Settings and recovery.
-- [How do I change...](docs/how-to.md): theme, bar, keys, screens, power, with the Settings way and the file way.
-- [Themes](docs/THEMES.md), [the bar](docs/bar.md), [hardware](docs/hardware.md), [modules](docs/modules.md),
+- [How do I change...](docs/how-to.md): look, bar, keys, screens, power, with the Settings way and the file way.
+- [The look](docs/THEMES.md), [the bar](docs/bar.md), [hardware](docs/hardware.md), [modules](docs/modules.md),
   [every setting](docs/settings-reference.md).
 - [Troubleshooting](docs/troubleshooting.md): when something does not work.
 - All docs: [docs/README.md](docs/README.md). To contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -347,9 +370,9 @@ The top level of this repo:
 | `packages/` | `manifest.txt` (what and why), `arch.txt` and `fedora.txt` (real names) |
 | `plugins/` | the Hyprland title-bar minimise plugin, built by `hypr-plugins` |
 | `tests/` | the checks (`tests/lint.sh`, `tests/all.sh`); `tests/nested.sh` runs a test desktop in a window |
-| `themes` | a shortcut link to `config/themes/.local/share/hyprism/themes`: one folder per theme |
+| `themes` | a shortcut link to `config/themes/.local/share/hyprism/themes`, where Lumen lives |
 
-  See [docs/THEMES.md](docs/THEMES.md).
+- **Your own config, left alone by updates:** `~/.config/hypr/user.lua` and `~/.config/ghostty/user.conf` load last.
 - **A new module:** [docs/modules.md](docs/modules.md). **A new bar item:** [docs/bar.md](docs/bar.md).
 - **Another distro:** `distros/<id>.sh` and `packages/<id>.txt`.
 - Fonts the themes use that distros do not ship are in `config/fonts/` (SIL Open Font License).
@@ -361,7 +384,7 @@ The top level of this repo:
 | Dotfiles | `./install.sh uninstall` removes the links and puts back backed-up files (`./install.sh backups` lists them) |
 | The Hyprland session | Ctrl+Alt+F3 for a text console, then `desktop-reset` or `./install.sh uninstall` |
 | The shell (bar, dock) | `qs kill` (restarts by itself); `qs log` shows errors; `desktop-reset shell` |
-| A Settings choice | `desktop-reset` (puts your settings aside, nothing is deleted), or one page's **Reset to defaults** |
+| A Settings choice | `desktop-reset` (puts your settings aside, nothing is deleted), a restore point (Settings → System → Updates & Backups), or the dot after an option |
 | An update | `./install.sh rollback` |
 
 More: [docs/troubleshooting.md](docs/troubleshooting.md).

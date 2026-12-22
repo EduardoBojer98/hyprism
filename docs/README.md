@@ -5,7 +5,7 @@
 - [install.md](install.md): install, update, remove, optional modules, virtual machines.
 - [USER-GUIDE.md](USER-GUIDE.md): the desktop, Settings, keys, your files, recovery.
 - [how-to.md](how-to.md): "How do I change..." with the Settings way and the file way.
-- [THEMES.md](THEMES.md): switch themes and make your own.
+- [THEMES.md](THEMES.md): the look, what you can change about it and what follows it.
 - [bar.md](bar.md): the bar, its items and their settings.
 - [hardware.md](hardware.md): what hardware is detected and what you get.
 - [modules.md](modules.md): every optional module and how one is built.
