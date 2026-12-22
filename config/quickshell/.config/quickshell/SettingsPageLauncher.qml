@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // Search & Launcher: Spotlight (tap Super), which always opens in the middle of the screen the pointer is on. Groups: Style
-// (the theme's own or a preset, drawn as a gallery; picking one resets the look options so it opens as designed), Look,
+// (one of three, drawn as a gallery; picking one resets the look options so it opens as designed), Look,
 // Home (the suggestions before you type), Search & results (sources, order, web), Behaviour (keys, clipboard, history)
 // and Launchpad. Your own actions are made in Settings > Actions (SettingsPageActions.qml).
 ColumnLayout {
@@ -29,18 +29,18 @@ ColumnLayout {
     // end up looking alike under the same overrides. Your other options (suggestions, order, search) stay.
     readonly property var lookKeys: ({ startView: "theme", rows: "style", dim: "style", corners: "style", size: 100 })
     readonly property bool tweaked: Object.keys(lookKeys).some(k => Config.launcher[k] !== lookKeys[k])
-    readonly property string styleName: Launcher.preset ? Launcher.preset.name : Theme.current.name + "'s own"
+    readonly property string styleName: Launcher.preset.name
     function asDesigned() { for (const k of Object.keys(lookKeys)) Config.set("launcher", k, lookKeys[k]) }
     function pick(id) { Config.set("launcher", "style", id); asDesigned() }
 
-    // Style: the theme's own launcher or one of Launcher.styles, each drawn in the active theme's colours
+    // Style: one of Launcher.styles (Spotlight, Panel, Launchpad), each drawn in the active theme's colours
     SettingGroup {
         title: "Style"
         Text {
             Layout.fillWidth: true
             Layout.margins: 16
             Layout.bottomMargin: 0
-            text: "Each style is its own way to work. Picking one starts it as designed; colours and fonts follow the theme. It always opens in the middle of the screen the mouse is on."
+            text: "Three ways to launch. Picking one starts it as designed; colours and fonts follow the theme. It always opens in the middle of the screen the mouse is on."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -52,21 +52,16 @@ ColumnLayout {
             columnSpacing: 14
             rowSpacing: 16
             Repeater {
-                model: ["theme"].concat(Launcher.styleIds)
+                model: Launcher.styleIds
                 LauncherStylePreview {
                     required property string modelData
-                    readonly property var style: Launcher.styles[modelData] ?? null
+                    readonly property var style: Launcher.styles[modelData]
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    // the chosen one as you adjusted it, the rest as designed
-                    spec: Object.assign({}, style ?? Launcher.styles[Theme.current.launcher.style] ?? Theme.current.launcher, !chosen ? {} : Object.assign(
-                        { placement: style?.placement ?? "center" },
-                        ({ home: { view: "home" }, apps: { view: "grid" }, search: { view: "inline" } })[Config.launcher.startView] ?? {},
-                        Config.launcher.rows !== "style" ? { rows: Config.launcher.rows } : {},
-                        Config.launcher.corners !== "style" ? { corners: Config.launcher.corners === "soft" ? "round" : Config.launcher.corners } : {}))
-                    label: style ? style.name : Theme.current.name + "'s own"
-                    about: style ? style.about : "Follows the theme, and changes with it"
-                    chosen: (Config.launcher.style ?? "theme") === modelData
+                    spec: style
+                    label: style.name
+                    about: style.about
+                    chosen: Config.launcher.style === modelData
                     onPicked: page.pick(modelData)
                 }
             }
@@ -128,14 +123,13 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.margins: 16
             Layout.bottomMargin: 4
-            text: "What the launcher shows before you type. A style shows only the parts that suit it."
+            text: "What the launcher suggests before you type: three things at most, in this order."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
         }
         Repeater {
-            model: [{ id: "glance", label: "Today at a glance", hint: "Weather, your next event and the last thing you copied" },
-                    { id: "frequent", label: "Frequently used apps", hint: "The apps you open most" },
+            model: [{ id: "frequent", label: "Frequently used apps", hint: "The apps you open most" },
                     { id: "recent", label: "Recent", hint: "What you opened from here lately" },
                     { id: "quick", label: "Quick actions", hint: "Lock, screenshot, Night Light and the like" }]
             SettingRow {

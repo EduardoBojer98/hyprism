@@ -60,16 +60,6 @@ ListView {
         readonly property int iconSize: hero ? Theme.iconApp : Theme.iconLarge
         width: results.width
         height: headH + rowH
-        // rows ease in on a new list, a few at a time (reduced motion: none)
-        opacity: 1
-        Component.onCompleted: if (Theme.animate) arrive.start()
-        SequentialAnimation {
-            id: arrive
-            PropertyAction { target: row; property: "opacity"; value: 0.2 }
-            PauseAnimation { duration: Math.min(row.index, 6) * Theme.islandStagger }
-            NumberAnimation { target: row; property: "opacity"; to: 1; duration: Theme.islandFadeIn; easing.type: Theme.easing }
-        }
-
         LauncherHomeLabel {
             id: head
             visible: row.titled

@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 
-// Launcher part: the home view (weather, next event and last copy; frequent apps; recent items; quick actions).
+// Launcher part: the home view (at most three suggestions: frequent apps, recent items, quick actions).
 // Used by LauncherPanel.qml; reads the panel's state from the Launcher singleton.
 Column {
     id: home
@@ -13,73 +13,24 @@ Column {
     readonly property bool plated: Launcher.layout === "grid"   // recent items as icons too
     function has(h) { return Launcher.homeSections.includes(h) }
 
-    // weather, the next calendar event and the last thing copied
-    Row {
-        id: glance
-        visible: home.has("glance")
-        width: parent.width
-        spacing: Theme.spaceS
-        readonly property var clip: Clipboard.entries.find(e => !e.pinned) ?? null
-        readonly property var tiles: [
-            Weather.ready ? { glyph: Weather.glyph, title: Math.round(Weather.temperature) + "°  " + Weather.condition, sub: Weather.city,
-                              run: () => { Launcher.close(); Weather.toggle() } } : null,
-            Calendar.next ? { glyph: "\u{F00ED}", title: Calendar.next.title,
-                              sub: (Calendar.next.days === 0 ? "Today" : Calendar.next.days === 1 ? "Tomorrow" : Calendar.locale.toString(Calendar.next.date, "ddd d MMM")),
-                              run: () => { Launcher.close(); Calendar.toggle() } } : null,
-            clip ? { glyph: "\u{F014C}", title: clip.kind === "image" ? "Image" : clip.preview.replace(/\s+/g, " "), sub: "Last copied · click to paste",
-                     run: () => Clipboard.paste(glance.clip) } : null,
-        ].filter(t => t)
-        Repeater {
-            model: glance.tiles
-            Rectangle {
-                id: tile
-                required property var modelData
-                width: (glance.width - glance.spacing * (glance.tiles.length - 1)) / glance.tiles.length
-                height: 52
-                radius: Launcher.corner === 0 ? 0 : Theme.radius
-                color: tileArea.containsMouse ? Theme.fillHover : "transparent"
-                Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                Rectangle {   // the glyph on a disc tinted with the accent, so the tile reads as live information
-                    id: tileGlyph
-                    anchors { left: parent.left; leftMargin: Theme.spaceS + 2; verticalCenter: parent.verticalCenter }
-                    width: Theme.iconMedium + Theme.spaceS; height: width
-                    radius: Launcher.corner === 0 ? 0 : width / 2
-                    color: Theme.accentWash
-                    Text {
-                        anchors.centerIn: parent
-                        text: tile.modelData.glyph
-                        color: Theme.accent
-                        font { family: Theme.iconFont; pixelSize: Theme.glyph }
-                    }
-                }
-                Column {
-                    anchors { left: tileGlyph.right; leftMargin: Theme.spaceM; right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                    Text { width: parent.width; text: tile.modelData.title; elide: Text.ElideRight; maximumLineCount: 1; color: Theme.text; font { family: Launcher.rowFont; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
-                    Text { width: parent.width; text: tile.modelData.sub; elide: Text.ElideRight; color: Theme.subtext; font { family: Launcher.rowFont; pixelSize: Theme.fontCaption } }
-                }
-                MouseArea { id: tileArea; Accessible.role: Accessible.Button; Accessible.name: tile.modelData.title; Accessible.onPressAction: tile.modelData.run(); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.modelData.run() }
-            }
-        }
-    }
-
     // grid (Lumen): the Recent row first, as icons on plates
-    LauncherHomeLabel { visible: home.plated && home.has("recent") && Search.recentItems.length > 0; text: "Recent" }
-    IconGrid { visible: home.plated && home.has("recent"); items: Search.recentItems; section: "recent" }
+    LauncherHomeLabel { visible: home.plated && home.has("recent") && Launcher.homeParts.recent.length > 0; text: "Recent" }
+    IconGrid { visible: home.plated && home.has("recent"); items: Launcher.homeParts.recent; section: "recent" }
 
-    LauncherHomeLabel { visible: home.has("frequent"); text: "Frequently used" }
+    LauncherHomeLabel { visible: home.has("frequent") && Launcher.homeParts.frequent.length > 0; text: "Frequently used" }
     Repeater {
-        model: Launcher.live && home.has("frequent") && home.listy ? Search.frequentApps : []
+        model: Launcher.live && home.has("frequent") && home.listy ? Launcher.homeParts.frequent : []
         LauncherHomeRow { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("frequent") + index }
     }
-    IconGrid { visible: home.has("frequent") && !home.listy; items: Search.frequentApps; section: "frequent" }
+    IconGrid { visible: home.has("frequent") && !home.listy; items: Launcher.homeParts.frequent; section: "frequent" }
 
-    LauncherHomeLabel { visible: !home.plated && home.has("recent") && Search.recentItems.length > 0; text: "Recent" }
+    LauncherHomeLabel { visible: !home.plated && home.has("recent") && Launcher.homeParts.recent.length > 0; text: "Recent" }
     Repeater {
-        model: Launcher.live && home.has("recent") && !home.plated ? Search.recentItems : []
+        model: Launcher.live && home.has("recent") && !home.plated ? Launcher.homeParts.recent : []
         LauncherHomeRow { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("recent") + index }
     }
 
-    LauncherHomeLabel { visible: home.has("quick"); text: "Quick actions" }
+    LauncherHomeLabel { visible: home.has("quick") && Launcher.homeParts.quick.length > 0; text: "Quick actions" }
     // quick actions as chips that wrap, each with its whole name (columns cut them off)
     Flow {
         id: quick
@@ -87,7 +38,7 @@ Column {
         width: parent.width
         spacing: Theme.spaceS
         Repeater {
-            model: Launcher.live && quick.visible ? Search.quickActions : []
+            model: Launcher.live && quick.visible ? Launcher.homeParts.quick : []
             LauncherChip { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("quick") + index }
         }
     }
