@@ -170,6 +170,13 @@ Scope {
             Anchor.at = 0
             open = true
             opened()
+        } else if (free) {   // centred on the pointer's monitor: Hyprland's focused one follows the mouse, so no round trip
+            anchorRect = null
+            targetScreen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+            cursorX = targetScreen.width / 2
+            cursorY = targetScreen.height / 3
+            open = true
+            opened()
         } else {
             anchorRect = null
             locating = true
@@ -275,7 +282,7 @@ Scope {
                 SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.12); mass: Theme.islandMass; epsilon: 0.002 }
             }
             readonly property real shown: popup.seg ? height * grow : Math.max(Theme.islandNotch, height * grow)
-            Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? Theme.quickIn : Theme.quickOut)
+            Behavior on t { NumberAnimation { duration: box.keyed ? (popup.open ? (popup.free ? Theme.instantIn : Theme.quickIn) : Theme.quickOut)
                                                         : popup.open ? Theme.enter : Theme.exit
                                               easing.type: popup.open ? Easing.BezierSpline : Theme.easing
                                               easing.bezierCurve: Theme.curve } }

@@ -342,6 +342,7 @@ Singleton {
     readonly property int animFast: animate ? Math.min(120, Math.max(60, m.enter / 2)) : 0
     readonly property int anim: animate ? Math.min(220, m.enter) : 0
     readonly property int easing: Easing.OutCubic
+    readonly property int instantIn: Math.min(enter, 90)   // the launcher: opened all day, it must feel instant
     readonly property int quickIn: Math.min(enter, 150)  // a panel opened from a shortcut or a menu out of the pointer: just a quick fade
     readonly property int quickOut: Math.min(exit, 110)
     readonly property int hoverDelay: 350                // pointer rests this long on something before its tooltip or preview shows

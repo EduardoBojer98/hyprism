@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 
@@ -183,7 +184,7 @@ Singleton {
         field.text = ""
         homeIndex = 0
         Calendar.now = new Date()
-        Clipboard.prepare()
+        if (mode === "clip") Clipboard.prepare()   // the clip list is read only when it is shown: opening stays instant
         if (Anchor.fresh) Anchor.at = 0   // a bar or dock click opens it like a shortcut: where the pointer is (CursorPopup.free)
         popup.show()
     }
@@ -211,6 +212,12 @@ Singleton {
     }
     Binding { target: Search; property: "fileMode"; value: root.open && root.mode === "files" }
 
+    // Hyprland's binds call these (hl.dsp.global("hyprism:…")): the key reaches the shell at once, no process per press
+    GlobalShortcut { appid: "hyprism"; name: "launcher"; description: "Spotlight"; onPressed: root.toggle() }
+    // tapping Super: a release bind, and Hyprland sends a release bind's global only as "released"
+    GlobalShortcut { appid: "hyprism"; name: "launcher-tap"; description: "Spotlight (tap Super)"; onReleased: root.toggle() }
+    GlobalShortcut { appid: "hyprism"; name: "launcher-files"; description: "Spotlight: files"; onPressed: root.show("files") }
+    GlobalShortcut { appid: "hyprism"; name: "launcher-apps"; description: "All applications"; onPressed: root.show("apps") }
     IpcHandler {
         target: "launcher"
         function toggle(): void { root.toggle() }
