@@ -7,6 +7,7 @@
 #   clipstore paste ID [terminal]       copy, then press Ctrl+V (Ctrl+Shift+V in terminals)
 #   clipstore pin|unpin|delete ID       pinned entries survive limits, expiry and clear
 #   clipstore clear                     delete everything not pinned
+#   clipstore locked                    the screen is being locked: clear, if Settings > Clipboard says so
 #   clipstore prune                     apply the limits (count, age, size) now
 #   clipstore text STRING               copy plain text and paste it (launcher snippets)
 #
@@ -58,6 +59,10 @@ store() {
     }              # nil/clear/sensitive
     cat >/dev/null # we fetch the best type ourselves below
     [[ "$(setting paused)" == "true" ]] && exit 0
+    # apps you left out: the one in front is the one that copied
+    local app
+    app=$(jq -r '.clipboard.ignore[]? // empty' "$SETTINGS" 2>/dev/null) || true
+    if [[ -n $app ]] && grep -qixF -- "$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty' | sed 's/^$/-/')" <<<"$app"; then exit 0; fi
     local types
     types=$(wl-paste --list-types 2>/dev/null) || exit 0
     if [[ "$(setting skipSensitive)" != "false" ]] && grep -qx 'x-kde-passwordManagerHint' <<<"$types"; then exit 0; fi
@@ -168,6 +173,7 @@ case "${1:-}" in
         d=$(entry "${2:-}")
         rm -rf -- "$d"
         ;;
+    locked) [[ $(setting clearOnLock) != true ]] || "$0" clear ;;
     clear) for d in "$STORE"/*/; do [[ -f "$d/pinned" ]] || rm -rf -- "$d"; done ;;
     text)
         printf '%s' "${2:-}" | wl-copy --type 'text/plain;charset=utf-8'

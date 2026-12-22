@@ -1,12 +1,13 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 
 // Focus modes (Config.focus.modes, Settings > Focus): each one can turn on Do Not Disturb with some apps still let
 // through, change the wallpaper, open apps, and turn on Night Light or Caffeine. One mode at a time; turning it off
 // (or switching) puts back what it changed. Switched from the Control Center's Focus tile, the launcher, a mode's
-// schedule (days and times), or `qs ipc call focus set <name|id> | off | toggle | status | list`.
+// schedule (days and times), one of its apps being open, or `qs ipc call focus set <name|id> | off | toggle | status | list`.
 // The bar's bell wears the mode's icon and name while one is on.
 Singleton {
     id: root
@@ -68,8 +69,14 @@ Singleton {
     // only the edges act: a mode you turned off inside its window stays off until the next window
     // shortcut: a shell restart inside a window counts as an edge and turns the mode back on; fine unless that bites.
     onScheduledChanged: if (Config.loaded) apply()
+    // a mode with `opens` is on while one of those apps has a window; its schedule goes first
+    readonly property string opened: {
+        const open = Hyprland.toplevels.values.map(t => String(t.wayland?.appId ?? "").toLowerCase()).filter(a => a)
+        return modes.find(m => Array.from(m.opens ?? []).some(id => open.includes(id.toLowerCase()) || open.includes(String(DesktopEntries.byId(id)?.startupClass || id).toLowerCase())))?.id ?? ""
+    }
+    onOpenedChanged: if (Config.loaded) apply()
     function apply() {
-        if (scheduled) set(scheduled, true)
+        if (scheduled || opened) set(scheduled || opened, true)
         else if (Config.focus.auto) off()
     }
     Connections { target: Config; function onLoadedChanged() { if (Config.loaded) Qt.callLater(root.apply) } }
@@ -93,7 +100,7 @@ Singleton {
         if ((m?.apps ?? []).length) out.push("Opens " + m.apps.length + (m.apps.length === 1 ? " app" : " apps"))
         return out.join(" · ")
     }
-    readonly property string status: mode ? (Config.focus.auto && mode.schedule?.on ? mode.name + " until " + mode.schedule.to : mode.name)
+    readonly property string status: mode ? (Config.focus.auto && scheduled === mode.id ? mode.name + " until " + mode.schedule.to : mode.name)
                                           : Notifications.dnd ? "Do Not Disturb" : "Off"
 
     // ---- editing (Settings > Focus) ----

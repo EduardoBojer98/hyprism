@@ -1,5 +1,6 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 
@@ -20,6 +21,16 @@ ColumnLayout {
             .filter(e => !e.noDisplay && !have.includes(e.id) && (e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)))
             .sort((a, b) => a.name.localeCompare(b.name))
             .slice(0, 8)
+    }
+
+    // apps with a window now that don't start by themselves yet
+    readonly property var suggested: {
+        const have = entries.map(e => e.id), out = []
+        for (const t of Hyprland.toplevels.values) {
+            const e = DesktopEntries.heuristicLookup(t.wayland?.appId ?? "")
+            if (e && !e.noDisplay && !have.includes(e.id) && !out.includes(e)) out.push(e)
+        }
+        return out.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 4)
     }
 
     function refresh() { lister.running = true }
@@ -70,6 +81,15 @@ ColumnLayout {
                     : modelData.running === true ? "Running now"
                     : modelData.running === false ? (modelData.on ? "Not running" : "Off")
                     : (modelData.on ? "On" : "Off")
+                Dropdown {
+                    visible: modelData.on && modelData.here
+                    width: 130
+                    accessibleName: "When " + (modelData.name || modelData.id) + " starts"
+                    readonly property var waits: [[0, "At once"], [5, "After 5 s"], [15, "After 15 s"], [30, "After 30 s"], [60, "After 1 min"]]
+                    options: waits.map(w => w[1])
+                    current: waits.find(w => w[0] === modelData.delay)?.[1] ?? "After " + modelData.delay + " s"
+                    onPicked: v => page.run(["delay", modelData.file, String(waits.find(w => w[1] === v)[0])])
+                }
                 Toggle {
                     anchors.verticalCenter: parent.verticalCenter
                     checked: modelData.on
@@ -82,9 +102,18 @@ ColumnLayout {
 
     SettingGroup {
         title: "Add an app"
+        Repeater {   // what is open now is what people usually want back
+            model: page.query.trim() === "" ? page.suggested : []
+            AppRow {
+                required property var modelData
+                entry: modelData
+                action: "Add"
+                onTriggered: page.add(modelData.id)
+            }
+        }
         SettingRow {
             label: "Search"
-            hint: "Type part of the app's name"
+            hint: page.suggested.length ? "Above: the apps open now" : "Type part of the app's name"
             TextField {
                 id: search
                 width: 220

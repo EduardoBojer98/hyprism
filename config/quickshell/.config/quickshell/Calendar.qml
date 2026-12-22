@@ -80,11 +80,13 @@ Singleton {
     }
 
     // the next few days with events after the selected one (two months ahead at most)
-    readonly property var upcoming: {
+    readonly property var upcoming: after(selected)
+    readonly property var soon: after(now)     // from today, whatever day is selected (Settings)
+    function after(day) {
         holidays; c.holidays; c.observances; c.moon   // re-run when sources change
         const out = []
         for (let i = 1; i <= 60 && out.length < 4; i++) {
-            const d = addDays(selected, i)
+            const d = addDays(day, i)
             for (const e of eventsOn(d)) if (out.length < 4) out.push(Object.assign({ date: d }, e))
         }
         return out

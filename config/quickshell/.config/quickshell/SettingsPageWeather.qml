@@ -69,6 +69,33 @@ ColumnLayout {
                 : Weather.hasPlace ? (Weather.failed ? "Couldn't reach the weather service" : "Loading…") : "Add a place below; the bar and the forecast panel show it"
             Text { text: Weather.ready ? Weather.glyph : ""; color: Theme.accent; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
         }
+        Row {   // the next hours, as the panel shows them
+            id: strip
+            readonly property var hours: (Weather.forecasts[0]?.hours ?? []).slice(0, Math.floor(page.width / 70))
+            visible: hours.length > 0
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceM
+            Repeater {
+                model: strip.hours
+                Column {
+                    required property var modelData
+                    width: strip.width / strip.hours.length
+                    spacing: 4
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.time; color: Theme.subtext; font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } } }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.glyphOf(modelData.code, modelData.day); color: Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: Math.round(modelData.temp) + "°"; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold } }
+                }
+            }
+        }
+    }
+
+    SettingGroup {
+        title: "Alerts"
+        SettingRow {
+            label: "Tell me before it rains"
+            hint: "A notification when rain, snow or a storm is up to two hours away at your first place"
+            ConfigToggle { section: "weather"; key: "alerts" }
+        }
     }
 
     SettingGroup {

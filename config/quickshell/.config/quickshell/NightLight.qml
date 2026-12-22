@@ -49,12 +49,17 @@ Singleton {
         return { rise: 720 - 4 * (lon + ha) - eqtime + tz, set: 720 - 4 * (lon - ha) - eqtime + tz }
     }
 
+    // a look at the warmth for a few seconds, whatever the time (Settings)
+    readonly property bool trying: attempt.running
+    function tryIt() { attempt.restart() }
+    Timer { id: attempt; interval: 6000 }
+
     function toggle() { Config.set("nightLight", "mode", active ? "off" : "on") }
 
     Process {
         id: sunset
         property bool pause: false
-        running: root.active && !pause
+        running: (root.active || root.trying) && !pause
         command: ["sh", "-c", "hyprsunset -t \"$1\" & p=$!; tail --pid=$PPID -f /dev/null & t=$!; "
                             + "trap 'kill $p $t 2>/dev/null' TERM INT; wait -n $p $t; kill $p $t 2>/dev/null", "sh",
                   String(root.cfg.temperature)]
@@ -62,7 +67,7 @@ Singleton {
     // Restart with the new warmth when the slider moves (debounced)
     Connections {
         target: root.cfg
-        function onTemperatureChanged() { if (root.active) { sunset.pause = true; resume.restart() } }
+        function onTemperatureChanged() { if (root.active || root.trying) { sunset.pause = true; resume.restart() } }
     }
     Timer { id: resume; interval: 300; onTriggered: sunset.pause = false }
 

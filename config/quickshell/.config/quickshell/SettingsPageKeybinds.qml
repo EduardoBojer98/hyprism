@@ -221,6 +221,47 @@ ColumnLayout {
         PillButton { text: "Reassign"; visible: page.conflict !== null && !page.conflict.taken.fixed; onClicked: page.reassign() }
     }
 
+    // two shortcuts on the same keys: Hyprland runs both
+    readonly property var clashes: {
+        const by = {}, out = []
+        for (const b of binds.concat(custom, portal)) if (b.keys) { const k = norm(b.keys); by[k] = (by[k] ?? []).concat([b]) }
+        for (const k in by) if (new Set(by[k].map(b => b.label)).size > 1 && by[k].some(b => !b.fixed)) out.push(by[k])
+        return out
+    }
+    SettingGroup {
+        title: "Same keys twice"
+        visible: page.clashes.length > 0
+        Repeater {
+            model: page.clashes
+            SettingRow {
+                required property var modelData
+                label: page.pretty(modelData[0].keys)
+                hint: "Does all of these at once: " + modelData.map(b => b.label).join(", ") + ". Change one of them below"
+            }
+        }
+    }
+
+    // which keys are free: pick the held keys, the keyboard shows the rest
+    readonly property var holds: [["SUPER"], ["SHIFT", "SUPER"], ["CTRL", "SUPER"], ["ALT", "SUPER"], ["ALT"], []]
+    property int hold: 0
+    readonly property var takenKeys: {
+        const out = {}, want = holds[hold].join("+")
+        for (const b of binds.concat(custom, portal)) {
+            const p = norm(b.keys).split("+"), key = p.pop()
+            if (b.keys && p.join("+") === want) out[key] = (out[key] ? out[key] + ", " : "") + b.label
+        }
+        return out
+    }
+    SettingGroup {
+        title: "Keys in use"
+        SettingRow {
+            label: keymap.said || "While holding"
+            hint: keymap.said ? "" : "Filled keys do something; point at one to see what"
+            Choice { accessibleName: "Held keys"; options: ["Super", "+ Shift", "+ Ctrl", "+ Alt", "Alt", "None"]; index: page.hold; onPicked: i => page.hold = i }
+        }
+        KeyMap { id: keymap; Layout.fillWidth: true; Layout.margins: Theme.spaceL; Layout.topMargin: 0; taken: page.takenKeys }
+    }
+
     SettingGroup {
         title: "Your shortcuts"
         Repeater {

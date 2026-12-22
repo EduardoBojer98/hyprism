@@ -12,11 +12,25 @@ ColumnLayout {
     readonly property var countries: Calendar.countries
     function countryName(code) { return countries.find(c => c.countryCode === code)?.name ?? code }
 
+    // what the calendar marks next, with the options below
+    SettingGroup {
+        title: "Coming up"
+        SettingRow { visible: Calendar.soon.length === 0; label: "Nothing in the next two months"; hint: "Turn on holidays, observances or the moon below" }
+        Repeater {
+            model: Calendar.soon
+            SettingRow {
+                required property var modelData
+                label: (modelData.glyph ? modelData.glyph + "  " : "") + modelData.title
+                Text { anchors.verticalCenter: parent.verticalCenter; text: Calendar.locale.toString(modelData.date, "ddd d MMM"); color: Calendar.tone(modelData.kind); font { family: Theme.font; pixelSize: Theme.fontLabel; features: { "tnum": 1 } } }
+            }
+        }
+    }
+
     SettingGroup {
         title: "Events"
         SettingRow {
             label: "Public holidays"
-            hint: "Days off in your country, shown in red"
+            hint: "Days off in your country, shown in your accent colour"
             ConfigToggle { section: "calendar"; key: "holidays" }
         }
         SettingRow {

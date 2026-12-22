@@ -129,6 +129,8 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `paused` | `bool` | `false` |  |
 | `skipSensitive` | `bool` | `true` | skip copies password managers mark as secret |
 | `autoPaste` | `bool` | `true` |  |
+| `ignore` | `list<string>` | `[]` | apps whose copies are never kept: desktop ids (the focused window's class) |
+| `clearOnLock` | `bool` | `false` | locking the screen clears everything but the pins |
 
 ## notifications
 
@@ -305,6 +307,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `hours` | `int` | `12` | hours in the hourly strip (0 = no hourly strip) |
 | `details` | `list<string>` | `["feels", "humidity", "wind", "uv", "rain", "sun"]` | readings under the current conditions, in order |
 | `refreshMin` | `int` | `15` | minutes between updates |
+| `alerts` | `bool` | `false` | a notification when rain, snow or a storm is about two hours away |
 
 ## system
 
@@ -483,6 +486,10 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `delay` | `int` | `0` | seconds before a full-screen capture |
 | `audio` | `string` | `"none"` | recordings: none \| desktop \| mic |
 | `notify` | `bool` | `true` | a notification with the picture after each capture |
+| `format` | `string` | `"png"` | saved pictures: png \| jpg \| webp |
+| `name` | `string` | `"Screenshot_%F_%H-%M-%S"` | file name, with date(1)'s letters for the time |
+| `quality` | `string` | `"normal"` | recordings: small \| normal \| high |
+| `fps` | `int` | `0` | recordings: pictures per second, 0 = as the screen draws |
 
 ## apps
 

@@ -25,6 +25,13 @@ ColumnLayout {
             .filter(e => !e.noDisplay && !(page.mode?.apps ?? []).includes(e.id) && (e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)))
             .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6)
     }
+    property string openQuery: ""
+    readonly property var openMatches: {
+        const q = openQuery.trim().toLowerCase()
+        if (!q) return []
+        return DesktopEntries.applications.values.filter(e => !e.noDisplay && !(page.mode?.opens ?? []).includes(e.id) && e.name.toLowerCase().includes(q))
+            .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 5)
+    }
     function appName(id) { return DesktopEntries.byId(id)?.name ?? id }
 
     Process {
@@ -37,7 +44,7 @@ ColumnLayout {
     SettingGroup {
         SettingRow {
             label: "Focus"
-            hint: Focus.mode ? (Config.focus.auto ? "On by its schedule, until " + Focus.mode.schedule.to : "On until you turn it off")
+            hint: Focus.mode ? (Config.focus.auto ? (Focus.scheduled === Focus.mode.id ? "On by its schedule, until " + Focus.mode.schedule.to : "On while its app is open") : "On until you turn it off")
                              : "Off. You can also turn it on in the Control Center or the launcher"
             Dropdown {
                 width: 180
@@ -226,12 +233,77 @@ ColumnLayout {
     }
 
     SettingGroup {
+        title: "While an app is open"
+        visible: page.mode !== null
+        SettingRow {
+            visible: (page.mode?.opens ?? []).length > 0
+            label: "Turns on with"
+            hint: "And off again when they close. Click one to remove it"
+            Flow {
+                width: Math.min(360, page.width - 240)
+                spacing: 4
+                Repeater {
+                    model: page.mode?.opens ?? []
+                    Chip {
+                        required property string modelData
+                        icon: "\u{F0156}"; label: page.appName(modelData); accessibleName: "Remove " + label; active: true
+                        onClicked: page.change({ opens: page.mode.opens.filter(a => a !== modelData) })
+                    }
+                }
+            }
+        }
+        SettingRow {
+            label: (page.mode?.opens ?? []).length ? "Another app" : "Turn on with an app"
+            hint: (page.mode?.opens ?? []).length ? "" : "A meeting app or a game, for example"
+            TextField { id: openSearch; width: 200; placeholder: "Search apps"; onTextChanged: page.openQuery = text }
+        }
+        Repeater {
+            model: page.openMatches
+            AppRow {
+                required property var modelData
+                entry: modelData
+                action: "Add"
+                onTriggered: { page.change({ opens: Array.from(page.mode.opens ?? []).concat([modelData.id]) }); openSearch.text = "" }
+            }
+        }
+    }
+
+    SettingGroup {
         title: "Schedule"
         visible: page.mode !== null
         SettingRow {
             label: "On a schedule"
             hint: page.mode?.schedule?.on ? Focus.about(page.mode) + ". Turned off by hand, it stays off until the next time." : "Only when you turn it on"
             Toggle { checked: page.mode?.schedule?.on ?? false; onToggled: on => page.schedule({ on: on }) }
+        }
+        ColumnLayout {   // the week at a glance
+            visible: page.mode?.schedule?.on ?? false
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceL
+            spacing: 5
+            Repeater {
+                model: page.dayNames
+                RowLayout {
+                    id: weekday
+                    required property var modelData
+                    required property int index
+                    readonly property var s: page.mode?.schedule
+                    readonly property int from: Focus.minutes(s?.from ?? "0:0")
+                    readonly property int to: Focus.minutes(s?.to ?? "0:0")
+                    readonly property bool today: s?.days?.includes(modelData[0]) ?? false
+                    readonly property bool before: s?.days?.includes((modelData[0] + 6) % 7) ?? false   // the night before runs into it
+                    spacing: 10
+                    Text { Layout.preferredWidth: 32; Layout.alignment: Qt.AlignTop; text: weekday.modelData[1]; color: weekday.today ? Theme.text : Theme.muted; font { family: Theme.font; pixelSize: Theme.fontCaption } }
+                    DayLine {
+                        Layout.fillWidth: true
+                        scale: weekday.index === 6
+                        label: weekday.modelData[1] + (weekday.today ? " from " + weekday.s.from + " to " + weekday.s.to : ", nothing")
+                        spans: weekday.from <= weekday.to ? (weekday.today ? [[weekday.from, weekday.to]] : [])
+                            : (weekday.today ? [[weekday.from, 1440]] : []).concat(weekday.before ? [[0, weekday.to]] : [])
+                        now: Focus.now.getDay() === weekday.modelData[0] ? Focus.now.getHours() * 60 + Focus.now.getMinutes() : -1
+                    }
+                }
+            }
         }
         SettingRow {
             visible: page.mode?.schedule?.on ?? false

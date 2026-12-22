@@ -3,10 +3,11 @@
 # login" options write there, Settings > Startup Apps shows and edits it, and KDE Plasma reads it too.
 #
 #   startup-apps                     start every entry that is on (Hyprland's autostart.lua, once)
-#   startup-apps list                JSON array: file, id, name, icon, exec, on, only, running
+#   startup-apps list                JSON array: file, id, name, icon, exec, on, only, delay, running
 #   startup-apps add ID              copy an app's desktop entry (e.g. org.kde.dolphin) in
 #   startup-apps on|off FILE         switch one on or off (Hidden=, the XDG way; KDE honours it too)
 #   startup-apps remove FILE         delete it from the folder
+#   startup-apps delay FILE SECONDS  wait that long after login (X-GNOME-Autostart-Delay=); 0 = at once
 #
 # Entries run their Exec line directly: gtk-launch started Flameshot twice (2026-10-31 audit).
 # Old lists in settings.json (startup.apps) are copied into the folder on the first run.
@@ -68,6 +69,18 @@ set_hidden() {
     else sed -i "0,/^\[Desktop Entry\]/s//[Desktop Entry]\nHidden=$2/" "$1"; fi
 }
 
+wait_of() { # the entry's delay in seconds, 0 when unset or not a number
+    local n
+    n=$(desktop_key "$1" X-GNOME-Autostart-Delay)
+    [[ $n =~ ^[0-9]{1,4}$ ]] && echo "$((10#$n))" || echo 0
+}
+
+set_delay() {
+    [[ ${2:-} =~ ^[0-9]{1,4}$ ]] || die "seconds needed: ${2:-}"
+    sed -i '/^X-GNOME-Autostart-Delay=/d' "$1"
+    (($2 == 0)) || sed -i "0,/^\[Desktop Entry\]/s//[Desktop Entry]\nX-GNOME-Autostart-Delay=$2/" "$1"
+}
+
 # FILE arguments are names inside the folder, never paths elsewhere
 file_arg() {
     local f
@@ -98,8 +111,9 @@ list() {
             --arg exec "$(cmd_of "$f")" --arg only "$(desktop_key "$f" OnlyShowIn)" \
             --argjson on "$(is_on "$f" && echo true || echo false)" \
             --argjson here "$(for_here "$f" && echo true || echo false)" \
+            --argjson delay "$(wait_of "$f")" \
             --argjson running "$(running "$(cmd_of "$f")")" \
-            '{file: $file, id: ($file | rtrimstr(".desktop")), name: $name, icon: $icon, exec: $exec, on: $on, here: $here, only: $only, running: $running}'
+            '{file: $file, id: ($file | rtrimstr(".desktop")), name: $name, icon: $icon, exec: $exec, on: $on, here: $here, only: $only, delay: $delay, running: $running}'
     done | jq -s 'sort_by(.name | ascii_downcase)'
 }
 
@@ -109,7 +123,7 @@ start_all() {
     for f in "$dir"/*.desktop; do
         { is_on "$f" && for_here "$f"; } || continue
         c=$(cmd_of "$f")
-        [[ -n $c ]] && setsid -f sh -c "$c" >/dev/null 2>&1
+        [[ -n $c ]] && setsid -f sh -c "sleep $(wait_of "$f"); $c" >/dev/null 2>&1
     done
 }
 
@@ -120,6 +134,7 @@ case ${1:-} in
     add) add "${2:?desktop entry id needed}" ;;
     on) set_hidden "$(file_arg "${2:-}")" false ;;
     off) set_hidden "$(file_arg "${2:-}")" true ;;
+    delay) set_delay "$(file_arg "${2:-}")" "${3:-}" ;;
     remove) rm -f -- "$(file_arg "${2:-}")" ;;
     *)
         usage 2 >&2

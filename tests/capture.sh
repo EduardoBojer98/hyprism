@@ -53,6 +53,16 @@ echo picture >"$t/picked.png"
 bash "$shot" area --save --at "1,2 3x4" --from "$t/picked.png"
 expect "a picked picture is saved as it is" "$(cat "$t"/shots/Screenshot_*.png)" picture
 expect "and its hand-over file is gone" "$(ls "$t/picked.png" 2>/dev/null)" ""
+# your own name and format, and never over an earlier picture
+magick -size 4x4 xc:red "$t/red.png"
+echo "{\"capture\":{\"folder\":\"$t/named\",\"name\":\"a/b %Y\",\"format\":\"jpg\",\"notify\":false}}" >"$t/settings.json"
+for _ in 1 2; do
+    cp "$t/red.png" "$t/p.png"
+    bash "$shot" area --save --at "1,2 3x4" --from "$t/p.png"
+done
+expect "own name, own format, no overwriting" "$(cd "$t/named" && printf '%s|' *)" "ab $(date +%Y) (2).jpg|ab $(date +%Y).jpg|"
+expect "and it really is a JPEG" "$(magick identify -format %m "$t/named/ab $(date +%Y).jpg")" JPEG
+
 printf '#!/bin/sh\nexit 1\n' >"$t/bin/qs"
 if ask_shell screenshot area; then
     echo "xx no shell must mean the slurp picker"

@@ -293,8 +293,8 @@ Settings > Network. Click a network or device to open its details; click a value
 
 - **Wi-Fi & Network**: **Refresh** scans again. **Show** beside the password field shows what you type (the Control
   Center's list has it too). The connected network's details hold its addresses, **Join automatically**, **Share this
-  network** (its password and a code for a phone's camera) and **Forget**. VPN, hidden networks and static addresses
-  are under **Advanced**.
+  network** (its password and a code for a phone's camera) and **Forget**. Hidden networks
+  are in the full editor, at the end of **VPN & Connection**.
 - **Bluetooth**: **Search** looks for new devices for 30 seconds; it starts by itself when nothing is connected.
   To pair from the other side, turn on **Visible to other devices**. Rename or forget a device in its details.
 

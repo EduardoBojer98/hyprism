@@ -150,7 +150,7 @@ ColumnLayout {
                 readonly property bool on: Config.focus.active === modelData.id
                 glyph: modelData.icon || "\u{F0594}"
                 title: modelData.name
-                subtitle: on && Config.focus.auto ? "On until " + modelData.schedule.to : Focus.about(modelData) || Focus.summary(modelData)
+                subtitle: on && Focus.scheduled === modelData.id && Config.focus.auto ? "On until " + modelData.schedule.to : Focus.about(modelData) || Focus.summary(modelData)
                 selected: on
                 action: on ? "Turn off" : "Turn on"
                 onClicked: Focus.set(on ? "" : modelData.id)

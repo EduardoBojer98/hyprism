@@ -6,6 +6,23 @@ ColumnLayout {
     id: page
     spacing: Theme.spaceXl
 
+    readonly property var c: Config.nightLight
+    readonly property int minute: NightLight.now.getHours() * 60 + NightLight.now.getMinutes()
+    readonly property var span: c.mode === "on" ? [0, 1440] : c.mode === "schedule" ? [NightLight.minutes(c.from), NightLight.minutes(c.to)]
+        : c.mode === "sun" && NightLight.sun ? [NightLight.sun.set, NightLight.sun.rise] : null
+
+    SettingGroup {
+        title: NightLight.active ? "Today · on now" : "Today"
+        DayLine {
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceL
+            spans: page.span ? [page.span] : []
+            fill: Theme.warning
+            now: page.minute
+            label: page.span ? "Night Light from " + NightLight.clock(page.span[0]) + " to " + NightLight.clock(page.span[1]) : "Night Light is off"
+        }
+    }
+
     SettingGroup {
         title: "When"
         SettingRow {
@@ -21,7 +38,8 @@ ColumnLayout {
         SettingRow {
             saves: ["nightLight.temperature"]
             label: "Warmth"
-            hint: `${Config.nightLight.temperature} K` + (NightLight.active ? "" : " (applies when Night Light is on)")
+            hint: `${Config.nightLight.temperature} K` + (NightLight.trying ? " · showing it now" : "")
+            PillButton { visible: !NightLight.active; text: "Try it"; onClicked: NightLight.tryIt() }
             Slider {
                 width: 220
                 // 6000 K (neutral) at the left, 2500 K (warmest) at the right

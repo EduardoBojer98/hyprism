@@ -143,6 +143,11 @@ ColumnLayout {
     SettingGroup {
         title: "Typing"
         SettingRow {
+            label: "Try it here"
+            hint: "Hold a key to feel the repeat, or switch the layout and type"
+            TextField { width: 260; placeholder: "Type something"; accessibleName: "Box to try the keyboard" }
+        }
+        SettingRow {
             saves: ["input.repeatDelay"]
             label: "Key repeat delay"
             hint: page.s.repeat_delay + " ms before a held key repeats"

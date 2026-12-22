@@ -252,6 +252,29 @@ nvo=$(nv_sleep "NVreg_PreserveVideoMemoryAllocations:(int)")
 check "nvidia sleep: notifiers -> services off, notifier option on" '[[ $nvn == *"disable nvidia-suspend.service"* && $nvn == *"disable nvidia-resume.service"* && $nvn == *"UseKernelSuspendNotifiers=1"* && $nvn != *enable\ * ]]'
 check "nvidia sleep: older driver -> services on, preserve option" '[[ $nvo == *"enable nvidia-suspend.service"* && $nvo == *"PreserveVideoMemoryAllocations=1"* && $nvo != *disable* ]]'
 
+# startup-apps: a delay is written, read back and taken out again, and never anything but a number
+mkdir -p "$t/au/autostart"
+printf '[Desktop Entry]\nName=App\nExec=true\n[Desktop Action x]\nName=X\n' >"$t/au/autostart/app.desktop"
+au() { XDG_CONFIG_HOME="$t/au" bash "$bin/startup-apps" "$@" 2>/dev/null; }
+au delay app.desktop 15
+check "startup-apps keeps a delay" '[[ $(au list | jq -r ".[0].delay") == 15 && $(sed -n 2p "$t/au/autostart/app.desktop") == X-GNOME-Autostart-Delay=15 ]]'
+check "startup-apps refuses a delay that isn't a number" '! au delay app.desktop "1; x"'
+au delay app.desktop 0
+check "startup-apps takes a delay out" '[[ $(au list | jq -r ".[0].delay") == 0 ]] && ! grep -q Delay "$t/au/autostart/app.desktop"'
+
+# clipstore: clearing on lock only when asked, and pins stay
+mkdir -p "$t/lk/clipboard/1-aa" "$t/lk/clipboard/2-bb" "$t/lkh/.config/quickshell"
+touch "$t/lk/clipboard/2-bb/pinned"
+lk() {
+    echo "{\"clipboard\":{\"clearOnLock\":$1}}" >"$t/lkh/.config/quickshell/settings.json"
+    HYPRISM_LIB=$PWD/config/scripts/.local/lib/hyprism HOME="$t/lkh" XDG_DATA_HOME="$t/lk" bash "$bin/clipstore" locked
+}
+lk false
+check "clipstore keeps the history on lock by default" '[[ -d $t/lk/clipboard/1-aa ]]'
+chmod +x "$bin/clipstore"
+lk true
+check "clipstore clears on lock when asked, pins stay" '[[ ! -d $t/lk/clipboard/1-aa && -d $t/lk/clipboard/2-bb ]]'
+
 # the Hyprland Lua the installer seeds parses
 luac=$(command -v luac || command -v luac5.4 || true)
 [[ -n $luac ]] && for f in config/hypr/.config/hypr/defaults/*.lua; do [[ -f $f ]] && check "parses: $f" "\"$luac\" -p \"$f\""; done

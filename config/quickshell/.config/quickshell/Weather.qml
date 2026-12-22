@@ -59,7 +59,7 @@ Singleton {
     readonly property string url: !hasPlace ? "" : "https://api.open-meteo.com/v1/forecast?latitude="
         + places.map(p => p.latitude).join(",") + "&longitude=" + places.map(p => p.longitude).join(",")
         + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
-        + (c.hours > 0 ? "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=" + c.hours : "")
+        + (c.hours > 0 || c.alerts ? "&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=" + Math.max(c.hours, c.alerts ? 3 : 0) : "")
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max"
         + "&forecast_days=" + Math.max(1, c.days)   // today's range, sun and UV feed the details even with no daily list
         + (c.units === "fahrenheit" ? "&temperature_unit=fahrenheit&wind_speed_unit=mph" : "")
@@ -91,7 +91,8 @@ Singleton {
                 return {
                     temperature: n.temperature_2m, code: n.weather_code, isDay: n.is_day === 1,
                     feelsLike: n.apparent_temperature, humidity: n.relative_humidity_2m, wind: n.wind_speed_10m,
-                    hours: !h ? [] : h.time.map((t, i) => ({ time: t.slice(11, 16), temp: h.temperature_2m[i], code: h.weather_code[i],
+                    next: !h ? [] : h.time.slice(0, 3).map((t, i) => ({ time: t.slice(11, 16), code: h.weather_code[i], rain: h.precipitation_probability[i] ?? 0 })),
+                    hours: !h ? [] : h.time.slice(0, c.hours).map((t, i) => ({ time: t.slice(11, 16), temp: h.temperature_2m[i], code: h.weather_code[i],
                                                              rain: h.precipitation_probability[i] ?? 0, day: h.is_day[i] === 1 })),
                     days: y.time.map((t, i) => ({ date: new Date(t + "T12:00"), code: y.weather_code[i],
                                                   max: y.temperature_2m_max[i], min: y.temperature_2m_min[i],
@@ -101,8 +102,20 @@ Singleton {
             })
             root.stale = head[0] !== "FRESH"
             root.updated = new Date(Number(head[1]) * 1000)
+            if (!root.stale) root.warn()
             return true
         } catch (e) { return false }
+    }
+
+    // Config.weather.alerts: rain, snow or a storm in the next two hours at the first place, when it is dry now; once per
+    // spell (six hours). Codes from 51 up are wet (conditionOf); Open-Meteo's chance must be 60% or more
+    property real warnedAt: 0
+    function coming(f) { return !f || f.code >= 51 ? null : (f.next ?? []).slice(1).find(h => h.code >= 51 && h.rain >= 60) ?? null }
+    function warn() {
+        const h = c.alerts ? coming(forecasts[0]) : null
+        if (!h || Date.now() - warnedAt < 6 * 3600000) return
+        warnedAt = Date.now()
+        Quickshell.execDetached(["notify-send", "-a", "Weather", conditionOf(h.code) + " around " + h.time, city + ": " + h.rain + "% chance"])
     }
 
     onUrlChanged: { viewIndex = 0; refreshSoon.restart() }

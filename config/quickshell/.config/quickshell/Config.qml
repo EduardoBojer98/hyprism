@@ -65,7 +65,7 @@ Singleton {
                     corners: ["style", "sharp", "soft", "round"], hints: "bool", subtitles: "bool", maxResults: [10, 80], quickActions: "list",
                     quickLook: "bool", converters: "bool", padLayout: "list" },
         clipboard: { maxItems: [20, 2000], maxAgeDays: [0, 365], images: "bool", paused: "bool",
-                     skipSensitive: "bool", autoPaste: "bool" },
+                     skipSensitive: "bool", autoPaste: "bool", ignore: "list", clearOnLock: "bool" },
         notifications: { style: ["tile", "capsule", "feed"], dnd: "bool", timeoutSec: [2, 30], timeoutLowSec: [2, 30], timeoutCriticalSec: [0, 120], maxVisible: [1, 8],
                          groupByApp: "bool", showIcons: "bool", showActions: "bool", size: [80, 150], width: [280, 560],
                          density: ["compact", "regular", "roomy"], effect: ["theme", "drop", "slide", "fade", "scale", "none"],
@@ -114,9 +114,10 @@ Singleton {
         missionControl: { screens: ["all", "this"], click: ["switch", "browse"], newTile: "bool", size: ["small", "medium", "large"], windows: ["all", "desktop"] },
         hotCorners: { topLeft: "string", topRight: "string", bottomLeft: "string", bottomRight: "string" },
         weather: { locations: "places", units: ["celsius", "fahrenheit"], days: [0, 16], hours: [0, 48],
-                   details: "list", refreshMin: [10, 180] },
+                   details: "list", refreshMin: [10, 180], alerts: "bool" },
         capture: { folder: "string", recordFolder: "string", after: ["edit", "copy", "save"], delay: [0, 10],
-                   audio: ["none", "desktop", "mic"], notify: "bool" },
+                   audio: ["none", "desktop", "mic"], notify: "bool", format: ["png", "jpg", "webp"], name: "string",
+                   quality: ["small", "normal", "high"], fps: [0, 60] },
         idle: { lockMin: [0, 240], sleepMin: [0, 480], sleepOnPowerMin: [0, 480], imported: "bool" },
         input: { layouts: "layouts", shortcut: [0, 3], repeatRate: [1, 100], repeatDelay: [100, 2000], sensitivity: [-1, 1],
                  naturalScroll: "bool", tapToClick: "bool", disableWhileTyping: "bool", clickMethod: ["buttonareas", "clickfinger"],
@@ -195,7 +196,7 @@ Singleton {
         const texts = l => l && typeof l.length === "number" && l.length <= 30 && Array.from(l).every(t => typeof t === "string" && t.length <= 200)
         const s = m?.schedule
         return /^[a-z0-9-]{1,40}$/.test(m?.id ?? "") && typeof m.name === "string" && m.name.trim().length > 0 && m.name.length <= 40
-            && typeof m.icon === "string" && m.icon.length <= 4 && typeof m.dnd === "boolean" && texts(m.allow) && texts(m.apps)
+            && typeof m.icon === "string" && m.icon.length <= 4 && typeof m.dnd === "boolean" && texts(m.allow) && texts(m.apps) && (m.opens === undefined || texts(m.opens))
             && typeof m.wallpaper === "string" && typeof m.nightLight === "boolean" && typeof m.caffeine === "boolean"
             && s !== null && typeof s === "object" && typeof s.on === "boolean" && !problem("time", s.from) && !problem("time", s.to)
             && !!s.days && typeof s.days.length === "number" && Array.from(s.days).every(d => Number.isInteger(d) && d >= 0 && d <= 6)

@@ -101,6 +101,8 @@ JsonAdapter {
         property bool paused: false
         property bool skipSensitive: true       // skip copies password managers mark as secret
         property bool autoPaste: true
+        property list<string> ignore: []        // apps whose copies are never kept: desktop ids (the focused window's class)
+        property bool clearOnLock: false        // locking the screen clears everything but the pins
     }
     property JsonObject notifications: JsonObject {
         property string style: "tile"                    // tile: a picture block beside the text | capsule: one line, opens under the pointer | feed: one joined list by time
@@ -147,7 +149,7 @@ JsonAdapter {
         property real endsAt: 0                 // ms since epoch, 0 = until turned off
     }
     // Focus modes (Focus.qml, Settings > Focus): Do Not Disturb with apps let through, a wallpaper, apps to open,
-    // Night Light and Caffeine, and a schedule (days 0 = Sunday … 6, from-to). One mode is active at a time.
+    // Night Light and Caffeine, a schedule (days 0 = Sunday … 6, from-to), and `opens`: desktop ids that turn it on while open. One mode is active at a time.
     property JsonObject focus: JsonObject {
         property var modes: [
             { id: "work", name: "Work", icon: "\u{F00D6}", dnd: true, allow: ["Slack", "Microsoft Teams", "Thunderbird"], wallpaper: "", apps: [],
@@ -261,6 +263,7 @@ JsonAdapter {
         property int hours: 12                   // hours in the hourly strip (0 = no hourly strip)
         property list<string> details: ["feels", "humidity", "wind", "uv", "rain", "sun"]   // readings under the current conditions, in order
         property int refreshMin: 15              // minutes between updates
+        property bool alerts: false              // a notification when rain, snow or a storm is about two hours away
     }
     property JsonObject system: JsonObject {
         property string taskManager: "auto"      // desktop id, or "auto": first installed (Sensors.taskManagers)
@@ -419,6 +422,10 @@ JsonAdapter {
         property int delay: 0                   // seconds before a full-screen capture
         property string audio: "none"           // recordings: none | desktop | mic
         property bool notify: true              // a notification with the picture after each capture
+        property string format: "png"           // saved pictures: png | jpg | webp
+        property string name: "Screenshot_%F_%H-%M-%S"   // file name, with date(1)'s letters for the time
+        property string quality: "normal"       // recordings: small | normal | high
+        property int fps: 0                     // recordings: pictures per second, 0 = as the screen draws
     }
     property JsonObject apps: JsonObject {
         property string terminal: "ghostty +new-window"   // command the terminal key runs (SettingsSync writes hypr/settings/apps.lua)

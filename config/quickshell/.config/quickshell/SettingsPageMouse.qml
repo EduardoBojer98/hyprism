@@ -19,6 +19,43 @@ ColumnLayout {
     opacity: loaded ? 1 : 0.5
     function set(k, v) { if (loaded) Config.set("input", keyOf[k], v) }
 
+    // try the options below: clicks, a double click, the wheel
+    property string tried: ""
+    SettingGroup {
+        title: "Try it here"
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.margins: Theme.spaceL
+            implicitHeight: 96
+            radius: Theme.radiusSmall
+            color: pad.containsMouse ? Theme.fillHover : Theme.fill
+            border { color: pad.pressed ? Theme.accent : Theme.stroke; width: 1 }
+            Text {
+                anchors.centerIn: parent
+                text: page.tried || "Click, double click or scroll here"
+                color: page.tried ? Theme.text : Theme.subtext
+                font { family: Theme.font; pixelSize: Theme.fontTitle }
+            }
+            MouseArea {
+                id: pad
+                anchors.fill: parent
+                hoverEnabled: true
+                acceptedButtons: Qt.AllButtons
+                preventStealing: true
+                Accessible.role: Accessible.Graphic
+                Accessible.name: "Area to try the mouse"
+                property real rolled: 0
+                onPressed: e => { rolled = 0; page.tried = ({ [Qt.LeftButton]: "Left click", [Qt.RightButton]: "Right click", [Qt.MiddleButton]: "Middle click", [Qt.BackButton]: "Back button", [Qt.ForwardButton]: "Forward button" })[e.button] ?? "Another button" }
+                onDoubleClicked: page.tried = "Double click"
+                onWheel: e => {
+                    const d = e.angleDelta.y || e.angleDelta.x
+                    rolled = Math.sign(rolled) === Math.sign(d) ? rolled + d : d
+                    page.tried = "Scrolling " + (e.angleDelta.y ? (d > 0 ? "up" : "down") : (d > 0 ? "left" : "right")) + " · " + Math.max(1, Math.round(Math.abs(rolled) / 120))
+                }
+            }
+        }
+    }
+
     // An app made for the mouse (Solaar, Piper, input-remapper) can own speed, buttons and wheel: then the two
     // groups below step aside and libinput's defaults stay, so they never fight that app (input.lua, mouse_by_app)
     SettingGroup {
@@ -136,8 +173,14 @@ ColumnLayout {
         visible: Inputs.touchpadName !== "" || Inputs.hasTouchscreen
         title: "Gestures"
         SettingRow {
-            label: "Three fingers"
-            hint: "Sideways: the next or previous workspace. Up: Mission Control"
+            label: "Three fingers sideways"
+            hint: "The next or previous workspace"
+            GesturePicture {}
+        }
+        SettingRow {
+            label: "Three fingers up"
+            hint: "Mission Control"
+            GesturePicture { sideways: false }
         }
         SettingRow {
             label: "Reverse the swipe"

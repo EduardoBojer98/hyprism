@@ -16,6 +16,15 @@ folder() {
     mkdir -p "$d" && echo "$d"
 }
 
+# picture_name: the file name for a new picture, without its ending. The pattern (capture.name) is date's, with slashes left out
+picture_name() {
+    local n
+    n=$(cap name)
+    n=$(date +"${n:-Screenshot_%F_%H-%M-%S}" 2>/dev/null | tr -d '/\n')
+    n=${n##.}
+    printf '%s' "${n:-Screenshot_$(date +%F_%H-%M-%S)}"
+}
+
 # Boxes for click-to-pick: every window showing now (on each screen's workspace, or a shown special one), newest focus
 # first, as "x,y WxH" lines.
 window_boxes() {
