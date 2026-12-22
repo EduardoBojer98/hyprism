@@ -9,6 +9,8 @@ adjust-cell-height = 12%
 
 # Frosted glass (Hyprland blurs behind it) and roomy, centred padding
 background-opacity = 0.72
+# Ghostty asks for the blur itself: without it Hyprland frosted only the rows under the title bar, a dark band
+background-blur = true
 window-padding-x = 18
 window-padding-y = 14
 window-padding-balance = true
