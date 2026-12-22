@@ -4,8 +4,33 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased (2.0.0)
 
+### Changed
+
+- Every popup opens at once: keys reach the shell as Hyprland global shortcuts (no `qs ipc` process per press), the
+  launcher, clipboard and capture bar warm up unseen after login, hidden views are no longer built, and the launcher
+  no longer looks up the pointer or stages its panel.
+- The clipboard history lists in about 60 ms instead of 2 s with 300 entries (a few processes in all, not three per
+  entry), and saving a copy prunes the history with one `du` instead of one per entry.
+- The notification history stays folded until you click Show history.
+
+### Fixed
+
+- Ghostty no longer shows a dark band under the title bar: it blurs its whole window itself.
+- A second install no longer writes and records `/etc/sudoers.d/hyprism-pwfeedback` again (a root-only file is read
+  through sudo).
+- The Control Center tile tooltips, and the Control Center preview in Settings, show as they really look.
+
 ### Added
 
+- The Control Center ends in a row of your own shortcuts (an app, an action, a Settings page or a command, up to 6),
+  edited in Settings > Control Center > Shortcuts or from the pencil at its end; it fits without scrolling, extra
+  buttons fold behind "N more", and its editor is fully modular (presets and layouts are gone).
+- Spotlight has three styles, Spotlight (compact bar, the default), Panel (with a detail pane) and Launchpad, and
+  always opens in the middle of the pointer's screen. Before you type it suggests up to three frequent apps and three
+  recent items, and shows all your quick actions.
+- Dock widgets have options, edited in a popup sheet (clock face and seconds, date, weather, battery percent, system
+  load metric, network direction).
+- The workspace indicator shows each workspace's apps as icons, the current one on a sliding accent pill.
 - sudo shows a `*` for each key you type at its password prompt (`/etc/sudoers.d/hyprism-pwfeedback`).
 - A + after the bar's workspaces opens a new one on that screen and goes there (Settings > Workspaces > New workspace
   button; dynamic workspaces only).

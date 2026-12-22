@@ -41,12 +41,14 @@ every shortcut. The full key list is in the [README](../README.md#keys).
 - **Control Center** (`Super+C`): Wi-Fi, Bluetooth, Focus, Night Light, Caffeine, sliders, power mode.
   Every section and tile is a module in Settings > Control Center: add, remove, drag or use the arrows to
   reorder, and open a section's options with its gear. It fits without scrolling; extra buttons fold behind "N more".
+  Its foot is a row of your own shortcuts (an app, an action, a Settings page or a command, up to 6): edit them in
+  Settings > Control Center > Shortcuts, or with the pencil at the end of the row.
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
   the card. Settings → Notifications → Size makes popups and the panel bigger or smaller.
   New ones you haven't seen yet (timed out, or held by Do Not Disturb) have a dot. Dismissed ones move to
   **Earlier** at the bottom of the panel, kept for 7 days (Settings → Notifications → Keep dismissed ones) with
-  Clear history; a click there opens the app.
+  Clear history; a click there opens the app. Earlier stays folded until you click Show history.
 - **Focus modes** (Settings > Focus, the Control Center's Focus tile, launcher actions such as *Focus: Work*):
   Work, Client call and Sleep to start, and any you add. Each can turn on Do Not Disturb while letting chosen apps
   through, set a wallpaper, open apps, and turn on Night Light or Caffeine; turning it off puts those back. A mode can
@@ -134,13 +136,13 @@ others make room; a quarter, the middle third and Big, centred float it into pla
 after a Hyprland update, they are rebuilt at the next login (about 20 s); `hypr-plugins build` does it now. Chrome works the same, dragged by its tab strip or by a tab. A maximised
 window keeps the gap at the screen edges. To have every new window open floating instead of tiled, use the Control
 Center's Floating tile, add the Floating windows item to the menu bar, or Windows → Open new windows floating.
-Spotlight opens in each style's own place (Settings → Search & Launcher → Adjust → Open: or the middle, or at the
-pointer), the same from the dock, the bar and the shortcuts; "Beside the button you click" opens it next to a bar or dock
-button instead, and Settings → Dock → Launcher button hides the dock's. Picking a style starts it as designed; Adjust changes it and its Reset puts it back. Its styles each work differently: Spotlight (the macOS bar, your apps as a row of icons until you type, then one-line results; Lumen's own),
-Launchpad (the whole screen darkened, every app as a big icon, category tabs; typing filters the apps), Drawer (today
-at a glance, big rows), Sidebar (a dense one-line list), Terminal (a prompt and mono one-line rows). Every style shows
-app icons; Adjust → Rows → Text gives plain text rows. Adjust also sets size, corners, the dim behind it, key hints and
-how many results; Suggestions picks what shows before you type and which quick actions, in your order (Recent leaves
+Spotlight always opens in the middle of the screen the pointer is on, the same from the dock, the bar and the
+shortcuts, and it opens at once (even the first time after login). Settings → Search & Launcher picks one of three
+styles: **Spotlight** (the default: a compact bar with three suggested apps and your quick actions until you type,
+then a Top Hit and one-line results), **Panel** (wider, with a detail pane beside the results: open, pin, more) and
+**Launchpad** (the whole screen darkened, every app as a big icon, category tabs; typing filters the apps). Adjust sets
+size, corners, the dim behind it, key hints and how many results; Suggestions picks what shows before you type (up
+to three frequent apps and three recent items) and which quick actions, all of them shown, in your order (Recent leaves
 them out). Settings → Default Apps picks the default terminal.
 
 **Quick Look.** In Spotlight's results, move onto a file or folder with ↑↓ and press Space (Ctrl+Y works any time):

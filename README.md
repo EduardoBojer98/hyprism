@@ -63,8 +63,8 @@ What you can change on top of it:
     <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with Wi-Fi and Bluetooth tiles, a sound slider, a grid of small buttons and the power mode"></td>
   </tr>
   <tr>
-    <td><b>Spotlight</b> (tap <code>Super</code>): suggestions first, then apps, files, calculator, settings, actions and web search. Every app by category; right-click an app to pin it, run its actions, show it in Files, see its info or uninstall it.</td>
-    <td><b>Control Center</b> (<code>Super+C</code>): Wi-Fi, Bluetooth, screen and sound sliders, Focus, Night Light, Caffeine, Dark mode, microphone, recording, screenshot, power mode, and more you can show. Rearrange it in Settings: any tile large or small, sections and buttons hidden.</td>
+    <td><b>Spotlight</b> (tap <code>Super</code>): opens at once in the middle of the screen, in one of three styles (Spotlight, Panel, Launchpad); suggestions first, then apps, files, calculator, settings, actions and web search. Every app by category; right-click an app to pin it, run its actions, show it in Files, see its info or uninstall it.</td>
+    <td><b>Control Center</b> (<code>Super+C</code>): Wi-Fi, Bluetooth, screen and sound sliders, Focus, Night Light, Caffeine, Dark mode, microphone, recording, screenshot, power mode, and more you can show. Rearrange it in Settings: any tile large or small, sections and buttons hidden; it fits without scrolling and ends in a row of your own shortcuts.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/settings-themes.webp" alt="Settings app, Themes page with the three themes and the Adjust controls"></td>
@@ -131,7 +131,7 @@ What you can change on top of it:
 - **Screenshots:** `Print` opens a capture bar (area, window, screen, delay, record with sound), edited in Satty.
   Pin an area on top of the screen, copy text from the screen, pick a colour.
 - **Weather:** several saved places, cached for offline use (Open-Meteo, no API key).
-- **Clipboard history** with images (`Super+V`), an emoji picker (`Super+.`), an on-screen keyboard.
+- **Clipboard history** with images (`Super+V`, opens at once even with hundreds of entries), an emoji picker (`Super+.`), an on-screen keyboard.
 - **Window behaviour:** tiling (split, main + stack or scrolling) or floating, focus follows the mouse, snapping,
   per-app rules; title bars and window borders that follow the theme (theme's, accent, gradient, rainbow, neon or
   your own colours).
