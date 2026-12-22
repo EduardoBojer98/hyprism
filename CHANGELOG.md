@@ -35,9 +35,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   notification centre. They now show progress when the app sends it (copies, downloads), and the pointer on one popup
   holds all of them. In Settings > Notifications the preview is your screen: click a spot to move the popups there. Each
   priority has its time, sound and test on one row.
-- The workspaces in the bar are redrawn: a capsule for each one with apps, so icons stay with their number, and an accent
-  badge under the current number instead of a solid pill behind the icons. The badge is an outline while you work on
-  another screen; one that needs attention pulses a few times.
+- The workspaces in the bar are redrawn: a capsule for each one with apps, so icons stay with their number. The
+  current one is tinted with the accent and its number is accent too; the tint is grey while you work on another screen.
+  One that needs attention turns amber and pulses a few times.
 - Mission Control opens in about half the time and costs less while open: it no longer waits for a copy of the screen or
   blurs it on every frame, each window is pictured once, and only the picked one plays live. The windows sit in rows that
   fill the screen, each with its app's icon, over the softened wallpaper. Arrows go to the window that way, Ctrl+1–9
