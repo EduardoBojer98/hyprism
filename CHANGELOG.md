@@ -2,10 +2,27 @@
 
 All notable changes to Hyprism. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased (2.0.0)
+## 2.0.0 (2026-12-22)
 
 ### Changed
 
+- One look for the whole desktop: Lumen, black and charcoal with an emerald accent, built around the Dynamic Island at the
+  top of the screen. The other themes and the `theme` command are gone; a saved Poster or Monolith moves to Lumen by
+  itself, and migrations 0008 and 0009 remove their links. Entries below that name Pebble, Poster or Monolith describe
+  steps on the way here.
+- The Settings app is rebuilt: 51 pages in new groups, one place per option, and a Home page with what needs attention,
+  quick switches and what you changed lately.
+  - A dot marks a setting you changed; click it to put the default back. Undo (`Ctrl+Z`) takes back the last change,
+    and `Alt+Left` / `Alt+Right` or the mouse's side buttons go back and forward. The sidebar follows the open page.
+  - New pages: VPN & Connection (VPN files, DNS servers, a fixed address, a hotspot, data used), Privacy (which apps use
+    the microphone, camera or screen; clear recent files and histories), Accessibility (larger text in apps, higher
+    contrast, colour filters, zoom with `Super+=` and `Super+-`), Storage (free space, large folders, what is safe to
+    remove), Date & Time and Your Account.
+  - Updates & Backups lists the packages and firmware that wait, warns when Quickshell was built for another Qt version
+    than the one installed, and deletes restore points, one or all (`settings-snapshot delete ID|all`).
+  - Night Light and Focus are pictures of the day, and Focus can follow an app. Also new: battery history and lid
+    options, a microphone check, saved looks, menu bar layouts as pictures, a keyboard map, places to try the mouse and
+    keyboard, more default apps, and more screenshot, recording, startup, clipboard and weather options.
 - Every popup opens at once: keys reach the shell as Hyprland global shortcuts (no `qs ipc` process per press), the
   launcher, clipboard and capture bar warm up unseen after login, hidden views are no longer built, and the launcher
   no longer looks up the pointer or stages its panel.
