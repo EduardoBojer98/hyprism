@@ -68,14 +68,14 @@ Column {
 
     LauncherHomeLabel { visible: home.has("frequent"); text: "Frequently used" }
     Repeater {
-        model: Launcher.open && home.has("frequent") && home.listy ? Search.frequentApps : []
+        model: Launcher.live && home.has("frequent") && home.listy ? Search.frequentApps : []
         LauncherHomeRow { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("frequent") + index }
     }
     IconGrid { visible: home.has("frequent") && !home.listy; items: Search.frequentApps; section: "frequent" }
 
     LauncherHomeLabel { visible: !home.plated && home.has("recent") && Search.recentItems.length > 0; text: "Recent" }
     Repeater {
-        model: Launcher.open && home.has("recent") && !home.plated ? Search.recentItems : []
+        model: Launcher.live && home.has("recent") && !home.plated ? Search.recentItems : []
         LauncherHomeRow { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("recent") + index }
     }
 
@@ -87,7 +87,7 @@ Column {
         width: parent.width
         spacing: Theme.spaceS
         Repeater {
-            model: Launcher.open && quick.visible ? Search.quickActions : []
+            model: Launcher.live && quick.visible ? Search.quickActions : []
             LauncherChip { required property var modelData; required property int index; item: modelData; at: Launcher.homeOffset("quick") + index }
         }
     }
@@ -105,7 +105,7 @@ Column {
         columns: perRow
         z: 1   // name tooltips over the labels below
         Repeater {
-            model: Launcher.open && freq.visible ? freq.items : []
+            model: Launcher.live && freq.visible ? freq.items : []
             Item {
                 id: app
                 required property var modelData

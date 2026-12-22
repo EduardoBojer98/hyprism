@@ -29,7 +29,21 @@ Scope {
     property bool open: false
     property real dim: 0                       // 0..1: darken the rest of the screen while open
     property bool darkScrim: false             // keep the dim full strength in light themes too (Launchpad)
-    readonly property bool visible: open || box.opacity > 0
+    readonly property bool visible: open || box.opacity > 0 || warming
+    // prewarm: once, soon after the shell starts, the window is mapped for a moment, invisible and taking no input, so
+    // its surface, shaders, glyphs and icons are ready and the first real open is as quick as every later one
+    property bool prewarm: false
+    property bool warming: false
+    Timer {
+        running: popup.prewarm
+        interval: Theme.startQuiet
+        onTriggered: if (!popup.open) {
+            popup.targetScreen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+            popup.warming = true
+            warmEnd.start()
+        }
+    }
+    Timer { id: warmEnd; interval: Theme.warmFor; onTriggered: popup.warming = false }
     property var targetScreen: Quickshell.screens[0]
     property real cursorX: 0                   // pointer, in the target monitor's logical pixels
     property real cursorY: 0
@@ -286,7 +300,8 @@ Scope {
                                                         : popup.open ? Theme.enter : Theme.exit
                                               easing.type: popup.open ? Easing.BezierSpline : Theme.easing
                                               easing.bezierCurve: Theme.curve } }
-            opacity: hangs && popup.open ? 1 : Math.min(1, t * 1.6)
+            // warming: drawn, but too faint to see (at 0 Qt would skip drawing it, and nothing would be warmed)
+            opacity: popup.warming && !popup.open ? 0.002 : hangs && popup.open ? 1 : Math.min(1, t * 1.6)
             readonly property real off: keyed || hangs ? 0 : (1 - t) * Theme.travel
             readonly property real sc: hangs ? 1 : keyed ? (Theme.moves ? 0.97 + 0.03 * t : 1) : Theme.startScale + (1 - Theme.startScale) * t
             transform: [

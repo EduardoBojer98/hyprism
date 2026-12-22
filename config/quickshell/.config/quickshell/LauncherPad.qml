@@ -87,7 +87,7 @@ Item {
         cacheBuffer: Math.max(0, width) * 30           // pages stay made, so an icon held in a drag lives on while the pages turn
         clip: true
         interactive: !pad.drag && !pad.folder
-        model: Launcher.open ? pad.pageCount : 0
+        model: Launcher.open && pad.visible ? pad.pageCount : 0   // every app's icon: only while Launchpad is on screen
         onCurrentIndexChanged: if (pad.page !== currentIndex) { pad.page = currentIndex; if (Math.floor(pad.currentIndex / pad.perPage) !== currentIndex) pad.currentIndex = currentIndex * pad.perPage }
         delegate: Item {
             id: pageItem

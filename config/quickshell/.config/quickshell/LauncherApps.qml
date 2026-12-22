@@ -120,7 +120,7 @@ Item {
         cellHeight: Launcher.look.icon + (apps.pad ? 72 : Launcher.layout === "grid" ? 72 : 58)
         leftMargin: (width - cellWidth * cols) / 2   // the cells centred, not the remainder on the right
         topMargin: Theme.spaceXs
-        model: Launcher.open ? Launcher.appGrid : []   // icons only while shown (the closed launcher kept ~50 MB)
+        model: Launcher.open && apps.visible && !apps.pad ? Launcher.appGrid : []   // icons only while this grid is on screen (a hidden view still builds its delegates)
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: Theme.animFast
         // the filtered set settles in place instead of jumping

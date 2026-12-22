@@ -349,6 +349,7 @@ Singleton {
     readonly property int hoverGrace: 250                // and it stays this long after the pointer leaves (so moving onto it keeps it)
     readonly property int menuArm: 150                   // a menu that grabs clicks outside arms this long after opening (the compositor drops a grab made in the same commit)
     readonly property int hideDelay: 500                 // an auto-hiding dock stays up this long after the pointer leaves
+    readonly property int warmFor: 300                   // a prewarmed popup stays mapped (unseen) this long: a few frames drawn
     readonly property int startQuiet: 2500               // after the shell starts, OSDs stay quiet this long (initial values aren't changes)
     readonly property int bracketArm: 14                 // a popup corner bracket (PopupDepth); FocusRing's reticle is half
     // a live thing breathing (recording, an app starting, weather loading): a fade, so it stays in reduced motion

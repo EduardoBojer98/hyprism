@@ -170,6 +170,8 @@ Singleton {
     property int homeIndex: 0
     property string category: "All"
     property bool open: popup.open
+    // open, or drawn unseen for the one warm-up after start (CursorPopup.prewarm): the home view's lists build then too
+    readonly property bool live: popup.open || popup.warming
     // the parts' controls, reached by the key handling and the mode switch
     property alias field: pill.input
     property alias results: panel.results
@@ -313,6 +315,7 @@ Singleton {
         placement: root.look.placement
         free: true   // never beside or hanging from a bar or dock item
         boxWidth: root.look.width
+        prewarm: true   // the first open after the shell starts is as fast as the rest
         springWidth: root.spot   // the detail pane widens the Spotlight sheet; it springs out like the island
         boxHeight: pill.height + (panel.visible ? panel.height + panel.anchors.topMargin : 0)
         dim: root.look.dim
