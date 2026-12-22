@@ -71,6 +71,7 @@ panel() {
     $n ipc $3 >/dev/null
     sleep 1
 }
+snap desktop features # the README's top picture: the bare desktop, island, pills and dock
 panel welcome "welcome open" "welcome close"
 $n ipc launcher toggle >/dev/null
 sleep 1

@@ -75,7 +75,7 @@ name only, without an icon, picture or title, in the dock and in the bar.
 
 ## Keys, input, screens
 
-**A keyboard shortcut (rebind, disable).** Settings → Input → Keyboard Shortcuts: click a shortcut's keys and
+**A keyboard shortcut (rebind, disable).** Settings → Keyboard & Mouse → Keyboard Shortcuts: click a shortcut's keys and
 press new ones. File: `keybinds.overrides.<id>` = `{ "keys": "SUPER + K" }`; `"keys": ""` turns it off. The `<id>`
 is the first word of each `add(...)` line in `config/hypr/.config/hypr/modules/binds.lua`. Mouse and hardware-switch
 binds are fixed.

@@ -2,7 +2,7 @@
 
 # Hyprism
 
-**One Wayland desktop, three complete designs.**
+**One Wayland desktop with a Dynamic Island, designed as a whole.**
 Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install command, one Settings app, no config files to edit.
 
 [![CI](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml/badge.svg)](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml)
@@ -13,7 +13,7 @@ Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install comman
 
 [Themes](#themes) · [Features](#features) · [Settings](#settings) · [Quick start](#quick-start) · [Keys](#keys) · [Recovery](#uninstall-and-recovery) · [Docs](docs/README.md)
 
-<img src="docs/redesign/desktop-full-layout.png" alt="Hyprism: the black Dynamic Island hanging from the top edge, workspaces and status at each end, the dock below" width="100%">
+<img src="docs/screenshots/features/desktop.webp" alt="Hyprism: the black island with the clock at the top, the workspaces pill on the left, the status pill on the right, the dock below" width="100%">
 
 </div>
 
@@ -71,7 +71,7 @@ What you can change on top of it:
     <td><img src="docs/screenshots/features/settings-bar.webp" alt="Settings app, Menu Bar page with three zones of bar items and a list of items to add"></td>
   </tr>
   <tr>
-    <td><b>Settings</b> (<code>Super+I</code>): 37 pages in 13 groups (38 with ASUS hardware), searchable, applied live, each with Reset to defaults.</td>
+    <td><b>Settings</b> (<code>Super+I</code>): 41 pages in 13 groups (more with ASUS hardware or a touchscreen), searchable, applied live, each with Reset to defaults.</td>
     <td><b>Menu bar</b>: drag items between three zones, any item more than once, each copy with its own settings; "Start from" presets and different items per screen.</td>
   </tr>
   <tr>
@@ -95,7 +95,7 @@ What you can change on top of it:
     <td><img src="docs/screenshots/features/menu.webp" alt="Grouped menu of actions, starting with the Appearance group"></td>
   </tr>
   <tr>
-    <td><b>Notifications</b>: a centre with history grouped by app, six popup styles, six places, Do Not Disturb on a schedule, per-urgency time and sound.</td>
+    <td><b>Notifications</b>: a centre with history grouped by app (folded until you ask), popups in six places with their own motion, Do Not Disturb on a schedule, per-urgency time and sound.</td>
     <td><b>Menu</b>: every action in one grouped list: themes, light or dark, bar layouts, capture, network, sound, update, power.</td>
   </tr>
   <tr>
@@ -119,14 +119,14 @@ What you can change on top of it:
 <details>
 <summary><b>Everything else</b></summary>
 
-- **Bar items:** apps (the dock in the bar), apps button, quick tools, workspaces, active window, clock (choose what
+- **Bar items:** apps (the dock in the bar), apps button, quick tools, workspaces (each with its apps' icons), active window, clock (choose what
   it shows, or a date pattern of your own), date, weather, media, tray, keyboard layout, notifications, status icons,
   network, Bluetooth, volume, brightness, battery, power mode, CPU, memory, GPU, system info, recording, power menu.
   Each works on a horizontal or vertical bar. Volume, network, Bluetooth, brightness, media and battery open their
   own small flyout. More in [docs/bar.md](docs/bar.md).
 - **Dock:** on a screen edge or inside the bar. Pinned apps (drag to reorder), open windows as icons or names, one
   tile per window or combined into the app icon, live window previews on hover, auto-hide, size, spacing and mark
-  style, small widget tiles, per screen.
+  style, small widget tiles with their own options, per screen.
 - **Mission Control** (`Super+W`, three fingers up): every window at a glance.
 - **Screenshots:** `Print` opens a capture bar (area, window, screen, delay, record with sound), edited in Satty.
   Pin an area on top of the screen, copy text from the screen, pick a colour.
@@ -153,7 +153,7 @@ and the file way.
 | Group | Pages |
 |---|---|
 | **Appearance** | Themes (light or dark, Adjust, animations), Wallpaper (folders, slideshow, one per screen if you like, blur, colours from the wallpaper), Icons, Cursor |
-| **Menu Bar & Dock** | Menu Bar (edge, size, items, presets, per screen), Dock (place, pinned apps, previews, auto-hide, widgets), Control Center, Weather, Calendar |
+| **Menu Bar & Dock** | Menu Bar (edge, size, items, presets, per screen), Dock (place, pinned apps, previews, auto-hide, widgets and their options), System Monitor, Control Center (modules, shortcuts), Weather, Calendar |
 | **Notifications** | Notifications (and the on-screen volume and brightness pop-up), Focus |
 | **Windows & Workspaces** | Window Behaviour (layout, focus, snapping), Window Look (title bars, border, opacity), Workspaces, Mission Control, Hot Corners, App Rules |
 | **Displays** | Displays (resolution, scale, rotation, arrangement, Night Light, adaptive sync, HDR), Shared Monitor |
@@ -226,7 +226,7 @@ All commands and flags: `./install.sh --help`. Each also runs as `hyprism <comma
 
 ## Keys
 
-`Super` = Windows key. All of these can be changed in **Settings → Input → Keyboard Shortcuts**; **`Super+/` shows
+`Super` = Windows key. All of these can be changed in **Settings → Keyboard & Mouse → Keyboard Shortcuts**; **`Super+/` shows
 every one on screen**. Generated from `config/hypr/.config/hypr/modules/binds.lua`.
 
 **Apps**

@@ -98,7 +98,8 @@ list() { # a few processes in all, not three per entry: 300 entries took 2 s, op
     local ids
     mapfile -t ids < <(find "$STORE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' | sort -r)
     ((${#ids[@]})) || {
-        echo '[]'; return
+        echo '[]'
+        return
     }
     cd "$STORE"
     local -A mime=()
