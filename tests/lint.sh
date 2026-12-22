@@ -92,6 +92,7 @@ bash tests/nmcli.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 python3 tests/settings-pages.py || fail=1
 python3 tests/settings-reference.py --check || fail=1
+python3 tests/settings-effects.py --static | grep "^xx" && fail=1
 python3 tests/settings-coverage.py >/dev/null || {
     python3 tests/settings-coverage.py
     fail=1
