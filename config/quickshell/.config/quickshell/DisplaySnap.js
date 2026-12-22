@@ -28,6 +28,18 @@ function snapPosition(size, x, y, rects, pull) {
     return best ? { x: best.x, y: best.y } : { x: Math.round(x), y: Math.round(y) }
 }
 
+// The scale Hyprland really uses for `scale` at `mode` ("2560x1440@144"): the nearest step of 1/120 that gives a whole
+// number of logical pixels both ways (1.5 at 2560x1440 becomes 1.6), looking up before down.
+function fitScale(mode, scale) {
+    const [w, h] = mode.split("@")[0].split("x").map(Number), at = Math.round(scale * 120)
+    const whole = n => n > 0 && w * 120 % n === 0 && h * 120 % n === 0
+    for (let i = 0; i < 90; i++) {
+        if (whole(at + i)) return (at + i) / 120
+        if (whole(at - i)) return (at - i) / 120
+    }
+    return 1
+}
+
 // rects: { name: { x, y, w, h } }. `anchor` stays put; every other screen, nearest first, moves the least it must
 // to touch the ones already placed. Returns { name: { x, y } } for all of them.
 function settle(rects, anchor) {

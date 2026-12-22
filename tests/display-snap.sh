@@ -8,7 +8,7 @@ command -v node >/dev/null || {
 }
 node -e '
 const src = require("fs").readFileSync(process.argv[1], "utf8").replace(".pragma library", "")
-const S = new Function(src + "; return { snapPosition, settle }")()
+const S = new Function(src + "; return { snapPosition, settle, fitScale }")()
 const eq = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) { console.error("xx " + what + ": " + JSON.stringify(got) + " != " + JSON.stringify(want)); process.exitCode = 1 } }
 // the owner'"'"'s desk: a 2560x1440 monitor, the laptop (1600x1000 at scale 1.2) below it
 const mon = { x: 0, y: 0, w: 2560, h: 1440 }, lap = { w: 1600, h: 1000 }
@@ -30,5 +30,8 @@ eq(S.settle({ lap: { x: 0, y: 0, w: 1600, h: 1000 }, mon: { x: 0, y: 0, w: 2560,
    { lap: { x: 0, y: 0 }, mon: { x: 0, y: 1000 } }, "settle moves an overlapping screen to the nearest side of the anchor")
 eq(S.settle({ a: { x: 0, y: 0, w: 1000, h: 800 }, c: { x: 2000, y: 0, w: 1000, h: 800 } }, "a"),
    { a: { x: 0, y: 0 }, c: { x: 1000, y: 0 } }, "settle closes a gap")
+// the scales Hyprland settled on for these (checked on 0.57.2)
+for (const [m, s, want] of [["2560x1440@144", 1.5, 1.6], ["2560x1440@144", 1.2, 1.25], ["1920x1200@120", 1.2, 1.2], ["1920x1080@60", 1.6, 1.6]])
+    eq(S.fitScale(m, s), want, "scale " + s + " at " + m)
 if (!process.exitCode) console.log("ok: display snap")
 ' "$f"

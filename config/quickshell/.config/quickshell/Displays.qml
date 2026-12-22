@@ -37,7 +37,7 @@ Singleton {
         return key === screen.name || (d !== "" && key === d)
     }
     function isInternal(key) { return /^(eDP|LVDS|DSI)/.test(monitorOf(key)?.name ?? "") }   // the laptop's own panel
-    function label(m) { return m.name.startsWith("eDP") ? "Laptop" : (m.make || m.name).split(" ")[0] }
+    function label(m) { return !m ? "" : m.name.startsWith("eDP") ? "Laptop" : (m.make || m.name).split(" ")[0] }
     function monitorOf(key) { return monitors.find(m => m.key === key) ?? null }
     function load() { read.running = true }
 
@@ -81,7 +81,7 @@ Singleton {
                     if ((e[m.key].disabled || e[m.key].mirror) && sv?.position) {
                         const [px, py] = String(sv.position).split("x").map(Number)
                         Object.assign(e[m.key], { x: px, y: py, scale: sv.scale ?? e[m.key].scale, transform: sv.transform ?? e[m.key].transform })
-                        if (e[m.key].disabled && sv.mode) e[m.key].mode = sv.mode
+                        if (e[m.key].disabled) Object.assign(e[m.key], { mode: sv.mode ?? e[m.key].mode, bitdepth: sv.bitdepth ?? 8 })
                         // handed to the other computer (monswitch): its mirror is monswitch's, not your layout
                         if (m.name === Machine.switchOutput && e[m.key].mirror)
                             Object.assign(e[m.key], { mode: sv.mode ?? e[m.key].mode, mirror: sv.mirror ?? "", disabled: sv.disabled === true })
@@ -119,6 +119,8 @@ Singleton {
     function set(key, field, value) {
         const e = Object.assign({}, edits)
         e[key] = Object.assign({}, e[key], { [field]: value })
+        // the scale Hyprland will really use, or the others would be placed for another size
+        if (field === "mode" || field === "scale") e[key].scale = fitScale(e[key].mode, e[key].scale)
         // like other systems, the screens stay edge to edge: a screen that changed size keeps its corner and the
         // others close up around it; one turned on, off or (un)mirrored, around the main screen
         edits = ["mode", "scale", "transform"].includes(field) ? root.settle(e, key) : ["disabled", "mirror"].includes(field) ? root.settle(e, mainOf(e)) : e
@@ -130,6 +132,7 @@ Singleton {
     function mainOf(e) { const s = shownOf(e); return s.includes(Config.displays.main) ? Config.displays.main : s.find(isInternal) ?? s[0] }
     function rectIn(e, n) { const s = logicalSize(n, e); return { x: e[n].x, y: e[n].y, w: s.w, h: s.h } }
     function othersOf(key) { return shownOf(edits).filter(n => n !== key).map(n => rectIn(edits, n)) }
+    function fitScale(mode, scale) { return Snap.fitScale(mode, scale) }
     function snapPosition(size, x, y, rects, pull) { return Snap.snapPosition(size, x, y, rects, pull) }
     // `anchor` stays put; the other shown screens close up around it (DisplaySnap.js)
     function settle(e, anchor) {
@@ -232,10 +235,10 @@ Singleton {
             const o = e[n]
             // a screen that's off keeps its mode and place, so turning it back on puts it where it was
             out[n] = { mode: o.mode, position: (o.x - minX) + "x" + (o.y - minY), scale: o.scale, transform: o.transform }
-            if (o.disabled) { out[n].disabled = true; continue }
             if (o.vrr) out[n].vrr = o.vrr
             if (o.bitdepth === 10) out[n].bitdepth = 10
-            if (o.mirror) out[n].mirror = o.mirror
+            if (o.disabled) out[n].disabled = true
+            else if (o.mirror) out[n].mirror = o.mirror
         }
         return out
     }
@@ -244,7 +247,7 @@ Singleton {
     function apply(confirm) {
         const why = problem()
         if (why) { notice = why; return why }
-        if (confirm) { previous = saved; countdown.left = 15; countdown.start() }
+        if (confirm) { if (!counting) previous = saved; countdown.left = 15; countdown.start() }
         notice = ""
         dirty = false
         // screens that aren't plugged in now (a dock's) keep their mode, scale and rotation; their old spot could
@@ -255,9 +258,23 @@ Singleton {
         for (const n of Object.keys(old)) if (!(n in edits) && !monitors.some(m => matches(n, m))) { away[n] = Object.assign({}, old[n]); delete away[n].position }
         Config.set("displays", "layout", Object.assign(away, layoutOf(edits)))   // SettingsSync writes displays.lua and applies it
         reloadTimer.restart()
+        unseen.restart()
         return ""
     }
     Timer { id: reloadTimer; interval: 800; onTriggered: root.load() }
+    // A screen that went from off to mirroring to its own picture is on for Hyprland but not announced to apps (0.57):
+    // no bar, wallpaper or windows' screenshots there. Only an app can tell, so it is checked here, once per apply,
+    // after monitors.lua's own repair (0.6 s): off and on again announces it.
+    Timer {
+        id: unseen
+        interval: 2000
+        onTriggered: {
+            const lost = root.monitors.filter(m => !m.disabled && (m.mirrorOf ?? "none") === "none" && /^[A-Za-z0-9_-]+$/.test(m.name)
+                                                   && !Quickshell.screens.some(s => s.name === m.name))
+            if (lost.length) Quickshell.execDetached(["sh", "-c", 'hyprctl eval "$1"; sleep 0.5; hyprctl eval "apply_displays()"', "sh",
+                                                      lost.map(m => `hl.monitor({ output = "${m.name}", disabled = true })`).join("; ")])
+        }
+    }
 
     // One switch for every screen, like a projector key: extend the desktop, mirror one picture, or one screen only
     readonly property string arrangement: {

@@ -239,8 +239,9 @@ ColumnLayout {
             label: "Scale"
             hint: "Bigger text and controls; small sharp screens (a laptop's) usually want 1.25–1.5"
             Choice {
-                readonly property var values: [1, 1.2, 1.25, 1.5, 1.6, 2]
-                options: values.map(v => v + "×")
+                // only scales this resolution can have (1.5 isn't possible at 2560x1440: 1.6 is)
+                readonly property var values: [1, 1.2, 1.25, 1.5, 1.6, 2].map(v => Displays.fitScale(page.selEdit?.mode ?? "1920x1080", v)).filter((v, i, all) => all.indexOf(v) === i)
+                options: values.map(v => Math.round(v * 100) / 100 + "×")
                 // the nearest one: Hyprland reports the scale it settled on (1.200000047…)
                 index: { const v = page.selEdit?.scale ?? 1; let best = 0; values.forEach((x, i) => { if (Math.abs(x - v) < Math.abs(values[best] - v)) best = i }); return best }
                 onPicked: i => page.set("scale", values[i])
@@ -256,6 +257,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            visible: !page.selEdit?.disabled
             label: "Adaptive sync (VRR)"
             hint: "Smoother games and video; \"Fullscreen\" avoids flicker on the desktop. Default: as in Advanced"
             Choice {

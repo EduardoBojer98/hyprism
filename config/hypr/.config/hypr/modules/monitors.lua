@@ -50,12 +50,25 @@ local function stale(key)
     return false
 end
 
+-- Options live under DISPLAYS._options (Settings > Displays > Advanced); each falls back to the old behaviour.
+local function option(key, default)
+    local o = (type(DISPLAYS._options) == "table" and DISPLAYS._options or {})[key] -- a saved false stays false
+    if o == nil then return default end
+    return o
+end
+
+-- adaptive sync for every screen (0 off, 1 on, 2 fullscreen), and for one: its own choice, else that
+local function vrr_all() return ({ off = 0, on = 1, fullscreen = 2 })[option("vrr", "off")] or 0 end
+local function vrr_of(key) return (DISPLAYS[key] or {}).vrr or vrr_all() end
+
 local function monitor(key, overrides)
     local name = resolve(key)
-    -- mirror and disabled are always said: Hyprland keeps an earlier value (a hand-off, a Mirror setting) otherwise
-    local spec = { output = name, mode = "preferred", position = "auto", scale = "auto", mirror = "", disabled = false }
+    -- mirror, disabled and vrr are always said: Hyprland keeps an earlier value (a hand-off, a Mirror setting) otherwise
+    local spec = { output = name, mode = "preferred", position = "auto", scale = "auto", mirror = "", disabled = false, vrr = vrr_of(key) }
     for k, v in pairs(DISPLAYS[key] or {}) do spec[k] = v end
     for k, v in pairs(overrides or {}) do spec[k] = v end
+    -- Hyprland (0.57) skips a rule that differs only in vrr: an invisible brightness step per vrr value makes it count
+    spec.sdrbrightness = 1 + spec.vrr * 1e-6
     spec.mirror = resolve(spec.mirror)
     local s = handed(name)
     if s then
@@ -70,6 +83,7 @@ end
 -- reload doesn't even end the mirror. get_monitors() leaves a mirroring screen out, so a moment after applying,
 -- every screen that should be its own but is missing is switched off and on once (an unplugged one: harmless).
 local function reannounce()
+    hl.config({ misc = { vrr = vrr_all() } }) -- the rules are live now: setting this makes Hyprland read their vrr
     local shown = {}
     for _, m in ipairs(hl.get_monitors()) do shown[m.name] = true end
     local names = {}
@@ -84,13 +98,6 @@ local function reannounce()
             monitor(key)
         end
     end
-end
-
--- Options live under DISPLAYS._options (Settings > Displays > Advanced); each falls back to the old behaviour.
-local function option(key, default)
-    local o = (type(DISPLAYS._options) == "table" and DISPLAYS._options or {})[key] -- a saved false stays false
-    if o == nil then return default end
-    return o
 end
 
 function apply_displays()
@@ -110,7 +117,7 @@ function apply_displays()
     local main = option("main", "")
     hl.config({
         cursor = { default_monitor = main ~= "" and resolve(main) or "" },
-        misc = { vrr = ({ off = 0, on = 1, fullscreen = 2 })[option("vrr", "off")] or 0 },
+        misc = { vrr = vrr_all() },
         -- Auto HDR switches an HDMI screen's colour space on fullscreen video, which can blank some screens
         -- for a few seconds; off keeps the signal the same in and out of fullscreen.
         render = { cm_auto_hdr = option("autoHdr", false) and 1 or 0,

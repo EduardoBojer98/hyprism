@@ -22,6 +22,7 @@ Scope {
     readonly property real screenWidth: win.width
 
     property bool dim: true                   // false: no dimmed backdrop (a quick switcher)
+    property bool grab: true                  // false: clicks on the other screens don't dismiss it
     signal dismissed()
     signal keyPressed(var event)
     signal keyReleased(var event)             // e.g. letting go of Alt in the window switcher
@@ -75,7 +76,7 @@ Scope {
     // the backdrop above only covers this screen; Hyprland reports clicks on the others
     HyprlandFocusGrab {
         windows: [win]
-        active: overlay.open
+        active: overlay.open && overlay.grab
         onCleared: overlay.dismissed()
     }
 }
