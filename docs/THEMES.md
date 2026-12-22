@@ -44,8 +44,8 @@ themes/lumen/
 | `lock` | The lock screen's `style`: `horizon` (a huge clock on the picture, the sign-in low down), `tiles` (a tile for each module around the clock) or `column` (a panel on the left with the hours over the minutes). Each is built from the same modules, turned on and off in Settings > Lock Screen, whose preview draws the same layout |
 | `term` | The terminal's colours: `background`, `foreground`, `cursor`, `cursorText`, `selection`, `selectionText`, `palette` (16 colours), and its look: `cursorStyle` (`block`, `bar`, `underline`, `block_hollow`), `blink`, `padding` `[x, y]`, `prompt`: the starship prompt and fastfetch card preset (`rounded` pills, `blocks` on a heavy rail, `brackets` as an ascii HUD) |
 | `wall` | The wallpaper's name: a picture `<wall>.png` in the folder, or a recipe with that name in `wallpaper.sh` |
-| `icons` | The icon theme it starts with (a folder name; `Papirus` and `breeze` follow light and dark). Settings > Icons can pick another |
-| `cursor` | The cursor theme it starts with (a folder name; empty = the system's). A missing one falls back to the system cursor. Settings > Cursor can pick another |
+| `icons` | The icon theme it starts with (a folder name; `Papirus` and `breeze` follow light and dark). Settings > Icons & Cursor can pick another |
+| `cursor` | The cursor theme it starts with (a folder name; empty = the system's). A missing one falls back to the system cursor. Settings > Icons & Cursor can pick another |
 
 The design rules behind the shipped themes are in [DESIGN.md](DESIGN.md).
 

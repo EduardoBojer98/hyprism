@@ -311,6 +311,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | --- | --- | --- | --- |
 | `taskManager` | `string` | `"auto"` | desktop id, or "auto": first installed (Sensors.taskManagers) |
 | `welcomed` | `bool` | `false` | the first-login hint has been shown (shell.qml) |
+| `recentSettings` | `list<string>` | `[]` | "page\|label" of the settings changed last (Settings > Home), newest first |
 
 ## calendar
 

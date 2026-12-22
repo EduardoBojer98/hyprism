@@ -1,7 +1,7 @@
 import QtQuick
 
 // The on-screen display's card: a glyph, then the level (or a word: "Mic muted", "US"). Osd.qml shows it on
-// screen; Settings > Notifications draws it as the style and size samples. Sized by `size` from the Theme tokens.
+// screen; Settings > On-Screen Display draws it as the style and size samples. Sized by `size` from the Theme tokens.
 //   size  compact | regular | large
 Glass {
     id: card

@@ -35,7 +35,7 @@ PanelWindow {
 
     Timer { running: true; interval: Theme.startQuiet; onTriggered: osd.armed = true }
 
-    // Settings > Notifications > On-screen display > Screen: the main screen (Settings > Displays; else the one you
+    // Settings > On-Screen Display > Screen: the main screen (Settings > Displays; else the one you
     // work on), or always the screen you work on (Hyprland's focused monitor, which follows the cursor)
     screen: Config.osd.screen === "cursor" ? (Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Displays.popupScreen)
                                            : Displays.popupScreen
@@ -87,7 +87,7 @@ PanelWindow {
 
     Timer { id: hideTimer; interval: 1400 }
 
-    // Settings > Notifications > On-screen display > Show a sample
+    // Settings > On-Screen Display > Show a sample
     Connections { target: SettingsApp; function onOsdDemo() { osd.present("\u{F057E}", 0.6) } }
 
     OsdCard {

@@ -92,6 +92,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["input.shortcut"]
             visible: page.s.list.length > 1
             label: "Switch layouts with"
             hint: (page.shortcuts[page.s.shortcut].option ? "Also " : "") + "Super+Ctrl+Space, or click the layout in the bar"
@@ -142,6 +143,7 @@ ColumnLayout {
     SettingGroup {
         title: "Typing"
         SettingRow {
+            saves: ["input.repeatDelay"]
             label: "Key repeat delay"
             hint: page.s.repeat_delay + " ms before a held key repeats"
             Slider {
@@ -151,6 +153,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["input.repeatRate"]
             label: "Key repeat rate"
             hint: page.s.repeat_rate + " characters per second"
             Slider {

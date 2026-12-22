@@ -2,10 +2,11 @@
 SettingGroup {
     property var sections: []
     property var keys                // optional: only these keys, for a page that shares its section
+    property var adjustments: []     // adjustments of the theme the page sets (Themes.adjust keys)
 
     SettingRow {
         label: "Reset to defaults"
         hint: "Only the options on this page"
-        PillButton { text: "Reset"; onClicked: { for (const s of sections) Config.reset(s, keys) } }
+        PillButton { text: "Reset"; onClicked: SettingsApp.resetPage(sections, keys, adjustments) }
     }
 }

@@ -50,7 +50,7 @@ What you can change on top of it:
 - **Adjust:** accent and second colour, corners, gaps between windows and at the screen edge, window frame, font,
   text size, window motion, window shadow, blur behind windows and terminal colours. **Reset** puts it back.
 - **Animations:** Full, Reduced (short fades, nothing moves) or Off.
-- **Icons and cursor:** Breeze and Capitaine by default. Settings → Appearance → Icons / Cursor picks another or adds your own.
+- **Icons and cursor:** Breeze and Capitaine by default. Settings → Appearance → Icons & Cursor picks another or adds your own.
 - **Colours from the wallpaper** (Settings → Appearance → Themes or Wallpaper, off by default): the accents follow
   your own picture; Light or dark → Wallpaper picks the light or dark half by how bright it is (Light or dark → Mixed: the desktop in one half, apps in the other, like Windows' Custom mode), and Settings → Lock
   Screen → Colours from its picture gives the lock screen accents from the picture behind it.
@@ -152,19 +152,19 @@ and the file way.
 
 | Group | Pages |
 |---|---|
-| **Appearance** | Themes (light or dark, Adjust, animations), Wallpaper (folders, slideshow, one per screen if you like, blur, colours from the wallpaper), Icons, Cursor |
-| **Menu Bar & Dock** | Menu Bar (edge, size, items, presets, per screen), Dock (place, pinned apps, previews, auto-hide, widgets and their options), System Monitor, Control Center (modules, shortcuts), Weather, Calendar |
-| **Notifications** | Notifications (and the on-screen volume and brightness pop-up), Focus |
-| **Windows & Workspaces** | Window Behaviour (layout, focus, snapping), Window Look (title bars, border, opacity), Workspaces, Mission Control, Hot Corners, App Rules |
-| **Displays** | Displays (resolution, scale, rotation, arrangement, Night Light, adaptive sync, HDR), Shared Monitor |
-| **Keyboard & Mouse** | Keyboard (layouts, repeat, Caps Lock, Num Lock), Mouse & Touchpad (speed, acceleration, wheel, touchpad, gestures; a switch to leave the mouse to its own app), Touch & Tablet (touchscreen, tablet mode, on-screen keyboard), Keyboard Shortcuts |
+| **Home** | what needs attention, the state of the network, sound, screens and battery, the switches used most, what you changed lately |
+| **Network** | Wi-Fi & Network, Bluetooth, Phone |
+| **Appearance** | Theme (light or dark, colours, corners, text, motion), Wallpaper (folders, slideshow, one per screen if you like, blur), Icons & Cursor, Window Look (gaps, border, title bars, shadow, blur, opacity) |
+| **Desktop** | Menu Bar (edge, size, items, presets, per screen, system monitor), Dock (place, pinned apps, previews, auto-hide, widgets and their options), Control Center (modules, shortcuts), Weather, Calendar |
+| **Windows & Workspaces** | Window Behaviour (layout, focus, snapping), Workspaces, Mission Control, Hot Corners, App Rules |
+| **Notifications & Focus** | Notifications, Focus, On-Screen Display (the volume and brightness pop-up) |
+| **Displays** | Displays (resolution, scale, rotation, arrangement, adaptive sync, HDR), Night Light, Shared Monitor |
 | **Sound** | volume and mute, balance, a left/right test, the device to play through, the mic and who is listening, each app's volume |
-| **Network & Bluetooth** | Wi-Fi & Network, Bluetooth, Phone |
-| **Power** | Battery & Power (power mode, charge limit, low battery, lid), ASUS Hardware (only with asusctl) |
-| **Lock Screen** | Lock Screen (design, modules, your picture, background), Lock & Sleep (lock and sleep times, Caffeine) |
-| **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
+| **Keyboard & Mouse** | Keyboard (layouts, repeat, Caps Lock, Num Lock), Keyboard Shortcuts, Mouse & Touchpad (speed, acceleration, wheel, touchpad, gestures; a switch to leave the mouse to its own app), Touch & Tablet (touchscreen, tablet mode, on-screen keyboard) |
+| **Power & Lock** | Battery & Power (power mode, charge limit, low battery, lid), Lock & Sleep (lock and sleep times, Caffeine), Lock Screen (design, modules, your picture, background), Power Menu, ASUS Hardware (only with asusctl) |
 | **Apps** | Installed Apps (where each came from, uninstall), Default Apps, Startup Apps, Terminal |
-| **System** | About (the system, update and doctor), Language & Region |
+| **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
+| **System** | About (the system and optional parts), Updates & Backups (updates, doctor, restore points), Language & Region |
 
 ## Quick start
 

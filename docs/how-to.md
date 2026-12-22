@@ -28,7 +28,7 @@ See [THEMES.md](THEMES.md).
 **Font and text size.** Settings → Appearance → Themes → Adjust → Font, Text size, Scale all text. File:
 `appearance.custom.<theme>.font`, `appearance.custom.<theme>.size` (px), and `appearance.fontScale` (1 = normal).
 
-**The cursor.** Settings → Appearance → Cursor (theme, size, add a theme). File: `appearance.cursorTheme`,
+**The cursor.** Settings → Appearance → Icons & Cursor (theme, size, add a theme). File: `appearance.cursorTheme`,
 `appearance.cursorSize`.
 
 **How Spotlight looks.** Settings → Search & Launcher → Style (a picture of each). File: `launcher.style` =
@@ -106,7 +106,7 @@ only, for example `"ghostty +new-window"`).
 **Notifications and Do Not Disturb.** Settings → Notifications. Key `Super+Shift+N`. File:
 `notifications.dnd`, `notifications.timeoutSec`, `notifications.mutedApps`.
 
-**Night light.** Settings → Displays → Screens → Night Light. File: `nightLight.mode` = `"off"`, `"on"`, `"sun"` or
+**Night light.** Settings → Displays → Night Light. File: `nightLight.mode` = `"off"`, `"on"`, `"sun"` or
 `"schedule"`; `nightLight.temperature` (K), `nightLight.from`, `nightLight.to`.
 
 **The on-screen display.** Settings → Notifications → On-screen display. File: `osd.volume`,

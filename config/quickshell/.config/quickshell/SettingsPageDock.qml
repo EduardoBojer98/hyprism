@@ -94,7 +94,9 @@ ColumnLayout {
                 onPicked: i => Theme.setLayout({ dock: values[i] })
             }
         }
-        SettingRow {   // the named sizes over a slider for any size between: a size of your own lights no preset
+        SettingRow {
+            saves: ["dock.iconSize"]
+            // the named sizes over a slider for any size between: a size of your own lights no preset
             visible: Config.dock.enabled
             label: "Size"
             hint: Config.dock.iconSize + " px icons" + (dockSize.values.includes(Config.dock.iconSize) ? "" : ", your own size")
@@ -118,6 +120,7 @@ ColumnLayout {
         Repeater {
             model: Config.dock.enabled ? Quickshell.screens.filter(s => Machine.realScreen(s.name)) : []
             SettingRow {
+                saves: ["dock.hiddenOn"]
                 required property var modelData
                 label: "On " + modelData.name
                 hint: modelData.width + " × " + modelData.height
@@ -203,6 +206,7 @@ ColumnLayout {
             ConfigToggle { section: "dock"; key: "launcher" }
         }
         SettingRow {
+            saves: ["dock.launcherIcon"]
             visible: Config.dock.launcher
             label: "Launcher icon"
             hint: "Point at one to see how it moves; it plays on the dock when you point at the button or the launcher is open"
@@ -268,6 +272,7 @@ ColumnLayout {
             ConfigToggle { section: "dock"; key: "thumbnails" }
         }
         SettingRow {
+            saves: ["dock.thumbRefresh"]
             id: refreshRow
             readonly property var presets: [30, 60, 300, 900]
             property bool custom: !presets.includes(Config.dock.thumbRefresh)
@@ -285,6 +290,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["dock.thumbRefresh"]
             visible: refreshRow.visible && refreshRow.custom
             label: "Every (seconds)"
             hint: "10 to 86400, Enter to save"

@@ -24,7 +24,9 @@ done
 if [[ -z $fmt ]]; then
     problem "Qt 6 qmlformat not found (Arch: qt6-declarative, Fedora: qt6-qtdeclarative-devel)"
 else
-    for f in "$q"/*.qml "$q"/bar/items/*/*.qml; do "$fmt" "$f" >/dev/null 2>&1 || problem "QML doesn't parse: $f ($("$fmt" "$f" 2>&1 >/dev/null | head -1))"; done
+    # shellcheck disable=SC2016  # the inner sh expands these
+    unread=$(printf '%s\0' "$q"/*.qml "$q"/bar/items/*/*.qml | xargs -0 -P "$(nproc)" -n 8 sh -c 'for f; do "$0" "$f" >/dev/null 2>&1 || echo "$f"; done' "$fmt")
+    for f in $unread; do problem "QML doesn't parse: $f"; done
 fi
 
 # --- Lua: every Hyprland file, the hosts' too
@@ -88,6 +90,7 @@ bash tests/converters.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/nmcli.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+python3 tests/settings-pages.py || fail=1
 python3 tests/settings-reference.py --check || fail=1
 python3 tests/settings-coverage.py >/dev/null || {
     python3 tests/settings-coverage.py

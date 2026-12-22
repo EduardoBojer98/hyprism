@@ -99,7 +99,7 @@ Singleton {
                     weekNumbers: "bool", firstDay: ["monday", "sunday"] },
         language: { languages: "list", formats: "string" },
         startup: { apps: "list" },
-        system: { taskManager: "string", welcomed: "bool" },
+        system: { taskManager: "string", welcomed: "bool", recentSettings: "list" },
         wallpaper: { folders: "list", current: "string", slideshow: "bool", interval: [1, 1440],
                      source: ["all", "selected"], selected: "list", order: ["shuffle", "name"], blur: [0, 30],
                      livePause: ["fullscreen", "windows"], liveOnBattery: "bool", screens: "screenWallpapers" },
@@ -217,14 +217,29 @@ Singleton {
         const why = problem(rule, value)
         if (why) return why
         if (["displays", "keybinds", "actions"].includes(section)) checkpoint(section)   // big changes: a restore point first
+        const old = plain(adapter[section][key])
         adapter[section][key] = value
+        if (JSON.stringify(old) !== JSON.stringify(value)) edited(section, key, old)
         return ""
+    }
+    signal edited(string section, string key, var old)   // set() or reset() changed an option; old: its value before (Settings' Undo)
+    function plain(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)) }   // a copy that no later change reaches
+
+    // Is this option away from its default? (the dot beside a setting)
+    property ConfigData standard: ConfigData {}
+    function changed(section, key) {
+        return schema[section]?.[key] !== undefined && JSON.stringify(adapter[section][key]) !== JSON.stringify(standard[section][key])
     }
 
     // Put a whole section back to its defaults
     function reset(section, keys) {   // keys: only these (default: the whole section)
         const fresh = defaults.createObject(null)
-        for (const key of keys ?? Object.keys(schema[section])) if (schema[section][key] !== undefined) adapter[section][key] = fresh[section][key]
+        for (const key of keys ?? Object.keys(schema[section])) {
+            if (schema[section][key] === undefined) continue
+            const old = plain(adapter[section][key])
+            adapter[section][key] = fresh[section][key]
+            if (JSON.stringify(old) !== JSON.stringify(adapter[section][key])) edited(section, key, old)
+        }
         fresh.destroy()
     }
 

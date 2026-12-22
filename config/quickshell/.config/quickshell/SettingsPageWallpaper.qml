@@ -388,8 +388,8 @@ ColumnLayout {
         }
         SettingRow {
             label: "Colours from the wallpaper"
-            hint: "The accent colours follow your own picture. Off: the colours set in Appearance."
-            ConfigToggle { section: "appearance"; key: "wallpaperColours" }
+            hint: Config.appearance.wallpaperColours ? "On: the accent colours follow your picture" : "Off: the accent colours are your own"
+            PillButton { text: "Theme"; onClicked: { SettingsApp.show("appearance"); SettingsApp.landOn("Colours") } }
         }
     }
 

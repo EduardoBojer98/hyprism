@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Add an icon or cursor theme for this user (Settings > Appearance > Icons / Cursor, "Add theme…").
+# Add an icon or cursor theme for this user (Settings > Appearance > Icons & Cursor, "Add theme…").
 #
 #   theme-add icons   FILE-OR-FOLDER    e.g. a .tar.gz / .tar.xz / .zip from a theme site, or a folder
 #   theme-add cursors FILE-OR-FOLDER

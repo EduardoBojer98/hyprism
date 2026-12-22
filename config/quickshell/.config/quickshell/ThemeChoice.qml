@@ -2,6 +2,7 @@
 // `own` is the value in effect, your pick or the theme's.
 Choice {
     property string key
+    readonly property bool adjusts: true   // SettingRow: this is a "theme.key"
     property var values: []
     property var labels: []
     property var own

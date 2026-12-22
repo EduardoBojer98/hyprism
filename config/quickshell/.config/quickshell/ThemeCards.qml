@@ -4,7 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // The installed icon or cursor themes as cards with a few pictures from each (~/.local/bin/theme-preview),
-// for Settings > Icons and Cursor. Click one to use it. Themes you added (~/.local/share/icons, ~/.icons)
+// for Settings > Icons & Cursor. Click one to use it. Themes you added (~/.local/share/icons, ~/.icons)
 // can go to the Trash; system themes belong to their package. Cards appear as the script finds them.
 ColumnLayout {
     id: root

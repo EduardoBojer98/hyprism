@@ -36,6 +36,7 @@ ColumnLayout {
         title: "Pointer"
         visible: !Config.input.mouseByApp
         SettingRow {
+            saves: ["input.sensitivity"]
             label: "Pointer speed"
             hint: page.s.sensitivity === 0 ? "Default" : (page.s.sensitivity > 0 ? "Faster: +" : "Slower: ") + Math.round(page.s.sensitivity * 100) + "%"
             Slider {
@@ -65,6 +66,7 @@ ColumnLayout {
             ConfigToggle { section: "input"; key: "mouseNaturalScroll" }
         }
         SettingRow {
+            saves: ["input.mouseScrollFactor"]
             label: "Scroll speed"
             hint: Config.input.mouseScrollFactor.toFixed(1) + "×"
             Slider {
@@ -88,11 +90,13 @@ ColumnLayout {
         visible: Inputs.touchpadName !== ""   // only on a computer with a touchpad
         title: "Touchpad"
         SettingRow {
+            saves: ["input.naturalScroll"]
             label: "Natural scrolling"
             hint: "Content follows your fingers, like a phone"
             Toggle { checked: page.s.natural_scroll; onToggled: v => page.set("natural_scroll", v) }
         }
         SettingRow {
+            saves: ["input.tapToClick"]
             label: "Tap to click"
             Toggle { checked: page.s.tap_to_click; onToggled: v => page.set("tap_to_click", v) }
         }
@@ -107,6 +111,7 @@ ColumnLayout {
             ConfigChoice { section: "input"; key: "clickMethod"; values: ["clickfinger", "buttonareas"]; labels: ["Fingers", "Corners"] }
         }
         SettingRow {
+            saves: ["input.scrollFactor"]
             label: "Scroll speed"
             hint: Config.input.scrollFactor.toFixed(1) + "×"
             Slider {

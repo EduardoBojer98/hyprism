@@ -4,8 +4,8 @@ import Quickshell.Io
 import QtQuick
 
 // Updates waiting: Hyprism's (the channel this copy follows and the new changes on it) and the system's (packages,
-// AUR, Flatpak), for Settings > About and the bar's Updates item. It only looks; `./install.sh update` installs.
-// Hyprism: git fetch every 6 hours and when About opens. System: every hour (checkupdates on Arch, which never
+// AUR, Flatpak), for Settings > Updates & Backups and the bar's Updates item. It only looks; `./install.sh update` installs.
+// Hyprism: git fetch every 6 hours and when that page opens. System: every hour (checkupdates on Arch, which never
 // touches the real package database; dnf check-update on Fedora).
 //   channel: "stable" (branch main), "dev" (branch develop) or "" (another branch, a tag, not a git copy)
 //   qs ipc call updates refresh      look again now (the update terminal calls it when it is done)

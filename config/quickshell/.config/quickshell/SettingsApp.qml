@@ -16,9 +16,9 @@ Singleton {
     property bool open: false
     property bool sheetOpen: false
     property Item sheetHost                 // the layer over the Settings window that a SettingsSheet opens in
-    signal osdDemo()                         // Settings > Notifications: Osd.qml shows a sample
-    property string section: "appearance"   // the group open in the sidebar
-    property string pageId: "appearance"    // the page shown
+    signal osdDemo()                         // Settings > On-Screen Display: Osd.qml shows a sample
+    property string section: "home"   // the group open in the sidebar
+    property string pageId: "home"    // the page shown
 
     // The sidebar: groups like a normal desktop's settings, each with one or more pages.
     // Page ids still work everywhere (show("sound"), `qs ipc call settings open bluetooth`).
@@ -26,20 +26,24 @@ Singleton {
     // it in that page's `keys` below, so search finds it. Adding a page: a SettingsPage<Id>.qml, an
     // entry in allSections, and its id in one group here.
     readonly property var allGroups: [
-        { id: "appearance", name: "Appearance",          glyph: "\u{F03D8}", pages: ["appearance", "wallpaper", "icons", "cursor"] },
-        { id: "desktop",    name: "Menu Bar & Dock",     glyph: "\u{F0E7F}", pages: ["bar", "dock", "sysmonitor", "controlcenter", "weather", "calendar"] },
-        { id: "notify",     name: "Notifications",       glyph: "\u{F009A}", pages: ["notifications", "focus"] },
-        { id: "windows",    name: "Windows & Workspaces", glyph: "\u{F05AF}", pages: ["windows", "windowlook", "workspaces", "missioncontrol", "hotcorners", "apprules"] },
-        { id: "display",    name: "Displays",            glyph: "\u{F0379}", pages: ["displays", "monitor"] },
-        { id: "input",      name: "Keyboard & Mouse",    glyph: "\u{F030C}", pages: ["input", "mouse", "touch", "keybinds"] },
-        { id: "sound",      name: "Sound",               glyph: "\u{F057E}", pages: ["sound"] },
-        { id: "network",    name: "Network & Bluetooth", glyph: "\u{F05A9}", pages: ["network", "bluetooth", "phone"] },
-        { id: "power",      name: "Power",               glyph: "\u{F0079}", pages: ["power", "powermenu", "asus"] },
-        { id: "lockGroup",  name: "Lock Screen",         glyph: "\u{F033E}", pages: ["lockscreen", "idle"] },
-        { id: "tools",      name: "Search & Tools",      glyph: "\u{F0349}", pages: ["launcher", "actions", "clipboard", "capture"] },
-        { id: "applications", name: "Apps",              glyph: "\u{F003B}", pages: ["installed", "apps", "startup", "terminal"] },
-        { id: "system",     name: "System",              glyph: "\u{F02FD}", pages: ["about", "language"] },
+        { id: "home",       name: "Home",                  glyph: "\u{F02DC}", pages: ["home"] },
+        { id: "network",    name: "Network",               glyph: "\u{F05A9}", pages: ["network", "bluetooth", "phone"] },
+        { id: "appearance", name: "Appearance",            glyph: "\u{F03D8}", pages: ["appearance", "wallpaper", "icons", "windowlook"] },
+        { id: "desktop",    name: "Desktop",               glyph: "\u{F10A9}", pages: ["bar", "dock", "controlcenter", "weather", "calendar"] },
+        { id: "windows",    name: "Windows & Workspaces",  glyph: "\u{F05AF}", pages: ["windows", "workspaces", "missioncontrol", "hotcorners", "apprules"] },
+        { id: "notify",     name: "Notifications & Focus", glyph: "\u{F009A}", pages: ["notifications", "focus", "osd"] },
+        { id: "display",    name: "Displays",              glyph: "\u{F0379}", pages: ["displays", "nightlight", "monitor"] },
+        { id: "sound",      name: "Sound",                 glyph: "\u{F057E}", pages: ["sound"] },
+        { id: "input",      name: "Keyboard & Mouse",      glyph: "\u{F030C}", pages: ["input", "keybinds", "mouse", "touch"] },
+        { id: "power",      name: "Power & Lock",          glyph: "\u{F0079}", pages: ["power", "idle", "lockscreen", "powermenu", "asus"] },
+        { id: "applications", name: "Apps",                glyph: "\u{F003B}", pages: ["installed", "apps", "startup", "terminal"] },
+        { id: "tools",      name: "Search & Tools",        glyph: "\u{F0349}", pages: ["launcher", "actions", "clipboard", "capture"] },
+        { id: "system",     name: "System",                glyph: "\u{F02FD}", pages: ["about", "updates", "language"] },
     ]
+    // Pages that became part of another one: their ids still open it, at that group (shortcuts, history, scripts keep working)
+    readonly property var moved: ({ cursor: ["icons", "Cursor theme"], sysmonitor: ["bar", "System monitor"], lockGroup: ["lockscreen", ""] })
+    function pageOf(id) { return allSections.find(p => p.id === (moved[id]?.[0] ?? id)) }
+    readonly property var shownPages: allSections.filter(p => sections.some(g => g.pages.includes(p.id)))
     // ASUS Hardware only with asusctl; Touch & Tablet only with a touchscreen or the on-screen keyboard
     readonly property var sections: allGroups.map(g => Object.assign({}, g, { pages: g.pages.filter(p => (p !== "asus" || Machine.asus) && (p !== "touch" || Inputs.hasTouchscreen || Osk.installed)) }))
     readonly property var currentGroup: sections.find(g => g.id === section) ?? sections[0]
@@ -47,30 +51,31 @@ Singleton {
 
     // Pages: what each SettingsPage<Id>.qml is called, and the words search finds it by (Spotlight searches these too)
     readonly property var allSections: [
-        { id: "appearance",    name: "Look",              glyph: "\u{F03D8}", keys: "theme look colour accent font text size corners gaps shadow blur animations motion reduce dark light mode night day border frame window gaps rounding color colors gray grey" },
+        { id: "home",          name: "Home",                glyph: "\u{F02DC}", keys: "overview status start recent attention" },
+        { id: "appearance",    name: "Theme",             glyph: "\u{F03D8}", keys: "theme look colour accent font text size corners animations motion reduce dark light mode night day window rounding color colors gray grey" },
         { id: "wallpaper",     name: "Wallpaper",           glyph: "\u{F02E9}", keys: "background picture slideshow blur folder colours accent follow wallpaper" },
-        { id: "icons",         name: "Icons",               glyph: "\u{F0BC1}", keys: "icon theme papirus" },
-        { id: "cursor",        name: "Cursor",              glyph: "\u{F01BF}", keys: "pointer mouse size" },
+        { id: "icons",         name: "Icons & Cursor",      glyph: "\u{F0BC1}", keys: "icon theme papirus tray cursor pointer mouse size" },
         { id: "terminal",      name: "Terminal",            glyph: "\u{F018D}", keys: "terminal ghostty shell fish cursor blink animation trail pulse opacity padding prompt transient greeting fastfetch pokemon" },
-        { id: "bar",           name: "Menu Bar",            glyph: "\u{F0E7F}", keys: "panel top bottom left right position size floating items widgets clock seconds date 24-hour window title monitor hide autohide hidden status preset layout screen screens save item settings icon label format click right-click scroll tooltip warn critical interval sysinfo readings" },
+        { id: "bar",           name: "Menu Bar",            glyph: "\u{F0E7F}", keys: "panel top bottom left right position size floating items widgets clock seconds date 24-hour window title monitor hide autohide hidden status preset layout screen screens save item settings icon label format click right-click scroll tooltip warn critical interval sysinfo readings system monitor cpu memory gpu temperature sensors task manager" },
         { id: "dock",          name: "Dock",                glyph: "\u{F0A1F}", keys: "taskbar pinned apps icon size hide automatically running windows pictures position monitor mark indicator dot line bar ring diamond widgets" },
         { id: "lockscreen",    name: "Lock Screen",         glyph: "\u{F033E}", keys: "lock design style horizon tiles column modules greeting clock date avatar user picture blur brightness widgets battery media layout lock after password" },
         { id: "controlcenter", name: "Control Center",      glyph: "\u{F0493}", keys: "quick settings tiles toggles sliders shortcuts" },
-        { id: "notifications", name: "Notifications",       glyph: "\u{F009A}", keys: "do not disturb dnd design style tile capsule feed look progress sound banners history muted apps osd on-screen display volume brightness microphone mic mute caps lock keyboard layout" },
+        { id: "notifications", name: "Notifications",       glyph: "\u{F009A}", keys: "do not disturb dnd design style tile capsule feed look progress sound banners history muted apps" },
+        { id: "osd",           name: "On-Screen Display",   glyph: "\u{F057E}", keys: "osd pop-up popup volume brightness microphone mic mute caps lock keyboard layout position size" },
         { id: "focus",         name: "Focus",               glyph: "\u{F0594}", keys: "focus modes work call meeting sleep do not disturb dnd allow apps schedule wallpaper night light caffeine concentrate quiet" },
         { id: "launcher",      name: "Search & Launcher",   glyph: "\u{F0349}", keys: "spotlight apps files web search actions" },
         { id: "actions",       name: "Actions",             glyph: "\u{F140B}", keys: "actions buttons toggles commands scripts snippets custom run sequence terminal shell" },
         { id: "clipboard",     name: "Clipboard",           glyph: "\u{F014C}", keys: "copy paste history images" },
         { id: "capture",       name: "Screenshots",         glyph: "\u{F0100}", keys: "screenshot screen capture print annotate satty record recording video audio folder delay" },
-        { id: "sysmonitor",    name: "System monitor",       glyph: "\u{F04C5}", keys: "cpu memory gpu temperature sensors task manager monitor" },
         { id: "weather",       name: "Weather",             glyph: "\u{F0595}", keys: "city forecast celsius fahrenheit" },
         { id: "calendar",      name: "Calendar",            glyph: "\u{F00ED}", keys: "holidays week numbers moon first day" },
         { id: "missioncontrol", name: "Mission Control",     glyph: "\u{F0570}", keys: "overview expose windows workspaces screens monitors exposé new workspace click" },
         { id: "hotcorners",    name: "Hot Corners",         glyph: "\u{F0A1C}", keys: "corner action" },
         { id: "windows",       name: "Window Behaviour",    glyph: "\u{F05AF}", keys: "layout tiling dwindle master scrolling focus follows mouse split snap gestures swipe alone single gaps full screen hide pointer cursor wide" },
-        { id: "windowlook",    name: "Window Look",         glyph: "\u{F03D8}", keys: "title bars opacity dim inactive border frame transparent gaps spacing" },
+        { id: "windowlook",    name: "Window Look",         glyph: "\u{F03D8}", keys: "title bars opacity dim inactive border frame transparent gaps spacing shadow blur rainbow thickness" },
         { id: "apprules",      name: "App Rules",           glyph: "\u{F0493}", keys: "float pin workspace rule open app always on top" },
-        { id: "displays",      name: "Displays",             glyph: "\u{F0379}", keys: "preset presets identify main screen switch monitor resolution scale rotation refresh night light arrangement display screen hdmi external projector brightness vrr adaptive sync freesync gsync hdr highest refresh rate xwayland" },
+        { id: "displays",      name: "Displays",             glyph: "\u{F0379}", keys: "preset presets identify main screen switch monitor resolution scale rotation refresh arrangement display screen hdmi external projector brightness vrr adaptive sync freesync gsync hdr highest refresh rate xwayland" },
+        { id: "nightlight",    name: "Night Light",         glyph: "\u{F0594}", keys: "warm blue light filter evening sunset sunrise temperature eyes schedule redshift" },
         { id: "workspaces",    name: "Workspaces",          glyph: "\u{F0570}", keys: "workspace workspaces dynamic fixed persistent assign name rename follow screen monitor display virtual desktop" },
         { id: "monitor",       name: "Shared Monitor",      glyph: "\u{F0E58}", keys: "ddc input switch kvm mirror" },
         { id: "input",         name: "Keyboard",            glyph: "\u{F030C}", keys: "layout serbian latin repeat keyboard layout language caps lock escape num lock numlock typing" },
@@ -89,7 +94,8 @@ Singleton {
         { id: "apps",          name: "Default Apps",        glyph: "\u{F003B}", keys: "browser mail terminal file manager task manager open with default" },
         { id: "startup",       name: "Startup Apps",        glyph: "\u{F040A}", keys: "autostart login start on login" },
         { id: "language",      name: "Language & Region",   glyph: "\u{F05CA}", keys: "locale formats date numbers timezone time zone region clock format" },
-        { id: "about",         name: "About",               glyph: "\u{F02FD}", keys: "system version hardware update upgrade doctor reinstall version repo channel stable dev develop beta modules gaming ai ollama docker nvidia hibernate login" },
+        { id: "about",         name: "About",               glyph: "\u{F02FD}", keys: "system version hardware computer name processor memory storage kernel modules gaming ai ollama docker nvidia hibernate login" },
+        { id: "updates",       name: "Updates & Backups",   glyph: "\u{F06B0}", keys: "update upgrade packages channel stable dev develop beta doctor reinstall repo backup restore point export import" },
     ]
     // search: pages whose name, group or words match every word typed, then single settings (a row's label,
     // hint or group title) so "blink" finds Terminal > Cursor > Blink; picking a setting scrolls to it and flashes it
@@ -101,6 +107,7 @@ Singleton {
         const visible = [].concat(...sections.map(g => g.pages.map(p => ({ page: p, group: g.name }))))   // no flatMap in this JS engine
         return visible.map(v => Object.assign({ group: v.group }, allSections.find(x => x.id === v.page)))
             .filter(p => p.id && words.every(w => (p.name + " " + p.group + " " + p.keys).toLowerCase().includes(w)))
+            .sort((a, b) => words.every(w => b.name.toLowerCase().includes(w)) - words.every(w => a.name.toLowerCase().includes(w)))   // a page's own name first
     }
     readonly property var rowResults: {
         const words = queryWords
@@ -135,6 +142,7 @@ Singleton {
             const m = /^SettingsPage(\w+)\.qml:(\d+):(.*)$/.exec(line)
             if (!m) continue
             const file = m[1].charAt(0).toLowerCase() + m[1].slice(1)   // DisplaysPresets is part of Displays
+            if (file === "home") continue   // its rows are doors to other pages
             const page = (allSections.find(p => p.id === file) ?? allSections.find(p => file.startsWith(p.id)))?.id
             if (!page) continue
             const n = Number(m[2])
@@ -154,9 +162,89 @@ Singleton {
 
     // s: a group id (its first page), a page id, or "" (where you left off)
     function show(s) {
-        const g = sections.find(x => x.id === s) ?? sections.find(x => x.pages.includes(s))
-        if (g) { section = g.id; pageId = g.pages.includes(s) ? s : g.pages[0] }
+        const to = moved[s], id = to ? to[0] : s
+        const g = sections.find(x => x.id === id) ?? sections.find(x => x.pages.includes(id))
+        if (g) goTo(g.pages.includes(id) ? id : g.pages[0])
         open = true
+        if (g && to && to[1]) landOn(to[1])
+    }
+    property string pendingGroup: ""
+    function landOn(title) { pendingGroup = title; land.restart() }   // after show(): scroll to the group with this title
+    Timer { id: land; interval: 60; onTriggered: root.scrollPage(root.pendingGroup) }
+
+    // ---- where you have been: Alt+Left / Alt+Right, the mouse's side buttons, the arrows by the title
+    property var past: []
+    property var future: []
+    function goTo(id) {
+        if (id === pageId) return
+        past = past.concat([pageId]).slice(-50)
+        future = []
+        place(id)
+    }
+    function place(id) {   // the page and the group it is in
+        const g = sections.find(x => x.pages.includes(id))
+        if (g) { section = g.id; pageId = id }
+    }
+    function back() { if (!past.length) return; const p = past[past.length - 1]; future = [pageId].concat(future); past = past.slice(0, -1); place(p) }
+    function forward() { if (!future.length) return; const p = future[0]; past = past.concat([pageId]); future = future.slice(1); place(p) }
+
+    // ---- options as "section.key"; "theme.key" is an adjustment of the active theme (Themes.adjust)
+    function split(o) { const i = o.indexOf("."); return [o.slice(0, i), o.slice(i + 1)] }
+    function optionChanged(o) {
+        const [s, k] = split(o)
+        return s === "theme" ? Config.appearance.custom?.[Config.appearance.theme]?.[k] !== undefined : Config.changed(s, k)
+    }
+    function resetOptions(list) {
+        for (const o of list) { const [s, k] = split(o); if (s === "theme") Themes.adjust(k, undefined); else Config.reset(s, [k]) }
+    }
+    function resetPage(sections, keys, adjustments) {
+        note = "This page is back to its defaults"
+        for (const s of sections) Config.reset(s, keys)
+        for (const k of adjustments ?? []) Themes.adjust(k, undefined)
+        note = ""
+    }
+
+    // ---- undo: every change you make here, newest last. Changes in one go (a slider being dragged, a page's reset)
+    // are one step. Saved state and the screens' layout (Displays has its own Revert) are left out.
+    property var undos: []      // { changes: [{ section, key, old }], text, at }
+    property string note: ""    // what to call the changes being made now
+    property bool undoing: false
+    readonly property var notUndone: ["launcher.usage", "launcher.recent", "focus.restore", "system.recentSettings", "system.welcomed", "displays.layout",
+                                      "caffeine.on", "caffeine.minutes", "caffeine.endsAt", "idle.imported", "input.imported", "displays.imported", "monitorShare.imported"]
+    Connections {
+        target: Config
+        function onEdited(section, key, old) { if (root.open && win.focused && !root.undoing && !root.notUndone.includes(section + "." + key)) root.record(section, key, old) }
+    }
+    function record(section, key, old) {
+        const now = Date.now(), last = undos[undos.length - 1], had = last?.changes.some(c => c.section === section && c.key === key) ?? false
+        if (last && now - last.at < (had ? 1200 : 250)) {   // still the same go: the first old value is the one to go back to
+            if (!had) last.changes.push({ section: section, key: key, old: old })
+            last.at = now
+            undoBar.show(last.text)
+            return
+        }
+        const row = findOnPage(item => item.options !== undefined && item.saves !== undefined && item.options.includes(optionId(section, key, old)))
+        const text = note !== "" ? note : row ? row.label + " changed" : "Setting changed"
+        undos = undos.concat([{ changes: [{ section: section, key: key, old: old }], text: text, at: now }]).slice(-50)
+        undoBar.show(text)
+        if (row && note === "" && pageId !== "home") {
+            const entry = pageId + "|" + row.label
+            Config.set("system", "recentSettings", [entry].concat(Array.from(Config.system.recentSettings).filter(e => e !== entry)).slice(0, 6))
+        }
+    }
+    function optionId(section, key, old) {   // an adjustment is saved in one object: which part of it changed?
+        if (section !== "appearance" || key !== "custom") return section + "." + key
+        const t = Config.appearance.theme, a = old?.[t] ?? {}, b = Config.appearance.custom?.[t] ?? {}
+        return "theme." + (Object.keys(Object.assign({}, a, b)).find(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])) ?? "")
+    }
+    function undo() {
+        const last = undos[undos.length - 1]
+        if (!last) return
+        undoing = true
+        for (const c of last.changes) Config.set(c.section, c.key, c.old)
+        undoing = false
+        undos = undos.slice(0, -1)
+        undoBar.hide()
     }
 
     GlobalShortcut { appid: "hyprism"; name: "settings"; description: "Settings"; onPressed: root.open = !root.open }
@@ -165,6 +253,9 @@ Singleton {
         function open(section: string): void { root.show(section) }
         function toggle(): void { root.open = !root.open }
         function close(): void { root.open = false }
+        function back(): void { root.back() }
+        function forward(): void { root.forward() }
+        function undo(): void { root.undo() }
         // scroll the page: "top", "bottom", "+600"/"-600" (pixels), or a group's title ("Advanced")
         function scroll(where: string): string { return root.scrollPage(where) }
         // open Settings with this in the search field: `qs ipc call settings search blink`
@@ -236,6 +327,7 @@ Singleton {
         function startSearch() { searching = true; searchField.forceActiveFocus() }
         function pick(r) { root.openResult(r); searchField.text = ""; searching = false }
 
+        readonly property bool focused: glass.Window.active
         visible: root.open
         title: "Settings"
         color: "transparent"
@@ -245,6 +337,7 @@ Singleton {
         onVisibleChanged: if (!visible) root.open = false
 
         Glass {
+            id: glass
             anchors.fill: parent
             strong: true
             radius: 0
@@ -370,7 +463,7 @@ Singleton {
                                                 color: current ? Theme.accentText : Theme.text
                                                 font { family: Theme.iconFont; pixelSize: Theme.iconSmall - 2 }
                                             }
-                                            Rectangle {   // Hyprism has updates (Settings > About says which)
+                                            Rectangle {   // Hyprism has updates (Settings > Updates & Backups says which)
                                                 visible: modelData.id === "system" && Updates.count > 0
                                                 anchors { right: parent.right; top: parent.top; margins: -3 }
                                                 width: 9; height: 9; radius: 4.5
@@ -450,6 +543,9 @@ Singleton {
                 // Page Up / Page Down scroll the page wherever the keyboard focus is (the Flickable has no keys of its own)
                 Shortcut { sequence: "PgDown"; context: Qt.WindowShortcut; onActivated: root.scrollPage("+" + Math.round(page.height * 0.85)) }
                 Shortcut { sequence: "Ctrl+F"; context: Qt.WindowShortcut; onActivated: win.startSearch() }
+                Shortcut { sequence: "Alt+Left"; context: Qt.WindowShortcut; onActivated: root.back() }
+                Shortcut { sequence: "Alt+Right"; context: Qt.WindowShortcut; onActivated: root.forward() }
+                Shortcut { sequence: "Ctrl+Z"; context: Qt.WindowShortcut; enabled: !root.sheetOpen; onActivated: root.undo() }
                 Shortcut { sequence: "PgUp"; context: Qt.WindowShortcut; onActivated: root.scrollPage("-" + Math.round(page.height * 0.85)) }
 
                 ColumnLayout {
@@ -458,13 +554,39 @@ Singleton {
                     width: Math.max(page.width - win.pad * 2, 340)
                     spacing: 16
 
-                    Text {   // the page's title; the sidebar already shows its group
+                    RowLayout {   // back and forward, then the page's title; the sidebar already shows its group
                         Layout.fillWidth: true
                         Layout.rightMargin: 100   // clear of the window buttons
-                        text: root.pageName(root.pageId)
-                        elide: Text.ElideRight
-                        color: Theme.text
-                        font { family: Theme.displayFont; pixelSize: Theme.fontHeading + 1; weight: Theme.displayWeight > Font.Medium ? Theme.displayWeight : Font.Bold }
+                        spacing: Theme.spaceXs
+                        Repeater {
+                            model: [{ glyph: "\u{F0141}", tip: "Back (Alt+Left)", on: root.past.length > 0, go: () => root.back() },
+                                    { glyph: "\u{F0142}", tip: "Forward (Alt+Right)", on: root.future.length > 0, go: () => root.forward() }]
+                            Rectangle {
+                                required property var modelData
+                                visible: root.past.length > 0 || root.future.length > 0
+                                Layout.preferredWidth: 28; Layout.preferredHeight: 28
+                                radius: Theme.radiusSmall
+                                enabled: modelData.on
+                                color: goArea.containsMouse ? Theme.fillHover : "transparent"
+                                activeFocusOnTab: enabled
+                                Accessible.role: Accessible.Button
+                                Accessible.name: modelData.tip
+                                Accessible.onPressAction: modelData.go()
+                                Keys.onReturnPressed: modelData.go()
+                                Keys.onSpacePressed: modelData.go()
+                                FocusRing {}
+                                Text { anchors.centerIn: parent; text: modelData.glyph; color: parent.enabled ? Theme.text : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
+                                MouseArea { id: goArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: modelData.go() }
+                                ToolTipText { shown: goArea.containsMouse; text: modelData.tip }
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.pageName(root.pageId)
+                            elide: Text.ElideRight
+                            color: Theme.text
+                            font { family: Theme.displayFont; pixelSize: Theme.fontHeading + 1; weight: Theme.displayWeight > Font.Medium ? Theme.displayWeight : Font.Bold }
+                        }
                     }
 
                     // narrow window: the sidebar shows icons only, so the group's pages become tabs
@@ -494,6 +616,40 @@ Singleton {
                 }
             }
             MoreBelow { flick: page; anchors { left: page.left; right: page.right; bottom: page.bottom; rightMargin: 12 } }   // never a row cut in half
+
+            MouseArea {   // the mouse's back and forward buttons, anywhere in the window
+                anchors.fill: parent
+                enabled: !root.sheetOpen
+                acceptedButtons: Qt.BackButton | Qt.ForwardButton
+                onClicked: m => m.button === Qt.BackButton ? root.back() : root.forward()
+            }
+
+            Rectangle {   // what just changed, and a way back
+                id: undoBar
+                property string text
+                property bool shown: false
+                function show(t) { text = t; shown = true; away.restart() }
+                function hide() { shown = false }
+                anchors { horizontalCenter: page.horizontalCenter; bottom: page.bottom; bottomMargin: shown ? 20 : 8 }
+                width: undoRow.implicitWidth + 12 + 18
+                height: Math.max(42, Theme.hit + 8)
+                radius: Theme.radius === 0 ? 0 : height / 2
+                color: Theme.raised
+                border { color: Theme.strokeStrong; width: 1 }
+                opacity: shown ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.anim } }
+                Behavior on anchors.bottomMargin { enabled: Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
+                Timer { id: away; interval: 6000; running: undoBar.shown && !undoOver.hovered; onTriggered: undoBar.hide() }
+                HoverHandler { id: undoOver }
+                Row {
+                    id: undoRow
+                    anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+                    spacing: 14
+                    Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, page.width - 160); elide: Text.ElideRight; text: undoBar.text; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontLabel } }
+                    PillButton { text: "Undo"; enabled: undoBar.shown; onClicked: root.undo(); ToolTipText { shown: undoOver.hovered; text: "Ctrl+Z" } }
+                }
+            }
 
             Item { id: sheetLayer; anchors.fill: parent; Component.onCompleted: root.sheetHost = sheetLayer }   // SettingsSheet cards
 

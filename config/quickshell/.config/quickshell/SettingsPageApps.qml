@@ -56,8 +56,9 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["apps.terminal"]
             label: "Terminal"
-            hint: "Opens with Super+Enter and from the menu. Ghostty's look and the shell: Settings › Terminal"
+            hint: "Opens with Super+Enter and from the menu. Its look is on the Terminal page"
             Dropdown {
                 width: 240
                 // terminals with a known "new window" command; apps.terminal keeps any other command you set
@@ -72,12 +73,13 @@ ColumnLayout {
         }
         SettingRow {
             label: "Task manager"
-            hint: "Settings › System monitor"
+            hint: "What Ctrl+Shift+Esc opens"
+            PillButton { text: "Menu Bar"; onClicked: { SettingsApp.show("bar"); SettingsApp.landOn("System monitor") } }
         }
     }
     Text {
         Layout.fillWidth: true
-        text: "Saved in ~/.config/mimeapps.list."
+        text: "Every app that opens files or links follows these."
         color: Theme.subtext
         font { family: Theme.font; pixelSize: Theme.fontLabel }
     }

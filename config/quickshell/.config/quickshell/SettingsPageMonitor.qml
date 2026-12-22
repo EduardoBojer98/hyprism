@@ -106,6 +106,15 @@ ColumnLayout {
         }
     }
 
+    Text {   // off: what it is for
+        visible: !page.enabled
+        Layout.fillWidth: true
+        text: "For one monitor with two computers plugged in, like this one and a work laptop. Turn it on, pick the monitor and which input each computer uses, and a click here or in the Control Center hands the screen over. No cable to move."
+        color: Theme.subtext
+        wrapMode: Text.Wrap
+        font { family: Theme.font; pixelSize: Theme.fontLabel }
+    }
+
     SettingGroup {
         title: "Monitor and inputs"
         visible: page.enabled
@@ -146,7 +155,7 @@ ColumnLayout {
                 required property int index
                 readonly property var m: page.more[index]
                 readonly property var t: page.tableOf(m.output)
-                label: m.output || "No other monitor answers DDC/CI"
+                label: m.output || "No other monitor can be switched from here"
                 hint: "This computer's input, then the other computer's"
                 RowLayout {
                     spacing: Theme.spaceS
@@ -193,7 +202,7 @@ ColumnLayout {
     Text {
         visible: page.enabled
         Layout.fillWidth: true
-        text: "Needs DDC/CI turned on in the monitor's menu. Input numbers are the monitor's own (VCP 60); the usual ones are listed, and Detect reads the current one."
+        text: "The monitor's own menu must have DDC/CI turned on, which lets a computer switch its input. If an input isn't in the list, Detect reads the one in use now."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontCaption }

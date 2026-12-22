@@ -16,7 +16,7 @@ ColumnLayout {
             visible: Theme.island
             Layout.fillWidth: true
             Layout.margins: 16
-            text: "The island in the middle shows the middle list, in that order, just like the two pills at each end of the top edge. Drag items into it, out of it or around in it: the clock opens the calendar, media and notifications open their views, and any other item sits there as it does in a pill. What you change here shows at once."
+            text: "Drag items between the left pill, the island in the middle and the right pill. Changes show on the bar at once."
             color: Theme.subtext
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -72,6 +72,36 @@ ColumnLayout {
     }
 
     SettingsBarLayout { id: layoutPane; Layout.fillWidth: true; editor: barEditor }
+
+    SettingGroup {   // its readings are the settings of the bar's System info item
+        title: "System monitor"
+        SettingRow {
+            label: "Readings in the bar"
+            hint: "Processor, graphics, memory, disk, network and battery figures, in the System info item"
+            PillButton { text: "Choose"; onClicked: readings.show() }
+        }
+        SettingRow {
+            label: "Task manager"
+            hint: "Opens with Ctrl+Shift+Esc or a click on the readings in the bar"
+            saves: ["system.taskManager"]
+            Dropdown {
+                width: 240
+                readonly property var installed: Sensors.taskManagers.map(id => DesktopEntries.byId(id)).filter(e => e)
+                readonly property string saved: Config.system.taskManager
+                readonly property string missing: saved !== "auto" && !DesktopEntries.byId(saved) ? saved + " (not installed)" : ""
+                options: ["Automatic"].concat(installed.map(e => e.name), missing ? [missing] : [])
+                current: saved === "auto" ? "Automatic" : (DesktopEntries.byId(saved)?.name ?? missing)
+                onPicked: v => Config.set("system", "taskManager", v === "Automatic" ? "auto" : installed.find(e => e.name === v)?.id ?? saved)
+            }
+        }
+    }
+    SettingsSheet {
+        id: readings
+        section: "bar"; key: "items"
+        title: BarItems.info("sysinfo").name
+        glyph: BarItems.info("sysinfo").glyph
+        SettingsBarItem { title: ""; editor: QtObject { readonly property string current: "sysinfo" } }
+    }
 
     // Reset: the clock's and the bar's defaults; the layout goes back to the theme's own
     ResetGroup { sections: ["bar"] }

@@ -20,6 +20,7 @@ ColumnLayout {
             model: [["topLeft", "Top left"], ["topRight", "Top right"], ["bottomLeft", "Bottom left"], ["bottomRight", "Bottom right"]]
             SettingRow {
                 required property var modelData
+                saves: ["hotCorners." + modelData[0]]
                 label: modelData[1]
                 Dropdown {
                     width: 200

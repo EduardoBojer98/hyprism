@@ -92,7 +92,7 @@ SettingGroup {
         SettingRow {   // only an item switched off in settings.json by hand: the bar skips it
             visible: g.mine.enabled === false
             label: "Hidden"
-            hint: "Switched off in settings.json, so the bar leaves it out"
+            hint: "Switched off by hand, so the bar leaves it out"
             Toggle { Accessible.name: "Show " + g.info.name; checked: false; onToggled: on => g.put("enabled", on ? undefined : false) }
         }
 

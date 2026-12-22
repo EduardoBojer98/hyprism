@@ -62,11 +62,16 @@ ColumnLayout {
         no_anim: "No animation", no_focus: "Doesn't take focus", stay_focused: "Keeps focus", no_shadow: "No shadow",
         no_blur: "No blur", no_border: "No border",
     })
+    // "(monitor_w*0.72) (monitor_h*0.48)" -> ["72% of the screen", "48%"]-like words; plain numbers are pixels
+    function share(v) {
+        return String(v).trim().split(/\s+/).map(p => { const m = /^\(?monitor_[wh]\*([\d.]+)\)?$/.exec(p); return m ? Math.round(Number(m[1]) * 100) + "%" : /^\d+$/.test(p) ? p + " px" : p })
+    }
     function effects(r) {
         return Object.keys(r).filter(k => k !== "name" && k !== "match" && r[k] !== false).map(k => {
             const v = r[k]
-            if (k === "size") return "Opens at " + String(v).replace(" ", " × ")
-            if (k === "workspace") return "Opens on workspace " + v
+            if (k === "size") return "Opens at " + share(v).join(" × ")
+            if (k === "move") return "Placed at " + share(v).join(" across, ") + " down"
+            if (k === "workspace") return String(v).startsWith("special:") ? "Opens in its own drawer" : "Opens on workspace " + v
             if (k === "suppress_event") return "Can't " + String(v).replace("maximize", "maximise") + " itself"
             if (k === "border_size" && Number(v) === 0) return "No border"
             if (k === "rounding" && Number(v) === 0) return "Square corners"

@@ -139,6 +139,7 @@ ColumnLayout {
             Repeater { model: page.modules; Module {} }
         }
         SettingRow {
+            saves: ["lockscreen.avatar"]
             label: "Your picture"
             hint: page.l.avatar !== "" ? page.l.avatar.split("/").pop() : page.l.user ? "None: your initial on a disc" : "Shown with the You module"
             Row {
@@ -153,10 +154,10 @@ ColumnLayout {
                 stdout: StdioCollector { onStreamFinished: { const f = text.trim(); if (f && /^[^\n#]+$/.test(f)) Config.set("lockscreen", "avatar", f) } }
             }
         }
-        SettingRow {   // the same setting as the island clock's (Settings › Menu Bar › Island)
-            label: "24-hour time"
-            hint: (Config.bar.clock24 ? "14:40" : "2:40 PM") + ". Shared with the island's clock in the top bar"
-            ConfigToggle { section: "bar"; key: "clock24" }
+        SettingRow {
+            label: "Time format"
+            hint: (Config.bar.clock24 ? "24-hour" : "12-hour") + ", like the clock in the menu bar"
+            PillButton { text: "Menu Bar"; onClicked: { SettingsApp.show("bar"); SettingsApp.landOn("Island") } }
         }
     }
 
@@ -164,6 +165,7 @@ ColumnLayout {
     SettingGroup {
         title: "Background"
         SettingRow {
+            saves: ["lockscreen.wallpaper"]
             label: "Picture"
             hint: page.l.wallpaper ? page.l.wallpaper.split("/").pop() : "Changes along with the desktop wallpaper"
             Choice {

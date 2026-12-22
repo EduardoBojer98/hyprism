@@ -86,52 +86,17 @@ Singleton {
         return out
     }
 
-    readonly property var settingsPages: [
-        { id: "appearance", name: "Appearance & Themes", words: "theme accent colour color dark glass blur radius corners font" },
-        { id: "windowlook", name: "Window Look", words: "window border rainbow thickness gaps space opacity transparent dim inactive" },
-        { id: "icons", name: "Icons", words: "icon theme papirus" },
-        { id: "bar", name: "Menu Bar", words: "menu bar top bar panel design style look floating islands compact tabs chips clock items" },
-        { id: "dock", name: "Dock", words: "dock taskbar minimise minimize design style look glass pill panel shelf magnify pinned" },
-        { id: "launcher", name: "Search & Launcher", words: "spotlight search launcher design style look card dim width" },
-        { id: "actions", name: "Actions", words: "actions buttons toggles commands scripts snippets custom run sequence" },
-        { id: "clipboard", name: "Clipboard", words: "clipboard copy paste history" },
-        { id: "controlcenter", name: "Control Center", words: "control center quick settings" },
-        { id: "notifications", name: "Notifications", words: "notification do not disturb dnd" },
-        { id: "displays", name: "Displays", words: "display monitor screen resolution scale rotate night light" },
-        { id: "monitor", name: "Shared Monitor", words: "shared monitor switch kvm ddc input" },
-        { id: "sound", name: "Sound", words: "sound audio volume speaker microphone mic output input" },
-        { id: "network", name: "Wi-Fi & Network", words: "wifi wi-fi network internet ethernet vpn" },
-        { id: "bluetooth", name: "Bluetooth", words: "bluetooth pair headphones" },
-        { id: "input", name: "Keyboard", words: "keyboard layout repeat caps lock num lock typing" },
-        { id: "mouse", name: "Mouse & Touchpad", words: "mouse touchpad trackpad pointer speed acceleration scroll left-handed" },
-        { id: "language", name: "Language & Region", words: "language region locale translation formats date time currency" },
-        { id: "keybinds", name: "Keyboard Shortcuts", words: "keybinds shortcuts hotkeys keys bindings keyboard" },
-        { id: "asus", name: "ASUS Hardware", words: "asus rog fan fans curve power mode quiet balanced performance gpu nvidia temperature" },
-        { id: "power", name: "Battery & Power", words: "battery power charge limit health" },
-        { id: "lockscreen", name: "Lock Screen", words: "lock screen hyprlock design tiles column clock password background blur" },
-        { id: "wallpaper", name: "Wallpaper", words: "wallpaper background" },
-        { id: "weather", name: "Weather", words: "weather forecast city temperature" },
-        { id: "calendar", name: "Calendar", words: "calendar holidays events moon week" },
-        { id: "idle", name: "Lock & Sleep", words: "lock sleep suspend idle screen off caffeine" },
-        { id: "windows", name: "Window Behaviour", words: "windows layout tiling split master scrolling focus follow mouse resize snap" },
-        { id: "animations", name: "Animations", words: "animations motion open close move slide fade pop desktops workspace speed" },
-        { id: "apprules", name: "App Rules", words: "app rules window rules float floating always on top pin maximise fullscreen workspace desktop" },
-        { id: "installed", name: "Installed Apps", words: "installed apps applications uninstall remove programs packages flatpak" },
-        { id: "apps", name: "Default Apps", words: "default apps browser mime open with task manager" },
-        { id: "startup", name: "Startup Apps", words: "startup autostart login apps" },
-        { id: "about", name: "About", words: "about system version" },
-    ]
     function settings(q) {
         const out = []
-        for (const p of settingsPages.filter(p => p.id !== "asus" || Machine.asus)) {
-            const s = Math.max(match(p.name, q), ...p.words.split(" ").map(w => match(w, q) * 0.85))
+        for (const p of SettingsApp.shownPages) {
+            const s = Math.max(match(p.name, q), ...p.keys.split(" ").map(w => match(w, q) * 0.85))
             if (s > 0.5) out.push(settingsItem(p, s))
         }
         return out
     }
     function settingsItem(p, s) {
         return { key: "settings:" + p.id, kind: "Settings", title: p.name, subtitle: "Settings",
-                 glyph: SettingsApp.allSections.find(x => x.id === p.id)?.glyph ?? "\u{F0493}", score: 30 + s * 45, run: () => SettingsApp.show(p.id) }
+                 glyph: p.glyph, score: 30 + s * 45, run: () => SettingsApp.show(p.id) }
     }
 
     // The menu: every action shown in the launcher (Actions.qml), listed by group in this order (each group keeps
@@ -224,7 +189,7 @@ Singleton {
             const e = DesktopEntries.applications.values.find(e => e.id === id && !e.noDisplay)
             return e ? { key: key, kind: "Applications", title: e.name, subtitle: e.genericName || e.comment, icon: e.icon, entry: e, run: () => e.execute() } : null
         }
-        if (kind === "settings") { const p = settingsPages.find(p => p.id === id); return p ? settingsItem(p, 0) : null }
+        if (kind === "settings") { const p = SettingsApp.pageOf(id); return p ? settingsItem(p, 0) : null }
         if (kind === "action") { const a = Actions.get(id); return a ? actions("", true).find(r => r.key === "action:" + a.id) ?? null : null }
         if (kind === "file") return { key: key, kind: id.endsWith("/") ? "Folders" : "Files", title: id.replace(/\/$/, "").split("/").pop(),
             subtitle: id.replace(home, "~"), glyph: id.endsWith("/") ? "\u{F024B}" : fileGlyph(id), run: () => Quickshell.execDetached(["xdg-open", id]) }

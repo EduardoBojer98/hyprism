@@ -99,6 +99,7 @@ ColumnLayout {
             enabled: !page.a.wallpaperColours
             opacity: enabled ? 1 : 0.45
             label: "Accent"
+            saves: ["theme.accent"]
             hint: "Toggles, selection, the active workspace, the bell and the window frame. Kept readable in light and dark"
             Swatches { key: "accent"; name: "Accent colour"; own: page.base.colour.accent; current: Theme.accent; colours: page.swatches }
             TextField {
@@ -114,6 +115,7 @@ ColumnLayout {
             enabled: !page.a.wallpaperColours
             opacity: enabled ? 1 : 0.45
             label: "Second colour"
+            saves: ["theme.accent2"]
             hint: page.mine.accent2 ? "Window frame gradients, glows and highlights" : page.mine.accent ? "Follows your accent; pick one to set it yourself" : "Window frame gradients, glows and highlights"
             Swatches { key: "accent2"; name: "Second colour"; own: page.base.colour.accent2; current: Theme.accent2; colours: page.swatches2 }
             TextField {
@@ -129,15 +131,18 @@ ColumnLayout {
     SettingGroup {
         title: "Shape"
         AdjustSlider { label: "Corners"; hint: "Panels, menus and windows"; key: "radius"; value: page.r.shape.radius; from: 0; to: 28; unit: " px" }
-        AdjustSlider { label: "Gaps between windows"; key: "gapsIn"; value: page.r.hypr.gapsIn; from: 0; to: 24; unit: " px" }
-        AdjustSlider { label: "Gaps at the screen edge"; key: "gapsOut"; value: page.r.hypr.gapsOut; from: 0; to: 48; unit: " px" }
-        AdjustSlider { label: "Window frame"; hint: "0 hides it"; key: "border"; value: page.r.hypr.border; from: 0; to: 6; unit: " px" }
+        SettingRow {
+            label: "Gaps, borders, shadow and blur"
+            hint: "How windows look is on its own page"
+            PillButton { text: "Window Look"; onClicked: SettingsApp.show("windowlook") }
+        }
     }
 
     SettingGroup {
         title: "Text"
         SettingRow {
             label: "Font"
+            saves: ["theme.font"]
             Dropdown { width: 200; options: page.fonts; current: page.r.font.ui; onPicked: v => page.adjust("font", v === page.base.font.ui ? undefined : v) }
         }
         AdjustSlider { label: "Text size"; hint: "Body text in the shell; the rest scales from it"; key: "size"; value: page.r.font.size; from: 11; to: 18; unit: " px" }
@@ -148,46 +153,7 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        title: "Windows"
-        SettingRow {
-            label: "Window motion"
-            hint: Theme.moves ? "How windows and workspaces move. Picking a motion look below sets it too" : "Waiting for Animations on Full (below)"
-            Choice {
-                readonly property var values: ["instant", "crisp", "snappy", "ease", "spring", "slam", "fade", "minimal"]
-                options: ["Instant", "Crisp", "Snappy", "Ease", "Spring", "Slam", "Fade", "Minimal"]
-                index: values.indexOf(Theme.windowMotion)
-                onPicked: i => page.adjust("motion", values[i] === Theme.m.hypr ? undefined : values[i])
-            }
-        }
-        SettingRow {
-            label: "Window shadow"
-            Choice {
-                readonly property var values: ["none", "soft", "paper", "hard"]
-                options: ["None", "Soft", "Paper", "Hard"]
-                index: values.indexOf(page.r.hypr.shadow)
-                onPicked: i => page.adjust("shadow", values[i] === page.base.hypr.shadow ? undefined : values[i])
-            }
-        }
-        SettingRow {
-            label: "Blur behind windows"
-            hint: "Translucent apps show a blurred desktop"
-            Toggle { checked: page.r.hypr.blur; onToggled: c => page.adjust("blur", c === page.base.hypr.blur ? undefined : c) }
-        }
-        SettingRow {
-            visible: page.r.hypr.blur
-            label: "Blur strength"
-            hint: "The stronger it is, the more the graphics chip works each time something moves"
-            ConfigChoice { section: "appearance"; key: "blurStrength"; values: ["light", "medium", "strong"]; labels: ["Light", "Medium", "Strong"] }
-        }
-    }
-
-    readonly property var lookKeys: ["accent", "accent2", "radius", "gapsIn", "gapsOut", "border", "font", "size", "motion", "shadow", "blur"]
-    function resetLook() {
-        Config.reset("appearance", ["mode", "desktopMode", "appMode", "wallpaper", "wallpaperColours", "fontScale", "motion", "motionStyle", "blurStrength"])
-        for (const k of lookKeys) adjust(k, undefined)   // the bar's and dock's places are kept in the same object
-    }
-
+    readonly property var lookKeys: ["accent", "accent2", "radius", "font", "size", "motion"]
     // ---- motion: one look for panels and windows ---------------------------------------------------
     SettingGroup {
         title: "Motion"
@@ -196,6 +162,17 @@ ColumnLayout {
             hint: Config.appearance.motion === "reduced" ? "Short fades only; nothing slides, scales or bounces"
                 : Config.appearance.motion === "off" ? "Everything appears at once" : "The look below, as it is"
             ConfigChoice { section: "appearance"; key: "motion"; values: ["full", "reduced", "off"]; labels: ["Full", "Reduced", "Off"] }
+        }
+        SettingRow {
+            label: "Window motion"
+            saves: ["theme.motion"]
+            hint: Theme.moves ? "How windows and workspaces move. Picking a motion look below sets it too" : "Waiting for Animations on Full"
+            Choice {
+                readonly property var values: ["instant", "crisp", "snappy", "ease", "spring", "slam", "fade", "minimal"]
+                options: ["Instant", "Crisp", "Snappy", "Ease", "Spring", "Slam", "Fade", "Minimal"]
+                index: values.indexOf(Theme.windowMotion)
+                onPicked: i => page.adjust("motion", values[i] === Theme.m.hypr ? undefined : values[i])
+            }
         }
         Text {
             Layout.fillWidth: true
@@ -229,43 +206,9 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        SettingRow {
-            label: "Reset to defaults"
-            hint: "Only the options on this page"
-            PillButton { text: "Reset"; onClicked: page.resetLook() }
-        }
-    }
-
-    // a slider for one numeric adjustment; letting go on the default value removes the override
-    component AdjustSlider: SettingRow {
-        id: as
-        property string key
-        property real value
-        property real from: 0
-        property real to: 10
-        property string unit: ""
-        Row {
-            spacing: 10
-            Slider {
-                width: 170; height: 22
-                anchors.verticalCenter: parent.verticalCenter
-                value: (as.value - as.from) / (as.to - as.from)
-                onMoved: v => {
-                    const n = Math.round(as.from + v * (as.to - as.from))
-                    const orig = ({ radius: page.base.shape.radius, gapsIn: page.base.hypr.gapsIn, gapsOut: page.base.hypr.gapsOut,
-                                    border: page.base.hypr.border, barSize: page.base.bar.size, size: page.base.font.size })[as.key]
-                    if (n !== as.value) page.adjust(as.key, n === orig ? undefined : n)
-                }
-            }
-            Text {
-                width: 44
-                anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(as.value) + as.unit
-                color: Theme.subtext
-                horizontalAlignment: Text.AlignRight
-                font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
-            }
-        }
+    ResetGroup {   // the bar's and dock's places are kept with the adjustments, so only this page's go
+        sections: ["appearance"]
+        keys: ["mode", "desktopMode", "appMode", "wallpaper", "wallpaperColours", "fontScale", "motion", "motionStyle"]
+        adjustments: page.lookKeys
     }
 }

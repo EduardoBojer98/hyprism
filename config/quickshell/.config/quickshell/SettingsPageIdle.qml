@@ -20,6 +20,7 @@ ColumnLayout {
         title: "When you step away"
         IdlePreview { Layout.fillWidth: true }
         SettingRow {
+            saves: ["idle.lockMin"]
             label: "Lock the screen after"
             hint: "The screen dims 30 seconds before; screens turn off 30 seconds after"
             Choice {
@@ -30,6 +31,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["idle.sleepMin"]
             visible: Sys.hasBattery
             label: "Sleep on battery after"
             hint: Machine.sleepThenHibernate ? "Sleeping laptops hibernate after another hour to save the battery" : "Turns the screens off and sleeps"
@@ -41,6 +43,7 @@ ColumnLayout {
             }
         }
         SettingRow {
+            saves: ["idle.sleepOnPowerMin"]
             label: "Sleep when plugged in after"
             hint: Sys.hasBattery ? "Never by default: a plugged-in computer keeps running" : "Never by default: a desktop keeps running until you choose a time"
             Choice {

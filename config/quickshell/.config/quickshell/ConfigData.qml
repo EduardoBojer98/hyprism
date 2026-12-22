@@ -264,6 +264,7 @@ JsonAdapter {
     property JsonObject system: JsonObject {
         property string taskManager: "auto"      // desktop id, or "auto": first installed (Sensors.taskManagers)
         property bool welcomed: false            // the first-login hint has been shown (shell.qml)
+        property list<string> recentSettings: []  // "page|label" of the settings changed last (Settings > Home), newest first
     }
     property JsonObject calendar: JsonObject {
         property bool holidays: true            // public holidays (date.nager.at, cached per year)

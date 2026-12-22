@@ -134,6 +134,7 @@ ColumnLayout {
             ConfigToggle { section: "workspaces"; key: "newButton" }
         }
         SettingRow {
+            saves: ["workspaces.count"]
             visible: page.fixed
             label: "How many"
             hint: "Super+1 … Super+0 go to them; Super+Shift+number sends a window there"

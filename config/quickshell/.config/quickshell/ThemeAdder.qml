@@ -3,7 +3,7 @@ import Quickshell.Io
 import QtQuick
 
 // Pick a downloaded theme (archive or folder) with KDE's file dialog, then install it with
-// ~/.local/bin/theme-add. Used by Settings > Icons and Settings > Cursor.
+// ~/.local/bin/theme-add. Used by Settings > Icons & Cursor.
 Item {
     id: root
     property string kind              // "icons" or "cursors"

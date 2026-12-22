@@ -20,6 +20,7 @@ ColumnLayout {
             ConfigToggle { section: "calendar"; key: "holidays" }
         }
         SettingRow {
+            saves: ["calendar.country"]
             visible: Config.calendar.holidays
             label: "Country"
             hint: page.countries.length ? "" : "Holiday list unavailable offline (it loads once with internet)"

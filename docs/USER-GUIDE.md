@@ -179,19 +179,22 @@ change a choice or a slider, Page Up and Page Down scroll the page.
 
 | Group (sidebar) | Pages |
 |---|---|
-| **Appearance** | Themes, Wallpaper, Icons, Cursor |
-| **Menu Bar & Dock** | Menu Bar, Dock, Control Center, Weather, Calendar |
-| **Notifications** | Notifications, Focus |
-| **Windows & Workspaces** | Window Behaviour, Window Look, Workspaces, Mission Control, Hot Corners, App Rules |
-| **Displays** | Displays, Shared Monitor |
-| **Keyboard & Mouse** | Keyboard, Mouse & Touchpad, Touch & Tablet (with a touchscreen or the on-screen keyboard), Keyboard Shortcuts |
+| **Home** | What needs attention, the state of things, quick switches, what you changed lately |
+| **Network** | Wi-Fi & Network, Bluetooth, Phone |
+| **Appearance** | Theme, Wallpaper, Icons & Cursor, Window Look |
+| **Desktop** | Menu Bar (with the system monitor), Dock, Control Center, Weather, Calendar |
+| **Windows & Workspaces** | Window Behaviour, Workspaces, Mission Control, Hot Corners, App Rules |
+| **Notifications & Focus** | Notifications, Focus, On-Screen Display |
+| **Displays** | Displays, Night Light, Shared Monitor |
 | **Sound** | Sound |
-| **Network & Bluetooth** | Wi-Fi & Network, Bluetooth, Phone |
-| **Power** | Battery & Power, ASUS Hardware (only with `asusctl`) |
-| **Lock Screen** | Lock Screen, Lock & Sleep |
-| **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
+| **Keyboard & Mouse** | Keyboard, Keyboard Shortcuts, Mouse & Touchpad, Touch & Tablet (with a touchscreen or the on-screen keyboard) |
+| **Power & Lock** | Battery & Power, Lock & Sleep, Lock Screen, Power Menu, ASUS Hardware (only with `asusctl`) |
 | **Apps** | Installed Apps, Default Apps, Startup Apps, Terminal |
-| **System** | About (this computer, Update, Run doctor), Language & Region |
+| **Search & Tools** | Search & Launcher, Actions, Clipboard, Screenshots |
+| **System** | About, Updates & Backups, Language & Region |
+
+A dot after a setting means you changed it: click the dot to put its default back. **Undo** (`Ctrl+Z`, or the button that
+shows after a change) takes back the last change. `Alt+Left` and `Alt+Right`, or the mouse's side buttons, go back and forward.
 
 Everything applies right away except language (next login) and lid behaviour (a system file set by the `laptop` module).
 
@@ -284,7 +287,7 @@ Hardware features appear on their own (`Machine.qml`):
 
 ### Wi-Fi and Bluetooth
 
-Settings > Network & Bluetooth. Click a network or device to open its details; click a value there to copy it.
+Settings > Network. Click a network or device to open its details; click a value there to copy it.
 
 - **Wi-Fi & Network**: **Refresh** scans again. **Show** beside the password field shows what you type (the Control
   Center's list has it too). The connected network's details hold its addresses, **Join automatically**, **Share this
@@ -295,7 +298,7 @@ Settings > Network & Bluetooth. Click a network or device to open its details; c
 
 ### Your phone
 
-Settings > Network & Bluetooth > **Phone** links an Android phone (or an iPhone) through KDE Connect. Install the
+Settings > Network > **Phone** links an Android phone (or an iPhone) through KDE Connect. Install the
 KDE Connect app on the phone; on this computer `kdeconnect` comes with the full setup, or click **Install** on the
 Phone page or tile. Open the app on the phone on the same Wi-Fi, then **Pair** on either side and accept on the other.
 
@@ -333,7 +336,7 @@ A broken setting or theme never needs a reinstall. More: [troubleshooting.md](tr
 | What | Do |
 |---|---|
 | The desktop looks wrong or unusable | `desktop-reset` in a terminal (`Super+Return`): your Settings files move to `~/.local/state/hyprism/reset-<time>/` (nothing is deleted), and the shell and Hyprland restart on the defaults. `desktop-reset shell` resets only the bar, dock, theme and panels. Copy a file back to undo. |
-| A settings change went wrong | Settings → About → Backups: restore points are made at every start and before a change of displays, shortcuts or actions (the newest 10 are kept). Restore one, or export your settings to a file and import them on another computer. `settings-snapshot list` / `restore ID` from a terminal. |
+| A settings change went wrong | Settings → Updates & Backups: restore points are made at every start and before a change of displays, shortcuts or actions (the newest 10 are kept). Restore one, or export your settings to a file and import them on another computer. `settings-snapshot list` / `restore ID` from a terminal. |
 | `settings.json` was damaged | The shell keeps it as `settings.json.broken` and starts on the defaults. Repair it and copy it back, or leave it. |
 | One part is wrong (keys, displays, input, idle) | Delete that file in `~/.config/hypr/settings/`; Settings writes it again. |
 | Hyprland shows a red error bar | `hyprctl configerrors` names the file and line. |

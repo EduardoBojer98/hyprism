@@ -4,8 +4,8 @@ import Quickshell.Widgets
 
 // Notifications: your screen with the real cards on it (click a spot to move them; it replays their entrance as you
 // change things), the three designs as pictures of themselves, their size and motion, a row per priority (time, sound,
-// a test through the shell's own server), Do Not Disturb with a daily schedule, apps kept quiet, the notification
-// centre, and the on-screen display.
+// a test through the shell's own server), Do Not Disturb with a daily schedule, apps kept quiet and the
+// notification centre.
 ColumnLayout {
     id: page
     spacing: Theme.spaceXl
@@ -40,6 +40,7 @@ ColumnLayout {
         property string timeKey
         property string soundKey
         property var times
+        saves: ["notifications." + timeKey, "notifications." + soundKey]
         Row {
             spacing: Theme.spaceS
             Dropdown {
@@ -313,6 +314,7 @@ ColumnLayout {
         Repeater {
             model: page.apps
             SettingRow {
+                saves: ["notifications.mutedApps"]
                 id: appRow
                 required property string modelData
                 readonly property bool muted: page.c.mutedApps.includes(modelData)
@@ -350,41 +352,5 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        title: "On-screen display"
-        DesktopPreview { show: "osd"; Layout.fillWidth: true; Layout.topMargin: 4 }
-        SettingRow {
-            label: "Size"
-            ConfigChoice { section: "osd"; key: "size"; values: ["compact", "regular", "large"]; labels: ["Compact", "Regular", "Large"] }
-        }
-        SettingRow {
-            label: "Position"
-            ConfigChoice { section: "osd"; key: "position"; values: ["bottom", "top", "center"]; labels: ["Bottom", "Top", "Centre"] }
-        }
-        SettingRow {
-            label: "Screen"
-            hint: Config.osd.screen === "cursor" ? "The screen with the pointer, where you're working" : "The main screen (Settings > Displays), else the one you're working on"
-            ConfigChoice { section: "osd"; key: "screen"; values: ["main", "cursor"]; labels: ["Main display", "Pointer's display"] }
-        }
-        SettingRow {
-            label: "Stays for"
-            ConfigSlider { section: "osd"; key: "timeoutMs"; from: 600; to: 5000; step: 100; format: v => (v / 1000).toFixed(1) + " s" }
-        }
-        SettingRow {
-            label: "Show a sample"
-            hint: "The real one, on screen, with these settings"
-            PillButton { text: "Show"; primary: true; onClicked: SettingsApp.osdDemo() }
-        }
-        SettingRow { label: "Volume"; hint: "A pop-up when the volume or mute changes"; ConfigToggle { section: "osd"; key: "volume" } }
-        SettingRow { label: "Brightness"; ConfigToggle { section: "osd"; key: "brightness" } }
-        SettingRow { label: "Microphone mute"; ConfigToggle { section: "osd"; key: "micMute" } }
-        SettingRow { label: "Keyboard layout"; ConfigToggle { section: "osd"; key: "layout" } }
-        SettingRow {
-            label: "Caps Lock"
-            hint: "Shown when you press Caps Lock, if the keyboard has a Caps Lock light"
-            ConfigToggle { section: "osd"; key: "capsLock" }
-        }
-    }
-
-    ResetGroup { sections: ["notifications", "osd"] }
+    ResetGroup { sections: ["notifications"] }
 }

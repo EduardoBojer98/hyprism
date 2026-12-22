@@ -124,7 +124,7 @@ ColumnLayout {
         title: "When the lid closes"
         SettingRow {
             label: "On battery"
-            hint: "Set when installing (./install.sh --only session changes it)"
+            hint: "Chosen when Hyprism was installed"
             LidValue { text: page.lidWords[page.lid.HandleLidSwitch ?? "suspend"] ?? page.lid.HandleLidSwitch }
         }
         SettingRow {

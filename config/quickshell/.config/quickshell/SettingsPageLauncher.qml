@@ -132,6 +132,7 @@ ColumnLayout {
                     { id: "recent", label: "Recent", hint: "What you opened from here lately" },
                     { id: "quick", label: "Quick actions", hint: "Lock, screenshot, Night Light and the like" }]
             SettingRow {
+                saves: ["launcher.home"]
                 id: sug
                 required property var modelData
                 readonly property bool on: Config.launcher.home.includes(modelData.id)
@@ -224,7 +225,7 @@ ColumnLayout {
         title: "Behaviour"
         SettingRow {
             label: "Quick Look"
-            hint: "Move onto a file with ↑↓ and press Space (or Ctrl+Y) for a large preview. From a file manager: qs ipc call quicklook open PATH"
+            hint: "Move onto a file with ↑↓ and press Space (or Ctrl+Y) for a large preview."
             ConfigToggle { section: "launcher"; key: "quickLook" }
         }
         SettingRow {
@@ -247,6 +248,7 @@ ColumnLayout {
             ConfigChoice { section: "launcher"; key: "columns"; values: [5, 6, 7, 8, 9] }
         }
         SettingRow {
+            saves: ["launcher.padLayout"]
             label: "Launchpad arrangement"
             hint: (Config.launcher.padLayout ?? []).length ? "Your order and folders. Reset puts every app back by name, with no folders"
                 : "By name. In Launchpad, hold an icon and drag it to move it; drop it on another app to make a folder"

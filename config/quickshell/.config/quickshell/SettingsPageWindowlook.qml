@@ -7,13 +7,14 @@ import "WindowFrames.js" as Frames
 // WindowFrames.js gives the colours, so the previews here are the frames you get). Its width is an adjustment
 // of the theme, as on Appearance. Title bars come from the hyprbars plugin (hypr/modules/plugins.lua) in the
 // theme's colours. Opacity and dimming are Config.windows (hypr/modules/windows.lua). Corners stay on
-// Appearance because they shape panels and menus too.
+// Theme because they shape panels and menus too.
 ColumnLayout {
     id: page
     spacing: 20
 
     readonly property var w: Config.windows
     readonly property var hypr: Theme.current.hypr
+    readonly property var base: Themes.get(Config.appearance.theme)   // the theme as shipped
     function hex(c) { return "#" + c.toString().slice(1, 7) }
     function framesOf(style) {
         return Frames.colours(style === "theme" ? (page.hypr.frame ?? "accent") : style,
@@ -114,7 +115,8 @@ ColumnLayout {
         title: "Space around windows"
         SettingRow {
             label: "Gaps"
-            hint: (gaps.index < 0 ? "Your own: " : "") + page.hypr.gapsIn * 2 + " px between windows, " + page.hypr.gapsOut + " px at the screen's edge. Fine-tune in Appearance"
+            hint: (gaps.index < 0 ? "Your own: " : "") + page.hypr.gapsIn * 2 + " px between windows, " + page.hypr.gapsOut + " px at the screen's edge"
+            saves: ["theme.gapsIn", "theme.gapsOut"]
             Choice {
                 id: gaps
                 readonly property var sets: [[0, 0], [3, 6], [6, 12], [12, 24]]
@@ -124,6 +126,8 @@ ColumnLayout {
                 onPicked: i => { Themes.adjust("gapsIn", sets[i][0]); Themes.adjust("gapsOut", sets[i][1]) }
             }
         }
+        AdjustSlider { label: "Between windows"; hint: "On each side of a window"; key: "gapsIn"; value: page.hypr.gapsIn; from: 0; to: 24; unit: " px" }
+        AdjustSlider { label: "At the screen's edge"; key: "gapsOut"; value: page.hypr.gapsOut; from: 0; to: 48; unit: " px" }
     }
 
     SettingGroup {
@@ -209,7 +213,7 @@ ColumnLayout {
         SettingRow {
             visible: page.several
             label: "Turn the colours"
-            hint: page.w.borderAnimate && Theme.motionLevel !== "full" ? "Waiting for animations on Full (Appearance > Animations); it stands still until then"
+            hint: page.w.borderAnimate && Theme.motionLevel !== "full" ? "Waiting for animations on Full (Theme > Motion); it stands still until then"
                 : "Slowly, around the frame. Only with animations on Full, and never in the Silent power mode"
             ConfigToggle { section: "windows"; key: "borderAnimate" }
         }
@@ -300,6 +304,31 @@ ColumnLayout {
         }
     }
 
+    SettingGroup {
+        title: "Shadow and blur"
+        SettingRow {
+            label: "Window shadow"
+            saves: ["theme.shadow"]
+            Choice {
+                readonly property var values: ["none", "soft", "paper", "hard"]
+                options: ["None", "Soft", "Paper", "Hard"]
+                index: values.indexOf(page.hypr.shadow)
+                onPicked: i => Themes.adjust("shadow", values[i] === page.base.hypr.shadow ? undefined : values[i])
+            }
+        }
+        SettingRow {
+            label: "Blur behind windows"
+            saves: ["theme.blur"]
+            hint: "Translucent apps show a blurred desktop"
+            Toggle { checked: page.hypr.blur; onToggled: c => Themes.adjust("blur", c === page.base.hypr.blur ? undefined : c) }
+        }
+        SettingRow {
+            visible: page.hypr.blur
+            label: "Blur strength"
+            hint: "The stronger it is, the more the graphics chip works each time something moves"
+            ConfigChoice { section: "appearance"; key: "blurStrength"; values: ["light", "medium", "strong"]; labels: ["Light", "Medium", "Strong"] }
+        }
+    }
 
     SettingGroup {
         title: "Windows you're not using"
@@ -408,6 +437,7 @@ ColumnLayout {
 
     ResetGroup {
         sections: ["windows"]
+        adjustments: ["gapsIn", "gapsOut", "border", "shadow", "blur"]
         keys: ["inactiveOpacity", "dimInactive", "dimStrength", "titleBars", "titleStyle", "titleFill", "titleBarSize", "titleButtons", "maxButton", "titleAlign",
                "border", "borderAngle", "borderColors", "borderAnimate", "rainbowSpeed", "rainbowOnBattery"]
     }

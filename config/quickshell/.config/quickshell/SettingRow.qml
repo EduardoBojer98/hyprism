@@ -9,12 +9,27 @@ Item {
     property string label
     property string hint
     default property alias control: slot.data
+    // The options this row sets, as "section.key" ("theme.key" for an adjustment of the theme). Bound controls
+    // (ConfigToggle, ConfigChoice, ConfigSlider, ThemeChoice) are found by themselves; a row with its own control names them.
+    // One that is away from its default shows a dot after the label, and a click on it puts the default back.
+    property var saves: []
+    property var bound: []
+    readonly property var options: bound.concat(saves)
+    readonly property bool changed: options.some(o => SettingsApp.optionChanged(o))
     // under the text when they don't fit side by side, or when a long hint would be squeezed into 3+ lines
     readonly property real textRoom: width - slot.implicitWidth - 48
     readonly property bool stacked: width > 0 && (textRoom < 200 || (hint.length > 60 && textRoom < 300))
 
     // controls that take an accessibleName and have none are named by this row's label
-    Component.onCompleted: { for (const c of slot.children) if (c.accessibleName === "") c.accessibleName = row.label }
+    Component.onCompleted: {
+        const found = []
+        for (const c of slot.children) {
+            if (c.accessibleName === "") c.accessibleName = row.label
+            if (c.key && (c.section || c.adjusts)) found.push((c.adjusts ? "theme" : c.section) + "." + c.key)
+        }
+        if (found.length) bound = found
+    }
+    HoverHandler { id: over }
 
     Layout.fillWidth: true
 
@@ -42,11 +57,41 @@ Item {
         anchors { left: parent.left; leftMargin: 16; right: row.stacked ? parent.right : slot.left; rightMargin: 16 }
         y: row.stacked ? 12 : (row.height - height) / 2
         Text {
-            width: parent.width
+            id: name
+            width: parent.width - (row.changed ? 26 : 0)
             text: row.label
             color: Theme.text
             elide: Text.ElideRight
             font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium }
+            Item {   // changed: a dot; an arrow back while the pointer or the keyboard is here
+                visible: row.changed
+                x: Math.min(name.implicitWidth, name.width) + 4
+                anchors.verticalCenter: parent.verticalCenter
+                width: 22; height: 22
+                activeFocusOnTab: row.changed
+                Accessible.role: Accessible.Button
+                Accessible.name: "Put " + row.label + " back to its default"
+                Accessible.onPressAction: SettingsApp.resetOptions(row.options)
+                Keys.onSpacePressed: SettingsApp.resetOptions(row.options)
+                Keys.onReturnPressed: SettingsApp.resetOptions(row.options)
+                FocusRing { radius: 11 }
+                Rectangle {
+                    visible: !back.visible
+                    anchors.centerIn: parent
+                    width: 6; height: 6; radius: 3
+                    color: Theme.accent
+                }
+                Text {
+                    id: back
+                    visible: over.hovered || parent.activeFocus
+                    anchors.centerIn: parent
+                    text: "\u{F099B}"
+                    color: backArea.containsMouse ? Theme.accent : Theme.subtext
+                    font { family: Theme.iconFont; pixelSize: Theme.glyphS }
+                }
+                MouseArea { id: backArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: SettingsApp.resetOptions(row.options) }
+                ToolTipText { shown: backArea.containsMouse; text: "Back to the default" }
+            }
         }
         Text {
             visible: row.hint !== ""

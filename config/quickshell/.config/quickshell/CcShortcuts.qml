@@ -21,7 +21,7 @@ Singleton {
             return { label: a?.name ?? s.id, glyph: a?.icon || "\u{F140B}", icon: "", ok: Actions.available(a) }
         }
         if (s?.kind === "settings") {
-            const p = SettingsApp.allSections.find(x => x.id === s.id)
+            const p = SettingsApp.pageOf(s.id)
             return { label: p ? p.name + " settings" : "Settings", glyph: p?.glyph ?? "\u{F0493}", icon: "", ok: true }
         }
         return { label: s?.label || s?.command || "Command", glyph: s?.icon || "\u{F018D}", icon: "", ok: !!s?.command }

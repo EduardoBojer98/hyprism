@@ -36,7 +36,7 @@ function apply_theme()
         shadow = { enabled = true, range = 18, render_power = 2, offset = "0 0", sharp = false,
                    color = "rgba(" .. THEME.glow .. "99)", color_inactive = "rgba(00000000)" }
     end
-    -- Settings > Appearance > Blur strength: size and passes (each pass costs the GPU again)
+    -- Settings > Window Look > Blur strength: size and passes (each pass costs the GPU again)
     local blur = ({ light = { 4, 1 }, strong = { 12, 4 } })[THEME.blur_strength] or { 6, 2 }
     hl.config({
         general = {

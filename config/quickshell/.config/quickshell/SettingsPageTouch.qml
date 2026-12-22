@@ -19,6 +19,7 @@ ColumnLayout {
             Toggle { checked: Inputs.touchscreen; onToggled: on => Inputs.setTouchscreen(on) }
         }
         SettingRow {
+            saves: ["touch.output"]
             label: "Belongs to"
             hint: "The screen your touches and the pen land on"
             Dropdown {
@@ -76,7 +77,7 @@ ColumnLayout {
         SettingRow {
             visible: !Osk.installed
             label: "Not installed"
-            hint: "./install.sh --only modules (tablet) adds it"
+            hint: "Turn on the tablet module in About to add it"
         }
     }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # List the installed icon or cursor themes with a few sample pictures of each
-# (Settings > Appearance > Icons / Cursor).
+# (Settings > Appearance > Icons & Cursor).
 #
 #   theme-preview icons     one line per icon theme
 #   theme-preview cursors   one line per cursor theme, "default" first

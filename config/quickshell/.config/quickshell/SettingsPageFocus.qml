@@ -38,7 +38,7 @@ ColumnLayout {
         SettingRow {
             label: "Focus"
             hint: Focus.mode ? (Config.focus.auto ? "On by its schedule, until " + Focus.mode.schedule.to : "On until you turn it off")
-                             : "Off. Also from the Control Center's Focus tile, the launcher, and qs ipc call focus set <name>"
+                             : "Off. You can also turn it on in the Control Center or the launcher"
             Dropdown {
                 width: 180
                 accessibleName: "Focus mode on now"
