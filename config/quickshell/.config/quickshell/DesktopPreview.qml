@@ -66,27 +66,33 @@ Item {
             readonly property real r: Math.min(Theme.islandNotchRadius * pv.s, h / 2)
             opacity: pv.dim("bar")
             Glide on opacity {}
-            component Dots: Row {
+            // what each pill holds, as the bar shows it: workspaces (the busy one an accent disc), the clock, the status icons and the battery
+            component Content: Row {
+                required property string kind
                 anchors.centerIn: parent
-                spacing: island.h * 0.18
-                Repeater { model: 3; Rectangle { width: island.h * 0.22; height: width; radius: width / 2; color: Theme.islandDim } }
+                spacing: island.h * 0.2
+                Repeater {
+                    model: kind === "left" ? 4 : kind === "right" ? 4 : 0
+                    Rectangle {
+                        required property int index
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: island.h * (kind === "left" && index === 2 ? 0.5 : 0.28); height: width; radius: kind === "left" && index !== 1 ? width / 2 : width * 0.25
+                        color: kind === "left" && index === 2 ? Theme.accent : Theme.islandDim
+                    }
+                }
+                Text { visible: kind !== "left"; anchors.verticalCenter: parent.verticalCenter; text: kind === "right" ? "59%" : "00:59"; color: Theme.text
+                       font { family: Theme.font; pixelSize: Math.max(5, island.h * 0.4); weight: Font.Medium } }
             }
-            Rectangle {   // the notch: flush with the top, rounded below (drawn taller and clipped by the screen)
-                x: (screen.width - width) / 2; y: -island.r
-                width: island.h * 4; height: island.h + island.r; radius: island.r
-                color: Theme.islandGround
-                border { color: pv.show === "bar" ? Theme.accent : "transparent"; width: 1 }
-                Item { y: island.r; width: parent.width; height: island.h; Dots {} }
-            }
-            Repeater {
-                model: [Theme.barMargin * pv.s, screen.width - Theme.barMargin * pv.s - island.h * 2]
+            Repeater {   // [x, width, kind]: the left pill, the clock notch (flush with the top) and the status pill
+                model: [[Theme.barMargin * pv.s, 0.075, "left"], [(screen.width - screen.width * 0.062) / 2, 0.062, "mid"],
+                        [screen.width - Theme.barMargin * pv.s - screen.width * 0.115, 0.115, "right"]]
                 Rectangle {
-                    required property real modelData
-                    x: modelData; y: -island.r
-                    width: island.h * 2; height: island.h + island.r; radius: island.r
+                    required property var modelData
+                    x: modelData[0]; y: -island.r
+                    width: screen.width * modelData[1]; height: island.h + island.r; radius: island.r
                     color: Theme.islandGround
                     border { color: pv.show === "bar" ? Theme.accent : "transparent"; width: 1 }
-                    Item { y: island.r; width: parent.width; height: island.h; Dots {} }
+                    Item { y: island.r; width: parent.width; height: island.h; Content { kind: modelData[2] } }
                 }
             }
         }
