@@ -61,7 +61,6 @@ ColumnLayout {
         Item { Layout.fillWidth: true; implicitHeight: 1 }
         Repeater {
             model: [
-                { glyph: "\u{F03EB}", tip: "Arrange the Control Center", run: () => SettingsApp.show("controlcenter") },
                 { glyph: "\u{F0493}", tip: "Settings", run: () => SettingsApp.show("") },
                 { glyph: "\u{F033E}", tip: "Lock", run: () => Quickshell.execDetached(["loginctl", "lock-session"]) },
                 { glyph: "\u{F0425}", tip: "Power", run: () => PowerMenu.show() }
