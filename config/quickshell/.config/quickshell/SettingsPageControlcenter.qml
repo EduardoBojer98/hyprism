@@ -39,7 +39,10 @@ ColumnLayout {
     property string refocus
     // the page's scroll view, so the preview can stay in sight while you work down a long list
     property Item flick: null
-    Component.onCompleted: { let p = parent; while (p && p.contentY === undefined) p = p.parent; flick = p }
+    // looked up again once the Loader has put the page in the scroll view (at completion it may not be there yet)
+    function findFlick() { let p = parent; while (p && p.contentY === undefined) p = p.parent; flick = p }
+    Component.onCompleted: { findFlick(); Qt.callLater(findFlick) }
+    onParentChanged: findFlick()
 
     Text {
         Layout.fillWidth: true
@@ -316,7 +319,9 @@ ColumnLayout {
             }
             Item {
                 id: frame
-                readonly property real s: Math.min(1, previewCol.width / ControlCenter.customWidth)
+                // fits the width and, beside the editor, the window's height too, so its foot is never off-screen
+                readonly property real room: page.wide && page.flick ? page.flick.height - 170 : Infinity   // below the page title, description and the Preview label
+                readonly property real s: Math.min(1, previewCol.width / ControlCenter.customWidth, room / Math.max(1, body.implicitHeight))
                 Layout.fillWidth: true
                 implicitHeight: panel.height * s
                 Glass {
