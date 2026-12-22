@@ -27,31 +27,24 @@ Singleton {
     // cards: tall rows, big icons | text: no icons, a kind column), `home` (the suggestions it shows: glance,
     // frequent, recent, quick) and `bare` (Launchpad: icons straight on the dimmed screen, no sheet; dark themes).
     readonly property var styles: ({
-        spotlight: { name: "Spotlight", about: "Like macOS: one search bar, your apps as a row of icons until you type",
-                     placement: "center", view: "home", header: "none", width: 680, select: "inverse", prompt: "",
+        spotlight: { name: "Spotlight", about: "One compact search bar that grows into results; three suggestions",
+                     placement: "center", view: "home", header: "none", width: 640, select: "wash", prompt: "",
                      split: true, corners: "round", field: 64, dim: 0, rows: "compact", iconHome: true, spot: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Spotlight Search", queryLight: true },
+        panel:     { name: "Panel", about: "Wider, with a detail pane beside the results; suggestions as rows",
+                     placement: "center", view: "home", header: "none", width: 700, select: "wash", prompt: "",
+                     split: true, corners: "round", field: 64, dim: 0.12, rows: "standard", iconHome: false, spot: true, pane: true,
+                     home: ["frequent", "recent", "quick"],
+                     placeholder: "Search apps, files, actions" },
         launchpad: { name: "Launchpad", about: "Every app as big icons over the whole darkened screen; typing filters them",
                      placement: "fullscreen", view: "grid", header: "none", width: 1320, select: "wash", prompt: "",
                      split: true, bare: true, corners: "round", field: 40, dim: 0.72, fill: 0.9, icon: 76, rows: "cards",
                      placeholder: "Search", hints: false,
                      home: ["frequent", "recent", "quick"] },
-        drawer:    { name: "Drawer", about: "Today at a glance and big, tall rows",
-                     placement: "center", view: "home", header: "none", width: 760, select: "wash", prompt: "",
-                     split: false, corners: "round", field: 52, dim: 0.22, fill: 0.78, rows: "cards",
-                     home: ["glance", "frequent", "recent", "quick"] },
-        sidebar:   { name: "Sidebar", about: "A narrow, tall column: a dense one-line list",
-                     placement: "center", view: "home", header: "none", width: 420, select: "inverse", prompt: "",
-                     split: false, corners: "sharp", field: 50, dim: 0.2, fill: 1, rows: "compact",
-                     home: ["recent", "quick", "frequent"] },
-        terminal:  { name: "Terminal", about: "Keyboard first: a prompt, one-line mono rows",
-                     placement: "center", view: "home", header: "query", width: 720, select: "inverse", prompt: "❯",
-                     split: false, corners: "sharp", field: 60, dim: 0.24, mono: true, rows: "compact", home: ["recent", "quick"] },
     })
     readonly property var styleIds: Object.keys(styles)
-    // "theme": the theme's own, which may itself name a style (theme.json launcher.style; Lumen: spotlight)
-    readonly property var preset: styles[(Config.launcher.style ?? "theme") === "theme" ? Theme.current.launcher.style : Config.launcher.style] ?? null
+        readonly property var preset: styles[Config.launcher.style] ?? styles.spotlight
 
     // The look comes from the style or the theme; your behaviour options (web search, files, actions, order,
     // recent, clipboard) from Config.launcher.
@@ -70,13 +63,20 @@ Singleton {
     // and a labelled mode row (LauncherSpotResults, LauncherDetail); the other styles keep their lists
     readonly property bool spot: preset?.spot ?? false
     // the detail pane for the selected result: only beside results, never on the home view
-    readonly property bool pane: spot && ["search", "files", "actions"].includes(view) && listModel.length > 0
+    readonly property bool pane: (preset?.pane ?? false) && ["search", "files", "actions"].includes(view) && listModel.length > 0
     // Launchpad: always the whole screen, apps straight on a dark scrim (every theme), typing filters them
     readonly property bool pad: preset?.bare ?? false
     readonly property bool bare: pad && view === "apps"
     readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)
     readonly property var homeSections: (rl.home ?? ["glance", "frequent", "recent", "quick"]).filter(h => Config.launcher.home.includes(h))
-    readonly property var homeParts: ({ frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions })
+    // at most three suggestions in all (frequent apps first, then recent, then quick actions)
+    readonly property var homeParts: {
+        const all = { frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions }
+        let left = 3
+        const out = {}
+        for (const h of homeOrder) { out[h] = homeSections.includes(h) ? all[h].slice(0, left) : []; left -= out[h].length }
+        return out
+    }
     // the home sections in the order the home view draws them (grid: the Recent row first)
     readonly property var homeOrder: layout === "grid" ? ["recent", "frequent", "quick"] : ["frequent", "recent", "quick"]
     // frequent apps as icons (not rows); the sheet and the prompt keep everything a list

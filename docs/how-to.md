@@ -32,13 +32,11 @@ See [THEMES.md](THEMES.md).
 `appearance.cursorSize`.
 
 **How Spotlight looks.** Settings → Search & Launcher → Style (a picture of each). File: `launcher.style` =
-`"theme"` (the theme's own, the default), `"spotlight"` (a floating search pill with round buttons),
-`"launchpad"` (a big sheet of every app over a dark screen), `"drawer"`
-(rises from the bottom, apps first), `"sidebar"` (a full-height column on the left) or `"terminal"` (a square
-prompt in the mono face). A style picks only the place and shape; colours and fonts stay the theme's. It always opens in the
+`"spotlight"` (the default: one compact search bar that grows into results, three suggestions), `"panel"` (wider, with a detail
+pane beside the results) or `"launchpad"` (a big sheet of every app over a dark screen). Older `"drawer"`, `"sidebar"`, `"terminal"` and `"theme"` become the nearest of these. A style picks only the place and shape; colours and fonts stay the theme's. It always opens in the
 middle of the screen the mouse pointer is on, never joined to the bar. What it shows before you type:
 `launcher.startView`, suggestions (`"home"`) by default in every theme; apps per row: `launcher.columns`. From a
-terminal: `qs ipc call config set launcher style '"drawer"'`.
+terminal: `qs ipc call config set launcher style '"panel"'`.
 The styles are data in `Launcher.qml` (`styles`).
 
 ## The bar and the dock

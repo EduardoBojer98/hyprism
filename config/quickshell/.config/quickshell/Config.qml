@@ -58,7 +58,7 @@ Singleton {
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
                 iconSize: [24, 72], autoHide: "bool", look: ["theme", "clear", "frosted", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
         launcher: { webSearch: "string", showFiles: "bool", usage: "object",
-                    style: ["theme", "spotlight", "launchpad", "drawer", "sidebar", "terminal"],
+                    style: ["spotlight", "panel", "launchpad"],
                     columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool",
                     size: [80, 130], rows: ["style", "standard", "compact", "cards", "text"], home: "list", dim: ["style", "none", "light", "dark"],
                     corners: ["style", "sharp", "soft", "round"], hints: "bool", subtitles: "bool", maxResults: [10, 80], quickActions: "list",
@@ -352,6 +352,9 @@ Singleton {
             adapter.bar.items = all
         }
         if (adapter.launcher.startView === "rice") adapter.launcher.startView = "theme"
+        // the launcher has three styles now: the removed ones go to the nearest kept one ("theme" followed the theme's own)
+        adapter.launcher.style = ({ drawer: "panel", sidebar: "spotlight", terminal: "spotlight", theme: "spotlight" })[adapter.launcher.style] ?? adapter.launcher.style
+        if (adapter.launcher.home.includes("glance")) adapter.launcher.home = Array.from(adapter.launcher.home).filter(h => h !== "glance")
         // format 1 (before 2026-11-05) saved the dock's place as "bottom" for everyone: follow the theme now
         // format 2 kept one bar layout and dock place for every theme, so an edit made in one theme broke the
         // others: it moves into the active theme's own adjustments (Themes.resolve)
