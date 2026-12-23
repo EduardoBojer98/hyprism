@@ -136,6 +136,19 @@ as desktop-amd './install.sh --yes --without nvidia-hybrid --only links >/dev/nu
 as desktop-amd 'test ! -e ~/.config/hypr/hardware/nvidia-hybrid.lua && ! grep -qx nvidia-hybrid ~/.config/hypr/hardware/index'
 echo "ok: --with then --without nvidia-hybrid links and unlinks its file"
 
+echo "===== CLAUDE DESKTOP'S START SCRIPT (left installed: the uninstall below must remove it)"
+f=/home/tester/.local/bin/claude-desktop links='./install.sh --yes --only links >/dev/null'
+as desktop-amd "test ! -e $f" # the app isn't installed yet
+printf '#!/bin/sh\n' >/usr/bin/claude-desktop && chmod +x /usr/bin/claude-desktop
+as desktop-amd "echo mine >$f && $links && test ! -L $f && grep -qx mine $f && rm $f"
+echo "ok: a different claude-desktop of yours is left alone"
+as desktop-amd "$links && test -L $f && test -x $f"
+rm /usr/bin/claude-desktop
+as desktop-amd "$links && test ! -L $f"
+printf '#!/bin/sh\n' >/usr/bin/claude-desktop && chmod +x /usr/bin/claude-desktop
+as desktop-amd "$links && test -L $f"
+echo "ok: the start script comes and goes with the app"
+
 echo "===== THE DOCTOR FINDS WHAT IS BROKEN (and says how to fix it)"
 # broken COMMAND-THAT-BREAKS EXPECTED-TEXT: the doctor must fail, name the problem and give a fix; then repair
 broken() {

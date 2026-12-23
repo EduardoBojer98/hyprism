@@ -2,6 +2,7 @@
 # Fails when two binds take the same key combination in the same submap. Runs modules/binds.lua under plain
 # lua with a stub `hl` and a full fake laptop in HW, so every hardware bind is registered.
 # Run by tests/lint.sh (CI) or by hand: tests/keybinds.sh
+# shellcheck disable=SC2016,SC2329  # checks are eval'd strings
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 lua=$(command -v lua || command -v lua5.4 || true)
@@ -18,6 +19,12 @@ check() { if eval "$2"; then echo "ok: $1"; else
     echo "xx $1"
     fail=1
 fi; }
+
+# modules/env.lua puts ~/.local/bin before /usr/bin: missing or behind it = put in front, already before it = untouched
+path_for() { HOME=/h PATH=$1 "$lua" -e 'hl = { env = function(k, v) if k == "PATH" then print(v) end end }' config/hypr/.config/hypr/modules/env.lua; }
+check "PATH without ~/.local/bin gets it in front" '[[ $(path_for /usr/bin:/bin) == /h/.local/bin:/usr/bin:/bin ]]'
+check "PATH with ~/.local/bin behind /usr/bin gets it in front" '[[ $(path_for /usr/bin:/h/.local/bin) == /h/.local/bin:/usr/bin:/h/.local/bin ]]'
+check "PATH with ~/.local/bin first is left alone" '[[ -z $(path_for /x:/h/.local/bin:/usr/bin) ]]'
 
 out=$(
     XDG_CONFIG_HOME=$t "$lua" - config/hypr/.config/hypr/modules/binds.lua 2>&1 <<'LUA'

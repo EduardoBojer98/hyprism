@@ -154,6 +154,7 @@ lists them as `on` or `off`, and why. Turn one on or off (your choice is remembe
 |---|---|---|
 | `ai` | Ollama, with the CUDA build on NVIDIA | you ask: `--with ai` |
 | `asus` | `asusctl`, charge limit, fan curves, keyboard light, ASUS page in Settings | ASUS laptop |
+| `claude-desktop` | a start script so Claude Desktop uses the keyring and stays signed in | Claude Desktop is installed |
 | `ddc-monitor` | `ddcutil`, so an external monitor's input can be switched | an external screen on a real computer |
 | `dev` | `mise` (Node, PHP, Python versions), Docker | you ask: `--with dev` |
 | `gaming` | Steam with Proton, GameMode, MangoHud | you ask: `--with gaming` |

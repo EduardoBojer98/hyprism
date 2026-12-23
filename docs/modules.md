@@ -18,6 +18,7 @@ Each module has a README in its folder: `modules/<name>/README.md`.
 |---|---|---|---|---|
 | `ai` | Ollama, models on your own computer | you ask | packages; on NVIDIA also the CUDA build and container toolkit | `./install.sh --without ai`; `systemctl stop ollama` |
 | `asus` | ASUS charge limit, power modes, fan curves, keyboard light | ASUS laptop | packages (`asusctl`, ROG Control Center); enables `asusd` | `./install.sh uninstall` disables the service |
+| `claude-desktop` | Claude Desktop uses the keyring, so it stays signed in | `/usr/bin/claude-desktop` exists | nothing; a start script in `~/.local/bin` (a different file there is left alone) | `--without claude-desktop` |
 | `ddc-monitor` | switch an external monitor's input over DDC/CI | external screen on a real computer | `ddcutil`; `/etc/modules-load.d/hyprism-i2c.conf` | `./install.sh uninstall` |
 | `dev` | mise (Node, PHP, Python versions), Docker | you ask | packages; Docker starts on first use; optional `docker` group (asked) | uninstall; `sudo gpasswd -d $USER docker` |
 | `gaming` | Steam, GameMode, MangoHud | you ask | packages only (Fedora: RPM Fusion) | `--without gaming`; remove packages |

@@ -1,0 +1,4 @@
+# On when Claude Desktop is installed. A different ~/.local/bin/claude-desktop is yours: the module stays off, so
+# the links step never moves it away.
+f=$HOME/.local/bin/claude-desktop
+[[ -x /usr/bin/claude-desktop ]] && { [[ ! -e $f && ! -L $f ]] || cmp -s "$f" "$REPO/modules/claude-desktop/home/.local/bin/claude-desktop"; }

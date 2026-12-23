@@ -243,7 +243,7 @@ All commands and flags: `./install.sh --help`. Each also runs as `hyprism <comma
 
 | Switches on by itself when found | Only when you ask (`--with NAME`) |
 |---|---|
-| `laptop`, `nvidia`, `nvidia-hybrid`, `asus`, `tablet`, `ddc-monitor`, `logitech`, `quirk-flow-x13` | `greeter` (themed login screen), `hibernate`, `dev` (mise, Docker), `gaming` (Steam, GameMode, MangoHud), `ai` (Ollama) |
+| `laptop`, `nvidia`, `nvidia-hybrid`, `asus`, `tablet`, `ddc-monitor`, `logitech`, `quirk-flow-x13`, `claude-desktop` | `greeter` (themed login screen), `hibernate`, `dev` (mise, Docker), `gaming` (Steam, GameMode, MangoHud), `ai` (Ollama) |
 
 ## Keys
 

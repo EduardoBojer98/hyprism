@@ -14,8 +14,10 @@ end
 
 -- Hyprism's commands (screenshot, record, theme-wallpaper, ...) live in ~/.local/bin. A login manager starts
 -- Hyprland without your shell's PATH (greetd/regreet, SDDM), so binds and the shell would not find them.
+-- Before /usr/bin, so a start script there (modules/claude-desktop) wins over the app's own command.
 local home, path = os.getenv("HOME") or "", os.getenv("PATH") or "/usr/local/bin:/usr/bin"
-if home ~= "" and not (":" .. path .. ":"):find(":" .. home .. "/.local/bin:", 1, true) then
+local own = (":" .. path .. ":"):find(":" .. home .. "/.local/bin:", 1, true)
+if home ~= "" and (not own or own > ((":" .. path .. ":"):find(":/usr/bin:", 1, true) or own)) then
     hl.env("PATH", home .. "/.local/bin:" .. path)
 end
 

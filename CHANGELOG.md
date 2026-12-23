@@ -10,6 +10,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   they start, so they open about twice as fast (log out and in once).
 - ASUS laptops: picking the power mode for "When unplugged" while plugged in (or the other way round) no longer
   switches to it at once, which left the laptop slow in Silent.
+- Claude Desktop stays signed in: it didn't find the keyring on Hyprland, so it asked for a login after restarts. The new
+  `claude-desktop` module starts it with the keyring on (quit and start the app once after the update).
 
 ## 2.0.0 (2026-12-22)
 

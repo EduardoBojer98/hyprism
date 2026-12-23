@@ -1,0 +1,5 @@
+#!/bin/sh
+# On Hyprland, Claude Desktop finds no keyring by itself, never saves its access token and asks for a login after
+# every restart once the sign-in is about a day old. This makes it use the secret service (KWallet's ksecretd here).
+# Undo: delete this file.
+exec /usr/bin/claude-desktop --password-store=gnome-libsecret "$@"
