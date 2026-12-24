@@ -46,7 +46,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
   Settings > Control Center > Shortcuts, or with the pencil at the end of the row.
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
-  the card. Settings → Notifications picks one of three designs (Tile, Capsule, Feed), moves the popups (click a spot
+  the card. Settings → Notifications picks one of six designs (Tile, Capsule, Feed, Cover,
+  Dial, Bubble), shows samples of them on your screen, moves the popups (click a spot
   on the preview) and sizes them. With the pointer on a popup, all of them stay.
   New ones you haven't seen yet (timed out, or held by Do Not Disturb) have a dot. Dismissed ones move to
   **Earlier** at the bottom of the panel, kept for 7 days (Settings → Notifications → Keep dismissed ones) with
@@ -103,6 +104,10 @@ misbehaves with mixed scaling such as 1.2 next to 1.0 (see `docs/history/audit/v
   control. The status item opens the flyout of the icon you click. Battery shows charge, draw in watts, time left,
   CPU temperature, fans, the power mode (Silent / Balanced / Performance) and Caffeine.
 - `F6` moves the keyboard to the bar, `Shift+F6` to the dock.
+- **Clipboard** (`Super+V`): pins first, then day by day; type to search, ←→ for one kind (text, links, images, files,
+  colours), Space for the whole entry. The history is on disk (`~/.local/share/clipboard`) and survives a restart, and the
+  last copy is ready to paste when you log in. Settings → Clipboard shows what is kept and sets how much, for how long and
+  what is never saved.
 - The notification history and Earlier are kept in `~/.local/state/hyprism/notifications.json` and survive a restart.
 
 ### Weather
@@ -113,11 +118,15 @@ from Open-Meteo; no key needed.
 
 ### System panel
 
-Click the CPU, memory or GPU item (or open the System panel). It shows real CPU use per core, frequency and load,
-memory and swap, the integrated GPU and a separate GPU (shown as "Sleeping" while it is off; it is never woken to
-look), storage, disk reads and writes, network and the top processes.
+Click the CPU, memory, GPU or system info item (or open the System panel). The first line says how the computer is
+doing ("Everything is fine", "Memory is nearly full"). Under it, without scrolling: processor, memory, graphics and
+storage with a word or what is free, the network, battery and fans, and the apps that are busiest right now (all
+processes of an app together).
 
-Desktop health shows only when something is wrong: a failed service (yours or the system's) or errors in the
+More details has the rest: each processor thread, speed and load, swap and the largest apps, each graphics card (a
+sleeping one shows "Asleep" and is never woken to look), every disk, reads and writes, and the network graph.
+
+"Needs a look" shows only when something is wrong: a failed service (yours or the system's) or errors in the
 Hyprland config. Details opens a terminal with the failed services, the config errors and the latest crashes.
 
 ### Window frame and launcher
@@ -143,11 +152,11 @@ window keeps the gap at the screen edges. To have every new window open floating
 Center's Floating tile, add the Floating windows item to the menu bar, or Windows → Open new windows floating.
 Spotlight always opens in the middle of the screen the pointer is on, the same from the dock, the bar and the
 shortcuts, and it opens at once (even the first time after login). Settings → Search & Launcher picks one of three
-styles: **Spotlight** (the default: a compact bar with three suggested apps and your quick actions until you type,
+styles: **Spotlight** (the default: a compact bar with your suggestions until you type,
 then a Top Hit and one-line results), **Panel** (wider, with a detail pane beside the results: open, pin, more) and
 **Launchpad** (the whole screen darkened, every app as a big icon, category tabs; typing filters the apps). Adjust sets
 size, corners, the dim behind it, key hints and how many results; Suggestions picks what shows before you type (up
-to three frequent apps and three recent items) and which quick actions, all of them shown, in your order (Recent leaves
+to three frequent apps as cards, three recent items beside the quick actions; the arrow keys follow the layout) and which quick actions, all of them shown, in your order (Recent leaves
 them out). Settings → Default Apps picks the default terminal.
 
 **Quick Look.** In Spotlight's results, move onto a file or folder with ↑↓ and press Space (Ctrl+Y works any time):

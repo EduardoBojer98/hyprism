@@ -84,6 +84,10 @@ bash tests/clock-format.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/display-snap.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+bash tests/launcher-home.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
+bash tests/clip-kind.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/dock-order.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/converters.sh | grep -v '^ok'

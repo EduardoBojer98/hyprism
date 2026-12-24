@@ -104,11 +104,11 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
     <td><b>Calendar</b> (click the time): public holidays for your country, observances, moon phases, week numbers and what is coming up.</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/features/system.webp" alt="System panel with processor, memory, graphics, battery and each processor core"></td>
+    <td><img src="docs/screenshots/features/system.webp" alt="System panel with processor, memory, graphics, storage and the busiest apps"></td>
     <td><img src="docs/screenshots/features/lock-screen.webp" alt="Settings app, Lock Screen page with a live preview and three designs"></td>
   </tr>
   <tr>
-    <td><b>System panel</b>: each processor core, memory, each graphics card by name (a sleeping one stays asleep), battery, storage, network and the busiest programs.</td>
+    <td><b>System panel</b>: how the computer is doing in one line, processor, memory, graphics and storage at a glance, network, battery, fans and the busiest apps; every other reading is one click away.</td>
     <td><b>Lock screen</b>: three designs (Horizon, Tiles, Column) from modules you turn on and off, your picture, background, blur and brightness, with a live preview.</td>
   </tr>
   <tr>
@@ -153,7 +153,7 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
 - **Focus** modes (Work, Client call, Sleep or your own), on a schedule or while an app is open; **Night Light**; **Caffeine**.
 - **Phone:** link it through KDE Connect for its battery, notifications, files, clipboard and ringing it.
 - **Network:** VPN from a file, DNS servers, a fixed address, a hotspot, sharing Wi-Fi with a code.
-- **Clipboard history** with images (`Super+V`), an emoji picker (`Super+.`), an on-screen keyboard.
+- **Clipboard history** with images, kept over restarts (`Super+V`), an emoji picker (`Super+.`), an on-screen keyboard.
 - **Weather:** several saved places, kept for offline use (Open-Meteo, no account needed).
 - **Accessibility:** larger text, higher contrast, colour filters, zoom (`Super+=` and `Super+-`), less motion, and the bar,
   dock and Settings from the keyboard.

@@ -4,8 +4,31 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Added
+
+- Three more notification designs, six in all: Cover (the app's colours glow across the card), Dial (a ring counts the
+  progress of a copy, or the time the popup has left) and Bubble (a chat message with the answers under it). Settings →
+  Notifications shows samples on your screen, and each app's row says how many it sent and when.
+- After a restart the last thing you copied is on the clipboard again (Settings → Clipboard → Ready to paste after a restart).
+
+### Changed
+
+- The clipboard history is redrawn: day by day with the pins on top, filters for text, links, images, files and colours
+  (←→), links by their site, colours as swatches, and since when it goes back. Clear asks first. It keeps 1000 copies by
+  default (it was 300; a number you saved stays), and each copy is written to disk at once, so a crash doesn't lose it.
+- Settings → Clipboard starts with what is kept now: how many, since when, how large and of what kind.
+- The launcher's suggestions are laid out anew: your apps as cards across the panel, recent items beside the quick actions
+  as tiles, and arrow keys that go where they point.
+- The system monitor dropdown is laid out anew and fits without scrolling: one line says how the computer is doing, then
+  four tiles, network, battery and fans, and the busiest apps by name and icon. More details holds every other reading.
+
 ### Fixed
 
+- Notifications that arrive together no longer stay half see-through.
+- The system monitor's app list shows what is busy now; it showed averages since each program started, and a running
+  AppImage no longer counts as a disk that is 100% full.
+- Settings → Clipboard: turning off Save images or Skip passwords did nothing. **If Skip passwords is off, passwords you
+  copy are now saved in the history**, as the switch says; turn it on if you don't want that.
 - Laptops with an NVIDIA card next to a built-in one: Files and other GTK 4 apps no longer wake the sleeping card when
   they start, so they open about twice as fast (log out and in once).
 - ASUS laptops: picking the power mode for "When unplugged" while plugged in (or the other way round) no longer

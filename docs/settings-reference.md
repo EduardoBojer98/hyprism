@@ -123,8 +123,9 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `maxItems` | `int` | `300` |  |
+| `maxItems` | `int` | `1000` | the oldest go first; pins don't count |
 | `maxAgeDays` | `int` | `30` | 0 = keep forever (pins are always kept) |
+| `restore` | `bool` | `true` | after a restart the last copy is on the clipboard again |
 | `images` | `bool` | `true` |  |
 | `paused` | `bool` | `false` |  |
 | `skipSensitive` | `bool` | `true` | skip copies password managers mark as secret |
@@ -136,7 +137,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `style` | `string` | `"tile"` | tile: a picture block beside the text \| capsule: one line, opens under the pointer \| feed: one joined list by time |
+| `style` | `string` | `"tile"` | tile: a picture block beside the text \| capsule: one line, opens under the pointer \| feed: one joined list by time \| cover: the icon's colours across the card \| dial: a ring for progress or time left \| bubble: a chat message |
 | `dnd` | `bool` | `false` |  |
 | `timeoutSec` | `int` | `6` | how long a normal popup stays (s) |
 | `timeoutLowSec` | `int` | `4` | how long a low-priority popup stays (s) |
