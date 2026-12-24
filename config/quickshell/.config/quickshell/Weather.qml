@@ -99,7 +99,7 @@ Singleton {
             root.forecasts = (Array.isArray(d) ? d : [d]).map(p => {
                 const n = p.current, h = p.hourly, y = p.daily
                 return {
-                    temperature: n.temperature_2m, code: n.weather_code, isDay: n.is_day === 1,
+                    now: (n.time ?? "").slice(11, 16), temperature: n.temperature_2m, code: n.weather_code, isDay: n.is_day === 1,
                     feelsLike: n.apparent_temperature, humidity: n.relative_humidity_2m, wind: n.wind_speed_10m,
                     next: !h ? [] : h.time.slice(0, 3).map((t, i) => ({ time: t.slice(11, 16), code: h.weather_code[i], rain: h.precipitation_probability[i] ?? 0 })),
                     hours: !h ? [] : h.time.slice(0, c.hours).map((t, i) => ({ time: t.slice(11, 16), temp: h.temperature_2m[i], code: h.weather_code[i],

@@ -25,6 +25,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Settings → Clipboard starts with what is kept now: how many, since when, how large and of what kind.
 - The launcher's suggestions are laid out anew: your apps as cards across the panel, recent items beside the quick actions
   as tiles, and arrow keys that go where they point.
+- The weather dropdown is redrawn: the sky over your place with the sun or the moon where it really is, a sentence that
+  says when it turns wet or dry, all the hours in one chart, and the days side by side. Ten days fit without scrolling.
 - The shell uses less memory, about 70 MB on a test desktop (log out and in once).
 - The system monitor dropdown is laid out anew and fits without scrolling: one line says how the computer is doing, then
   four tiles, network, battery and fans, and the busiest apps by name and icon. More details holds every other reading.

@@ -113,7 +113,10 @@ misbehaves with mixed scaling such as 1.2 next to 1.0 (see `docs/history/audit/v
 ### Weather
 
 Settings → Weather: search a place, add it, rename, reorder or remove it. The first place is the default. The panel
-shows a chip per place. The last answer is cached, so with no network the panel shows it marked as old. Data comes
+opens on the sky over the place: the sun or the moon stands where it really is between rising and setting (the times are
+under its path; the moon has its real phase), and rain and snow fall while it is open. Under it one sentence says when
+it turns wet or dry, a chart holds all the hours (point at one for its temperature, sky and chance of rain), and the days
+stand side by side. With several places there is a button for each. Press "Updated" to fetch again. The last answer is cached, so with no network the panel shows it marked as old. Data comes
 from Open-Meteo; no key needed.
 
 ### System panel

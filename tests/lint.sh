@@ -82,6 +82,8 @@ bash tests/wallpaper-still.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/clock-format.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+bash tests/weather-sky.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/display-snap.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/launcher-home.sh | grep -v '^ok'
