@@ -5,13 +5,11 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 
-// The system dropdown (opened by the cpu / memory / gpu / system-info bar items): every reading this computer
-// has, taken from the Metrics service (which measures only while something visible asks), plus the top
-// processes and a button for the task manager (Settings > Default Applications, Ctrl+Shift+Esc).
-// Layout: four vitals first (CPU, memory, graphics, battery: big figures with a meter each), then the detail in
-// titled sections whose figures sit in one four-column grid, each with its label above it.
-// A reading the computer lacks does not appear. Warn / critical levels come from Metrics.registry: a vital says
-// it in words ("Hot", "Busy"), a detail figure gets "!" / "!!", so a warning never rests on colour alone.
+// The system dropdown (opened by the cpu / memory / gpu / system-info bar items): what SystemView shows. Every reading
+// this computer has comes from the Metrics service (which measures only while something visible asks), plus the apps
+// using it most, one plain sentence on how it is doing, and the task manager (Settings > Default Applications, Ctrl+Shift+Esc).
+// A reading the computer lacks does not appear. Warn / critical levels come from Metrics.registry and are always said
+// in words ("Hot", "Busy") or marked "!" / "!!", so a warning never rests on colour alone.
 Singleton {
     id: root
 
@@ -19,8 +17,7 @@ Singleton {
     readonly property real cpu: Metrics.has("cpu_temp") ? Metrics.value("cpu_temp") : NaN
     readonly property real gpu: Metrics.has("gpu_temp") ? Metrics.value("gpu_temp") : NaN
     readonly property bool open: IslandState.view === "system"
-    property var procs: []            // [{ name, cpu, mem }]
-    property bool procsShown: false   // Top processes starts folded so the panel fits a laptop screen
+    property var apps: ({ cpu: [], mem: [] })   // the busiest and the largest apps now: [{ name, cpu, mem }] (metrics apps)
 
     // what the panel shows: asked for while it is visible, given back with exactly the same list
     readonly property var panelIds: ["cpu", "cpu_core_max", "cpu_temp", "cpu_freq", "gpu", "gpu_temp", "gpu_vram", "gpu_power",
@@ -65,19 +62,39 @@ Singleton {
     function openTaskManager() { taskManager?.execute() }   // the view asks its surface to close
     function toggle(from) { IslandState.toggle("system", from) }
 
-    // top processes: one cheap read every 5 s while the panel is open (pcpu is the share since the process began)
+    // the apps using the computer most, all processes of an app together; read only while the panel is open
     Process {
-        id: psRead
-        command: ["ps", "-eo", "pcpu,pmem,comm", "--sort=-pcpu", "--no-headers"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const n = Math.max(1, Metrics.data.cpu?.cores?.length ?? 1)   // as a share of the whole CPU
-                root.procs = text.trim().split("\n").slice(0, 5).map(l => l.trim().split(/\s+/))
-                    .map(p => ({ name: p.slice(2).join(" "), cpu: Number(p[0]) / n, mem: Number(p[1]) }))
-            }
-        }
+        running: root.open
+        command: ["metrics", "watch", "apps", "3"]
+        stdout: SplitParser { onRead: line => { try { root.apps = JSON.parse(line).apps ?? root.apps } catch (e) {} } }
     }
-    Timer { interval: 5000; running: root.open; repeat: true; triggeredOnStart: true; onTriggered: psRead.running = true }
+    // a program's desktop entry (its real name and icon): by id or window class, by the last part of the id (google-chrome), by its command
+    function entryOf(name) {
+        const all = DesktopEntries.applications.values
+        return DesktopEntries.heuristicLookup(name) ?? all.find(e => e.id.split(/[.-]/).pop().toLowerCase() === name.toLowerCase())
+            ?? all.find(e => !e.noDisplay && (e.command?.[0] ?? "").split("/").pop() === name) ?? null
+    }
+
+    // how the computer is doing, in one sentence: the worst reading, and which app is behind it
+    readonly property var verdict: {
+        const drive = "The drive", card = "The graphics card"
+        const over = [["cpu_temp", "The processor is hot", "The processor is too hot"], [g + "_temp", card + " is hot", card + " is too hot"],
+            ["disk_temp", drive + " is hot", drive + " is too hot"], ["ram", "Memory is nearly full", "Memory is full"], ["disk", "The disk is nearly full", "The disk is full"],
+            ["cpu", "The processor is busy", "The processor is maxed out"], [g, card + " is busy", card + " is maxed out"], ["swap", "Swap is filling up", "Swap is nearly full"]]
+            .map(o => ({ id: o[0], flag: flag(o[0]), text: flag(o[0]) === "!!" ? o[2] : o[1] })).filter(o => o.flag)
+        const worst = over.find(o => o.flag === "!!") ?? over[0]
+        if (worst) {
+            const app = (worst.id.startsWith("cpu") ? apps.cpu.filter(a => a.cpu >= 10) : ["ram", "swap"].includes(worst.id) ? apps.mem : [])[0]
+            const figure = worst.id.endsWith("temp") ? temp(worst.id) : Metrics.value(worst.id) + "%"
+            return { text: worst.text, flag: worst.flag, sub: figure + (app ? ` \u00B7 ${entryOf(app.name)?.name ?? app.name} uses the most` : "") }
+        }
+        const mode = ({ "low-power": "Silent", quiet: "Silent", balanced: "Balanced", performance: "Performance" })[Metrics.text("profile")] ?? Metrics.text("profile")
+        const sub = [Metrics.has("uptime") ? "On for " + Metrics.text("uptime") : "", mode ? mode + " power mode" : ""].filter(x => x).join(" \u00B7 ")
+        return problems.length ? { text: "The desktop has a problem", flag: "!", sub } : { text: Metrics.has("cpu") ? "Everything is fine" : "Reading\u2026", flag: "", sub }
+    }
+    // a load in a word: the everyday words below the warn level, then the warning's
+    function loadWord(id) { const f = flag(id), v = Metrics.value(id); return f === "!!" ? "Maxed out" : f === "!" ? "Busy" : v >= 50 ? "Working hard" : v >= 15 ? "Working" : "Quiet" }
+    readonly property var fullest: (d.disk ?? []).reduce((a, m) => !a || m.pct > a.pct ? m : a, null)   // the disk the "disk" reading speaks for
 
     // desktop health: problems only, read once each time the panel opens (nothing runs while it is closed).
     // Each line: what failed. The section stays hidden while everything is fine. Crashes aren't counted here:

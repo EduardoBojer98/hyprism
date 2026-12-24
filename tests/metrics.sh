@@ -127,6 +127,30 @@ if [[ $down =~ ^[0-9]+$ ]] && ((down > 50000 && down < 200000)); then echo "ok: 
 fi
 expect "cpu load follows the counters" '.cpu.pct' 100
 
+# --- apps: an app's processes count as one, a script goes by its own name, kernel threads are the kernel
+proc() { # proc PID NAME PARENT TICKS OWN-PAGES EXE
+    put "$r" "/proc/$1/stat" "$1 ($2) S $3 0 0 0 0 0 0 0 0 0 $4 0 0 0 20 0 1 0 5 0 0"
+    put "$r" "/proc/$1/statm" "9999 $(($5 + 100)) 100 0 0 0 0"
+    [[ -z ${6:-} ]] || ln -sfn "$6" "$r/proc/$1/exe"
+}
+procs() { # procs TOTAL-TICKS TICKS-OF-THE-WEB-PROCESS
+    put "$r" /proc/stat "cpu  $1 0 0 0 0 0 0 0"
+    proc 10 browser 1 100 2560 /opt/browser/browser
+    proc 11 "Web (Content) 1" 10 "$2" 5120 /opt/browser/browser
+    proc 12 my-script 1 100 256 /usr/bin/bash
+    proc 13 "kworker/0:1" 2 100 0
+}
+procs 1000 100
+json=$(
+    (
+        sleep 1.4
+        procs 2000 600
+    ) &
+    HYPRISM_ROOT=$r HYPRISM_HARDWARE=$t/laptop.toml timeout 2.6 bash "$m" watch apps 1 | jq -s 'map(select(.apps.cpu | length > 0)) | .[0]'
+)
+expect "apps: the busiest, its processes together, as a share of the whole processor" '.apps.cpu[0] | "\(.name) \(.cpu)"' "browser 50.0"
+expect "apps: the largest first, with the memory of its own" '[.apps.mem[] | "\(.name) \(.mem)"] | join(", ")' "browser 30, my-script 1"
+
 # --- battery: no estimate under 1 W (a firmware that reports 15 mW once gave 32248 minutes) or when not (dis)charging
 put "$r" /sys/class/power_supply/BAT1/power_now 15000
 json=$(HYPRISM_ROOT=$r HYPRISM_HARDWARE=$t/laptop.toml bash "$m" once battery)
@@ -197,7 +221,7 @@ out=$(HYPRISM_ROOT=$r HYPRISM_HARDWARE=$t/desktop.toml bash "$m" once nosuch 2>&
     fail=1
 }
 [[ $out == *"no such metric"* ]] && echo "ok: an unknown metric is refused by name"
-if [[ $(bash "$m" list | wc -l) == 17 ]]; then echo "ok: metrics list names all 17"; else
+if [[ $(bash "$m" list | wc -l) == 18 ]]; then echo "ok: metrics list names all 18"; else
     echo "xx metrics list"
     fail=1
 fi

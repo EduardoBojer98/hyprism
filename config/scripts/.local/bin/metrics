@@ -7,7 +7,7 @@
 #   metrics once [NAMES]              one JSON object (NAMES: comma list; default: all)
 #   metrics watch [NAMES] [SECONDS]   one JSON line every SECONDS (default 2), until stopped
 #
-# Names: cpu cpu_temp cpu_freq gpu dgpu dgpu_live ram swap disk diskio disk_temp net battery fans profile uptime load
+# Names: cpu cpu_temp cpu_freq gpu dgpu dgpu_live ram swap disk diskio disk_temp net battery fans profile uptime load apps
 # The second graphics card: dgpu is its power state only (a sysfs read, never wakes it). dgpu_live adds its numbers
 # from nvidia-smi, only while it is already awake and at most every 10 s, so it can suspend again between asks;
 # the caller asks for dgpu_live only while a panel that shows it is open. Adding a metric: one m_<name> function below, its name in ALL, and a line in docs/bar.md.
@@ -17,7 +17,7 @@ set -euo pipefail
 case ${1:-} in -h | --help) usage ;; esac
 
 R=${HYPRISM_ROOT:-} # tests point this at a made-up /proc and /sys
-ALL=(cpu cpu_temp cpu_freq gpu dgpu dgpu_live ram swap disk diskio disk_temp net battery fans profile uptime load)
+ALL=(cpu cpu_temp cpu_freq gpu dgpu dgpu_live ram swap disk diskio disk_temp net battery fans profile uptime load apps)
 declare -A PREV=() # last tick's counters, for the readings that are rates
 
 rd() { [[ -r $R$1 ]] && head -n1 "$R$1" 2>/dev/null || true; } # a missing file = this computer has no such reading
@@ -199,8 +199,9 @@ m_disk() {
         return 0
     fi
     DISK_T=$t
+    # /tmp/.mount_*: a running AppImage, which is always 100% "full"
     out=$(df -P -B1 -x tmpfs -x devtmpfs -x overlay -x squashfs -x efivarfs -x ramfs -x fuse.portal -x fuse.gvfsd-fuse 2>/dev/null |
-        awk 'NR > 1 && !seen[$1]++ { printf "%s{\"mount\":\"%s\",\"used\":%.1f,\"total\":%.1f,\"pct\":%d}", (n++ ? "," : ""), $6, $3 / 1e9, $2 / 1e9, $5 }') || out=""
+        awk 'NR > 1 && $6 !~ /^\/tmp\/\.mount_/ && !seen[$1]++ { printf "%s{\"mount\":\"%s\",\"used\":%.1f,\"total\":%.1f,\"pct\":%d}", (n++ ? "," : ""), $6, $3 / 1e9, $2 / 1e9, $5 }') || out=""
     DISK_OUT=""
     [[ -n $out ]] && DISK_OUT=$(printf '"disk":[%s]' "$out")
     printf '%s' "$DISK_OUT"
@@ -286,6 +287,49 @@ m_uptime() {
 m_load() {
     local a b c
     read -r a b c _ <"$R/proc/loadavg" && printf '"load":[%s,%s,%s]' "$a" "$b" "$c"
+}
+APPS_WAS="" # the last tick's processor time: the total, then one line per process
+m_apps() {  # what uses the computer right now, one entry per app (all its processes): the busiest five and the largest five
+    local out pids=("$R"/proc/[0-9]*)
+    [[ -e ${pids[0]} ]] || return 0
+    # cpu: share of the whole processor since the last tick. mem: MB of its own (without what it shares with others)
+    out=$({
+        printf '%s\n==\n' "$APPS_WAS"
+        find "${pids[@]/%//exe}" -maxdepth 0 -printf '%h %l\n' 2>/dev/null
+        echo '=='
+        grep -s '' "${pids[@]/%//statm}" /dev/null
+        echo '=='
+        head -n1 "$R/proc/stat"
+        cat "${pids[@]/%//stat}" 2>/dev/null
+    } | LC_ALL=C awk '
+        function id(path) { sub(/\/[^\/]*$/, "", path); sub(/.*\//, "", path); return path }
+        function top(by, key,   n, a, best, done, out) {
+            for (n = 0; n < 5; n++) {
+                best = ""
+                for (a in cpu) if (!(a in done) && by[a] > 0 && (best == "" || by[a] > by[best])) best = a
+                if (best == "") break
+                done[best] = 1
+                out = out sprintf("%s{\"name\":\"%s\",\"cpu\":%.1f,\"mem\":%d}", n ? "," : "", best, span > 0 ? 100 * cpu[best] / span : 0, mem[best] / 256)
+            }
+            return "\"" key "\":[" out "]"
+        }
+        $0 == "==" { part++; next }
+        part == 0 { was[$1] = $2; next }
+        part == 1 { p = id($1 "/x"); sub(/^[^ ]+ /, ""); sub(/ \(deleted\)$/, ""); sub(/.*\//, ""); exe[p] = $0; next }
+        part == 2 { p = id(substr($0, 1, index($0, ":") - 1)); own[p] = $2 - $3; next }
+        $1 == "cpu" { for (i = 2; i <= 9; i++) all += $i; span = ("all" in was) ? all - was["all"] : 0; snap = "all " all; next }
+        {
+            p = $1; match($0, /\(.*\)/); name = substr($0, RSTART + 1, RLENGTH - 2)
+            split(substr($0, RSTART + RLENGTH + 1), f, " ")       # f[1] is the state, field 3 of the file
+            if (p == 2 || f[2] == 2) name = "Linux kernel"         # its threads
+            else if (exe[p] != "" && exe[p] !~ /^(ba|da|z|fi)?sh$|^(python|node|perl|ruby|java|electron)[0-9.]*$/) name = exe[p]   # an interpreter says nothing: the script does
+            gsub(/["\\[:cntrl:]]/, "", name)
+            t = f[12] + f[13]; d = t - was[p]; snap = snap "\n" p " " t
+            cpu[name] += d > 0 ? d : 0; mem[name] += own[p]
+        }
+        END { if (span > 0) print "\"apps\":{" top(cpu, "cpu") "," top(mem, "mem") "}"; else print ""; print snap }')
+    APPS_WAS=${out#*$'\n'}
+    printf '%s' "${out%%$'\n'*}"
 }
 
 names() { # "cpu,ram" -> checked names; nothing -> all
