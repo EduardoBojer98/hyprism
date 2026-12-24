@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
+import "HomeStep.js" as HomeStep
 
 // Spotlight (Super): always centred horizontally on the screen the mouse pointer is on, its top a fifth down the screen (Launchpad:
 // the whole screen). Never joined to the bar, the island or a bar button. A search pill plus four round buttons, like macOS Tahoe:
@@ -27,14 +28,14 @@ Singleton {
     // cards: tall rows, big icons | text: no icons, a kind column), `home` (the suggestions it shows: glance,
     // frequent, recent, quick) and `bare` (Launchpad: icons straight on the dimmed screen, no sheet; dark themes).
     readonly property var styles: ({
-        spotlight: { name: "Spotlight", about: "One compact search bar that grows into results; three suggestions",
+        spotlight: { name: "Spotlight", about: "One compact search bar that grows into results",
                      placement: "center", view: "home", header: "none", width: 640, select: "wash", prompt: "",
-                     split: true, corners: "round", field: 64, dim: 0, rows: "compact", iconHome: true, spot: true,
+                     split: true, corners: "round", field: 64, dim: 0, rows: "compact", spot: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Spotlight Search", queryLight: true },
-        panel:     { name: "Panel", about: "Wider, with a detail pane beside the results; suggestions as rows",
+        panel:     { name: "Panel", about: "Wider, with a detail pane beside the results",
                      placement: "center", view: "home", header: "none", width: 700, select: "wash", prompt: "",
-                     split: true, corners: "round", field: 64, dim: 0.12, rows: "standard", iconHome: false, spot: true, pane: true,
+                     split: true, corners: "round", field: 64, dim: 0.12, rows: "standard", spot: true, pane: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Search apps, files, actions" },
         launchpad: { name: "Launchpad", about: "Every app as big icons over the whole darkened screen; typing filters them",
@@ -69,34 +70,22 @@ Singleton {
     readonly property bool bare: pad && view === "apps"
     readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)
     readonly property var homeSections: (rl.home ?? ["glance", "frequent", "recent", "quick"]).filter(h => Config.launcher.home.includes(h))
-    // at most three suggestions in all (frequent apps first, then recent, then quick actions)
+    // at most three frequent apps and three recent items; the quick actions are your own shortcuts, all of them shown
     readonly property var homeParts: {
         const all = { frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions }
-        // three suggestions per kind; the quick actions are the user's own shortcuts, all of them shown
         const out = {}
         for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, 3)) : []
         return out
     }
-    // the home sections in the order the home view draws them (grid: the Recent row first)
-    readonly property var homeOrder: layout === "grid" ? ["recent", "frequent", "quick"] : ["frequent", "recent", "quick"]
-    // frequent apps as icons (not rows); the sheet and the prompt keep everything a list
-    readonly property bool iconHome: rl.iconHome ?? (rows !== "text" && rows !== "compact" && layout !== "sheet" && layout !== "prompt")
+    readonly property var homeOrder: ["frequent", "recent", "quick"]   // as the home view draws them, which is the keyboard's order too
+    // quick actions in two columns beside Recent, or across the panel in the three or four that leave the fewest gaps
+    readonly property int quickCols: {
+        const n = homeParts.quick.length
+        return homeParts.recent.length ? Math.max(1, Math.min(2, n)) : n <= 4 ? Math.max(1, n) : n % 4 === 0 || n % 3 === 1 ? 4 : 3
+    }
     // where a home section starts in keyboard order
-    function homeOffset(h) {
-        let n = 0
-        for (const k of homeOrder) { if (k === h) return n; if (homeSections.includes(k)) n += homeParts[k].length }
-        return n
-    }
-    // ↑↓ on the home view: an icon row is one step, a list one row at a time
-    function homeStep(i, down) {
-        const blocks = homeOrder.filter(h => homeSections.includes(h) && homeParts[h].length > 0)
-            .map(h => ({ at: homeOffset(h), n: homeParts[h].length, icons: h === "frequent" && iconHome || h === "recent" && layout === "grid" }))
-        const k = blocks.findIndex(b => i >= b.at && i < b.at + b.n), b = blocks[k], p = blocks[k - 1]
-        if (!b) return i
-        if (down) return Math.min(homeItems.length - 1, b.icons ? b.at + b.n : i + 1)
-        if (!b.icons && i > b.at) return i - 1
-        return p ? (p.icons ? p.at : p.at + p.n - 1) : i
-    }
+    function homeOffset(h) { return homeOrder.slice(0, homeOrder.indexOf(h)).reduce((n, k) => n + homeParts[k].length, 0) }
+    function homeStep(dx, dy) { return HomeStep.step(homeIndex, dx, dy, homeParts.frequent.length, homeParts.recent.length, homeParts.quick.length, quickCols) }
     // a result's title with the typed letters in accent (prompt): the first run that matches, else each letter in
     // order (initials); StyledText, so the title is escaped
     function marked(title, q) {
@@ -166,7 +155,7 @@ Singleton {
     readonly property string view: pad && mode === "search" ? "apps"
                                  : mode === "search" && Search.query.trim() === "" && startView !== "search" ? startView : mode
     // home view, in keyboard order: frequent apps, then recent items, then quick actions
-    readonly property var homeItems: homeOrder.filter(h => homeSections.includes(h)).reduce((all, h) => all.concat(homeParts[h]), [])
+    readonly property var homeItems: homeOrder.reduce((all, h) => all.concat(homeParts[h]), [])
     property int homeIndex: 0
     property string category: "All"
     property bool open: popup.open

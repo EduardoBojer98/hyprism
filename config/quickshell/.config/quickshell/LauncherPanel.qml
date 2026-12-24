@@ -133,7 +133,7 @@ Glass {
                      : Launcher.view === "apps" ? [["←→↑↓", "move"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
                      : Config.launcher.quickLook && Launcher.selectedPath() ? [["↑↓", "move"], ["↵", "open"], ["Space", "preview"], ["Tab", "mode"], ["Esc", "close"]]
                      : Launcher.view === "search" && Launcher.listModel.length > 4 ? [["↑↓", "move"], ["PgDn", "next group"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
-                     : [["↑↓", "move"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
+                     : [[Launcher.view === "home" ? "←→↑↓" : "↑↓", "move"], ["↵", "open"], ["Tab", "mode"], ["Esc", "close"]]
                 Row {
                     required property var modelData
                     spacing: Theme.spaceXs + 1

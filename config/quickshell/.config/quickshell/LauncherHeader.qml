@@ -132,11 +132,11 @@ Item {
                     return
                 }
                 if (Launcher.view === "home" && !Launcher.confirmFor) {
-                    const n = Launcher.homeItems.length, i = Launcher.homeIndex
-                    if (event.key === Qt.Key_Right) Launcher.homeIndex = Math.min(n - 1, i + 1)
-                    else if (event.key === Qt.Key_Left) Launcher.homeIndex = Math.max(0, i - 1)
-                    else if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) Launcher.homeIndex = Launcher.homeStep(i, event.key === Qt.Key_Down)
-                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) Launcher.activate(Launcher.homeItems[i])
+                    if (event.key === Qt.Key_Right) Launcher.homeIndex = Launcher.homeStep(1, 0)
+                    else if (event.key === Qt.Key_Left) Launcher.homeIndex = Launcher.homeStep(-1, 0)
+                    else if (event.key === Qt.Key_Down) Launcher.homeIndex = Launcher.homeStep(0, 1)
+                    else if (event.key === Qt.Key_Up) Launcher.homeIndex = Launcher.homeStep(0, -1)
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) Launcher.activate(Launcher.homeItems[Launcher.homeIndex])
                     else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) Launcher.cycleMode()
                     else if (event.key === Qt.Key_Escape) Launcher.close()
                     else return
