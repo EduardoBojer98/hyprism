@@ -25,6 +25,8 @@ BarIndicator {
     shown: entry !== null && Metrics.has(metric)     // a computer without this reading shows nothing
     textual: true
     showValue: true
+    drawn: ({ cpu: "chip", cpu_core_max: "chip", cpu_temp: "chip", gpu: "card", gpu_temp: "card", gpu_vram: "card", dgpu: "card", dgpu_temp: "card", dgpu_vram: "card", ram: "ram" })[metric] ?? ""
+    part: Metrics.value(metric) / (entry?.top ?? 100)
     glyph: entry?.glyph ?? ""
     word: entry?.word ?? ""
     value: Metrics.text(metric)

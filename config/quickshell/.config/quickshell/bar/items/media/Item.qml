@@ -3,6 +3,7 @@ import qs
 
 // The playing track; hidden with no player. Click opens its flyout (the player), middle-click pauses or plays, scroll skips to the previous or next track.
 BarIndicator {
+    drawn: Sys.player?.isPlaying ? "beat" : "play"
     shown: Sys.player !== null && Sys.track !== ""
     glyph: Sys.player?.isPlaying ? "\u{F03E4}" : "\u{F040A}"
     word: Sys.player?.isPlaying ? "play" : "paused"

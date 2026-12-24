@@ -20,7 +20,7 @@ say() { :; }
 ask() { return 0; }
 systemctl() {
     case $1 in
-        list-unit-files) echo "$2 enabled" ;;
+        list-unit-files) [[ $2 == *@?*.* ]] || echo "$2 enabled" ;; # like the real one: no line for an instance
         is-enabled) [[ -e $t/on-${*: -1} ]] ;;
         *) echo "$*" >>"$t/systemctl.log" ;;
     esac
@@ -40,6 +40,7 @@ sys_write "$t/old.conf" two
 touch "$t/on-gdm.service"
 sys_disable gdm.service
 sys_enable_boot greetd.service
+sys_enable btrfs-scrub@-.timer # an instance of a template
 
 system_undo
 exec 1>&3
@@ -48,5 +49,6 @@ check "a file that was there gets its original back" '[[ $(cat "$t/old.conf") ==
 check "greetd is switched off without stopping it" 'grep -qx "disable greetd.service" "$t/systemctl.log"'
 check "the old login manager is switched back on" 'grep -qx "enable gdm.service" "$t/systemctl.log"'
 check "greetd goes off before the old one comes on" '[[ $(grep -nx "disable greetd.service" "$t/systemctl.log" | cut -d: -f1) -lt $(grep -nx "enable gdm.service" "$t/systemctl.log" | cut -d: -f1) ]]'
+check "a template's instance is switched on, and off again" 'grep -qx "enable --now btrfs-scrub@-.timer" "$t/systemctl.log" && grep -qx "disable --now btrfs-scrub@-.timer" "$t/systemctl.log"'
 check "the kept originals are cleared" '[[ ! -e $STATE/system ]]'
 exit "$fail"

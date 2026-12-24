@@ -3,6 +3,9 @@ import qs
 
 // The output volume. Click opens its flyout (sound and microphone), middle-click mutes, scroll changes it.
 BarIndicator {
+    drawn: "volume"
+    part: Sys.volume
+    on: !Sys.muted
     glyph: Sys.volumeGlyph
     word: Sys.muted ? "muted" : "vol"
     value: Sys.muted ? "" : String(Math.round(Sys.volume * 100))

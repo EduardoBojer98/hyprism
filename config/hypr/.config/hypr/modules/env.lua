@@ -21,6 +21,11 @@ if home ~= "" and (not own or own > ((":" .. path .. ":"):find(":/usr/bin:", 1, 
     hl.env("PATH", home .. "/.local/bin:" .. path)
 end
 
+-- The shell's allocator (jemalloc), about 70 MB less on a test desktop: no huge pages (they round its memory up),
+-- 4 pools instead of 4 per core, and freed memory goes back to the system after 1 s, not 10.
+-- Set here, not where qs starts, so every way of starting it gets it; programs without jemalloc ignore it.
+hl.env("MALLOC_CONF", "thp:never,narenas:4,dirty_decay_ms:1000")
+
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto") -- VS Code, Chrome and other Electron apps run natively on Wayland
 -- Qt apps: qt6ct where installed (ThemeSync writes its colour scheme, so they follow the theme); else KDE's
 -- platform theme where Plasma's integration is installed; else Qt's own GTK3 theme (follows ThemeSync's GTK light/dark)

@@ -9,16 +9,23 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Three more notification designs, six in all: Cover (the app's colours glow across the card), Dial (a ring counts the
   progress of a copy, or the time the popup has left) and Bubble (a chat message with the answers under it). Settings →
   Notifications shows samples on your screen, and each app's row says how many it sent and when.
+- btrfs disks are checked for damage once a month (`./install.sh --only services` turns it on for an install you have), and
+  the doctor notes when that is off, when the disk isn't encrypted and when it finds no backup program.
 - After a restart the last thing you copied is on the clipboard again (Settings → Clipboard → Ready to paste after a restart).
 
 ### Changed
 
+- The menu bar's icons are redrawn and show their reading: Wi-Fi arcs, volume waves, the sun's rays, a processor chip and
+  a graphics card that fill up, the power mode's needle, the sky in colour, a bell that rings once when something arrives.
+- The battery in the menu bar shows the charger: a green frame when it is connected, a bolt while it charges, a plug when
+  it is full or holds at the charge limit (until now that looked the same as running on battery).
 - The clipboard history is redrawn: day by day with the pins on top, filters for text, links, images, files and colours
   (←→), links by their site, colours as swatches, and since when it goes back. Clear asks first. It keeps 1000 copies by
   default (it was 300; a number you saved stays), and each copy is written to disk at once, so a crash doesn't lose it.
 - Settings → Clipboard starts with what is kept now: how many, since when, how large and of what kind.
 - The launcher's suggestions are laid out anew: your apps as cards across the panel, recent items beside the quick actions
   as tiles, and arrow keys that go where they point.
+- The shell uses less memory, about 70 MB on a test desktop (log out and in once).
 - The system monitor dropdown is laid out anew and fits without scrolling: one line says how the computer is doing, then
   four tiles, network, battery and fans, and the busiest apps by name and icon. More details holds every other reading.
 

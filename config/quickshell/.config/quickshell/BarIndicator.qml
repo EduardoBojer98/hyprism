@@ -7,6 +7,11 @@ BarItem {
     id: ind
     required property var bar         // the BarWidget it sits in: tone, voice, family, vertical, cfg, say()
     property string glyph: ""
+    property string drawn: ""         // drawn instead of the glyph (BarIcon kinds, "caps num" = two); your own icon still wins
+    property real part: 1             // how much of it is lit, 0..1
+    property bool on: true            // off: its faint track
+    property bool lit: active         // its coloured mark shows
+    property color mark: Theme.accent
     property string word: ""          // words/caps voice: "vol"
     property string value: ""         // "45", "72%"
     property bool showValue: false    // icons voice: the value beside the glyph
@@ -35,8 +40,17 @@ BarItem {
     Accessible.name: ((word !== "" ? word + " " : "") + value).trim() !== "" ? ((word !== "" ? word + " " : "") + value).trim() : tip
     vertical: bar.vertical
     spacing: 4
+    readonly property bool draws: !ind.asWords && drawn !== "" && !(typeof icon === "string" && icon !== "")
+    Repeater {
+        model: ind.draws ? ind.drawn.split(" ") : []
+        BarIcon {
+            required property string modelData
+            kind: modelData; level: ind.part; on: ind.on; lit: ind.lit; mark: ind.mark
+            tone: ind.dimLabel && ind.alarm === 0 ? ind.bar.dim : ind.ink
+        }
+    }
     Text {
-        visible: !ind.asWords && ind.shownGlyph !== ""
+        visible: !ind.asWords && !ind.draws && ind.shownGlyph !== ""
         text: ind.shownGlyph
         color: ind.dimLabel && ind.alarm === 0 ? ind.bar.dim : ind.ink
         font { family: Theme.iconFont; pixelSize: Theme.glyph }

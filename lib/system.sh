@@ -21,7 +21,11 @@ _sys_keep() { # one copy of the original, from before our first change
     run mkdir -p "$(dirname "$keep")"
     run sudo cp -a "$1" "$keep"
 }
-_sys_unit_exists() { systemctl list-unit-files "$1" 2>/dev/null | grep -q "^$1"; } # no systemd (container) = no units
+_sys_unit_exists() { # no systemd (container) = no units
+    local u=$1
+    [[ $u == *@*.* ]] && u=${u%%@*}@.${u##*.} # NAME@THIS.timer is listed as its template, NAME@.timer
+    systemctl list-unit-files "$u" 2>/dev/null | grep -qF "$u"
+}
 
 sys_write() {
     # a root-only file (/etc/sudoers.d) is read through sudo, or every install would write it again; missing = needs writing
@@ -68,6 +72,11 @@ sys_mask() {
 }
 sys_note() { _sys_record "note $*"; }
 
+# btrfs reads the whole disk once a month and reports (or repairs, with a second copy) what went bad.
+# @- is the / mount; one scrub covers every subvolume of it, /home too
+SCRUB_TIMER=btrfs-scrub@-.timer
+scrub_fits() { [[ $(findmnt -no FSTYPE / 2>/dev/null) == btrfs ]] && _sys_unit_exists "$SCRUB_TIMER"; }
+
 # Services every desktop needs; hardware ones only where the hardware is
 services() {
     say "Services"
@@ -78,6 +87,7 @@ services() {
         sys_enable docker.socket
         sys_disable docker.service
     fi
+    if scrub_fits; then sys_enable "$SCRUB_TIMER"; fi
     # sudo shows a * for each key typed at its password prompt
     sys_write /etc/sudoers.d/hyprism-pwfeedback "Defaults pwfeedback"
     return 0

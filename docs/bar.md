@@ -99,7 +99,7 @@ qs ipc call config set bar items '{"weather":{"warn":30}}'
 ## Add an item
 
 1. Copy `bar/items/_template/` to `bar/items/<id>/` (lower-case, no leading underscore).
-2. `Item.qml`: set `glyph`, `word`, `value` and what a click does. Set `level` if `warn` / `critical` should apply.
+2. `Item.qml`: set `glyph` (or `drawn`, a kind from `BarIcon.qml`, with `part` for how much is lit), `word`, `value` and what a click does. Set `level` if `warn` / `critical` should apply.
 3. `defaults.json`: its name, glyph and default settings. `README.md`: two lines on what it shows.
 4. `./install.sh --only links`, then add it to a section in Settings → Menu Bar.
 

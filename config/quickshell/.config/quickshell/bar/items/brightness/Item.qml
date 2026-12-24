@@ -3,6 +3,8 @@ import qs
 
 // Screen brightness: shown only where there is a backlight. Click opens its flyout (every screen's brightness); scroll changes it (defaults.json: scroll).
 BarIndicator {
+    drawn: "sun"
+    part: Sys.brightness / 100
     shown: Sys.brightness >= 0
     glyph: "\u{F00DF}"
     word: "lux"

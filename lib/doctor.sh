@@ -28,6 +28,25 @@ doctor_session() {
     pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null || bad "the shell (bar, panels) isn't running" "qs &   (errors: qs log)"
 }
 
+# What protects your files. Notes, not problems: the first two are your choice, and Hyprism can't make it for you
+doctor_safety() {
+    [[ -d /run/systemd/system ]] || return 0 # a container has no disk of its own
+    local types p found=
+    types=$(lsblk -nso TYPE "$(findmnt -nvo SOURCE / 2>/dev/null)" 2>/dev/null || true) # / and every device under it
+    if [[ -n $types ]] && ! grep -qx crypt <<<"$types"; then
+        warn "the disk isn't encrypted: whoever has this computer can read your files (back up first; it is easiest to choose when installing the system)"
+    fi
+    for p in restic borg kopia duplicity vorta pika-backup deja-dup backintime; do
+        command -v "$p" >/dev/null && found=$p
+    done
+    if [[ -z $found ]] && ! flatpak list --app --columns=application 2>/dev/null | grep -qE 'PikaBackup|DejaDup|[Vv]orta'; then
+        warn "no backup program found: snapshots and restore points are on this same disk and are lost with it (for example pika-backup, to an external disk)"
+    fi
+    if scrub_fits && ! systemctl is-enabled -q "$SCRUB_TIMER" 2>/dev/null; then
+        warn "the monthly disk check (btrfs scrub) is off (./install.sh --only services)"
+    fi
+}
+
 doctor() {
     say "Doctor: Hyprism $(cat "$REPO/VERSION"), $PRETTY_NAME, $(hw_get machine.form) ($(hw_get machine.product))"
     echo "   logs: $STATE/logs/   hardware: $HW_FILE"
@@ -90,6 +109,7 @@ doctor() {
     if systemctl is-enabled -q docker.service 2>/dev/null; then bad "docker.service starts at boot" "./install.sh --only services (starts it on first use instead)"; fi
     if firewall_missing; then warn "no firewall is active (./install.sh --only firewall turns one on)"; fi
     distro_doctor
+    doctor_safety
     if is_checkout; then
         [[ $(git -C "$REPO" config core.hooksPath) == .githooks ]] || bad "secret-scan hook not enabled" "./install.sh --only links"
         if [[ -n $(git -C "$REPO" status --porcelain) ]]; then warn "the repo has uncommitted changes (git -C $REPO status)"; fi

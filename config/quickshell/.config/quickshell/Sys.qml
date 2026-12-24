@@ -66,6 +66,8 @@ Singleton {
     readonly property int batteryPct: Math.round((battery?.percentage ?? 0) * 100)
     readonly property bool plugged: !UPower.onBattery
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
+    readonly property bool holding: hasBattery && plugged && !charging   // connected, but full or at the charge limit
+    readonly property string batterySays: "Battery " + batteryPct + "%" + (charging ? ", charging" : !holding ? "" : batteryPct >= 99 ? ", fully charged" : ", plugged in, not charging")
     readonly property bool batteryLow: batteryPct <= 15 && !plugged
     readonly property string batteryGlyph: charging ? "\u{F0084}" : batteryPct > 90 ? "\u{F0079}" : batteryPct > 60 ? "\u{F0080}"
         : batteryPct > 35 ? "\u{F007E}" : batteryPct > 15 ? "\u{F007B}" : "\u{F008E}"

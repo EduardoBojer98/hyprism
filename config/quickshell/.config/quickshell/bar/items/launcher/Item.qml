@@ -10,5 +10,5 @@ BarItem {
     panel: "launcher"
     active: Launcher.open
     onPressed: Launcher.toggle()
-    Text { text: "\u{F003B}"; color: Theme.barInk; font { family: Theme.iconFont; pixelSize: 18 } }
+    BarIcon { kind: "apps"; lit: Launcher.open }
 }

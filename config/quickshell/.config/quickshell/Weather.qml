@@ -33,6 +33,9 @@ Singleton {
     readonly property string condition: conditionOf(code)
     readonly property string glyph: glyphOf(code, isDay)
 
+    readonly property string drawn: iconOf(code, isDay)
+    readonly property color mark: ["rain", "snow"].includes(drawn) ? Theme.accent2 : Theme.warning   // sun, moon and lightning
+
     function conditionOf(k) {
         return ({
             0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
@@ -50,6 +53,13 @@ Singleton {
             : k >= 51 && k <= 67 || k >= 80 && k <= 82 ? "\u{F0597}"
             : k >= 71 && k <= 77 || k === 85 || k === 86 ? "\u{F0598}"
             : k >= 95 ? "\u{F0593}" : "\u{F0590}"
+    }
+
+    // the same sky as the bar draws it (BarIcon)
+    function iconOf(k, day) {
+        return k === 0 || k === 1 ? (day ? "clearDay" : "clearNight") : k === 2 ? (day ? "partDay" : "partNight")
+            : k === 45 || k === 48 ? "fog" : k >= 51 && k <= 67 || k >= 80 && k <= 82 ? "rain"
+            : k >= 71 && k <= 77 || k === 85 || k === 86 ? "snow" : k >= 95 ? "storm" : "cloudy"
     }
 
     function toggle(from) { IslandState.toggle("weather", from) }

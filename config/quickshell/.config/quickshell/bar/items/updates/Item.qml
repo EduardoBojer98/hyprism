@@ -4,6 +4,7 @@ import qs
 // Updates waiting (system packages, AUR, Flatpak and Hyprism, from Updates): an icon with the count, hidden when
 // there are none unless "always" is on. Click: the whole update in a terminal. Right-click: look again now.
 BarIndicator {
+    drawn: "update"
     glyph: "\u{F06B0}"
     word: "upd"
     value: Updates.total > 0 ? String(Updates.total) : ""

@@ -3,6 +3,8 @@ import qs
 
 // The sky now and the temperature; opens the forecast beside it.
 BarIndicator {
+    drawn: Weather.drawn
+    mark: Weather.mark
     id: it
     shown: Weather.ready || !Weather.hasPlace
     glyph: Weather.glyph

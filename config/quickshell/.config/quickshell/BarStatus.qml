@@ -10,7 +10,7 @@ BarItem {
     id: st
     property string mode: "icons"
     property color tone: Theme.text
-    property int glyphSize: 15
+    property int glyphSize: Theme.glyph + 1
     property string family: Theme.font
     active: ControlCenter.open
     opens: "controlcenter"
@@ -28,7 +28,7 @@ BarItem {
     readonly property color labelTone: Theme.barStyle.dimLabels === true && mixed && !vertical ? Theme.barDim : tone
     readonly property string netText: Sys.wired ? say("eth") : !Sys.wifiOn ? say("wifi off") : Sys.signal < 0 ? say("offline") : say("wifi ") + Sys.signal
     readonly property string volText: Sys.muted ? say("muted") : say("vol ") + Math.round(Sys.volume * 100)
-    readonly property string batText: say("bat ") + Sys.batteryPct + "%" + (Sys.charging ? "+" : "")
+    readonly property string batText: say("bat ") + Sys.batteryPct + "%" + (Sys.charging ? "+" : Sys.holding ? "=" : "")
     readonly property var wordList: [["network", netText], ["bluetooth", Sys.btOn ? (Sys.btLinked ? say("bt on") : say("bt")) : ""], ["volume", volText],
                                      ["battery", Sys.hasBattery && Config.bar.batteryPercent !== "off" ? batText : ""]].filter(w => w[1])
 
@@ -41,8 +41,8 @@ BarItem {
         MouseArea { anchors.fill: parent; anchors.margins: -6; Accessible.role: Accessible.Button; Accessible.name: "Stop recording"; Accessible.onPressAction: Quickshell.execDetached(["record", "stop"]); cursorShape: Qt.PointingHandCursor; onClicked: Quickshell.execDetached(["record", "stop"]) }
     }
     // mixed: a mode's glyph keeps the same distance to the next glyph as a glyph + number pair does (rightPadding)
-    Text { visible: Notifications.dnd; rightPadding: st.pairGap; text: "\u{F009B}"; color: Theme.barDim; font { family: Theme.iconFont; pixelSize: st.glyphSize - 1 } }
-    Text { visible: Caffeine.active; rightPadding: st.pairGap; text: "\u{F0176}"; color: st.tone; font { family: Theme.iconFont; pixelSize: st.glyphSize - 1 } }   // the Control Center's cup; an outline one reads as a screen at bar size
+    Pair { visible: Notifications.dnd; rightPadding: st.pairGap; BarIcon { kind: "bellOff"; size: st.glyphSize; tone: st.tone } }
+    Pair { visible: Caffeine.active; rightPadding: st.pairGap; BarIcon { kind: "cup"; size: st.glyphSize; tone: st.tone } }
 
     // ---- words ----
     Repeater {
@@ -56,10 +56,10 @@ BarItem {
     }
 
     // ---- icons ----
-    Text { id: netIcon; visible: !st.words; text: Sys.networkGlyph; color: Sys.signal < 0 && !Sys.wired ? Theme.barDim : Sys.wired ? st.tone : st.labelTone; font { family: Theme.iconFont; pixelSize: st.glyphSize } }
+    Pair { visible: !st.words; BarIcon { kind: Sys.wired ? "wired" : "wifi"; level: Sys.signal / 100; on: Sys.wired || Sys.wifiOn; size: st.glyphSize; tone: Sys.wired ? st.tone : st.labelTone } }
     Num { visible: st.mixed && !st.vertical && !Sys.wired && Sys.signal >= 0; text: Sys.signal }
-    Text { visible: !st.words && Sys.btOn; leftPadding: st.pairGap; text: Sys.btLinked ? "\u{F00B1}" : "\u{F00AF}"; color: Sys.btLinked ? st.tone : Theme.barDim; font { family: Theme.iconFont; pixelSize: st.glyphSize } }
-    Text { visible: !st.words; leftPadding: st.pairGap; text: Sys.volumeGlyph; color: Sys.muted ? Theme.barDim : st.labelTone; font { family: Theme.iconFont; pixelSize: st.glyphSize } }
+    Pair { visible: !st.words && Sys.btOn; leftPadding: st.pairGap; BarIcon { kind: "bluetooth"; lit: Sys.btLinked; size: st.glyphSize; tone: Sys.btLinked ? st.tone : Theme.barDim } }
+    Pair { visible: !st.words; leftPadding: st.pairGap; BarIcon { kind: "volume"; level: Sys.volume; on: !Sys.muted; size: st.glyphSize; tone: Sys.muted ? Theme.barDim : st.labelTone } }
     Num { visible: st.mixed && !st.vertical && !Sys.muted; text: Math.round(Sys.volume * 100) }
     BarBattery {   // a gap before it in mixed mode, like the other glyph + value pairs
         visible: !st.words && Sys.hasBattery
@@ -67,6 +67,7 @@ BarItem {
         tone: st.tone; family: st.family; vertical: st.vertical
     }
 
+    component Pair: Row {}   // an icon with room beside it (mixed mode)
     component Num: Text {   // a number beside its glyph (mixed mode)
         color: st.tone
         font { family: st.family; pixelSize: Theme.fontLabel; features: { "tnum": 1 } }

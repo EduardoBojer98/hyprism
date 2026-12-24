@@ -12,7 +12,7 @@ Find the symptom, check the thing named, apply the fix.
 
 Changes nothing. It checks: every package is installed; every config file is linked to the repo (and none is a
 copy or edited in place); dead links; services (NetworkManager, Bluetooth, Docker not started at boot); a firewall;
-snapshots for rollback (Arch on btrfs); each module's own checks and module steps that have not run; whether
+snapshots for rollback (Arch on btrfs); disk encryption, a backup program and the monthly btrfs check; each module's own checks and module steps that have not run; whether
 `hardware.toml` still matches the computer; inside a session: sound, network, the desktop portal, the password
 prompt helper, the keyring, UPower, whether the shell is running; Hyprland's config errors; Settings' generated
 files; `settings.json` being valid JSON; stray notification daemons. Each problem prints the command that fixes it.

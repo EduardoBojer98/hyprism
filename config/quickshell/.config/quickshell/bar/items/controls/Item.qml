@@ -11,5 +11,5 @@ BarItem {
     panel: "utilitymenu"
     active: UtilityMenu.open
     onPressed: UtilityMenu.toggle()
-    Text { text: "\u{F1355}"; color: Theme.barInk; font { family: Theme.iconFont; pixelSize: 18 } }
+    BarIcon { kind: "tools"; lit: UtilityMenu.open }
 }

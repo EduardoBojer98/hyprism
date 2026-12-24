@@ -437,11 +437,10 @@ Scope {
                                 id: wx
                                 anchors.centerIn: parent
                                 spacing: 5
-                                Text {
+                                BarIcon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: Weather.glyph
-                                    color: Weather.open ? Theme.islandAccent : Theme.islandDim
-                                    font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                                    kind: Weather.drawn; mark: Weather.mark
+                                    tone: Weather.open ? Theme.islandAccent : Theme.islandInk
                                 }
                                 Text {
                                     visible: Weather.ready
@@ -465,11 +464,9 @@ Scope {
                                 id: bells
                                 anchors { right: parent.right; rightMargin: Theme.islandWingPad; verticalCenter: parent.verticalCenter }
                                 spacing: 5
-                                Text {
+                                BellIcon {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: Focus.mode ? (Focus.mode.icon || "\u{F0594}") : Notifications.dnd ? "\u{F009B}" : Notifications.history.length ? "\u{F009A}" : "\u{F009C}"
-                                    color: Notifications.unread > 0 && !Notifications.dnd ? Theme.islandAccent : Theme.islandDim
-                                    font { family: Theme.iconFont; pixelSize: Theme.islandEmph }
+                                    tone: Notifications.unread > 0 && !Notifications.dnd ? Theme.islandAccent : Theme.islandInk
                                 }
                                 Text {
                                     visible: Notifications.unread > 0 && !Notifications.dnd

@@ -50,14 +50,15 @@ echo "===== OLD RELEASE ($old_tag)"
 mkdir $old && chown tester: $old
 sudo -u tester -H git config --global --add safe.directory '*' # the mounted repo belongs to another user
 as "git clone -q /mnt/repo . && git checkout -q -B main $old_tag"
-# 1.x installers asked which host the computer was; later ones detect it
-case $old_tag in v1.*) as './install.sh --yes --host default' ;; *) as './install.sh --yes' ;; esac
+# 1.x installers asked which host the computer was; later ones detect it, so they get the made-up one: Docker shows
+# them the real computer's hardware, and its modules' steps need a running system
+bash /mnt/repo/tests/detect.sh make /opt/fixtures
+case $old_tag in v1.*) as './install.sh --yes --host default' ;; *) as './install.sh --yes' desktop-amd ;; esac
 
 echo "===== SAME FOLDER, NEW CODE ($new_ref = ${new_sha:0:9})"
 # something you set yourself, which the update must keep
 as 'mkdir -p ~/.config/quickshell && echo "{\"bar\": {\"mine\": \"kept\"}}" > ~/.config/quickshell/settings.json'
 as "git remote add new /mnt/repo && git fetch -q new $new_sha && git checkout -q -B main $new_sha"
-bash $old/tests/detect.sh make /opt/fixtures
 as './install.sh --yes' desktop-amd 2>&1 | tee /tmp/update.log || fail "the new installer ended with an error"
 # the migrations this update brings: in the new code, not in the old release
 mig() { git -C /mnt/repo ls-tree --name-only "$1" migrations/ | sed -n 's|^migrations/\([0-9]\{4\}-.*\)\.sh$|\1|p'; }
