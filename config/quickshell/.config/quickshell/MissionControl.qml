@@ -66,7 +66,7 @@ Singleton {
     function pictured() { if (snapping && --awaited <= 0) start() }   // a window of this desktop has its picture
     function dispatch(lua) { Quickshell.execDetached(["hyprctl", "dispatch", lua]) }
     function toplevel(address) { return Hyprland.toplevels.values.find(t => "0x" + t.address === address)?.wayland ?? null }
-    function focusWindow(c) { hide(); dispatch(`hl.dsp.focus({ window = "address:${c.address}" })`) }
+    function focusWindow(c) { hide(); AltTab.focusWindow(c.address) }
     // after the overlay lets go of the keyboard: Hyprland then refocuses the last window, which would
     // pull an empty desktop's switch straight back to that window's desktop
     function goTo(id) { hide(); switchTo.space = id; switchTo.restart() }

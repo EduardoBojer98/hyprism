@@ -112,8 +112,8 @@ Singleton {
     onOpenChanged: if (open) healthRead.running = true
     // the details in a terminal that stays open: failed services and the crash evidence (hypr-crashlog)
     function healthDetails() {
-        Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c",
-            "systemctl --user --failed; systemctl --failed; hyprctl configerrors; hypr-crashlog; echo; read -p 'Press Enter to close' _"])
+        Quickshell.execDetached(Actions.inTerminal(["sh", "-c",
+            "systemctl --user --failed; systemctl --failed; hyprctl configerrors; hypr-crashlog; echo; read -p 'Press Enter to close' _"]))
     }
 
     GlobalShortcut { appid: "hyprism"; name: "taskmanager"; description: "Task manager"; onPressed: root.taskManager?.execute() }

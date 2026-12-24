@@ -18,14 +18,15 @@ PanelWindow {
     property string label                // a word instead of the level bar ("Mic muted", "US")
     property bool armed: false           // set a moment after start, so the initial state stays quiet
     readonly property string pos: Config.osd.position
-    readonly property real level: Math.max(0, Math.min(1, value))
+    property real fullAt: 1              // the value a full bar stands for: 1.5 with Louder than 100%
 
     // kind is the settings key that turns this one on or off
-    function show(kind, i, v, t) {
+    function show(kind, i, v, t, max) {
         if (!armed || !Config.osd[kind]) return
-        present(i, v, t)
+        present(i, v, t, max)
     }
-    function present(i, v, t) {
+    function present(i, v, t, max) {
+        fullAt = max ?? 1
         icon = i
         value = v
         label = t ?? ""
@@ -59,8 +60,8 @@ PanelWindow {
 
     Connections {
         target: osd.sink?.audio ?? null
-        function onVolumesChanged() { osd.show("volume", "\u{F057E}", osd.sink.audio.volume) }
-        function onMutedChanged() { osd.show("volume", osd.sink.audio.muted ? "\u{F075F}" : "\u{F057E}", osd.sink.audio.muted ? 0 : osd.sink.audio.volume) }
+        function onVolumesChanged() { osd.show("volume", "\u{F057E}", osd.sink.audio.volume, "", Sys.volumeMax) }
+        function onMutedChanged() { osd.show("volume", osd.sink.audio.muted ? "\u{F075F}" : "\u{F057E}", osd.sink.audio.muted ? 0 : osd.sink.audio.volume, "", Sys.volumeMax) }
     }
     Connections {
         target: osd.source?.audio ?? null
@@ -94,7 +95,8 @@ PanelWindow {
         id: card
         anchors.fill: parent
         icon: osd.icon
-        level: osd.level
+        level: osd.value
+        fullAt: osd.fullAt
         label: osd.label
         size: Config.osd.size
         opacity: hideTimer.running ? 1 : 0

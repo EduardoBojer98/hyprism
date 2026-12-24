@@ -7,7 +7,8 @@ Glass {
     id: card
 
     property string icon
-    property real level                  // 0..1
+    property real level                  // 1 is 100%
+    property real fullAt: 1              // the level at a full bar
     property string label                // a word instead of the level
     property string size: "regular"
     readonly property int step: size === "compact" ? 0 : size === "large" ? 2 : 1
@@ -59,7 +60,7 @@ Glass {
             height: parent.height
             radius: parent.radius
             color: Theme.accent
-            transform: Scale { xScale: card.level; Behavior on xScale { NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } } }
+            transform: Scale { xScale: Math.max(0, Math.min(1, card.level / card.fullAt)); Behavior on xScale { NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } } }
         }
     }
 }

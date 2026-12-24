@@ -14,7 +14,7 @@ Scope {
 
     function check() {
         const c = Config.battery
-        if (!draining || pct > c.warnAt) { warned = 0; return }
+        if (!draining || pct > Math.max(c.warnAt, c.criticalAt)) { warned = 0; return }
         if (!c.warn) return
         if (pct <= c.criticalAt && warned < 2) {
             warned = 2

@@ -137,6 +137,6 @@ Singleton {
     // the repo is wherever shell.qml really lives (same way as Settings > About).
     function inRepo(c) {
         Quickshell.execDetached(["sh", "-c", "repo=$(git -C \"$(dirname \"$(readlink -f \"$HOME/.config/quickshell/shell.qml\")\")\" rev-parse --show-toplevel) || exit 1; "
-            + "exec ghostty +new-window -e sh -c 'cd \"$0\" && $1; echo; read -p \"Press Enter to close\" _' \"$repo\" \"$1\"", "sh", c])
+            + "c=$1; shift; exec \"$@\" sh -c 'cd \"$0\" && $1; echo; read -p \"Press Enter to close\" _' \"$repo\" \"$c\"", "sh", c].concat(Actions.inTerminal([])))
     }
 }

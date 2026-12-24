@@ -30,7 +30,7 @@ Singleton {
         if (!next) return
         Config.set("focus", "last", next.id)
         const back = {}
-        if (next.wallpaper && next.wallpaper !== Wallpapers.current) { back.wallpaper = Wallpapers.current; Wallpapers.apply(next.wallpaper) }
+        if (next.wallpaper && next.wallpaper !== Wallpapers.current) { back.wallpaper = Wallpapers.current; back.over = next.wallpaper; Wallpapers.apply(next.wallpaper) }
         if (next.nightLight && !NightLight.active) { back.nightLight = Config.nightLight.mode; Config.set("nightLight", "mode", "on") }
         if (next.caffeine && !Caffeine.active) { back.caffeine = true; Caffeine.start(0) }
         Config.set("focus", "restore", back)
@@ -41,8 +41,9 @@ Singleton {
     }
     function restore() {
         const back = Config.focus.restore ?? {}
-        if (back.wallpaper) Wallpapers.apply(back.wallpaper)
-        if (back.nightLight) Config.set("nightLight", "mode", back.nightLight)
+        // what you changed yourself in the meantime stays
+        if (back.wallpaper && (!back.over || Wallpapers.current === back.over)) Wallpapers.apply(back.wallpaper)
+        if (back.nightLight && Config.nightLight.mode === "on") Config.set("nightLight", "mode", back.nightLight)
         if (back.caffeine && Caffeine.active) Caffeine.stop()
         Config.set("focus", "restore", {})
     }

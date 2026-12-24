@@ -17,7 +17,8 @@ case ${1:-} in -h | --help) usage ;; esac
 
 pidfile="${XDG_RUNTIME_DIR:-/tmp}/record.pid"
 dir=$(folder recordFolder "$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings")
-trap pick_done EXIT
+waiting="$pidfile.waiting" # the pid of a run that is still counting down
+trap 'pick_done; [[ $(cat "$waiting" 2>/dev/null) != "$$" ]] || rm -f "$waiting"' EXIT
 # shortcut: a pid reused after a crash would look like a running recorder; checked by name too
 running() { [[ -f $pidfile ]] && [[ $(ps -o comm= -p "$(cat "$pidfile")" 2>/dev/null) == wf-recorder ]]; }
 tell_shell() { qs ipc call recorder recording "$1" >/dev/null 2>&1 || true; }
@@ -49,11 +50,19 @@ if [[ $mode == status ]]; then
     running && echo on || echo off
     exit 0
 fi
-if running || [[ $mode == stop ]]; then
-    running && kill -INT "$(cat "$pidfile")" # the watcher below clears the dot once the file is written
+if running; then
+    kill -INT "$(cat "$pidfile")" # the watcher below clears the dot once the file is written
     rm -f "$pidfile"
     exit 0
 fi
+# the same key while it counts down: call it off
+if [[ -f $waiting ]] && [[ $(ps -o args= -p "$(cat "$waiting")" 2>/dev/null) == *record* ]]; then
+    kill "$(cat "$waiting")"
+    rm -f "$waiting"
+    notify-send -a Recording -t 1500 -h string:x-canonical-private-synchronous:recording "Recording cancelled"
+    exit 0
+fi
+[[ $mode == stop ]] && exit 0
 command -v wf-recorder >/dev/null || {
     notify-send -a Recording -u critical "Screen recording needs wf-recorder" "Install it with ./install.sh (packages: wf-recorder)"
     exit 1
@@ -74,14 +83,17 @@ case $mode in
     screen)
         IFS=', ' read -r x y < <(hyprctl cursorpos)
         out=$(hyprctl -j monitors | jq -r --argjson x "${x%.*}" --argjson y "${y%.*}" \
-            '.[] | select($x >= .x and $y >= .y and $x < .x + (.width / .scale) and $y < .y + (.height / .scale)) | .name' | head -1)
+            '.[] | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end) as [$w, $h]
+                | select($x >= .x and $y >= .y and $x < .x + ($w / .scale) and $y < .y + ($h / .scale)) | .name' | head -1)
         target=(-o "${out:-$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')}")
         ;;
 esac
+((delay == 0)) || echo "$$" >"$waiting"
 for ((i = delay; i > 0; i--)); do
     notify-send -a Recording -t 700 -h string:x-canonical-private-synchronous:recording "Recording in $i…"
     sleep 1
 done
+rm -f "$waiting"
 # hardware encoding through VA-API on the GPU that draws the desktop; software x264 when there is none or it fails to start
 case $(cap quality) in small) q=30 ;; high) q=18 ;; *) q=23 ;; esac
 soft=(-c libx264 -p preset=veryfast -p "crf=$q")
@@ -114,7 +126,7 @@ notify-send -a Recording -t 2000 "Recording" "Press the same key, or the red dot
 # wait for wf-recorder itself to finish writing (it finalises the file after the stop signal)
 (
     while kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
-    tell_shell false
+    running || tell_shell false # another one may have started since
     if [[ -s $file ]]; then
         a=$(notify-send -a Recording -A default=Open -A folder="Show folder" "Recording saved" "${file/#$HOME/\~}" --wait || true)
         case $a in default) xdg-open "$file" ;; folder) xdg-open "$dir" ;; esac

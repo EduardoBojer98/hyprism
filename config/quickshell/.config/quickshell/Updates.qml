@@ -27,9 +27,9 @@ Singleton {
     function refreshAll() { refresh(true); refreshSystem() }
     // the whole update (system, Flatpak, Hyprism) in a terminal, then a fresh look
     function install() {
-        Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c",
+        Quickshell.execDetached(Actions.inTerminal(["sh", "-c",
             'cd "$(dirname "$(readlink -f "$HOME/.config/quickshell/shell.qml")")" && cd "$(git rev-parse --show-toplevel)" && ./install.sh update; '
-            + 'qs ipc call updates refresh >/dev/null 2>&1; echo; read -p "Press Enter to close" _'])
+            + 'qs ipc call updates refresh >/dev/null 2>&1; echo; read -p "Press Enter to close" _']))
     }
 
     // Quickshell only runs well with the Qt it was built for: [built for, installed] when they differ, else empty

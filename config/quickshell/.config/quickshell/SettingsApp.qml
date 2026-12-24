@@ -274,7 +274,7 @@ Singleton {
         if (y < 0) {   // a group by its title: the first SettingGroup on the page with that title (any case)
             const g = findOnPage(item => item.rows !== undefined && String(item.title).toLowerCase() === where.toLowerCase())
             if (!g) return "no group \"" + where + "\" on " + root.pageId
-            y = g.mapToItem(page.contentItem, 0, 0).y - win.pad
+            y = g.mapToItem(page.contentItem, 0, 0).y - Theme.spaceS
         }
         page.contentY = Math.max(0, Math.min(y, max))
         return "scrolled to " + Math.round(page.contentY) + " of " + Math.round(max)
@@ -541,12 +541,56 @@ Singleton {
                 color: Theme.stroke
             }
 
+            // ---- the page's own bar: stays put while the page scrolls under it, so no row ends up behind the window buttons ----
+            RowLayout {   // back and forward, then the page's title; the sidebar already shows its group
+                id: header
+                anchors { left: page.left; leftMargin: win.pad; right: page.right; rightMargin: 112; top: parent.top; topMargin: Theme.spaceL }   // clear of the window buttons
+                height: 28
+                spacing: Theme.spaceXs
+                Repeater {
+                    model: [{ glyph: "\u{F0141}", tip: "Back (Alt+Left)", on: root.past.length > 0, go: () => root.back() },
+                            { glyph: "\u{F0142}", tip: "Forward (Alt+Right)", on: root.future.length > 0, go: () => root.forward() }]
+                    Rectangle {
+                        required property var modelData
+                        visible: root.past.length > 0 || root.future.length > 0
+                        Layout.preferredWidth: 28; Layout.preferredHeight: 28
+                        radius: Theme.radiusSmall
+                        enabled: modelData.on
+                        color: goArea.containsMouse ? Theme.fillHover : "transparent"
+                        activeFocusOnTab: enabled
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.tip
+                        Accessible.onPressAction: modelData.go()
+                        Keys.onReturnPressed: modelData.go()
+                        Keys.onSpacePressed: modelData.go()
+                        FocusRing {}
+                        Text { anchors.centerIn: parent; text: modelData.glyph; color: parent.enabled ? Theme.text : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
+                        MouseArea { id: goArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: modelData.go() }
+                        ToolTipText { shown: goArea.containsMouse; text: modelData.tip }
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.pageName(root.pageId)
+                    elide: Text.ElideRight
+                    color: Theme.text
+                    font { family: Theme.displayFont; pixelSize: Theme.fontHeading + 1; weight: Theme.displayWeight > Font.Medium ? Theme.displayWeight : Font.Bold }
+                }
+            }
+            Rectangle {   // where the page goes under it, once it is scrolled
+                anchors { left: page.left; right: page.right; bottom: page.top }
+                height: 1
+                color: Theme.stroke
+                opacity: page.contentY > 0 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+            }
+
             // ---- page ------------------------------------------------------------------------
             Flickable {
                 id: page
                 enabled: !root.sheetOpen
-                anchors { left: sidebar.right; leftMargin: 1; right: parent.right; top: parent.top; bottom: parent.bottom }
-                contentHeight: pageColumn.implicitHeight + win.pad * 2
+                anchors { left: sidebar.right; leftMargin: 1; right: parent.right; top: header.bottom; topMargin: Theme.spaceM; bottom: parent.bottom }
+                contentHeight: pageColumn.implicitHeight + pageColumn.y + Theme.spaceL
                 contentWidth: pageColumn.width + win.pad * 2     // wider than the window only below ~340 px of page
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -564,44 +608,9 @@ Singleton {
 
                 ColumnLayout {
                     id: pageColumn
-                    x: win.pad; y: win.pad
+                    x: win.pad; y: Theme.spaceXs
                     width: Math.max(page.width - win.pad * 2, 340)
                     spacing: 16
-
-                    RowLayout {   // back and forward, then the page's title; the sidebar already shows its group
-                        Layout.fillWidth: true
-                        Layout.rightMargin: 100   // clear of the window buttons
-                        spacing: Theme.spaceXs
-                        Repeater {
-                            model: [{ glyph: "\u{F0141}", tip: "Back (Alt+Left)", on: root.past.length > 0, go: () => root.back() },
-                                    { glyph: "\u{F0142}", tip: "Forward (Alt+Right)", on: root.future.length > 0, go: () => root.forward() }]
-                            Rectangle {
-                                required property var modelData
-                                visible: root.past.length > 0 || root.future.length > 0
-                                Layout.preferredWidth: 28; Layout.preferredHeight: 28
-                                radius: Theme.radiusSmall
-                                enabled: modelData.on
-                                color: goArea.containsMouse ? Theme.fillHover : "transparent"
-                                activeFocusOnTab: enabled
-                                Accessible.role: Accessible.Button
-                                Accessible.name: modelData.tip
-                                Accessible.onPressAction: modelData.go()
-                                Keys.onReturnPressed: modelData.go()
-                                Keys.onSpacePressed: modelData.go()
-                                FocusRing {}
-                                Text { anchors.centerIn: parent; text: modelData.glyph; color: parent.enabled ? Theme.text : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
-                                MouseArea { id: goArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: modelData.go() }
-                                ToolTipText { shown: goArea.containsMouse; text: modelData.tip }
-                            }
-                        }
-                        Text {
-                            Layout.fillWidth: true
-                            text: root.pageName(root.pageId)
-                            elide: Text.ElideRight
-                            color: Theme.text
-                            font { family: Theme.displayFont; pixelSize: Theme.fontHeading + 1; weight: Theme.displayWeight > Font.Medium ? Theme.displayWeight : Font.Bold }
-                        }
-                    }
 
                     // narrow window: the sidebar shows icons only, so the group's pages become tabs
                     Choice {

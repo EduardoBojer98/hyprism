@@ -53,7 +53,8 @@ park() {
     local others # test screens already there: each new one goes further right, so they never overlap
     others=$(hyprctl monitors -j | jq '[.[] | select(.name | startswith("hyprism-test"))] | length')
     hyprctl output create headless "$SCREEN" >/dev/null || return 0
-    hyprctl eval "hl.monitor({ output = \"$SCREEN\", mode = \"${HYPRISM_TEST_SIZE:-1920x1200}@60\", position = \"$((20000 + others * 6000))x20000\", scale = 1 })" >/dev/null || true
+    echo "hl.monitor({ output = \"$SCREEN\", mode = \"${HYPRISM_TEST_SIZE:-1920x1200}@60\", position = \"$((20000 + others * 6000))x20000\", scale = 1 })" >"$state/outer.lua"
+    hyprctl eval "$(<"$state/outer.lua")" >/dev/null || true
     for _ in $(seq 20); do
         # the nested compositor's window that isn't parked on a test screen yet (another session's already is)
         win=$(jq -rn --argjson m "$(hyprctl monitors -j)" --argjson c "$(hyprctl clients -j)" \
@@ -63,6 +64,25 @@ park() {
     done
     [[ -n $win ]] || return 0
     hyprctl dispatch "hl.dsp.window.move({ monitor = \"$SCREEN\", follow = false, window = \"address:$win\" })" >/dev/null || true
+    hyprctl dispatch "hl.dsp.window.fullscreen({ action = \"set\", mode = \"fullscreen\", window = \"address:$win\" })" >/dev/null || true
+    echo "$win" >"$state/win"
+}
+# A reload of the real Hyprland (its shell saves a settings file) drops the virtual screen's rule, and workspaces trade
+# screens: the test window shrinks, or stops drawing on a hidden workspace. Put both back before a picture.
+repark() {
+    [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} && -s $state/win ]] || return 0
+    local win
+    win=$(<"$state/win")
+    parked() { jq -en --arg w "$win" --arg s "$SCREEN" --arg size "${HYPRISM_TEST_SIZE:-1920x1200}" --argjson m "$(hyprctl monitors -j)" --argjson c "$(hyprctl clients -j)" \
+        '($m[] | select(.name == $s)) as $o | "\($o.width)x\($o.height)" == $size and $o.scale == 1
+         and any($c[]; .address == $w and .monitor == $o.id and .fullscreen == 2 and .workspace.id == $o.activeWorkspace.id)' >/dev/null; }
+    parked && return 0
+    hyprctl eval "$(<"$state/outer.lua") hl.dispatch(hl.dsp.force_renderer_reload())" >/dev/null || true # the rule alone waits for the next change
+    sleep 0.5
+    hyprctl dispatch "hl.dsp.window.move({ monitor = \"$SCREEN\", follow = false, window = \"address:$win\" })" >/dev/null || true
+    hyprctl dispatch "hl.dsp.window.fullscreen({ action = \"set\", mode = \"fullscreen\", window = \"address:$win\" })" >/dev/null || true
+    sleep 1
+    parked || echo "warning: the test window isn't on its own screen" >&2
 }
 
 # The test screens' scales (1 for the window, 1.2 for screens2's panel) must survive a Hyprland reload and
@@ -173,6 +193,7 @@ case ${1:-} in
     shot)
         need_running
         out=$T/${2:-shot}.png
+        repark
         pins_hold || { # never a zoomed picture: put the scale back first
             inside hyprctl eval "dofile(\"$T/.config/hypr/hardware/hyprism-test.lua\")" >/dev/null
             sleep 1

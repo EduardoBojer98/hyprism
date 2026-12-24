@@ -145,7 +145,7 @@ PanelWindow {
             if (d < best) { best = d; target = id }
         }
         if (!target || target === dragId) return
-        const ids = pinnedEntries.map(e => e.id), i = ids.indexOf(target)
+        const ids = Array.from(pinnedIds), i = ids.indexOf(target)
         ids.splice(ids.indexOf(dragId), 1)
         ids.splice(i, 0, dragId)
         dragOrder = ids

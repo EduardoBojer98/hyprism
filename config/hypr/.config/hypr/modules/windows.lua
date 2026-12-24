@@ -20,6 +20,11 @@ local alone_rules = {}   -- WINDOWS.alone = "edge": made once, then switched on 
 -- Where a floating window sat before it was tiled, so floating it again puts it back (float_toggle below)
 local float_spot = {}
 
+local function screen_size(m)
+    local rot = m.transform % 2 == 1
+    return (rot and m.height or m.width) / m.scale, (rot and m.width or m.height) / m.scale
+end
+
 -- The maximise button: title bars (plugins.lua), a double click on one, and apps' own buttons (the minimize
 -- plugin passes those on with the window's state). Settings > Windows > Maximise button: "float" switches
 -- between tiled and floating: a floating window tiles beside the others, a tiled one floats back where it was
@@ -46,7 +51,7 @@ function maximise_button(addr, floating, fullscreen)
         local m, sx, sy = a and a.monitor, a and a.size and a.size.x, a and a.size and a.size.y
         hl.dispatch(hl.dsp.window.float({ action = "enable", window = win }))
         if m and sx then
-            local W, H = m.width / m.scale, m.height / m.scale
+            local W, H = screen_size(m)
             hl.dispatch(hl.dsp.window.resize({ x = math.floor(math.min(sx, W * 0.7)), y = math.floor(math.min(sy, H * 0.75)), window = win }))
         end
         hl.dispatch(hl.dsp.window.center({ window = win }))
@@ -59,11 +64,6 @@ end
 -- spot) and edge_snap() when it is dropped, with the pointer and the window's title bar height.
 -- Settings > Windows > Snap to screen edges.
 local SNAP_PARTS = { left = { 0, 0, 0.5, 1 }, right = { 0.5, 0, 0.5, 1 }, max = { 0, 0, 1, 1 } }
-
-local function screen_size(m)
-    local rot = m.transform % 2 == 1
-    return (rot and m.height or m.width) / m.scale, (rot and m.width or m.height) / m.scale
-end
 
 -- the zone under the pointer and the window's box there ({x, y, w, h}, title bar included), or nil
 local function snap_zone(x, y, bar)

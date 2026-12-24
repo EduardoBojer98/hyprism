@@ -20,17 +20,17 @@ Singleton {
     function start(min) {
         min = Math.max(0, min)
         run(min, min > 0 ? Date.now() + min * 60000 : 0)
-        save()
+        save(true)
     }
-    function stop() { expiry.stop(); inhibitor.running = false; endsAt = 0; save() }
+    function stop() { expiry.stop(); inhibitor.running = false; endsAt = 0; save(false) }
     function run(min, end) {
         minutes = min
         endsAt = end
         inhibitor.running = true
         if (end > 0) expiry.restart(); else expiry.stop()
     }
-    function save() {
-        Config.set("caffeine", "on", inhibitor.running)
+    function save(on) {   // told, not read from the inhibitor: it still counts as running until it has quit
+        Config.set("caffeine", "on", on)
         Config.set("caffeine", "minutes", minutes)
         Config.set("caffeine", "endsAt", endsAt)
     }
@@ -61,8 +61,9 @@ Singleton {
     }
     Timer {
         id: expiry
-        interval: Math.max(1000, root.endsAt - Date.now())
-        onTriggered: root.stop()
+        interval: 10000   // by the clock: a timer for the whole run would stand still while the laptop sleeps
+        repeat: true
+        onTriggered: if (Date.now() >= root.endsAt) root.stop()
     }
 
     IpcHandler {

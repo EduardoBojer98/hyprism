@@ -152,7 +152,7 @@ Singleton {
     function toggleDnd() {
         now = new Date()
         if (dnd) { if (Focus.dnd) Focus.off(); if (scheduled) skipUntil = windowEnd(); if (c.dnd) Config.set("notifications", "dnd", false) }
-        else { skipUntil = 0; Config.set("notifications", "dnd", true) }
+        else { skipUntil = 0; if (!dnd) Config.set("notifications", "dnd", true) }   // inside its hours the schedule takes over again
     }
     function timeoutOf(n) {   // ms on screen; 0 = until dismissed. An app's own timeout wins, except for critical ones
         if (n?.urgency === NotificationUrgency.Critical) return c.timeoutCriticalSec * 1000

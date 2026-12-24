@@ -119,6 +119,7 @@ Singleton {
                       "sh", country, String(year)]
             stdout: StdioCollector {
                 onStreamFinished: {
+                    if (proc.country !== root.c.country) { proc.destroy(); return }   // another country was picked meanwhile
                     try {
                         const h = Object.assign({}, root.holidays)
                         for (const x of JSON.parse(text)) {

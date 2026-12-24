@@ -83,7 +83,7 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 const DAY = 86400000
 
 // "1,000" and "1,000.5" group thousands; any other comma is a decimal one ("2,5" is 2.5)
-function num(s) { s = String(s); return Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".")) }
+function num(s) { s = String(s); return Number(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".")) }
 function fmt(v) {
     if (!isFinite(v)) return String(v)
     const a = Math.abs(v)
@@ -107,13 +107,13 @@ function showDate(d) {
 }
 
 // "25 dec", "dec 25", "25 december 2026", "2026-12-25", "25.12.2026", "25/12", today, tomorrow, yesterday, christmas,
-// new year; null if it isn't one. Without a year: this year's, or next year's if `future` and it has passed.
-function parseDate(s, now, future) {
+// new year; null if it isn't one. Without a year: this year's, or with `lean` 1 the next one to come, with -1 the last one that was.
+function parseDate(s, now, lean) {
     s = s.trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/, "$1")
     const today = dayStart(now)
     if (s === "today" || s === "now") return today
-    if (s === "tomorrow") return new Date(today.getTime() + DAY)
-    if (s === "yesterday") return new Date(today.getTime() - DAY)
+    if (s === "tomorrow") return new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+    if (s === "yesterday") return new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)
     if (s === "christmas" || s === "xmas") s = "25 dec"
     if (s === "new year" || s === "new year's" || s === "new years") s = "1 jan"
     let y = null, m = null, d = null, r
@@ -125,7 +125,8 @@ function parseDate(s, now, future) {
     if (m < 0 || m > 11 || d < 1 || d > 31) return null
     if (y !== null && y < 100) y += 2000
     let out = new Date(y ?? today.getFullYear(), m, d)
-    if (y === null && future && out < today) out = new Date(today.getFullYear() + 1, m, d)
+    if (y === null && lean > 0 && out < today) out = new Date(today.getFullYear() + 1, m, d)
+    if (y === null && lean < 0 && out > today) out = new Date(today.getFullYear() - 1, m, d)
     return out.getMonth() === m ? out : null   // 31 feb isn't a date
 }
 
@@ -134,7 +135,7 @@ function dates(q, now) {
     // days until / to / till X, days since / from X
     if ((r = /^(?:how many\s+)?(days|weeks)\s+(until|till|to|since|from)\s+(.+)$/.exec(q))) {
         const since = r[2] === "since" || r[2] === "from"
-        const d = parseDate(r[3], now, !since)
+        const d = parseDate(r[3], now, since ? -1 : 1)
         if (!d) return null
         const days = Math.round((since ? dayStart(now) - d : d - dayStart(now)) / DAY)
         const n = r[1] === "weeks" ? Math.round(days / 7 * 10) / 10 : days
@@ -143,9 +144,9 @@ function dates(q, now) {
     }
     // X + / - N days|weeks|months|years ("in 90 days", "90 days from today", "2 weeks ago")
     let base = null, sign = 1, n = 0, unit = ""
-    if ((r = /^(.+?)\s*([+-])\s*(\d+)\s*(d|days?|w|weeks?|m|months?|y|years?)$/.exec(q))) { base = parseDate(r[1], now, false); sign = r[2] === "-" ? -1 : 1; n = +r[3]; unit = r[4] }
+    if ((r = /^(.+?)\s*([+-])\s*(\d+)\s*(d|days?|w|weeks?|m|months?|y|years?)$/.exec(q))) { base = parseDate(r[1], now, 0); sign = r[2] === "-" ? -1 : 1; n = +r[3]; unit = r[4] }
     else if ((r = /^in\s+(\d+)\s+(days?|weeks?|months?|years?)$/.exec(q))) { base = dayStart(now); n = +r[1]; unit = r[2] }
-    else if ((r = /^(\d+)\s+(days?|weeks?|months?|years?)\s+(from|after|before)\s+(.+)$/.exec(q))) { base = parseDate(r[4], now, false); n = +r[1]; unit = r[2]; sign = r[3] === "before" ? -1 : 1 }
+    else if ((r = /^(\d+)\s+(days?|weeks?|months?|years?)\s+(from|after|before)\s+(.+)$/.exec(q))) { base = parseDate(r[4], now, 0); n = +r[1]; unit = r[2]; sign = r[3] === "before" ? -1 : 1 }
     else if ((r = /^(\d+)\s+(days?|weeks?|months?|years?)\s+ago$/.exec(q))) { base = dayStart(now); n = +r[1]; unit = r[2]; sign = -1 }
     if (!base) return null
     const out = new Date(base)
@@ -154,6 +155,7 @@ function dates(q, now) {
     else if (u === "w") out.setDate(out.getDate() + sign * n * 7)
     else if (u === "m") out.setMonth(out.getMonth() + sign * n)
     else out.setFullYear(out.getFullYear() + sign * n)
+    if ((u === "m" || u === "y") && out.getDate() !== base.getDate()) out.setDate(0)   // 31 Jan + 1 month: the last day of February
     const days = Math.round((out - dayStart(now)) / DAY)
     return { kind: "date", title: showDate(out), subtitle: days === 0 ? "Today" : days > 0 ? "In " + days + " days" : -days + " days ago",
              copy: out.getFullYear() + "-" + String(out.getMonth() + 1).padStart(2, "0") + "-" + String(out.getDate()).padStart(2, "0") }

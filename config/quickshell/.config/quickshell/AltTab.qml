@@ -8,7 +8,7 @@ import QtQuick.Layouts
 
 // Alt+Tab: the open windows, most recently used first, as a row of cards. Hold Alt and press Tab
 // (Shift+Tab goes back), let go of Alt to switch; Escape or a click outside cancels.
-// Hyprland binds Alt+Tab to `qs ipc call alttab next|prev`; while the row is open it has the keyboard,
+// Hyprland binds Alt+Tab to the hyprism:alttab-* shortcuts; while the row is open it has the keyboard,
 // so letting go of Alt arrives here. The order comes from Hyprland's focus history, read once per opening.
 Singleton {
     id: root
@@ -28,9 +28,32 @@ Singleton {
     function commit() {
         const w = windows[index]
         cancel()
-        if (w) Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.focus({ window = "address:${w.address}" })`])
+        if (w) focusWindow(w.address)
     }
-    function cancel() { open = false; windows = []; index = 0; pending = 0 }
+    function cancel() { open = false; windows = []; index = 0; pending = 0; keyed = false }
+
+    // go to a window. A sheet that is just closing hands the keyboard back to the window under it, sometimes after
+    // this: look again a moment later, and go there once more if it did.
+    function focusWindow(address) { again.address = address; again.go(); again.restart() }
+    Timer {
+        id: again
+        property string address
+        function go() { Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.focus({ window = "address:${address}" })`]) }
+        interval: 180
+        onTriggered: if ("0x" + Hyprland.activeToplevel?.address !== address) go()
+    }
+
+    // A quick Alt+Tab lets go of Alt before the row has the keyboard, so that never arrives here:
+    // ask Hyprland whether the key is still down, once as the row opens and once when it surely has the keyboard.
+    property bool keyed: false   // opened by the shortcut, not by a command
+    function press(d) { if (!open) keyed = true; step(d) }
+    Timer { id: settled; interval: 200; onTriggered: root.askHeld() }
+    function askHeld() { if (open && keyed) held.running = true }
+    Process {
+        id: held
+        command: ["hyprctl", "repl", 'for _, k in ipairs({ "Alt_L", "Alt_R", "Super_L", "Super_R", "Control_L", "Control_R" }) do if hl.is_key_down(k) then return "held" end end return "up"']
+        stdout: StdioCollector { onStreamFinished: if (root.open && root.keyed && text.trim() === "up") root.commit() }
+    }
 
     Process {
         id: reader
@@ -47,12 +70,13 @@ Singleton {
                 // one press starts on the window before this one: Alt+Tab once = back to the last window
                 root.index = ((root.pending > 0 ? root.pending : root.windows.length + root.pending) % root.windows.length + root.windows.length) % root.windows.length
                 root.pending = 0
+                root.askHeld(); settled.restart()
             }
         }
     }
 
-    GlobalShortcut { appid: "hyprism"; name: "alttab-next"; description: "Switch windows"; onPressed: root.next() }
-    GlobalShortcut { appid: "hyprism"; name: "alttab-prev"; description: "Switch windows backwards"; onPressed: root.prev() }
+    GlobalShortcut { appid: "hyprism"; name: "alttab-next"; description: "Switch windows"; onPressed: root.press(1) }
+    GlobalShortcut { appid: "hyprism"; name: "alttab-prev"; description: "Switch windows backwards"; onPressed: root.press(-1) }
     IpcHandler {
         target: "alttab"
         function next(): void { root.next() }
@@ -72,7 +96,7 @@ Singleton {
             else if (event.key === Qt.Key_Right) { root.step(1); event.accepted = true }
             else if (event.key === Qt.Key_Left) { root.step(-1); event.accepted = true }
         }
-        onKeyReleased: event => { if (event.key === Qt.Key_Alt || event.key === Qt.Key_Meta) root.commit() }
+        onKeyReleased: event => { if ([Qt.Key_Alt, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Control].includes(event.key)) root.commit() }
 
         Flickable {
             anchors.fill: parent

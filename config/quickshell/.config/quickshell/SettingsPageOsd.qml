@@ -41,7 +41,7 @@ ColumnLayout {
         SettingRow { label: "Keyboard layout"; ConfigToggle { section: "osd"; key: "layout" } }
         SettingRow {
             label: "Caps Lock"
-            hint: "Shown when you press Caps Lock, if the keyboard has a Caps Lock light"
+            hint: "And Num Lock: a pop-up when either turns on or off"
             ConfigToggle { section: "osd"; key: "capsLock" }
         }
     }

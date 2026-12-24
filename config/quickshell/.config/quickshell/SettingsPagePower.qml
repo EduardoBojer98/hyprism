@@ -58,7 +58,7 @@ ColumnLayout {
     SettingGroup {
         title: "Battery"
         SettingRow {
-            label: Math.round((page.bat?.percentage ?? 0) * 100) + "%  ·  " + UPowerDeviceState.toString(page.bat?.state ?? 0)
+            label: Math.round((page.bat?.percentage ?? 0) * 100) + "%  ·  " + (page.bat?.state === UPowerDeviceState.PendingCharge ? "Plugged in, not charging" : page.bat?.state === UPowerDeviceState.FullyCharged ? "Full" : UPowerDeviceState.toString(page.bat?.state ?? 0))
             hint: {
                 const s = page.bat?.state === UPowerDeviceState.Charging ? page.bat.timeToFull : page.bat?.timeToEmpty ?? 0
                 return s > 0 && s < 86400 ? Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min " + (page.bat.state === UPowerDeviceState.Charging ? "until full" : "left") : ""

@@ -92,6 +92,12 @@ Singleton {
         if (why) { log(a, why, false); fail(a, why, []) }
         return why
     }
+    // A command line in a new window of the terminal picked in Settings > Default Apps
+    function inTerminal(argv) {
+        const t = String(Config.apps.terminal).trim().split(/\s+/)
+        // these take the command after "--", every other one after -e
+        return t.concat(/(^|\/)(wezterm|ptyxis|gnome-terminal|kgx)$/.test(t[0]) ? ["--"] : ["-e"], argv)
+    }
     // Runs one run/off object for `a`. done(code, lines) is called for tracked commands (the Settings test button).
     function exec(a, r, chain, done) {
         const home = Quickshell.env("HOME")
@@ -103,8 +109,8 @@ Singleton {
         case "open": return spawn(a, ["xdg-open", String(r.value).replace(/^~(?=\/|$)/, home)], cwd, false, done)
         case "shell": return spawn(a, ["sh", "-c", r.value], cwd, r.detach, done)
         case "command": return spawn(a, r.argv ?? [], cwd, r.detach, done)
-        // the window shows what happened; Ghostty may keep running as its own instance, so it isn't timed
-        case "terminal": return spawn(a, ["ghostty", "+new-window", "-e", "sh", "-c", '"$@"; echo; read -p "Press Enter to close" _', "sh"].concat(r.argv ?? []), cwd, true, done)
+        // the window shows what happened; a terminal may keep running as its own instance, so it isn't timed
+        case "terminal": return spawn(a, inTerminal(["sh", "-c", '"$@"; echo; read -p "Press Enter to close" _', "sh"].concat(r.argv ?? [])), cwd, true, done)
         case "preset": return Displays.run(r.value) || ""   // a preset's id or name; same keep-or-revert countdown as Settings
         case "sequence": return sequence(a, r.steps ?? [], 0, chain.concat([a.id]))
         default: return "Unknown run type " + r?.type

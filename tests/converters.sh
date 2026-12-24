@@ -28,9 +28,9 @@ QtObject {
             ["5 km in mi", "3.11 mi"], ["70 f to c", "21.11 °C"], ["2 gb in mb", "2000 mb"], ["0 c in k", "273.15 K"],
             ["1 lb to g", "453.59 g"], ["100 km/h in mph", "62.14 mph"], ["1 m in mi", "0.000621 mi"], ["90 min to h", "1.5 h"], ["5 km in kg", null], ["2,5 km in m", "2500 m"], ["1,000 m in km", "1 km"],
             ["100 eur to ron", "500 RON"], ["100 usd in eur", "95.24 EUR"], ["€20 to usd", "21 USD"], ["100 xyz to ron", null],
-            ["days until 25 dec", "37 days"], ["days until 1 jan", "44 days"], ["days since 1 nov", "17 days"],
+            ["days until 25 dec", "37 days"], ["days until 1 jan", "44 days"], ["days since 1 nov", "17 days"], ["days since 25 dec", "328 days"],
             ["today + 90 days", "Tue 16 Feb 2027"], ["today - 2 weeks", "Wed 4 Nov 2026"], ["2026-12-25 + 1 day", "Sat 26 Dec 2026"],
-            ["in 3 months", "Thu 18 Feb 2027"], ["31 feb + 1 day", null], ["2*21", null], ["firefox", null], ["hello world", null],
+            ["in 3 months", "Thu 18 Feb 2027"], ["31 feb + 1 day", null], ["31 jan + 1 month", "Sat 28 Feb 2026"], ["2024-02-29 + 1 year", "Fri 28 Feb 2025"], ["tomorrow + 0 days", "Thu 19 Nov 2026"], ["-1,000 m in km", "-1 km"], ["2*21", null], ["firefox", null], ["hello world", null],
         ]
         let bad = 0
         for (const [q, want] of cases) {

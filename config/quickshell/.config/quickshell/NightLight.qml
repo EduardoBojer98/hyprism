@@ -32,7 +32,7 @@ Singleton {
 
     function minutes(hhmm) { const p = String(hhmm).split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]) }
     function within(m, from, to) { return from <= to ? m >= from && m < to : m >= from || m < to }   // wraps midnight
-    function clock(m) { return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.round(m) % 60).padStart(2, "0")}` }
+    function clock(m) { m = Math.round(m); return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}` }
 
     // Sunrise/sunset in local minutes after midnight (NOAA approximation, ±2 min). null at the poles.
     function sunTimes(date, lat, lon) {
@@ -46,7 +46,8 @@ Singleton {
         if (cosH < -1 || cosH > 1) return null
         const ha = Math.acos(cosH) / rad
         const tz = -date.getTimezoneOffset()
-        return { rise: 720 - 4 * (lon + ha) - eqtime + tz, set: 720 - 4 * (lon - ha) - eqtime + tz }
+        const inDay = m => (m % 1440 + 1440) % 1440   // a place in a far time zone rises or sets on the other side of midnight here
+        return { rise: inDay(720 - 4 * (lon + ha) - eqtime + tz), set: inDay(720 - 4 * (lon - ha) - eqtime + tz) }
     }
 
     // a look at the warmth for a few seconds, whatever the time (Settings)

@@ -72,7 +72,7 @@ ColumnLayout {
             visible: page.firmware.length > 0
             label: "New firmware for " + page.firmware.join(", ")
             hint: "Installed in a terminal by fwupd; keep the computer plugged in"
-            PillButton { text: "Install"; onClicked: Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c", 'fwupdmgr update; echo; printf "Press Enter to close"; read -r _']) }
+            PillButton { text: "Install"; onClicked: Quickshell.execDetached(Actions.inTerminal(["sh", "-c", 'fwupdmgr update; echo; printf "Press Enter to close"; read -r _'])) }
         }
         SettingRow {
             label: "Update everything"
@@ -149,7 +149,7 @@ ColumnLayout {
     }
 
     function inTerminal(cmd) {
-        Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c", "cd \"$1\" && " + cmd + "; echo; read -p 'Press Enter to close' _", "sh", page.repo])
+        Quickshell.execDetached(Actions.inTerminal(["sh", "-c", "cd \"$1\" && " + cmd + "; echo; read -p 'Press Enter to close' _", "sh", page.repo]))
     }
 
     component Value: Text {

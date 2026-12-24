@@ -89,7 +89,7 @@ ColumnLayout {
         SettingRow {
             label: "Password"
             hint: "Opens a terminal that asks for the old one, then the new one"
-            PillButton { text: "Change…"; onClicked: Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c", 'passwd; echo; printf "Press Enter to close"; read -r _']) }
+            PillButton { text: "Change…"; onClicked: Quickshell.execDetached(Actions.inTerminal(["sh", "-c", 'passwd; echo; printf "Press Enter to close"; read -r _'])) }
         }
         SettingRow { label: "What the lock screen shows"; PillButton { text: "Lock Screen"; onClicked: SettingsApp.show("lockscreen") } }
     }

@@ -16,11 +16,11 @@ ColumnLayout {
             "echo \"host=$(cat /etc/hostname)\"; echo \"model=$(cat /sys/class/dmi/id/product_name)\"; "
             + "echo \"os=$(. /etc/os-release; echo $PRETTY_NAME)\"; echo \"kernel=$(uname -r)\"; "
             + "echo \"cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')\"; "
-            + "echo \"ram=$(free -h | awk '/Mem:/{print $2}')\"; "
-            + "echo \"disk=$(df -h / | awk 'NR==2{print $3\" of \"$2\" used\"}')\"; "
+            + "echo \"ram=$(awk '/MemTotal/{printf \"%.0f GB\", $2 * 1024 / 1e9}' /proc/meminfo)\"; "
+            + "echo \"disk=$(df -H / | awk 'NR==2{sub(/G$/, \" GB\", $3); sub(/G$/, \" GB\", $2); print $3\" of \"$2\" used\"}')\"; "
             + "echo \"nvidia=$(cat /sys/class/firmware-attributes/asus-armoury/attributes/dgpu_disable/current_value 2>/dev/null)\"; "
             + "echo \"hypr=$(hyprctl version -j | grep -oP '\\\"tag\\\":\\s*\\\"\\K[^\\\"]+')\"; "
-            + "echo \"qs=$(qs --version 2>/dev/null | head -1)\"; "
+            + "echo \"qs=$(qs --version 2>/dev/null | head -1 | cut -d' ' -f2)\"; "
             + "echo \"setup=$(git -C \"$(dirname \"$(readlink -f \"$HOME/.config/quickshell/shell.qml\")\")\" describe --tags --always 2>/dev/null)\"; "
             + "echo \"repo=$(git -C \"$(dirname \"$(readlink -f \"$HOME/.config/quickshell/shell.qml\")\")\" rev-parse --show-toplevel 2>/dev/null)\""]
         stdout: StdioCollector {
@@ -107,7 +107,7 @@ ColumnLayout {
     }
 
     function inTerminal(cmd) {
-        Quickshell.execDetached(["ghostty", "+new-window", "-e", "sh", "-c", "cd \"$1\" && " + cmd + "; echo; read -p 'Press Enter to close' _", "sh", page.info.repo])
+        Quickshell.execDetached(Actions.inTerminal(["sh", "-c", "cd \"$1\" && " + cmd + "; echo; read -p 'Press Enter to close' _", "sh", page.info.repo]))
     }
 
     component Value: Text {

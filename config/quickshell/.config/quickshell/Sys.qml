@@ -52,7 +52,7 @@ Singleton {
         brightness = Math.max(5, Math.min(100, Math.round(percent)))
         Quickshell.execDetached(["brightnessctl", "-q", "set", brightness + "%"])
     }
-    function nudgeBrightness(d) { Quickshell.execDetached(["sh", "-c", "brightnessctl -q set " + (d > 0 ? "5%+" : "5%-") + " && qs ipc call osd brightness $(brightnessctl -m | cut -d, -f4 | tr -d %)"]) }
+    function nudgeBrightness(d) { Quickshell.execDetached(["sh", "-c", "brightnessctl -q -e4 -n2 set " + (d > 0 ? "5%+" : "5%-") + " && qs ipc call osd brightness $(brightnessctl -m | cut -d, -f4 | tr -d %)"]) }
     Process {
         id: brightnessRead
         running: true
@@ -68,7 +68,7 @@ Singleton {
     readonly property bool charging: battery?.state === UPowerDeviceState.Charging
     readonly property bool holding: hasBattery && plugged && !charging   // connected, but full or at the charge limit
     readonly property string batterySays: "Battery " + batteryPct + "%" + (charging ? ", charging" : !holding ? "" : batteryPct >= 99 ? ", fully charged" : ", plugged in, not charging")
-    readonly property bool batteryLow: batteryPct <= 15 && !plugged
+    readonly property bool batteryLow: batteryPct <= Config.battery.warnAt && !plugged
     readonly property string batteryGlyph: charging ? "\u{F0084}" : batteryPct > 90 ? "\u{F0079}" : batteryPct > 60 ? "\u{F0080}"
         : batteryPct > 35 ? "\u{F007E}" : batteryPct > 15 ? "\u{F007B}" : "\u{F008E}"
 
