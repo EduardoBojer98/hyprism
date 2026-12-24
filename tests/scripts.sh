@@ -279,6 +279,40 @@ chmod +x "$bin/clipstore"
 lk true
 check "clipstore clears on lock when asked, pins stay" '[[ ! -d $t/lk/clipboard/1-aa && -d $t/lk/clipboard/2-bb ]]'
 
+# clipstore with a made-up clipboard: wl-paste offers $t/cb (types, data), wl-copy fills it. A restart: the history is
+# on disk, `restore` puts the newest copy back, and the watcher's first run (the same content) doesn't move it
+mkdir -p "$t/cb/bin" "$t/cb/run" "$t/cb/home/.config/quickshell"
+# shellcheck disable=SC2016  # expanded by the stand-ins
+printf '#!/bin/sh\n[ -s "$CB/data" ] || exit 1\ncase "$*" in *--list-types*) cat "$CB/types" ;; *) cat "$CB/data" ;; esac\n' >"$t/cb/bin/wl-paste"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$2" >"$CB/types"; cat >"$CB/data"\n' >"$t/cb/bin/wl-copy"
+printf '#!/bin/sh\necho "{}"\n' >"$t/cb/bin/hyprctl"
+chmod +x "$t/cb/bin/"*
+clip() { HYPRISM_LIB=$PWD/config/scripts/.local/lib/hyprism CB="$t/cb" PATH="$t/cb/bin:$PATH" HOME="$t/cb/home" XDG_DATA_HOME="$t/cb/share" XDG_RUNTIME_DIR="$t/cb/run" bash "$bin/clipstore" "$@" </dev/null; }
+copied() { printf '%s\n' "${@:2}" >"$t/cb/types" && printf '%s' "$1" >"$t/cb/data" && clip store; } # TEXT TYPE...
+# shellcheck disable=SC2329  # used in check's conditions
+kept() { clip list | jq -c 'map(.preview)'; }
+copied one text/plain && sleep 0.01 && copied two text/plain
+before=$(clip list)
+: >"$t/cb/data" # the restart: the clipboard is empty
+clip restore && clip store
+check "clipstore restore puts the newest copy back after a restart" '[[ $(<"$t/cb/data") == two ]]'
+check "clipstore keeps the history as it was over a restart" '[[ $(clip list) == "$before" && $(kept) == "[\"two\",\"one\"]" ]]'
+sleep 0.01 && copied one text/plain
+check "clipstore moves a real new copy to the top after a restore" '[[ $(kept) == "[\"one\",\"two\"]" ]]'
+printf 'other' >"$t/cb/data"
+clip restore
+check "clipstore restore leaves a clipboard that holds something alone" '[[ $(<"$t/cb/data") == other ]]'
+# a switch turned off in Settings is off (jq's `// empty` took false for not set)
+echo '{"clipboard":{"restore":false,"images":false}}' >"$t/cb/home/.config/quickshell/settings.json"
+: >"$t/cb/data"
+clip restore
+check "clipstore restore can be turned off" '[[ ! -s $t/cb/data ]]'
+copied PNG image/png
+check "clipstore saves no images when that is off" '[[ $(clip list | jq "map(select(.kind == \"image\")) | length") == 0 ]]'
+copied secret text/plain x-kde-passwordManagerHint
+check "clipstore skips passwords unless told not to" '[[ $(kept) == "[\"one\",\"two\"]" ]]'
+
 # the Hyprland Lua the installer seeds parses
 luac=$(command -v luac || command -v luac5.4 || true)
 [[ -n $luac ]] && for f in config/hypr/.config/hypr/defaults/*.lua; do [[ -f $f ]] && check "parses: $f" "\"$luac\" -p \"$f\""; done

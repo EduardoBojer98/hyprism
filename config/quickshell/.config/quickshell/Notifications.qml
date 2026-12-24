@@ -184,12 +184,18 @@ Singleton {
         post(text[0], text[1], urgency)
     }
     // The desktop's own notification (a failed action, a test), sent over D-Bus to this server like any app's
-    function post(summary, body, urgency, icon) {
+    function post(summary, body, urgency, icon, percent) {
         const u = ({ low: 0, normal: 1, critical: 2 })[urgency] ?? 1
         Quickshell.execDetached(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications",
             "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify",
             // "--": the -1 timeout at the end is a value, not an option
-            "--", "Hyprism", "0", icon || "preferences-desktop-notification", summary, body, "[]", `{'urgency': <byte ${u}>}`, "-1"])
+            "--", "Hyprism", "0", icon || "preferences-desktop-notification", summary, body, "[]", `{'urgency': <byte ${u}>` + (percent >= 0 ? `, 'value': <int32 ${percent}>` : "") + "}", "-1"])
+    }
+    // one of each kind, to see a design at work (Settings > Notifications)
+    function show() {
+        post("Stand-up in 5 minutes", "Weekly planning, room 2", "normal", "office-calendar")
+        post("Copying holiday.zip", "1.2 GB of 1.9 GB", "normal", "folder-download", 64)
+        post("Battery is low", "This is only a sample. Click it to close it.", "critical", "battery-caution")
     }
 
     function forget(n) {
@@ -369,7 +375,12 @@ Singleton {
                 NumberAnimation { property: "scale"; to: Theme.moves ? 0.85 : 1; duration: Theme.exit; easing.type: Theme.easing }
                 NumberAnimation { property: "opacity"; to: 0; duration: Theme.exit }
             } }
-            displaced: Transition { NumberAnimation { property: "y"; duration: Theme.anim; easing.type: Theme.easing } }
+            // moving over stops a card's entrance halfway: finish it too, or a burst leaves see-through ones behind
+            displaced: Transition {
+                NumberAnimation { property: "y"; duration: Theme.anim; easing.type: Theme.easing }
+                NumberAnimation { property: "x"; to: 0; duration: Theme.anim; easing.type: Theme.easing }
+                NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.anim; easing.type: Theme.easing }
+            }
 
             delegate: NotificationCard {
                 id: banner
@@ -383,10 +394,16 @@ Singleton {
                 stacked: root.waiting(modelData)
 
                 Timer {
+                    id: life
                     readonly property int ms: root.timeoutOf(banner.modelData)
                     running: ms > 0 && !banner.hovered && !overList.hovered   // the pointer on one holds them all: none slips away while you read
                     interval: Math.max(1, ms)
                     onTriggered: root.expire(banner.modelData)
+                }
+                NumberAnimation on timeLeft {   // dial: the ring runs out with the timer, and is full again while you read
+                    running: root.c.style === "dial" && Theme.animate && life.running
+                    from: 1; to: 0; duration: life.interval
+                    onStopped: banner.timeLeft = 1
                 }
             }
         }

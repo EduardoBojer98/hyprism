@@ -2,6 +2,7 @@
 # Clipboard history store for the Quickshell clipboard panel (Super+V).
 #
 #   wl-paste --watch clipstore store    started by hypr/modules/autostart.lua; runs once per copy
+#   clipstore restore                   at login: put the newest entry back on the clipboard, so Ctrl+V works after a restart
 #   clipstore list                      JSON array, newest first (pinned flagged)
 #   clipstore copy  ID                  put an entry back on the clipboard, with its MIME type
 #   clipstore paste ID [terminal]       copy, then press Ctrl+V (Ctrl+Shift+V in terminals)
@@ -27,7 +28,9 @@ umask 077          # and the same for every entry written from here on
 ITEM_KB=$((20 * 1024))                          # one copy bigger than this (a huge image) isn't kept
 TOTAL_KB=${CLIPSTORE_TOTAL_KB:-$((256 * 1024))} # unpinned history stays under this on disk (tests lower it)
 
-setting() { jq -r ".clipboard.$1 // empty" "$SETTINGS" 2>/dev/null || true; }
+RESTORED=${XDG_RUNTIME_DIR:-$STORE}/clipstore-restored # restore() -> store(): the hash of what was put back
+
+setting() { jq -r ".clipboard.$1 | values" "$SETTINGS" 2>/dev/null || true; }
 
 entry() { # resolve and validate an id (folder name) inside the store
     [[ "${1:-}" =~ ^[0-9]+-[0-9a-f]+$ && -d "$STORE/$1" ]] || die "no such entry: ${1:-}"
@@ -37,7 +40,7 @@ entry() { # resolve and validate an id (folder name) inside the store
 prune() {
     local max age n=0
     max=$(setting maxItems)
-    max=${max:-300}
+    max=${max:-1000}
     age=$(setting maxAgeDays)
     age=${age:-30}
     local cutoff=$((($(date +%s) - age * 86400) * 1000)) kb=0 size
@@ -89,14 +92,33 @@ store() {
 
     local hash
     hash=$(sha1sum "$tmp/data" | cut -c1-12)
+    if [[ -f "$RESTORED" ]]; then # what restore() just put back is not a new copy: it keeps its place and time
+        local restored
+        restored=$(<"$RESTORED")
+        rm -f -- "$RESTORED"
+        [[ $restored != "$hash" ]] || exit 0
+    fi
     for old in "$STORE"/*-"$hash"; do # same content again: move it to the top
         [[ -d "$old" ]] || continue
         [[ -f "$old/pinned" ]] && touch "$tmp/pinned"
         rm -rf -- "$old"
     done
-    mv "$tmp" "$STORE/$(date +%s%3N)-$hash"
+    local new
+    new=$STORE/$(date +%s%3N)-$hash
+    mv "$tmp" "$new"
     trap - EXIT
+    sync -- "$new/data" "$new/mime" "$new" "$STORE" || true # onto the disk now: a crash or a power cut keeps it too (no fsync here: still saved)
     prune
+}
+
+restore() {
+    [[ "$(setting restore)" != "false" ]] || return 0
+    ! wl-paste --list-types >/dev/null 2>&1 || return 0 # something is on the clipboard already (no error shown: empty is the usual case)
+    local id
+    id=$(find "$STORE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' | sort -r | sed -n 1p)
+    [[ -n $id ]] || return 0
+    printf '%s' "${id#*-}" >"$RESTORED"
+    wl-copy --type "$(<"$STORE/$id/mime")" <"$STORE/$id/data"
 }
 
 list() { # a few processes in all, not three per entry: 300 entries took 2 s, opening the panel waited for it
@@ -150,6 +172,7 @@ press_paste() {
 
 case "${1:-}" in
     store) store ;;
+    restore) restore ;;
     list) list ;;
     prune) prune ;; # limits only (tests; store runs it after every copy)
     copy)

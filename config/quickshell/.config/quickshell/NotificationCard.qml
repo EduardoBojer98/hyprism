@@ -3,10 +3,14 @@ import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
 
-// One notification, for the banners and in the notification centre, in one of three designs (Config.notifications.style):
+// One notification, for the banners and in the notification centre, in one of six designs (Config.notifications.style):
 //   tile     a picture block down the side, the text beside it, the app's buttons as a footer across the card
 //   capsule  one line in a pill; under the pointer it opens to the whole text and the buttons (the centre: always open)
 //   feed     the time in a column, no icon block; banners join into one list
+//   cover    the icon or picture on the right, its colours glowing into the card (NotificationCover.qml)
+//   dial     the icon in a ring: how far along, or the time left (NotificationDial.qml)
+//   bubble   a chat bubble beside the icon, the buttons under it (NotificationBubble.qml)
+// What they share (title, text, age, buttons…) is in NotificationTitle.qml, NotificationBody.qml and so on.
 // Click to open it in the app, × to dismiss. Padding, icon and type sizes and how many lines of text show come from
 // Notifications (Settings > Density, Text size). How a banner arrives is Notifications.qml's.
 Glass {
@@ -22,6 +26,8 @@ Glass {
     property bool forceOpen: false         // the pictures in Settings
     readonly property bool hovered: hover.hovered || replying   // a banner waits while you type
     property bool replying: false
+    property real timeLeft: -1             // dial: how much of a banner's time is left (0..1, -1: it stays)
+    readonly property alias closeShown: closeButton.visible
     // in the centre: arrived since you last looked (timed out unseen, or held by Do Not Disturb)
     readonly property bool missed: !banner && !!notification && Notifications.missed(notification)
     // the app takes a typed reply (a chat app): a field under the text, Enter sends it
@@ -58,13 +64,15 @@ Glass {
 
     readonly property bool joined: look === "feed" && banner
     readonly property bool pill: look === "capsule" && !open
+    readonly property bool bare: joined || look === "bubble"   // the design draws its own ground
+    readonly property int bubbleLeft: critical || iconSrc !== "" ? Notifications.iconSize + Theme.spaceM + Theme.spaceS : 0
     implicitHeight: body.item ? body.item.implicitHeight : 0
     strong: true
-    hung: joined   // the joined list draws its own ground below
-    radius: Theme.radius === 0 ? 0 : pill ? height / 2 : flat ? Theme.radius : Theme.radiusLarge
-    color: joined ? "transparent" : flat ? Theme.fill : Theme.glassStrong
-    border.color: joined ? "transparent" : critical ? Theme.warning : Theme.stroke
-    border.width: joined ? 0 : critical || !flat ? Math.max(1, Theme.line) : 0
+    hung: bare
+    radius: Theme.radius === 0 ? 0 : pill ? height / 2 : look === "dial" ? (Notifications.iconSize + Theme.spaceL) / 2 + Theme.spaceS : flat ? Theme.radius : Theme.radiusLarge
+    color: bare ? "transparent" : flat ? Theme.fill : Theme.glassStrong
+    border.color: bare ? "transparent" : critical ? Theme.warning : Theme.stroke
+    border.width: bare ? 0 : critical || !flat ? Math.max(1, Theme.line) : 0
 
     Rectangle {   // feed: one ground for the whole list, round only at its ends
         visible: card.joined
@@ -83,11 +91,12 @@ Glass {
         model: card.look === "feed" ? 0 : Math.min(card.stacked, 2)
         Rectangle {
             required property int index
-            readonly property int inset: card.pill ? card.radius : 0   // under a pill's straight part
+            readonly property int inset: card.pill || card.look === "dial" ? card.radius : 0   // under a round end's straight part
+            readonly property int start: card.look === "bubble" ? card.bubbleLeft : 0
             z: -1 - index
-            x: inset + (index + 1) * 8; width: card.width - x * 2
+            x: start + inset + (index + 1) * 8; width: card.width + start - x * 2
             // below the card, never under it: a see-through (glass) card would show it through as grey bars
-            y: card.height - 1; height: (index + 1) * 6
+            y: (body.item?.groundHeight ?? card.height) - 1; height: (index + 1) * 6
             radius: Math.min(card.radius, 6)
             // a solid raised tone with an edge: a faint fill or glass reads as nothing on a dark panel
             color: Theme.raised
@@ -103,84 +112,14 @@ Glass {
         onClicked: card.activate()
     }
 
-    // ---- the parts every design is made of --------------------------------------------------------
-    component Line: Text {
-        elide: Text.ElideRight
-        color: Theme.text
-        font { family: Theme.font; pixelSize: Notifications.fontBody }
-    }
-    component Title: Line {
-        visible: text !== ""
-        text: card.title
-        font { pixelSize: Notifications.fontHead; weight: Font.DemiBold }
-    }
-    component BodyText: Line {
-        visible: text !== ""
-        text: card.bodyText
-        color: Theme.subtext
-        textFormat: Text.StyledText
-        wrapMode: Text.Wrap
-        maximumLineCount: Notifications.lines + (card.banner ? 0 : 1)
-    }
-    // "New" dot, the alert mark and the app's name
-    component Sender: Row {
-        id: sender
-        property bool named: true
-        property bool alert: card.critical
-        spacing: Theme.spaceXs + 2
-        Rectangle {
-            visible: card.missed
-            anchors.verticalCenter: parent.verticalCenter
-            width: 8; height: 8; radius: 4
-            color: Theme.accent
-            Accessible.role: Accessible.StaticText
-            Accessible.name: "New"
-        }
-        Text { visible: sender.alert; anchors.verticalCenter: parent.verticalCenter; text: "\u{F0026}"; color: Theme.warning
-               font { family: Theme.iconFont; pixelSize: Notifications.fontMeta } }
-        Line { visible: sender.named; width: Math.min(implicitWidth, sender.width - x); text: card.app; color: Theme.subtext
-               font { pixelSize: Notifications.fontMeta; weight: Font.DemiBold } }
-    }
-    // its age, or how many more are folded behind it; the × takes its place under the pointer
-    component Age: Line {
-        opacity: closeButton.visible ? 0 : 1
-        text: card.stacked > 0 ? "+" + card.stacked : card.age
-        color: card.stacked > 0 ? Theme.text : Theme.muted
-        font { pixelSize: Notifications.fontMeta; weight: card.stacked > 0 ? Font.DemiBold : Font.Normal }
-    }
-    component Progress: Rectangle {
-        visible: card.progress >= 0
-        implicitHeight: 4
-        radius: Theme.radius === 0 ? 0 : 2
-        color: Theme.fillActive
-        Accessible.role: Accessible.ProgressBar
-        Accessible.name: Math.round(card.progress * 100) + "%"
-        Rectangle {
-            width: parent.width * Math.max(0, card.progress); height: parent.height; radius: parent.radius
-            color: Theme.accent
-            Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
-        }
-    }
-    component Pills: Row {
-        visible: card.buttons.length > 0
-        spacing: Theme.spaceXs
-        Repeater {
-            model: card.buttons
-            PillButton { required property var modelData; text: modelData.text; onClicked: modelData.invoke() }
-        }
-    }
-    component Reply: TextField {
-        visible: card.canReply
-        placeholder: card.notification?.inlineReplyPlaceholder || "Write a reply"
-        onTextChanged: card.replying = text !== ""
-        onAccepted: if (text.trim() !== "") { card.notification.sendInlineReply(text); text = "" }
-    }
-
     Loader {
         id: body
         width: parent.width
-        sourceComponent: card.look === "capsule" ? capsule : card.look === "feed" ? feed : tile
+        sourceComponent: ({ capsule: capsule, feed: feed, cover: cover, dial: dial, bubble: bubble })[card.look] ?? tile
     }
+    Component { id: cover; NotificationCover { of: card } }
+    Component { id: dial; NotificationDial { of: card } }
+    Component { id: bubble; NotificationBubble { of: card } }
 
     // ---- tile ----------------------------------------------------------------------------------------
     Component {
@@ -218,13 +157,13 @@ Glass {
                     spacing: 2
                     RowLayout {
                         Layout.fillWidth: true
-                        Sender { Layout.fillWidth: true; alert: card.critical && !block.visible }
-                        Age {}
+                        NotificationSender { of: card; Layout.fillWidth: true; alert: card.critical && !block.visible }
+                        NotificationAge { of: card }
                     }
-                    Title { Layout.fillWidth: true }
-                    BodyText { Layout.fillWidth: true }
-                    Progress { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs + 2 }
-                    Reply { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
+                    NotificationTitle { of: card; Layout.fillWidth: true }
+                    NotificationBody { of: card; Layout.fillWidth: true }
+                    NotificationProgress { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs + 2 }
+                    NotificationReply { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
                 }
             }
             Rectangle { visible: card.buttons.length > 0; width: parent.width; height: 1; color: Theme.stroke }
@@ -242,7 +181,7 @@ Glass {
                         Rectangle { visible: cell.index > 0; width: 1; height: parent.height; color: Theme.stroke }
                         Rectangle { anchors { fill: parent; margins: 4 }
                                     radius: Math.max(0, card.radius - 4); color: cellArea.containsMouse ? Theme.fillHover : "transparent" }
-                        Line { anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 2 * Theme.spaceS); text: cell.modelData.text
+                        NotificationLine { anchors.centerIn: parent; width: Math.min(implicitWidth, parent.width - 2 * Theme.spaceS); text: cell.modelData.text
                                font { pixelSize: Notifications.fontMeta; weight: Font.DemiBold } }
                         activeFocusOnTab: !card.banner
                         Keys.onReturnPressed: modelData.invoke()
@@ -288,10 +227,10 @@ Glass {
                 anchors { left: disc.visible ? disc.right : parent.left; leftMargin: disc.visible ? Theme.spaceS + 2 : Theme.spaceL
                           right: parent.right; rightMargin: Theme.spaceL; verticalCenter: disc.verticalCenter }
                 spacing: Theme.spaceS
-                Title { Layout.maximumWidth: parent.width * 0.6; Layout.fillWidth: card.bodyText === ""; font.pixelSize: Notifications.fontBody }
-                BodyText { Layout.fillWidth: true; wrapMode: Text.NoWrap; maximumLineCount: 1; text: card.bodyText.replace(/\n|<br ?\/?>/g, " ") }
-                Progress { Layout.preferredWidth: 56 }
-                Age {}
+                NotificationTitle { of: card; Layout.maximumWidth: parent.width * 0.6; Layout.fillWidth: card.bodyText === ""; font.pixelSize: Notifications.fontBody }
+                NotificationBody { of: card; Layout.fillWidth: true; wrapMode: Text.NoWrap; maximumLineCount: 1; text: card.bodyText.replace(/\n|<br ?\/?>/g, " ") }
+                NotificationProgress { of: card; Layout.preferredWidth: 56 }
+                NotificationAge { of: card }
             }
             ColumnLayout {   // open
                 id: words
@@ -302,14 +241,14 @@ Glass {
                 RowLayout {
                     Layout.fillWidth: true
                     Layout.minimumHeight: disc.height
-                    Title { Layout.fillWidth: true; font.pixelSize: Notifications.fontBody }
-                    Sender { visible: card.missed; named: false }
-                    Age {}
+                    NotificationTitle { of: card; Layout.fillWidth: true; font.pixelSize: Notifications.fontBody }
+                    NotificationSender { of: card; visible: card.missed; named: false }
+                    NotificationAge { of: card }
                 }
-                BodyText { Layout.fillWidth: true }
-                Progress { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
-                Pills { Layout.topMargin: Theme.spaceXs }
-                Reply { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
+                NotificationBody { of: card; Layout.fillWidth: true }
+                NotificationProgress { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
+                NotificationPills { of: card; Layout.topMargin: Theme.spaceXs }
+                NotificationReply { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
                 Item { implicitHeight: Theme.spaceXs }
             }
         }
@@ -320,7 +259,7 @@ Glass {
         id: feed
         Item {
             implicitHeight: entry.implicitHeight + 2 * (card.pad + 2)
-            Line {   // when it came
+            NotificationLine {   // when it came
                 id: clock
                 x: card.pad + Theme.spaceXs; y: entry.y + heading.y + (heading.height - height) / 2
                 width: Math.round(Notifications.fontMeta * 3.2)
@@ -336,21 +275,21 @@ Glass {
                     id: heading
                     Layout.fillWidth: true
                     spacing: Theme.spaceS
-                    Sender { visible: card.missed || card.critical; named: false }
-                    Title { Layout.fillWidth: true; font.pixelSize: Notifications.fontBody }
-                    IconImage { visible: card.iconSrc !== ""; implicitSize: Notifications.fontMeta + 4; source: card.iconSrc; opacity: closeButton.visible ? 0 : 1 }
-                    Line { Layout.maximumWidth: card.width * 0.3; text: card.app + (card.stacked > 0 ? " +" + card.stacked : ""); color: Theme.muted
-                           opacity: closeButton.visible ? 0 : 1; font.pixelSize: Notifications.fontMeta }
+                    NotificationSender { of: card; visible: card.missed || card.critical; named: false }
+                    NotificationTitle { of: card; Layout.fillWidth: true; font.pixelSize: Notifications.fontBody }
+                    IconImage { visible: card.iconSrc !== ""; implicitSize: Notifications.fontMeta + 4; source: card.iconSrc; opacity: card.closeShown ? 0 : 1 }
+                    NotificationLine { Layout.maximumWidth: card.width * 0.3; text: card.app + (card.stacked > 0 ? " +" + card.stacked : ""); color: Theme.muted
+                           opacity: card.closeShown ? 0 : 1; font.pixelSize: Notifications.fontMeta }
                 }
-                BodyText { Layout.fillWidth: true }
-                Progress { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
+                NotificationBody { of: card; Layout.fillWidth: true }
+                NotificationProgress { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
                 Row {   // the buttons as words
                     visible: card.buttons.length > 0
                     Layout.topMargin: Theme.spaceXs
                     spacing: Theme.spaceL
                     Repeater {
                         model: card.buttons
-                        Line {
+                        NotificationLine {
                             id: link
                             required property var modelData
                             text: modelData.text
@@ -367,7 +306,7 @@ Glass {
                         }
                     }
                 }
-                Reply { Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
+                NotificationReply { of: card; Layout.fillWidth: true; Layout.topMargin: Theme.spaceXs }
             }
         }
     }

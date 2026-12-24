@@ -24,7 +24,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("hypr-crashlog keep")                       -- Hyprland log on disk + sleep/wake marks; `hypr-crashlog` reports
     hl.exec_cmd("hypridle -c ~/.config/hypr/settings/hypridle.conf") -- lock / screen off / sleep (Settings > Lock & Sleep)
     hl.exec_cmd("command -v udiskie >/dev/null && udiskie --automount --notify --no-tray")  -- USB drives mount when plugged in
-    hl.exec_cmd("wl-paste --watch clipstore store")         -- clipboard history (Super+V), ~/.local/bin/clipstore
+    -- clipboard history (Super+V), ~/.local/bin/clipstore: the last copy back on the clipboard, then every new one is kept
+    hl.exec_cmd("clipstore restore; exec wl-paste --watch clipstore store")
     hl.exec_cmd("[ -f ~/.config/monswitch.conf ] && monswitch sync")                           -- align Hyprland to the actual monitor input on start/resume
     hl.exec_cmd("[ -f ~/.config/monswitch.conf ] && monswitch watch")                          -- follows input switches made on the monitor itself
     -- Give user services this session's display and Hyprland socket

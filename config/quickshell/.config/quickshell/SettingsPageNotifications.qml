@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Widgets
 
 // Notifications: your screen with the real cards on it (click a spot to move them; it replays their entrance as you
-// change things), the three designs as pictures of themselves, their size and motion, a row per priority (time, sound,
+// change things), the six designs as pictures of themselves, their size and motion, a row per priority (time, sound,
 // a test through the shell's own server), Do Not Disturb with a daily schedule, apps kept quiet and the
 // notification centre.
 ColumnLayout {
@@ -12,8 +13,8 @@ ColumnLayout {
 
     readonly property var c: Config.notifications
     readonly property var soundIds: [""].concat(Object.keys(Notifications.sounds))
-    // apps that have sent something (still in the history), plus any muted earlier
-    readonly property var apps: [...new Set(Notifications.history.map(n => n.appName || "Other").concat(c.mutedApps))].sort((a, b) => a.localeCompare(b))
+    // apps that have sent something (still kept here), plus any muted earlier
+    readonly property var apps: [...new Set(Notifications.history.concat(Notifications.earlier).map(Notifications.appOf).concat(c.mutedApps))].sort((a, b) => a.localeCompare(b))
     // what the samples show: plain records, like notifications kept from an earlier session
     readonly property var sample: ({ id: "sample", appName: "Mail", appIcon: "internet-mail", image: "", desktopEntry: "",
                                      summary: "Lunch at one?", body: "Booked a table by the window. Bring the slides if you can.",
@@ -28,6 +29,9 @@ ColumnLayout {
         { id: "tile",    name: "Tile",    hint: "A picture beside the text, buttons across the foot" },
         { id: "capsule", name: "Capsule", hint: "One line; opens under the pointer" },
         { id: "feed",    name: "Feed",    hint: "One joined list, read by time" },
+        { id: "cover",   name: "Cover",   hint: "The app's own colours glow across the card" },
+        { id: "dial",    name: "Dial",    hint: "A ring counts progress, or the time left" },
+        { id: "bubble",  name: "Bubble",  hint: "A chat message, answers under it" },
     ]
     readonly property var places: [["top-left", "Top left"], ["top", "Top"], ["top-right", "Top right"],
                                    ["bottom-left", "Bottom left"], ["bottom", "Bottom"], ["bottom-right", "Bottom right"]]
@@ -149,6 +153,7 @@ ColumnLayout {
                     first: index === 0
                     last: index === samples.count - 1
                     forceOpen: index === 0
+                    timeLeft: 0.7
                     enabled: false
                     notification: modelData
                     stacked: index === 1 && page.c.groupByApp ? 2 : 0   // grouped: the second app's folded stack
@@ -163,9 +168,11 @@ ColumnLayout {
         }
         Rectangle { anchors.fill: parent; radius: Theme.radiusLarge; color: "transparent"; border { color: Theme.stroke; width: 1 } }
     }
-    RowLayout {
+    GridLayout {
         Layout.fillWidth: true
-        spacing: Theme.spaceL
+        columns: 3
+        columnSpacing: Theme.spaceL
+        rowSpacing: Theme.spaceL
         Repeater {
             model: page.designs
             DesignCard {
@@ -184,12 +191,13 @@ ColumnLayout {
                         spacing: design.modelData.id === "feed" ? -1 : Theme.spaceS
                         Repeater {
                             id: minis
-                            model: design.modelData.id === "tile" ? [page.sampleWithButtons] : design.modelData.id === "feed" ? [page.sample, page.sampleDownload] : [page.sample, page.sampleDownload, page.sampleCall]
+                            model: ({ tile: [page.sampleWithButtons], bubble: [page.sampleWithButtons], capsule: [page.sample, page.sampleDownload, page.sampleCall] })[design.modelData.id] ?? [page.sample, page.sampleDownload]
                             NotificationCard {
                                 required property var modelData
                                 required property int index
                                 width: parent.width
                                 look: design.modelData.id
+                                timeLeft: 0.7
                                 banner: true
                                 first: index === 0
                                 last: index === minis.count - 1
@@ -206,6 +214,11 @@ ColumnLayout {
     // ---- look -------------------------------------------------------------------------------------------
     SettingGroup {
         title: "Size and motion"
+        SettingRow {
+            label: "See it on your screen"
+            hint: Notifications.dnd ? "Do Not Disturb is on: only the critical one shows" : "Sends a reminder, a copy with its progress and a critical one"
+            PillButton { text: "Show samples"; onClicked: Notifications.show() }
+        }
         SettingRow {
             label: "Density"
             hint: ({ compact: "Tight padding, small icons, two lines of text", regular: "More room, three lines of text",
@@ -318,8 +331,16 @@ ColumnLayout {
                 id: appRow
                 required property string modelData
                 readonly property bool muted: page.c.mutedApps.includes(modelData)
+                readonly property var sent: Notifications.history.filter(n => Notifications.appOf(n) === modelData).concat(Notifications.earlier.filter(n => Notifications.appOf(n) === modelData))
+                readonly property var newest: sent.reduce((a, b) => a && Notifications.timeOf(a) >= Notifications.timeOf(b) ? a : b, null)
                 label: modelData
-                hint: muted ? "Only in the notification centre: no popup or sound" : "Popups and sound"
+                hint: [muted ? "Only in the notification centre: no popup or sound" : "Popups and sound",
+                       newest ? sent.length + " kept, the last " + Notifications.ago(newest) : ""].filter(s => s).join(" · ")
+                IconImage {
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitSize: Theme.iconMedium
+                    source: Quickshell.iconPath(Notifications.entryOf(appRow.newest ?? { appName: appRow.modelData })?.icon || appRow.newest?.appIcon || "", "preferences-desktop-notification")
+                }
                 Toggle {
                     checked: !appRow.muted
                     onToggled: on => Config.set("notifications", "mutedApps",
@@ -333,12 +354,13 @@ ColumnLayout {
         title: "Notification centre"
         SettingRow {
             label: "Keep in history"
+            hint: "Saved on this computer, so a restart keeps them"
             ConfigChoice { section: "notifications"; key: "historyMax"; values: [50, 100, 300]; labels: ["50", "100", "300"] }
         }
         SettingRow {
             label: "Clear history"
             hint: Notifications.history.length + " notifications"
-            PillButton { text: "Clear all"; enabled: Notifications.history.length > 0; onClicked: Notifications.clearAll() }
+            ConfirmButton { label: "Clear all"; ask: "Clear them all?"; enabled: Notifications.history.length > 0; onConfirmed: Notifications.clearAll() }
         }
         SettingRow {
             label: "Keep dismissed ones"
@@ -348,7 +370,7 @@ ColumnLayout {
         SettingRow {
             label: "Clear dismissed ones"
             hint: Notifications.earlier.length + " under Earlier"
-            PillButton { text: "Clear history"; enabled: Notifications.earlier.length > 0; onClicked: Notifications.clearEarlier() }
+            ConfirmButton { label: "Clear history"; enabled: Notifications.earlier.length > 0; onConfirmed: Notifications.clearEarlier() }
         }
     }
 

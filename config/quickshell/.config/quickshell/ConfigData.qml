@@ -95,8 +95,9 @@ JsonAdapter {
         property var padLayout: []              // Launchpad's order: app ids and folders { name, apps: [ids] }; [] = by name
     }
     property JsonObject clipboard: JsonObject {
-        property int maxItems: 300
+        property int maxItems: 1000             // the oldest go first; pins don't count
         property int maxAgeDays: 30             // 0 = keep forever (pins are always kept)
+        property bool restore: true             // after a restart the last copy is on the clipboard again
         property bool images: true
         property bool paused: false
         property bool skipSensitive: true       // skip copies password managers mark as secret
@@ -105,7 +106,7 @@ JsonAdapter {
         property bool clearOnLock: false        // locking the screen clears everything but the pins
     }
     property JsonObject notifications: JsonObject {
-        property string style: "tile"                    // tile: a picture block beside the text | capsule: one line, opens under the pointer | feed: one joined list by time
+        property string style: "tile"                    // tile: a picture block beside the text | capsule: one line, opens under the pointer | feed: one joined list by time | cover: the icon's colours across the card | dial: a ring for progress or time left | bubble: a chat message
         property bool dnd: false
         property int timeoutSec: 6                       // how long a normal popup stays (s)
         property int timeoutLowSec: 4                    // how long a low-priority popup stays (s)
