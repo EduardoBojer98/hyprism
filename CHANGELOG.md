@@ -30,9 +30,28 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The shell uses less memory, about 70 MB on a test desktop (log out and in once).
 - The system monitor dropdown is laid out anew and fits without scrolling: one line says how the computer is doing, then
   four tiles, network, battery and fans, and the busiest apps by name and icon. More details holds every other reading.
+- The keyboard shortcuts sheet (Super+/) fits on one screen, with readable names for the media keys.
+- Volume up also unmutes.
 
 ### Fixed
 
+- **The bar and dock no longer disappear for a few seconds when windows close.** Closing a window made the dock restart
+  every window picture, and Hyprland then dropped the shell. Pictures now stay with their window, which also saves work.
+- A quick tap of Alt+Tab switches; it could leave the row of windows stuck open, or go back to the window you came from.
+- Settings: the page title and the window buttons stay put while a page scrolls; rows could end up behind the buttons,
+  where they couldn't be clicked.
+- Caffeine stays off after you turn it off (it came back at the next login), and a timed run ends on time after a sleep.
+- Turning a Focus mode off no longer undoes a wallpaper or Night Light change you made while it was on.
+- Do Not Disturb turned off and on again inside its hours goes back to the schedule instead of staying on for good.
+- Larger text: the Control Center, system monitor, calendar and weather panels grow with it instead of being cut off.
+- The terminal picked in Settings → Default Apps is used everywhere; updates, actions and commands always opened Ghostty.
+- Recording: the key pressed during the countdown calls it off (it started a second recording), and a turned screen is found.
+- Volume above 100% shows its real number, scrolling on the bar can't turn the screen black, and the battery turns red at
+  the level you set for the warning.
+- Night Light and Auto mode follow the sun right for a weather place in a far time zone.
+- Search: "days since 25 dec" counts from last year's, "31 jan + 1 month" is the end of February.
+- Holidays of a country you just switched away from no longer mix in, and reordering the dock keeps pinned apps that aren't
+  installed right now.
 - Notifications that arrive together no longer stay half see-through.
 - The system monitor's app list shows what is busy now; it showed averages since each program started, and a running
   AppImage no longer counts as a disk that is 100% full.
