@@ -307,17 +307,21 @@ PanelWindow {
 
             // everything in its place (root.items): each cell loads the part for its kind
             Repeater {
-                // ScriptModel keeps existing parts when the list changes (and moves them on reorder)
-                model: ScriptModel { values: root.items; objectProp: "key" }
+                // ScriptModel keeps existing parts when the list changes (and moves them on reorder), but only for plain
+                // values: with objects (objectProp) each part is handed its neighbour's window when one closes
+                model: ScriptModel { values: root.items.map(i => i.key) }
 
                 Loader {
                     id: cell
-                    required property var modelData
+                    required property string modelData
                     required property int index
+                    readonly property var found: root.items.find(i => i.key === modelData)
+                    property var part: null   // kept while the part goes: its window is no longer in the list then
+                    onFoundChanged: if (found && found.value !== part?.value || !part) part = found ?? null
                     // a widget with nothing to show (no player) takes no place
-                    visible: modelData.kind !== "widget" || (item?.body?.shown ?? false)
+                    visible: part?.kind !== "widget" || (item?.body?.shown ?? false)
                     // a new part pops in from the edge (all of them in turn when the dock first shows);
-                    // reordering keeps the parts (ScriptModel objectProp), so only new ones pop
+                    // reordering keeps the parts, so only new ones pop
                     property real enter: Theme.moves ? 0 : 1
                     opacity: enter
                     scale: 0.4 + 0.6 * enter
@@ -328,11 +332,11 @@ PanelWindow {
                         PauseAnimation { duration: Math.max(0, Math.min(cell.index, 12)) * Theme.animFast / 3 }
                         NumberAnimation { target: cell; property: "enter"; to: 1; duration: Theme.anim * 2; easing.type: Easing.OutBack }
                     }
-                    sourceComponent: ({ launcher: launcherPart, app: appPart, window: windowPart, widget: widgetPart, sep: sepPart })[modelData.kind]
+                    sourceComponent: ({ launcher: launcherPart, app: appPart, window: windowPart, widget: widgetPart, sep: sepPart })[part?.kind] ?? null
                     Component { id: launcherPart; DockLauncher { dock: root } }
-                    Component { id: appPart; DockApp { dock: root; modelData: cell.modelData.value; index: 0 } }
-                    Component { id: windowPart; DockWindow { dock: root; modelData: cell.modelData.value } }
-                    Component { id: widgetPart; DockWidget { dock: root; modelData: cell.modelData.value } }
+                    Component { id: appPart; DockApp { dock: root; modelData: cell.part.value; index: 0 } }
+                    Component { id: windowPart; DockWindow { dock: root; modelData: cell.part.value } }
+                    Component { id: widgetPart; DockWidget { dock: root; modelData: cell.part.value } }
                     Component { id: sepPart; DockSeparator { dock: root } }
                 }
             }

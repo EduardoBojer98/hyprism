@@ -71,7 +71,7 @@ ColumnLayout {
         const names = { SUPER: "Super", CTRL: "Ctrl", ALT: "Alt", SHIFT: "Shift", period: ".", comma: ",", minus: "-", equal: "=",
                         slash: "/", backslash: "\\", semicolon: ";", apostrophe: "'", bracketleft: "[", bracketright: "]", grave: "`",
                         left: "←", right: "→", up: "↑", down: "↓", Return: "Enter", Prior: "Page Up", Next: "Page Down", BackSpace: "Backspace" }
-        return String(keys).split(" + ").map(k => names[k] ?? k.replace(/^XF86/, "")).join(" + ")
+        return String(keys).split(" + ").map(k => names[k] ?? Keyboard.keyName(k)).join(" + ")
     }
 
     function load() { reader.running = true }

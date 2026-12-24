@@ -67,7 +67,8 @@ Column {
                     ScreencopyView {
                         id: mini
                         anchors { fill: parent; margins: 1 }
-                        captureSource: pane.ready ? tile.mc.toplevel(pane.modelData) : null
+                        readonly property QtObject target: pane.ready ? tile.mc.toplevel(pane.modelData) : null   // typed: only a real change restarts the picture (see DockWindow)
+                        captureSource: target
                         live: false
                         opacity: hasContent ? 0.75 : 0   // held back a little, so the icon leads
                         Behavior on opacity { NumberAnimation { duration: Theme.anim } }

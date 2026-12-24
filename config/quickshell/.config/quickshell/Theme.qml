@@ -97,8 +97,8 @@ Singleton {
     readonly property int fontHero: Math.round((body + 28) * fontScale)   // the one big number in a panel (date, temperature)
 
     // ---- shape and space ---------------------------------------------------------------------------
-    readonly property int panelWidth: 336   // standard panel: Control Center, flyouts, System
-    readonly property int panelWide: 368    // wide panel: Weather, Calendar
+    readonly property int panelWidth: Math.round(336 * Math.max(1, fontScale))   // standard panel: Control Center, flyouts, System
+    readonly property int panelWide: Math.round(368 * Math.max(1, fontScale))    // wide panel: Weather, Calendar
     readonly property int radiusSmall: current.shape.radiusSmall
     readonly property int radius: current.shape.radius
     readonly property int radiusLarge: current.shape.radius === 0 ? 0 : current.shape.radius + 2
@@ -144,7 +144,7 @@ Singleton {
     readonly property int islandWingPad: 12                  // wing content to the notch's side
     readonly property int islandRadius: 30                   // expanded corners (a continuous, generous curve); collapsed is a capsule
     readonly property int islandPad: 18                      // expanded edge to content
-    readonly property int panelMaxHeight: 540                // the tallest a view grown out of a pill gets; taller content scrolls inside
+    readonly property int panelMaxHeight: Math.round(540 * Math.max(1, fontScale))                // the tallest a view grown out of a pill gets; taller content scrolls inside
     // the one spring every part of the island moves on (Qt SpringAnimation); reduced motion: a stiff, fully damped
     // spring (a quick settle, no overshoot); off: no Behavior at all
     readonly property real islandSpring: moves ? 3.6 : 12

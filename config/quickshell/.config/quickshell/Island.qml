@@ -43,7 +43,7 @@ Scope {
         color: "transparent"
         anchors { top: true; left: true; right: true }
         exclusiveZone: Theme.barHeight
-        implicitHeight: Theme.barMargin + 600   // the tallest view (notifications, capped at 540) and its shadow; fixed, so the surface never resizes
+        implicitHeight: Theme.barMargin + Theme.panelMaxHeight + Theme.ccTile + Theme.spaceXl * 2   // the tallest view (the Control Center) and its shadow; fixed, so the surface never resizes
         mask: Region { item: pill; Region { item: left } Region { item: right } }
 
         // the grab starts a moment after the island opens: started in the same frame as the keyboard focus change,

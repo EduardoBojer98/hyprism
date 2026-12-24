@@ -21,7 +21,7 @@ Item {
     readonly property var dayEvents: { cal.holidays; cal.c.holidays; cal.c.observances; cal.c.moon; return cal.eventsOn(cal.selected) }
     readonly property int bigTime: 46   // the time's size here, px (Island.qml scales the collapsed figures to it)
 
-    implicitWidth: 336
+    implicitWidth: Theme.panelWidth
     implicitHeight: foot.y + foot.height + pad - 2
 
     onShownChanged: if (shown) cal.goToday()

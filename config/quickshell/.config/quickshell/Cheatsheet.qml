@@ -42,7 +42,7 @@ Singleton {
         const names = { period: ".", comma: ",", slash: "/", left: "←", right: "→", up: "↑", down: "↓", Return: "Enter",
                         Super_L: "(tap)", Print: "Print", Escape: "Esc", "mouse:272": "Left drag", "mouse:273": "Right drag",
                         mouse_down: "Wheel down", mouse_up: "Wheel up", Space: "Space", grave: "`", backslash: "\\", minus: "-", equal: "=" }
-        return mods.concat([names[key] ?? key.replace(/^XF86/, "")]).join(" + ").replace("Super + (tap)", "Super (tap)")
+        return mods.concat([names[key] ?? Keyboard.keyName(key)]).join(" + ").replace("Super + (tap)", "Super (tap)")
     }
 
     GlobalShortcut { appid: "hyprism"; name: "cheatsheet"; description: "Keyboard shortcuts"; onPressed: root.toggle() }
@@ -60,7 +60,7 @@ Singleton {
                 try {
                     for (const b of JSON.parse(text)) {
                         const d = (b.description ?? "").split("|")   // id|group|label|fixed|default keys (binds.lua)
-                        if (d.length < 5) continue
+                        if (d.length < 5 || /^(caps|num)-osd/.test(d[0]) || b.key.startsWith("switch:")) continue   // a lock key told to the shell and the lid: nothing to press
                         let label = d[2], keys = root.keysOf(b.modmask, b.key)
                         // "Go to workspace 3" x10 -> one row "Go to workspace 1-10" with "Super + 1…0"
                         const ws = label.match(/^(.*workspace) \d+$/)
@@ -115,53 +115,70 @@ Singleton {
                     }
                 }
 
-                Flow {   // groups as columns that wrap to the card width
+                Row {   // each group goes to the shortest column so far, so the sheet stays as short as it can
                     id: flow
                     Layout.fillWidth: true
                     spacing: Theme.spaceXl
                     readonly property int cols: Math.max(1, Math.floor((width + spacing) / (330 + spacing)))
                     readonly property real colWidth: (width - spacing * (cols - 1)) / cols
 
+                    readonly property var columns: {
+                        const out = Array.from({ length: cols }, () => ({ rows: 0, groups: [] }))
+                        for (const g of root.groups) {
+                            const c = out.reduce((a, b) => b.rows < a.rows ? b : a)
+                            c.groups.push(g); c.rows += g.items.length + 2   // its title and the gap count as two
+                        }
+                        return out.map(c => c.groups)
+                    }
+
                     Repeater {
-                        model: root.groups
-                        ColumnLayout {
+                        model: flow.columns
+                        Column {
                             required property var modelData
                             width: flow.colWidth
-                            spacing: 2
-                            Text {
-                                text: modelData.name.toUpperCase()
-                                color: Theme.accent
-                                font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.Bold; letterSpacing: 1.2 }
-                                Layout.bottomMargin: Theme.spaceXs
-                            }
+                            spacing: Theme.spaceXl
                             Repeater {
-                                model: modelData.items
-                                RowLayout {
+                                model: parent.modelData
+                                ColumnLayout {
                                     required property var modelData
-                                    Layout.fillWidth: true
-                                    Layout.minimumHeight: 26
-                                    spacing: Theme.spaceS
+                                    width: flow.colWidth
+                                    spacing: 2
                                     Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.label
-                                        color: Theme.text
-                                        wrapMode: Text.Wrap   // two lines rather than a word cut off
-                                        maximumLineCount: 2
-                                        elide: Text.ElideRight
-                                        font { family: Theme.font; pixelSize: Theme.fontSize }
+                                        text: modelData.name.toUpperCase()
+                                        color: Theme.accent
+                                        font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.Bold; letterSpacing: 1.2 }
+                                        Layout.bottomMargin: Theme.spaceXs
                                     }
-                                    Rectangle {   // keycap
-                                        implicitWidth: cap.implicitWidth + 12
-                                        implicitHeight: 22
-                                        radius: Theme.radiusSmall - 2
-                                        color: Theme.fill
-                                        border { color: Theme.strokeStrong; width: 1 }
-                                        Text {
-                                            id: cap
-                                            anchors.centerIn: parent
-                                            text: modelData.keys
-                                            color: Theme.text
-                                            font { family: Theme.monoFont; pixelSize: Theme.fontLabel }
+                                    Repeater {
+                                        model: modelData.items
+                                        RowLayout {
+                                            required property var modelData
+                                            Layout.fillWidth: true
+                                            Layout.minimumHeight: 26
+                                            spacing: Theme.spaceS
+                                            Text {
+                                                Layout.fillWidth: true
+                                                text: modelData.label
+                                                color: Theme.text
+                                                wrapMode: Text.Wrap   // two lines rather than a word cut off
+                                                maximumLineCount: 2
+                                                elide: Text.ElideRight
+                                                font { family: Theme.font; pixelSize: Theme.fontSize }
+                                            }
+                                            Rectangle {   // keycap
+                                                implicitWidth: cap.implicitWidth + 12
+                                                implicitHeight: 22
+                                                radius: Theme.radiusSmall - 2
+                                                color: Theme.fill
+                                                border { color: Theme.strokeStrong; width: 1 }
+                                                Text {
+                                                    id: cap
+                                                    anchors.centerIn: parent
+                                                    text: modelData.keys
+                                                    color: Theme.text
+                                                    font { family: Theme.monoFont; pixelSize: Theme.fontLabel }
+                                                }
+                                            }
                                         }
                                     }
                                 }

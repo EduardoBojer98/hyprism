@@ -17,6 +17,8 @@ Singleton {
     property int active: 0
     readonly property string short: (layouts[active]?.code ?? "us").toUpperCase()
     property var catalog: []          // [{ code, variant, name }], layouts first, then variants
+    // a key's name for people: "XF86KbdBrightnessUp" is "Keyboard Brightness Up"
+    function keyName(key) { return key.replace(/^XF86(Mon(?=[A-Z]))?/, "").replace(/^Kbd/, "Keyboard").replace(/([a-z])([A-Z])/g, "$1 $2") }
     function nameOf(code, variant) { return catalog.find(c => c.code === code && c.variant === (variant ?? ""))?.name ?? (code.toUpperCase() + (variant ? ` (${variant})` : "")) }
 
     // Caps Lock and Num Lock: on when any keyboard has them on (Hyprland keeps them per keyboard). Read at

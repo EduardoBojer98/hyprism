@@ -136,7 +136,7 @@ Singleton {
     readonly property bool hud: layout === "hud"
     readonly property int inset: hud ? 0 : Theme.ccInset   // a tile's sides to its content; the hud has no tile, so none
     readonly property string textFont: hud ? Theme.monoFont : Theme.font   // body text: the hud reads in mono
-    readonly property int customWidth: Config.controlCenter.width || Theme.panelWidth
+    readonly property int customWidth: Config.controlCenter.width ? Math.round(Config.controlCenter.width * Math.max(1, Theme.fontScale)) : Theme.panelWidth   // larger text needs a wider panel
     readonly property int gap: style === "compact" ? Math.max(4, Theme.ccGap - 3) : Theme.ccGap   // between tiles
     readonly property int pad: style === "compact" ? Math.max(6, Theme.ccPad - 4) : Theme.ccPad   // panel padding
     readonly property int groupGap: style === "compact" ? gap : Theme.ccGroupGap                 // between sections

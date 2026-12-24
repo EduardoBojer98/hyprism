@@ -85,13 +85,17 @@ Item {
             id: shot
             anchors { fill: parent; margins: frame.border.width }
             // only while the dock can be seen: each live picture costs a little GPU
-            captureSource: dock.shown && Config.dock.thumbnails && !win.nameOnly && dock.captureReady && !win.retrying ? win.modelData.wayland : null
+            readonly property QtObject target: dock.shown && Config.dock.thumbnails && !win.nameOnly && dock.captureReady && !win.retrying ? win.modelData.wayland : null   // typed: it only changes with the window. An untyped source is set anew on every list change, which restarts the picture, fatal while a window is closing
+            captureSource: target
             live: dock.liveShots && !win.minimised   // a minimised window keeps its last picture
             // a capture can fail (e.g. right at login); start it again a moment later
             onStopped: { win.retrying = true; retry.restart() }
             // Quickshell 0.3.2 never sends `stopped`: a lost picture (window resized) is the sign
-            onHasContentChanged: if (!hasContent && captureSource) { win.retrying = true; retry.restart() }
+            // Looked at a moment later, never here: it also turns false while a new source is being set, and taking the
+            // source away in the middle of that ends the whole shell ("invalid object" from Hyprland).
+            onHasContentChanged: if (!hasContent) lost.restart()
         }
+        Timer { id: lost; interval: 300; onTriggered: if (!shot.hasContent && shot.captureSource) { win.retrying = true; retry.restart() } }
         Timer { id: retry; interval: 600; onTriggered: win.retrying = false }
         Text {   // name only: the app's name, set like the dock's tooltip
             id: nameText

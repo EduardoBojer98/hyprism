@@ -73,7 +73,8 @@ Glass {
                     clip: true
                     ScreencopyView {
                         anchors.fill: parent
-                        captureSource: preview.visible && dock.captureReady && !dock.isMinimised(pv.modelData) ? pv.modelData.wayland : null
+                        readonly property QtObject target: preview.visible && dock.captureReady && !dock.isMinimised(pv.modelData) ? pv.modelData.wayland : null   // typed: only a real change restarts the picture (see DockWindow)
+                        captureSource: target
                         live: true
                     }
                 }

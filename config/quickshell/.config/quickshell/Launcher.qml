@@ -145,7 +145,7 @@ Singleton {
     // hint: the placeholder after the mode's token in the search field (LauncherHeader), so it can be short
     readonly property var modes: [
         { id: "apps",    name: "Applications", short: "Apps", glyph: "\u{F003B}", hint: "Filter apps" },
-        { id: "files",   name: "Files",        short: "Files", glyph: "\u{F024B}", hint: "A name, or a ~/path" },
+        { id: "files",   name: "Files",        short: "Files", glyph: "\u{F024B}", hint: "Find a file" },
         { id: "actions", name: "Actions",      short: "Actions", glyph: "\u{F0E7}",  hint: "Filter actions" },
         { id: "clip",    name: "Clipboard",    short: "Clipboard", glyph: "\u{F014C}", hint: "Filter the history" },
     ]

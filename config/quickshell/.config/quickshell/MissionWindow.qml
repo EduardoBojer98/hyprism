@@ -68,7 +68,8 @@ Item {
             ScreencopyView {
                 id: shot
                 anchors.fill: parent
-                captureSource: slot.mc.toplevel(slot.modelData)
+                readonly property QtObject target: slot.mc.toplevel(slot.modelData)   // typed: only a real change restarts the picture (see DockWindow)
+                captureSource: target
                 live: slot.lit && slot.onScreen   // only the one you're on plays; elsewhere a window isn't drawn, so its last picture stays
                 onHasContentChanged: if (hasContent && slot.onScreen) slot.mc.pictured()
             }

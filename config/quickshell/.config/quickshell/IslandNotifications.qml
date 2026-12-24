@@ -21,7 +21,7 @@ Item {
     readonly property int total: n.history.length
     readonly property int apps: n.groups.length
     readonly property int fresh: { n.seenBefore; return n.history.filter(x => n.missed(x)).length }
-    readonly property real maxList: 540 - list.y - footer.height - pad   // the surface's room for this view
+    readonly property real maxList: Theme.panelMaxHeight - list.y - footer.height - pad   // the surface's room for this view
 
     implicitWidth: Math.max(400, n.cardWidth + pad * 2)
     implicitHeight: footer.y + footer.height + pad - 8
