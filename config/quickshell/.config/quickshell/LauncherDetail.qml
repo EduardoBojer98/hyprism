@@ -2,80 +2,135 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 
-// Launcher part (Spotlight style): the pane beside the results for the selected one: a big icon, its name and
-// description or path, and its actions as pills. A calculator or converter result is shown big, with Copy.
-// The app actions are the context menu's own (LauncherMenu); Quick Look and the file actions use the same
-// calls as elsewhere.
+// Launcher part (Panel style): the inset pane beside the results for the selected one: its icon (a picture shows itself),
+// its name and what it is, and under them what you can do with it as a list. A calculator or converter result is shown big.
+// The app actions are the context menu's own (LauncherMenu); Quick Look and the file actions use the same calls as elsewhere.
 Item {
     id: pane
     readonly property var r: Launcher.picked
-    readonly property bool calc: r?.kind === "Calculator" || r?.kind === "tz"
     readonly property string kind: r?.kind ?? ""
+    readonly property bool calc: kind === "Calculator" || kind === "tz"
     readonly property string path: r?.key?.startsWith("file:") ? r.key.slice(5) : ""
-    readonly property string kindName: ({ Applications: "Application", Files: "File", Folders: "Folder", Calculator: "Calculator",
-                                          Settings: "Setting", Actions: "Action", Command: "Command", Web: "Web search" })[kind] ?? ""
-    readonly property string verb: ({ Calculator: "Copy", Actions: "Run", Command: "Run", Web: "Search" })[kind] ?? "Open"
+    readonly property bool picture: /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(path)
     readonly property bool pinned: r?.entry ? Config.dock.pinned.includes(r.entry.id) : false
 
-    Rectangle { anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: Theme.spaceM; bottomMargin: Theme.spaceM } width: 1; color: Theme.stroke }
+    Rectangle {
+        anchors { fill: parent; margins: Theme.spaceS; leftMargin: 0; topMargin: 0 }
+        radius: Launcher.corner === 0 ? 0 : Theme.radiusSmall + 4
+        color: Theme.fill
 
-    Column {
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceL; leftMargin: Theme.spaceXl }
-        spacing: Theme.spaceM
-        visible: pane.r !== null && !pane.r.more
-
-        Item {   // the big icon on a soft plate
-            width: Theme.iconApp * 1.5; height: width
-            Rectangle { anchors.fill: parent; radius: Launcher.corner === 0 ? 0 : Theme.radiusLarge; color: Theme.fill }
-            IconImage {
-                anchors.centerIn: parent
-                width: Theme.iconApp; height: width
-                visible: !!pane.r?.icon
-                source: pane.r?.icon ? Quickshell.iconPath(pane.r.icon, "application-x-executable") : ""
+        Column {
+            anchors { left: parent.left; right: parent.right; bottom: actions.top; top: parent.top; margins: Theme.spaceL; topMargin: Theme.spaceXl }
+            spacing: Theme.spaceXs
+            visible: pane.r !== null && !pane.r.more
+            Item {
+                width: parent.width
+                height: shot.visible ? 132 : pane.calc ? 0 : Theme.iconApp * 1.5
+                visible: height > 0
+                Image {
+                    id: shot
+                    anchors.fill: parent
+                    visible: pane.picture && status !== Image.Error
+                    source: pane.picture ? "file://" + pane.path.split("/").map(encodeURIComponent).join("/") : ""
+                    sourceSize: Qt.size(600, 600)
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+                IconImage {
+                    anchors.centerIn: parent
+                    visible: !shot.visible && !!pane.r?.icon
+                    width: parent.height; height: width
+                    source: pane.r?.icon ? Quickshell.iconPath(pane.r.icon, "application-x-executable") : ""
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: !shot.visible && !pane.r?.icon
+                    width: parent.height; height: width
+                    radius: Launcher.corner === 0 ? 0 : width * 0.28
+                    color: Theme.fill
+                    Text {
+                        anchors.centerIn: parent
+                        text: pane.r?.glyph ?? ""
+                        color: Theme.text
+                        font { family: Theme.iconFont; pixelSize: Math.round(parent.width * 0.52) }
+                    }
+                }
             }
             Text {
-                anchors.centerIn: parent
-                visible: !pane.r?.icon
-                text: pane.r?.glyph ?? ""
-                color: Theme.accent
-                font { family: Theme.iconFont; pixelSize: Theme.iconApp * 0.7 }
+                width: parent.width
+                topPadding: Theme.spaceS
+                horizontalAlignment: Text.AlignHCenter
+                text: pane.r?.title ?? ""
+                wrapMode: pane.calc ? Text.NoWrap : Text.Wrap
+                fontSizeMode: pane.calc ? Text.HorizontalFit : Text.FixedSize
+                minimumPixelSize: Theme.fontTitle
+                maximumLineCount: pane.calc ? 1 : 2
+                elide: Text.ElideRight
+                color: Theme.text
+                font { family: Launcher.rowFont; pixelSize: pane.calc ? Theme.fontHero : Theme.fontHeading; weight: Font.DemiBold }
+            }
+            Text {
+                width: parent.width
+                visible: text !== ""
+                horizontalAlignment: Text.AlignHCenter
+                text: Launcher.about(pane.r)
+                wrapMode: pane.path !== "" ? Text.WrapAnywhere : Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                color: Theme.subtext
+                font { family: Launcher.rowFont; pixelSize: Theme.fontLabel }
             }
         }
-        Text {
-            width: parent.width
-            text: pane.r?.title ?? ""
-            wrapMode: Text.Wrap
-            maximumLineCount: pane.calc ? 1 : 2
-            elide: Text.ElideRight
-            color: Theme.text
-            font { family: Launcher.rowFont; pixelSize: pane.calc ? Theme.fontHero : Theme.fontHeading; weight: Font.DemiBold }
+
+        component Act: Rectangle {
+            id: act
+            property string glyph
+            property string text
+            property string cap: ""
+            signal clicked()
+            width: parent ? parent.width : 0
+            height: Math.max(Theme.hit, Theme.rowHeight)
+            radius: Launcher.lineRadius
+            color: area.containsMouse ? Theme.fillHover : "transparent"
+            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+            Text {
+                id: mark
+                anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
+                width: Theme.glyphL
+                text: act.glyph
+                color: act.cap ? Theme.accent : Theme.subtext
+                font { family: Theme.iconFont; pixelSize: Theme.glyph }
+            }
+            Text {
+                anchors { left: mark.right; leftMargin: Theme.spaceS; right: key.left; verticalCenter: parent.verticalCenter }
+                text: act.text
+                elide: Text.ElideRight
+                color: Theme.text
+                font { family: Launcher.rowFont; pixelSize: Theme.fontLabel; weight: act.cap ? Font.DemiBold : Font.Normal }
+            }
+            KeyHint { id: key; anchors { right: parent.right; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter } text: act.cap }
+            MouseArea {
+                id: area
+                Accessible.role: Accessible.Button
+                Accessible.name: act.text
+                Accessible.onPressAction: act.clicked()
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: act.clicked()
+            }
         }
-        Text {
-            visible: pane.kindName !== "" && !pane.calc
-            text: pane.kindName
-            color: Theme.accent
-            font { family: Launcher.rowFont; pixelSize: Theme.fontCaption; weight: Font.DemiBold; capitalization: Font.AllUppercase; letterSpacing: 0.8 }
-        }
-        Text {
-            width: parent.width
-            visible: text !== ""
-            text: pane.r?.subtitle ?? ""
-            wrapMode: Text.WrapAnywhere
-            maximumLineCount: 4
-            elide: Text.ElideMiddle
-            color: Theme.subtext
-            font { family: Launcher.rowFont; pixelSize: Theme.fontLabel }
-        }
-        Flow {
-            width: parent.width
-            spacing: Theme.spaceS
-            PillButton { primary: true; text: pane.verb + "  \u21B5"; onClicked: Launcher.activate(pane.r) }
-            PillButton { visible: pane.path !== "" && Config.launcher.quickLook; text: "Quick Look"; onClicked: QuickLook.open(pane.path, true) }
-            PillButton { visible: pane.path !== ""; text: "Show in Files"; onClicked: { Launcher.close(); Quickshell.execDetached(["xdg-open", pane.path.replace(/\/[^/]*\/?$/, "") || "/"]) } }
-            PillButton { visible: pane.path !== ""; text: "Copy path"; onClicked: { Launcher.close(); Quickshell.execDetached(["wl-copy", pane.path]) } }
-            PillButton { visible: !!pane.r?.entry; text: pane.pinned ? "Unpin from Dock" : "Pin to Dock"; onClicked: { Launcher.appMenu.togglePin(pane.r.entry); Launcher.field.forceActiveFocus() } }
-            PillButton { visible: !!pane.r?.entry; text: "Show in Files"; onClicked: Launcher.appMenu.showInFiles(pane.r.entry) }
-            PillButton { visible: !!pane.r?.entry; id: more; text: "More\u2026"; onClicked: Launcher.menuFor(pane.r, more) }
+        Column {
+            id: actions
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Theme.spaceS }
+            visible: pane.r !== null && !pane.r.more
+            Act { glyph: ({ Copy: "\u{F018F}", Run: "\u{F040A}", Search: "\u{F0349}" })[Launcher.verb] ?? "\u{F03CC}"; text: Launcher.verb; cap: "\u21B5"; onClicked: Launcher.activate(pane.r) }
+            Act { visible: pane.path !== "" && Config.launcher.quickLook; glyph: "\u{F0208}"; text: "Quick Look"; cap: ""; onClicked: QuickLook.open(pane.path, true) }
+            Act { visible: pane.path !== ""; glyph: "\u{F024B}"; text: "Show in Files"; onClicked: { Launcher.close(); Quickshell.execDetached(["xdg-open", pane.path.replace(/\/[^/]*\/?$/, "") || "/"]) } }
+            Act { visible: pane.path !== ""; glyph: "\u{F018F}"; text: "Copy path"; onClicked: { Launcher.close(); Quickshell.execDetached(["wl-copy", pane.path]) } }
+            Act { visible: !!pane.r?.entry; glyph: pane.pinned ? "\u{F0404}" : "\u{F0403}"; text: pane.pinned ? "Unpin from Dock" : "Pin to Dock"; onClicked: { Launcher.appMenu.togglePin(pane.r.entry); Launcher.field.forceActiveFocus() } }
+            Act { visible: !!pane.r?.entry; glyph: "\u{F024B}"; text: "Show in Files"; onClicked: Launcher.appMenu.showInFiles(pane.r.entry) }
+            Act { visible: !!pane.r?.entry; id: more; glyph: "\u{F01D8}"; text: "More\u2026"; onClicked: Launcher.menuFor(pane.r, more) }
         }
     }
 }

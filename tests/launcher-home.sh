@@ -28,7 +28,7 @@ eq(step(2, 0, 1, 3, 0, 4, 4), 6, "without Recent: down from the right card")
 eq(step(3, -1, 0, 3, 0, 4, 4), 3, "without Recent: left at the edge stays")
 eq(step(4, 0, 1, 0, 0, 5, 4), 4, "down onto a short last row")
 // every key from every place stays inside the list, and every place can be reached from the first one
-for (const [a, r, q, c] of [[3, 3, 4, 2], [3, 1, 5, 2], [3, 0, 4, 4], [0, 3, 0, 2], [2, 0, 0, 1], [1, 2, 3, 2], [0, 0, 6, 4], [3, 3, 1, 1]]) {
+for (const [a, r, q, c] of [[3, 3, 4, 2], [3, 1, 5, 2], [3, 0, 4, 4], [0, 3, 0, 2], [2, 0, 0, 1], [1, 2, 3, 2], [0, 0, 6, 4], [3, 3, 1, 1], [6, 3, 4, 1]]) {
     const n = a + r + q, seen = new Set([0]), todo = [0]
     while (todo.length) {
         const i = todo.pop()

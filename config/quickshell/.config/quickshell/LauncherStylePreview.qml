@@ -1,7 +1,7 @@
 import QtQuick
 
 // A small drawing of one launcher style for Settings > Search & Launcher, in the active theme's colours, built
-// like the real thing: Spotlight (a bar and three suggestion tiles), Panel (results beside a detail pane) and
+// like the real thing: Spotlight (a bar over a row of apps), Panel (results beside a detail pane) and
 // Launchpad (a search pill over a grid of icons on the darkened screen). Click to pick it.
 Item {
     id: card
@@ -55,7 +55,7 @@ Item {
             }
         }
 
-        // Spotlight and Panel: one card, the field on top, a hairline, then what the style shows
+        // Spotlight and Panel: one card, the field and its tabs on top, then what the style shows
         Item {
             id: box
             visible: !card.pad
@@ -66,46 +66,44 @@ Item {
             Rectangle { anchors.fill: parent; radius: card.r * 1.6; color: Theme.glassStrong; border { width: 1; color: Theme.stroke } }
             Rectangle {   // lens and the typed text
                 x: 6 * card.s; y: (box.fh - height) / 2; width: box.fh * 0.36; height: width; radius: width / 2
-                color: "transparent"; border { width: Math.max(1, card.s * 0.8); color: Theme.accent }
+                color: "transparent"; border { width: Math.max(1, card.s * 0.8); color: Theme.subtext }
             }
             Rectangle { x: 6 * card.s + box.fh * 0.7; y: (box.fh - height) / 2; width: parent.width * 0.24; height: Math.max(2, card.s * 1.6); radius: height / 2; color: Theme.muted }
-            Row {   // the mode buttons
-                anchors { right: parent.right; rightMargin: 6 * card.s }
-                y: (box.fh - height) / 2; spacing: 3 * card.s
-                Repeater { model: 4; Rectangle { width: 7 * card.s; height: Math.max(2, card.s * 1.6); radius: height / 2; color: Theme.subtext; opacity: 0.6 } }
+            Row {   // the tabs
+                x: 4 * card.s; y: box.fh; spacing: 3 * card.s
+                Repeater { model: 4; Rectangle { required property int index; width: 10 * card.s; height: 5 * card.s; radius: height / 2; color: index === 0 ? Theme.fillActive : Theme.fill } }
             }
-            Rectangle { y: box.fh; width: parent.width; height: 1; color: Theme.stroke }
 
-            // Spotlight: three suggestion tiles
+            // Spotlight: four apps, the first one selected
             Row {
                 visible: !card.panel
-                x: (parent.width - width) / 2; y: box.fh + 8 * card.s
-                spacing: 5 * card.s
+                x: (parent.width - width) / 2; y: box.fh + 9 * card.s
+                spacing: 1 * card.s
                 Repeater {
-                    model: 3
+                    model: 4
                     Rectangle {
                         required property int index
                         width: 24 * card.s; height: 30 * card.s; radius: card.r
-                        color: index === 0 ? Theme.accentWash : Theme.fill
-                        Rectangle { x: (parent.width - width) / 2; y: 4 * card.s; width: 13 * card.s; height: width; radius: 3 * card.s; color: index === 0 ? Theme.accent : Theme.fillHover }
+                        color: index === 0 ? Theme.fillActive : "transparent"
+                        Rectangle { x: (parent.width - width) / 2; y: 4 * card.s; width: 13 * card.s; height: width; radius: 3 * card.s; color: index === 0 ? Theme.accent : Theme.muted }
                         Rectangle { x: parent.width * 0.2; y: 22 * card.s; width: parent.width * 0.6; height: Math.max(1.5, card.s); radius: height / 2; color: Theme.muted }
                     }
                 }
             }
 
-            // Panel: a top hit and rows on the left, the detail pane on the right
+            // Panel: rows on the left, the inset preview on the right
             Item {
                 visible: card.panel
-                x: 0; y: box.fh + 1; width: parent.width; height: parent.height - y
-                Rectangle { x: parent.width * 0.62; width: 1; height: parent.height; color: Theme.stroke }
+                x: 0; y: box.fh + 7 * card.s; width: parent.width; height: parent.height - y
+                Rectangle { x: parent.width * 0.62; y: 2 * card.s; width: parent.width * 0.38 - 4 * card.s; height: parent.height - 6 * card.s; radius: card.r; color: Theme.fill }
                 Column {
-                    x: 4 * card.s; y: 4 * card.s; width: parent.width * 0.62 - 8 * card.s; spacing: 3 * card.s
+                    x: 4 * card.s; y: 2 * card.s; width: parent.width * 0.62 - 8 * card.s; spacing: 1 * card.s
                     Repeater {
                         model: 4
                         Rectangle {
                             required property int index
-                            width: parent.width; height: (index === 0 ? 16 : 11) * card.s; radius: card.r
-                            color: index === 0 ? Theme.accentWash : "transparent"
+                            width: parent.width; height: 11 * card.s; radius: card.r
+                            color: index === 0 ? Theme.fillActive : "transparent"
                             Rectangle { x: 3 * card.s; anchors.verticalCenter: parent.verticalCenter; width: parent.height * 0.62; height: width; radius: 2 * card.s; color: index === 0 ? Theme.accent : Theme.fillHover }
                             Rectangle { x: 3 * card.s + parent.height * 0.62 + 3 * card.s; anchors.verticalCenter: parent.verticalCenter; width: parent.width * (index === 0 ? 0.4 : 0.3); height: Math.max(1.5, card.s * 1.3); radius: height / 2; color: Theme.muted }
                         }

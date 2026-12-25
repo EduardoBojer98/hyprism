@@ -2,44 +2,32 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 
-// Launcher part: one of your most used apps on the home view: its icon, its name and what it is; `at` is its keyboard index.
+// Launcher part: one of your most used apps on the home view, its icon over its name; `at` is its keyboard index.
 Rectangle {
     id: card
     property var item
     property int at
     readonly property bool current: Launcher.homeIndex === at
-    height: Theme.iconApp + Theme.spaceM * 2
-    radius: Launcher.corner === 0 ? 0 : Theme.radius
-    color: area.containsMouse && !current ? Theme.fillHover : Theme.fill
+    height: icon.height + name.height + Theme.spaceM * 2 + Theme.spaceS
+    radius: Launcher.corner === 0 ? 0 : Theme.radiusSmall + 4
+    color: current ? Theme.fillActive : "transparent"
     Behavior on color { ColorAnimation { duration: Theme.animFast } }
-    LauncherSelection { on: card.current; radius: parent.radius; wash: true }
     IconImage {
         id: icon
-        anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-        implicitSize: Theme.iconApp - Theme.spaceS
+        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.spaceM }
+        implicitSize: Theme.iconApp + Theme.spaceXs
         source: Quickshell.iconPath(card.item.icon ?? "", "application-x-executable")
+        scale: area.pressed ? Theme.pressScale : 1
+        Behavior on scale { NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } }
     }
-    Column {
-        anchors { left: icon.right; leftMargin: Theme.spaceM; right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-        spacing: 1
-        Text {
-            id: name
-            width: parent.width
-            text: card.item.title
-            elide: Text.ElideRight
-            wrapMode: Text.Wrap
-            maximumLineCount: 2
-            color: Theme.text
-            font { family: Launcher.rowFont; pixelSize: Theme.fontSize; weight: Font.DemiBold }
-        }
-        Text {
-            visible: name.lineCount === 1 && !!card.item.subtitle && Config.launcher.subtitles
-            width: parent.width
-            text: card.item.subtitle ?? ""
-            elide: Text.ElideRight
-            color: Theme.subtext
-            font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
-        }
+    Text {
+        id: name
+        anchors { left: parent.left; right: parent.right; margins: Theme.spaceXs; top: icon.bottom; topMargin: Theme.spaceS }
+        horizontalAlignment: Text.AlignHCenter
+        text: card.item.title
+        elide: Text.ElideRight
+        color: card.current ? Theme.text : Theme.subtext
+        font { family: Launcher.rowFont; pixelSize: Theme.fontLabel; weight: Font.Medium }
     }
     ToolTipText { shown: area.containsMouse && name.truncated; text: card.item.title }
     MouseArea {

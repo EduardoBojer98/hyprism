@@ -4,7 +4,7 @@ import QtQuick
 
 // Hot corners: push the pointer into a screen corner to run an action (Config.hotCorners, set in
 // Settings > Desktop > Hot Corners). Each corner is a tiny invisible window on top of everything;
-// it fires once per visit, after a short pause so passing through doesn't trigger it.
+// it fires once per visit, after a rest long enough that overshooting a bar button or a tab doesn't trigger it.
 Scope {
     id: root
 
@@ -32,7 +32,7 @@ Scope {
                 anchors.fill: parent
                 hoverEnabled: true
                 onContainsMouseChanged: if (containsMouse) dwell.restart(); else dwell.stop()
-                Timer { id: dwell; interval: 150; onTriggered: HotCornerActions.run(Config.hotCorners[corner.modelData]) }
+                Timer { id: dwell; interval: 400; onTriggered: HotCornerActions.run(Config.hotCorners[corner.modelData]) }
             }
         }
     }

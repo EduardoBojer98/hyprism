@@ -68,7 +68,7 @@ second accent and status colours 4.5:1 or more on both panel tones, since the sh
 1. **Structure is yours, character is the theme's.** Every theme supports every item set and dock
    placement. A theme earns its place by its look and motion, not by a fixed layout.
 2. **Colour marks state.** The accent is on the current workspace, selection, toggles that are on, the
-   focused window's frame and the one thing to press. Panels stay in tone steps.
+   focused window's frame and the one thing to press (the launcher's selection is a neutral plate: app icons carry the colour there). Panels stay in tone steps.
 3. **One icon language.** Material Design Icons from the bundled Nerd Font for every shell glyph, except in the menu bar,
    whose icons are drawn (`BarIcon.qml`): the lit part is the reading, a faint track is the rest, colour only marks a state; tray
    icons are drawn in the bar's ink (Settings → Icons can keep app colours); app icons from the icon theme.

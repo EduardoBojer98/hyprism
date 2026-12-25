@@ -1,10 +1,8 @@
-import Quickshell
-import Quickshell.Widgets
 import QtQuick
 
-// Launcher part (Spotlight style): the ranked results as titled groups of roomy two-line rows. One highlight
-// springs between rows (like the island's active pill); the Top Hit is a hero card; a group past Launcher.groupCap
-// rows ends in a "Show all N" row. Same contract as LauncherResults (currentIndex into Launcher.listModel, jump()).
+// Launcher part (Spotlight and Panel): the ranked results as titled groups of one-line rows (LauncherLine). One neutral
+// highlight slides between rows; in Spotlight the best match is a larger row (Panel's pane shows it big already); a group
+// past Launcher.groupCap rows ends in a "Show all N" row. Same contract as LauncherResults (currentIndex, jump()).
 ListView {
     id: results
     visible: Launcher.spot && Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
@@ -30,16 +28,11 @@ ListView {
         width: results.width - Theme.spaceS * 2
         y: results.currentItem ? results.currentItem.y + results.currentItem.headH : 0
         height: results.currentItem?.rowH ?? 0
-        radius: Launcher.corner === 0 ? 0 : Theme.radius
-        color: Theme.accentWash
+        radius: Launcher.lineRadius
+        color: Theme.fillActive
         visible: results.currentItem !== null
-        Behavior on y { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.25); mass: Theme.islandMass; epsilon: 0.25 } }
-        Behavior on height { enabled: Theme.animate; SpringAnimation { spring: Theme.islandSpring; damping: Math.min(1, Theme.islandDamping + 0.25); mass: Theme.islandMass; epsilon: 0.25 } }
-        Rectangle {   // the accent bar
-            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            width: 3; height: parent.height * 0.5; radius: 1.5
-            color: Theme.accent
-        }
+        Behavior on y { enabled: Theme.moves; NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } }
+        Behavior on height { enabled: Theme.moves; NumberAnimation { duration: Theme.animFast; easing.type: Theme.easing } }
     }
 
     delegate: Item {
@@ -53,94 +46,33 @@ ListView {
         readonly property bool newSection: menu ? prev?.group !== modelData.group
             : index > 0 && !(index === 1 && Launcher.mode === "search")
             && (Search.groupNames[Search.groupOf[prev?.kind]] ?? prev?.kind) !== group
-        readonly property bool titled: hero || newSection || (index === 1 && Launcher.mode === "search")
+        readonly property bool titled: newSection || (index === 1 && Launcher.mode === "search")
         readonly property real headH: titled ? head.height : 0
-        readonly property real rowH: hero ? 76 : modelData.more ? 36 : 48
+        readonly property real rowH: Math.max(Theme.hit, hero && !Launcher.pane ? 64 : modelData.more ? 34 : Launcher.lineHeight)
         readonly property bool current: ListView.isCurrentItem
-        readonly property int iconSize: hero ? Theme.iconApp : Theme.iconLarge
         width: results.width
         height: headH + rowH
         LauncherHomeLabel {
             id: head
             visible: row.titled
-            text: row.hero ? "Top Hit" : row.group
-            leftPad: Theme.spaceL
-            topPad: row.index === 0 ? Theme.spaceXs : Theme.spaceS
+            text: row.group
+            leftPad: Theme.spaceS + Theme.spaceM
+            topPad: row.index === 0 ? Theme.spaceXs : Theme.spaceM
             bottomPad: Theme.spaceXs
-        }
-        Rectangle {   // the hero card's own ground, under the highlight
-            visible: row.hero && !row.current
-            x: Theme.spaceS; y: row.headH
-            width: parent.width - Theme.spaceS * 2; height: row.rowH
-            radius: Launcher.corner === 0 ? 0 : Theme.radius
-            color: Theme.fill
         }
         Item {
             id: body
             x: Theme.spaceS; y: row.headH
             width: parent.width - Theme.spaceS * 2; height: row.rowH
 
-            Item {
-                id: iconBox
-                visible: !row.modelData.more
-                anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                width: row.iconSize; height: width
-                IconImage {
-                    anchors.fill: parent
-                    visible: !!row.modelData.icon
-                    source: row.modelData.icon ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
-                }
-                Text {
-                    anchors.centerIn: parent
-                    visible: !row.modelData.icon
-                    text: row.modelData.glyph ?? ""
-                    color: row.current ? Theme.accent : Theme.text
-                    font { family: Theme.iconFont; pixelSize: Math.round(row.iconSize * 0.7) }
-                }
-            }
-            Column {
-                anchors { left: row.modelData.more ? parent.left : iconBox.right; leftMargin: row.modelData.more ? Theme.spaceL + Theme.spaceXl : Theme.spaceM; right: side.left; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                Text {
-                    width: parent.width
-                    text: row.modelData.title
-                    elide: Text.ElideRight
-                    color: row.modelData.more ? Theme.accent : Theme.text
-                    font { family: Launcher.rowFont; pixelSize: row.hero ? Theme.fontHeading : Theme.fontSize; weight: row.current || row.hero ? Font.DemiBold : Font.Normal }
-                }
-                Text {
-                    width: parent.width
-                    visible: !row.modelData.more && Config.launcher.subtitles && !!row.modelData.subtitle
-                    text: row.modelData.subtitle ?? ""
-                    elide: Text.ElideMiddle
-                    color: Theme.subtext
-                    font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
-                }
-            }
-            Row {   // right: the hero's action as a pill; other rows say what they are, the selected one what Enter does
-                id: side
-                anchors { right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-                spacing: Theme.spaceS
-                Item {
-                    visible: !row.hero && !row.modelData.more
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: kindLabel.width; height: kindLabel.height
-                    LauncherKind { id: kindLabel; item: row.modelData; current: row.current; kindShown: false }   // the heading names the kind; the selected row says its verb
-                }
-                Rectangle {
-                    visible: row.hero
-                    width: heroVerb.implicitWidth + Theme.spaceL * 2; height: Theme.fontLabel * 2
-                    radius: height / 2
-                    color: Theme.accent
-                    Text { id: heroVerb; anchors.centerIn: parent; text: (({ Calculator: "Copy", Actions: "Run", Command: "Run", Web: "Search" })[row.modelData.kind] ?? "Open") + "  \u21B5"
-                           color: Theme.accentText; font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold } }
-                }
-                Text {
-                    visible: !!row.modelData.more
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: row.modelData.subtitle ?? ""
-                    color: Theme.muted
-                    font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
-                }
+            LauncherLine { id: line; visible: !row.modelData.more; anchors.fill: parent; item: row.modelData; current: row.current; big: row.hero && !Launcher.pane }
+            Text {
+                visible: !!row.modelData.more
+                x: line.textX
+                anchors.verticalCenter: parent.verticalCenter
+                text: row.modelData.title
+                color: row.current ? Theme.text : Theme.subtext
+                font { family: Launcher.rowFont; pixelSize: Theme.fontLabel; weight: Font.Medium }
             }
             MouseArea {
                 id: rowArea
@@ -179,7 +111,7 @@ ListView {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             visible: !parent.waiting
-            text: "Try fewer letters, or Tab to another mode"
+            text: "Try fewer letters, or press Tab to look elsewhere"
             color: Theme.subtext
             font { family: Launcher.rowFont; pixelSize: Theme.fontCaption }
         }

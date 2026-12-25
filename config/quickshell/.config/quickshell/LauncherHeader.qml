@@ -2,16 +2,16 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 
-// Launcher part: the search pill (lens, text field, key handling) and the round mode buttons.
+// Launcher part: the search field (lens, text, key handling) and, under it, the scopes as a row of tabs.
 // Used by Launcher.qml; reads the panel's state from the Launcher singleton.
 Item {
     property alias input: field
-    height: Launcher.look.field
-    z: 1   // above the panel, so the mode buttons' tooltips show over it
+    height: Launcher.look.field + Launcher.scopeHeight
 
     Glass {
         id: searchBox
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; right: buttons.left; rightMargin: Launcher.unified || !buttons.visible ? 0 : Theme.spaceS }
+        anchors { left: parent.left; top: parent.top; right: parent.right }
+        height: Launcher.look.field
         strong: true
         flat: Launcher.unified
         color: Launcher.unified ? "transparent" : Launcher.surface
@@ -24,13 +24,13 @@ Item {
             visible: Launcher.layout !== "sheet" || Launcher.mode !== "search"   // the sheet: the query alone is the header
             readonly property bool typed: Launcher.prompt !== "" && Launcher.mode === "search"
             text: typed ? Launcher.prompt : Launcher.mode === "search" ? "\u{F0349}" : Launcher.modes.find(m => m.id === Launcher.mode)?.glyph ?? ""
-            color: typed || Launcher.spot ? Theme.accent : Theme.subtext
+            color: typed ? Theme.accent : Theme.subtext
             font { family: typed ? Theme.monoFont : Theme.iconFont; pixelSize: typed ? field.font.pixelSize : Theme.iconMedium; weight: Font.Bold }
         }
         // the mode you're in, named after the lens (Backspace on an empty field goes back to Search)
         Rectangle {
             id: token
-            visible: Launcher.mode !== "search" && !Launcher.spot   // Spotlight: the segmented row below names it
+            visible: Launcher.mode !== "search" && !Launcher.spot   // the tabs below name it
             anchors { left: lens.visible ? lens.right : parent.left; leftMargin: lens.visible ? Theme.spaceS : Theme.spaceL; verticalCenter: parent.verticalCenter }
             width: visible ? tokenText.implicitWidth + Theme.spaceM * 2 : 0
             height: tokenText.implicitHeight + Theme.spaceXs * 2
@@ -164,61 +164,53 @@ Item {
         }
     }
 
-    Glass {
-        id: buttons
-        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-        visible: !Launcher.pad   // Launchpad: just the search field
-        width: visible ? modeRow.implicitWidth + 12 : 0
-        radius: Launcher.corner === 0 ? 0 : height / 2
-        strong: true
-        flat: Launcher.unified
-        color: Launcher.unified ? "transparent" : Launcher.surface
-        border.width: Launcher.unified ? 0 : 1
-        Row {
-            id: modeRow
-            anchors.centerIn: parent
-            spacing: 2
-        Repeater {
-            model: Launcher.modes
-            Rectangle {
-                required property var modelData
-                readonly property bool current: Launcher.mode === modelData.id
-                // Spotlight: a labelled segmented row (glyph and name); the others: round glyph buttons
-                width: Launcher.spot ? segRow.implicitWidth + Theme.spaceL : 36; height: Launcher.spot ? 34 : 36
-                radius: Launcher.corner === 0 ? 0 : height / 2
-                color: current ? Theme.fillActive : buttonArea.containsMouse ? Theme.fillHover : "transparent"
-                Behavior on color { ColorAnimation { duration: Theme.animFast } }
-                Row {
-                    id: segRow
-                    anchors.centerIn: parent
-                    spacing: Theme.spaceXs + 2
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.glyph
-                        color: current ? Theme.accent : Theme.subtext
-                        font { family: Theme.iconFont; pixelSize: Theme.iconMedium - 4 }
-                    }
-                    Text {
-                        visible: Launcher.spot
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData.short
-                        color: current ? Theme.text : Theme.subtext
-                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: current ? Font.DemiBold : Font.Normal }
-                    }
-                }
-                MouseArea {
-                    id: buttonArea
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData.name
-                    Accessible.onPressAction: Launcher.setMode(modelData.id)
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Launcher.setMode(modelData.id)
-                }
-                ToolTipText { shown: buttonArea.containsMouse && !Launcher.spot; text: modelData.name }
-            }
+    // Everything and the four scopes; one plate slides to the tab you're on (Tab moves on, a click picks)
+    Item {
+        id: tabs
+        visible: Launcher.spot
+        anchors { left: parent.left; leftMargin: Theme.spaceS; top: searchBox.bottom }
+        height: Launcher.scopeHeight - Theme.spaceM
+        readonly property Item on: { row.children.length; return repeater.count ? repeater.itemAt(Math.max(0, Launcher.modes.findIndex(m => m.id === Launcher.mode) + 1)) : null }
+        Rectangle {
+            x: tabs.on?.x ?? 0
+            width: tabs.on?.width ?? 0
+            height: parent.height
+            radius: Launcher.corner === 0 ? 0 : height / 2
+            color: Theme.fillActive
+            Behavior on x { enabled: Launcher.open && Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
+            Behavior on width { enabled: Launcher.open && Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
         }
+        Row {
+            id: row
+            height: parent.height
+            Repeater {
+                id: repeater
+                model: [{ id: "search", name: "Everything", short: "All" }].concat(Launcher.modes)
+                Item {
+                    id: tab
+                    required property var modelData
+                    readonly property bool current: Launcher.mode === modelData.id
+                    width: name.implicitWidth + Theme.spaceM * 2; height: row.height
+                    Text {
+                        id: name
+                        anchors.centerIn: parent
+                        text: tab.modelData.short
+                        color: tab.current || tabArea.containsMouse ? Theme.text : Theme.subtext
+                        Behavior on color { ColorAnimation { duration: Theme.animFast } }
+                        font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium }
+                    }
+                    MouseArea {
+                        id: tabArea
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: tab.modelData.name
+                        Accessible.onPressAction: clicked(null)
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (!tab.current) Launcher.setMode(tab.modelData.id)
+                    }
+                }
+            }
         }
     }
 }

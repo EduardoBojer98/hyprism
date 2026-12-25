@@ -193,6 +193,9 @@ for _, b in ipairs(binds) do
     end
 end
 
+-- When Super went down, so the shell can tell a tap from a hold (Launcher.qml superAt); it takes nothing from the other binds
+hl.bind("Super_L", hl.dsp.global("hyprism:super-down"), { non_consuming = true, transparent = true, ignore_mods = true })
+
 -- Settings > Keyboard Shortcuts switches here while it records keys, so Hyprland lets every
 -- combination through to the page. Ctrl+Alt+Escape always gets back out.
 hl.define_submap("keyrecord", function()

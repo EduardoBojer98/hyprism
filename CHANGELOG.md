@@ -23,8 +23,11 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   (←→), links by their site, colours as swatches, and since when it goes back. Clear asks first. It keeps 1000 copies by
   default (it was 300; a number you saved stays), and each copy is written to disk at once, so a crash doesn't lose it.
 - Settings → Clipboard starts with what is kept now: how many, since when, how large and of what kind.
-- The launcher's suggestions are laid out anew: your apps as cards across the panel, recent items beside the quick actions
-  as tiles, and arrow keys that go where they point.
+- The launcher is redesigned (Spotlight and Panel): a large search field with All, Apps, Files, Actions and Clipboard as
+  tabs under it, up to six apps as plain icons, one-line rows and a neutral selection that slides. Panel keeps one size
+  while you type, and its preview shows pictures and lists what you can do with the result. The arrow keys go where they point.
+- Tapping Super opens Spotlight only for a short press, and a hot corner fires after a rest of 0.4 s (it was 0.15 s), so
+  neither opens it by accident: before, holding Super and letting go did, and so did a Hyprland reload while it was held.
 - The weather dropdown is redrawn: the sky over your place with the sun or the moon where it really is, a sentence that
   says when it turns wet or dry, all the hours in one chart, and the days side by side. Ten days fit without scrolling.
 - The input sources dropdown draws the keyboard: point at a layout and its real letters appear on the keys, with the ones

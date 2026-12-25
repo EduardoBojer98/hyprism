@@ -29,12 +29,12 @@ Singleton {
     // frequent, recent, quick) and `bare` (Launchpad: icons straight on the dimmed screen, no sheet; dark themes).
     readonly property var styles: ({
         spotlight: { name: "Spotlight", about: "One compact search bar that grows into results",
-                     placement: "center", view: "home", header: "none", width: 640, select: "wash", prompt: "",
-                     split: true, corners: "round", field: 64, dim: 0, rows: "compact", spot: true,
+                     placement: "center", view: "home", header: "none", width: 680, select: "wash", prompt: "",
+                     split: true, corners: "round", field: 64, dim: 0, rows: "standard", spot: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Spotlight Search", queryLight: true },
-        panel:     { name: "Panel", about: "Wider, with a detail pane beside the results",
-                     placement: "center", view: "home", header: "none", width: 700, select: "wash", prompt: "",
+        panel:     { name: "Panel", about: "Wider, with a preview and its actions beside the results",
+                     placement: "center", view: "home", header: "none", width: 860, select: "wash", prompt: "",
                      split: true, corners: "round", field: 64, dim: 0.12, rows: "standard", spot: true, pane: true,
                      home: ["frequent", "recent", "quick"],
                      placeholder: "Search apps, files, actions" },
@@ -60,29 +60,32 @@ Singleton {
     // your adjustments over the style (Settings > Search & Launcher > Adjust)
     readonly property real size: (Config.launcher.size || 100) / 100
     readonly property string rows: Config.launcher.rows !== "style" ? Config.launcher.rows : rl.rows ?? (rl.prompt ? "compact" : "standard")
-    // Spotlight's own redesign: roomy two-line rows with a sliding highlight, a hero Top Hit, a detail pane
-    // and a labelled mode row (LauncherSpotResults, LauncherDetail); the other styles keep their lists
+    // Spotlight and Panel: the scopes as a row of tabs under the field, one-line rows (LauncherLine) with a sliding
+    // highlight, a detail pane in Panel (LauncherSpotResults, LauncherDetail); Launchpad keeps its own lists
     readonly property bool spot: preset?.spot ?? false
     // the detail pane for the selected result: only beside results, never on the home view
     readonly property bool pane: (preset?.pane ?? false) && ["search", "files", "actions"].includes(view) && listModel.length > 0
     // Launchpad: always the whole screen, apps straight on a dark scrim (every theme), typing filters them
     readonly property bool pad: preset?.bare ?? false
     readonly property bool bare: pad && view === "apps"
+    // the lines on the suggestions and in the results: their height, by the row look you picked, and their corners
+    readonly property int lineHeight: rows === "compact" ? 34 : rows === "cards" ? 54 : rows === "text" ? 34 : 42
+    readonly property real lineRadius: corner === 0 ? 0 : Theme.radiusSmall
+    readonly property int scopeHeight: spot ? Math.max(30, Theme.hit) + Theme.spaceM : 0
+    // what Enter does with the selected thing
+    readonly property string verb: ({ Calculator: "Copy", tz: "Copy", Actions: "Run", Command: "Run", Web: "Search" })[picked?.kind] ?? "Open"
     readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)
     readonly property var homeSections: (rl.home ?? ["glance", "frequent", "recent", "quick"]).filter(h => Config.launcher.home.includes(h))
-    // at most three frequent apps and three recent items; the quick actions are your own shortcuts, all of them shown
+    // at most six frequent apps and three recent items; the quick actions are your own shortcuts, all of them shown
     readonly property var homeParts: {
         const all = { frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions }
         const out = {}
-        for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, 3)) : []
+        for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, h === "frequent" ? 6 : 3)) : []
         return out
     }
     readonly property var homeOrder: ["frequent", "recent", "quick"]   // as the home view draws them, which is the keyboard's order too
-    // quick actions in two columns beside Recent, or across the panel in the three or four that leave the fewest gaps
-    readonly property int quickCols: {
-        const n = homeParts.quick.length
-        return homeParts.recent.length ? Math.max(1, Math.min(2, n)) : n <= 4 ? Math.max(1, n) : n % 4 === 0 || n % 3 === 1 ? 4 : 3
-    }
+    // quick actions as a list beside Recent, or across the panel in two or three columns
+    readonly property int quickCols: homeParts.recent.length ? 1 : homeParts.quick.length % 3 === 0 ? 3 : 2
     // where a home section starts in keyboard order
     function homeOffset(h) { return homeOrder.slice(0, homeOrder.indexOf(h)).reduce((n, k) => n + homeParts[k].length, 0) }
     function homeStep(dx, dy) { return HomeStep.step(homeIndex, dx, dy, homeParts.frequent.length, homeParts.recent.length, homeParts.quick.length, quickCols) }
@@ -110,7 +113,7 @@ Singleton {
         placement: pad ? "fullscreen" : "center",
         // one sheet with the search field in it; only a style that asks for it (Spotlight, Launchpad) splits them
         style: "unified",
-        width: pad ? Math.min(rl.width * size, screenW - 80) : Math.min((rl.width > 0 ? rl.width : 680) * (pane ? 1.27 : 1) * size, 1100, screenW - Theme.spaceL * 2),
+        width: pad ? Math.min(rl.width * size, screenW - 80) : Math.min((rl.width > 0 ? rl.width : 680) * size, 1100, screenW - Theme.spaceL * 2),
         field: Math.round((preset?.field ?? (layout === "sheet" ? Theme.fontHero * 2.1 : layout === "grid" ? 64 : rl.header === "query" ? 64 : Math.round(Theme.body * 3.5))) * Math.sqrt(size)),
         corners: Config.launcher.corners !== "style" ? Config.launcher.corners
                : preset && preset.corners !== "theme" ? preset.corners : layout === "grid" ? "round" : Theme.radius === 0 ? "sharp" : Theme.radius >= 14 ? "round" : "soft",
@@ -132,7 +135,7 @@ Singleton {
     readonly property real corner: look.corners === "sharp" ? 0 : look.corners === "round" ? Math.max(Theme.radiusLarge, 18) : Theme.radiusLarge
     // the most the panel under the search field can take: from where CursorPopup.place() puts the top down to the dock
     readonly property real top: Math.max(popup.topReserve, screenH * (pad ? 0.1 : 0.2))
-    readonly property real room: Math.max(180, screenH - popup.bottomReserve - top - look.field - (unified ? 0 : Theme.spaceS))   // a floor for tiny screens
+    readonly property real room: Math.max(180, screenH - popup.bottomReserve - top - look.field - scopeHeight - (unified ? 0 : Theme.spaceS))   // a floor for tiny screens
     // the selected row, the theme's way: a soft accent tint (glass themes) or a solid accent block with
     // inverted text (the flat and terminal themes)
     // (a prompt keeps a tint, so its matches in accent still read on the selected row)
@@ -205,8 +208,11 @@ Singleton {
 
     // Hyprland's binds call these (hl.dsp.global("hyprism:…")): the key reaches the shell at once, no process per press
     GlobalShortcut { appid: "hyprism"; name: "launcher"; description: "Spotlight"; onPressed: root.toggle() }
-    // tapping Super: a release bind, and Hyprland sends a release bind's global only as "released"
-    GlobalShortcut { appid: "hyprism"; name: "launcher-tap"; description: "Spotlight (tap Super)"; onReleased: root.toggle() }
+    // tapping Super: a release bind, and Hyprland sends a release bind's global only as "released". It forgets which keys were
+    // pressed meanwhile when its config reloads, and sends it after any hold, so only a short press counts as a tap
+    property double superAt: 0
+    GlobalShortcut { appid: "hyprism"; name: "super-down"; description: "Super pressed"; onPressed: root.superAt = Date.now() }
+    GlobalShortcut { appid: "hyprism"; name: "launcher-tap"; description: "Spotlight (tap Super)"; onReleased: if (Date.now() - root.superAt < 400) root.toggle() }
     GlobalShortcut { appid: "hyprism"; name: "launcher-files"; description: "Spotlight: files"; onPressed: root.show("files") }
     GlobalShortcut { appid: "hyprism"; name: "launcher-apps"; description: "All applications"; onPressed: root.show("apps") }
     IpcHandler {
@@ -290,6 +296,12 @@ Singleton {
         const r = view === "home" ? homeItems[homeIndex] : view === "search" || view === "files" ? listModel[results.currentIndex] : null
         return r?.key?.startsWith("file:") ? r.key.slice(5) : ""
     }
+    // the quieter text after a title; for a file the folder it is in, from your home folder on
+    function about(r) {
+        if (!r?.key?.startsWith("file:")) return r?.subtitle ?? ""
+        const home = Quickshell.env("HOME"), dir = r.key.slice(5).replace(/\/[^/]*\/?$/, "") || "/"
+        return dir === home || dir.startsWith(home + "/") ? "~" + dir.slice(home.length) : dir
+    }
     // an action run from elsewhere (a hot corner, a shortcut) that asks first: the launcher opens to ask
     function ask(r) { if (!popup.open) show("search"); confirmFor = r }
     // the right-click menu for an app: a DesktopEntry, or a result that carries one (anything else has no menu)
@@ -305,7 +317,6 @@ Singleton {
         free: true   // never beside or hanging from a bar or dock item
         boxWidth: root.look.width
         prewarm: true   // the first open after the shell starts is as fast as the rest
-        springWidth: root.spot   // the detail pane widens the Spotlight sheet; it springs out like the island
         boxHeight: pill.height + (panel.visible ? panel.height + panel.anchors.topMargin : 0)
         dim: root.look.dim
         darkScrim: root.pad
@@ -313,7 +324,7 @@ Singleton {
         onClosed: { field.text = ""; root.confirmFor = null; menu.entry = null; if (QuickLook.inLauncher) QuickLook.close() }
         onOpenChanged: Actions.watch("launcher", popup.open)   // toggles show their real state
 
-        // unified: one card behind the search field and the results, a hairline between them
+        // unified: one card behind the search field and the results
         Glass {
             visible: root.unified
             width: parent.width
@@ -321,7 +332,7 @@ Singleton {
             radius: root.corner
             color: hung ? "transparent" : root.surface   // hanging from the top edge: the notch is the card
             Rectangle {
-                visible: panel.visible
+                visible: panel.visible && !root.spot   // the tabs part them already
                 anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: pill.height }
                 height: 1
                 color: Theme.stroke

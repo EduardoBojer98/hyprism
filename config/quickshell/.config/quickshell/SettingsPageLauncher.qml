@@ -87,8 +87,8 @@ ColumnLayout {
         }
         SettingRow {
             label: "Rows"
-            hint: ({ standard: "Icon, name and a second line", compact: "One line each, small icons: more on screen",
-                     cards: "Tall rows with big icons, easy to hit", text: "No icons, a column saying what each result is" })[Launcher.rows] ?? ""
+            hint: ({ standard: "Icon, name and what it is on one line", compact: "One line each, small icons: more on screen",
+                     cards: "Tall rows with big icons, easy to hit", text: "No icons, only the words" })[Launcher.rows] ?? ""
             ConfigChoice { section: "launcher"; key: "rows"; own: Launcher.rows; values: ["standard", "compact", "cards", "text"]; labels: ["Standard", "Compact", "Cards", "Text"] }
         }
         SettingRow {

@@ -20,7 +20,7 @@ Item {
     ListView {
         id: chips
         visible: !apps.pad
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceM }
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS; topMargin: 0 }
         height: visible ? Math.max(26, Theme.hit) : 0   // a Chip's height
         orientation: ListView.Horizontal
         spacing: Theme.spaceXs
@@ -31,7 +31,7 @@ Item {
             required property string modelData
             label: modelData
             active: Launcher.category === modelData
-            color: active ? Theme.fillActive : Theme.fill
+            color: active ? Theme.fill : "transparent"
             radius: Launcher.corner === 0 ? 0 : height / 2
             onClicked: { Launcher.category = modelData; gridView.currentIndex = 0; Launcher.field.forceActiveFocus() }
         }
@@ -104,11 +104,10 @@ Item {
         anchors { left: parent.left; right: parent.right; top: tabs.bottom; bottom: parent.bottom; topMargin: Theme.spaceL; leftMargin: Theme.spaceS; rightMargin: Theme.spaceS }
         wave: apps.wave
     }
-    Rectangle { id: rule; visible: !apps.pad; anchors { left: parent.left; right: parent.right; top: apps.pad ? tabs.bottom : chips.bottom; margins: Theme.spaceM } height: visible ? 1 : 0; color: Theme.stroke }
     GridView {
         id: gridView
         visible: !apps.pad
-        anchors { left: parent.left; right: parent.right; top: rule.bottom; margins: Theme.spaceS; topMargin: apps.pad ? Theme.spaceXl : Theme.spaceS }
+        anchors { left: parent.left; right: parent.right; top: apps.pad ? tabs.bottom : chips.bottom; margins: Theme.spaceS; topMargin: apps.pad ? Theme.spaceXl : Theme.spaceS }
         // Launchpad: whole rows only, never an icon cut in half at the bottom (it still scrolls)
         readonly property real room: parent.height - y - Theme.spaceS
         height: apps.pad ? Math.max(cellHeight, Math.floor(room / cellHeight) * cellHeight + topMargin) : room
