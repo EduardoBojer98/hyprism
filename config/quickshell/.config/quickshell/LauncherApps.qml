@@ -191,7 +191,8 @@ Item {
                 Accessible.name: cell.modelData.name
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: gridView.currentIndex = cell.index
+                onEntered: Launcher.point(cellArea, () => { gridView.currentIndex = cell.index })
+                onPositionChanged: Launcher.point(cellArea, () => { gridView.currentIndex = cell.index })
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) Launcher.menuFor(cell.modelData, cellArea, mouse.x, mouse.y)

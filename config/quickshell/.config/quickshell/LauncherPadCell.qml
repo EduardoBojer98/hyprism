@@ -96,7 +96,7 @@ Item {
         pressAndHoldInterval: 280
         Accessible.role: cell.isFolder ? Accessible.Button : Accessible.ListItem
         Accessible.name: label.text + (cell.isFolder ? ", folder" : "")
-        onEntered: if (!pad.drag) { if (cell.inFolder >= 0) pad.folderCurrent = cell.at; else if (!pad.folder) pad.currentIndex = cell.at }
+        onEntered: if (!pad.drag) Launcher.point(area, () => { if (cell.inFolder >= 0) pad.folderCurrent = cell.at; else if (!pad.folder) pad.currentIndex = cell.at })
         onPressAndHold: mouse => {
             if (!pad.arranging || mouse.button !== Qt.LeftButton) return
             preventStealing = true

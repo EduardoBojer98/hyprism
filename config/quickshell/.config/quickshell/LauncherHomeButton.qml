@@ -41,7 +41,8 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onEntered: Launcher.homeIndex = button.at
+        onEntered: Launcher.point(area, () => { Launcher.homeIndex = button.at })
+        onPositionChanged: Launcher.point(area, () => { Launcher.homeIndex = button.at })
         onClicked: Launcher.activate(button.item)
     }
 }

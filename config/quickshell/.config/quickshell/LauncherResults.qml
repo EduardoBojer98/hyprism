@@ -181,7 +181,8 @@ ListView {
                 Accessible.onPressAction: Launcher.activate(row.modelData)
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: results.currentIndex = row.index
+                onEntered: Launcher.point(rowArea, () => { results.currentIndex = row.index })
+                onPositionChanged: Launcher.point(rowArea, () => { results.currentIndex = row.index })
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => mouse.button === Qt.RightButton ? Launcher.menuFor(row.modelData, rowArea, mouse.x, mouse.y) : Launcher.activate(row.modelData)
             }

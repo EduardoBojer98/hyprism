@@ -32,6 +32,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   to click, and holding Enter doesn't answer it.
 - The launcher ranks apps made for another desktop (Xfce's "Log Out" and settings) below your own actions and apps.
 - The low battery warning waits for a real reading: starting the shell on battery could say "critically low, 0%".
+- The launcher's results and actions scroll with the arrow keys again.
+- The launcher selects what the mouse points at only when the mouse moves: opened under a resting pointer, Enter still
+  opens the first one.
 - Tapping Super opens Spotlight only for a short press, and a hot corner fires after a rest of 0.4 s (it was 0.15 s), so
   neither opens it by accident: before, holding Super and letting go did, and so did a Hyprland reload while it was held.
 - The weather dropdown is redrawn: the sky over your place with the sun or the moon where it really is, a sentence that

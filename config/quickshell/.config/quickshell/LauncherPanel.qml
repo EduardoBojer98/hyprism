@@ -66,7 +66,7 @@ Glass {
         Connections {
             target: Launcher
             function onHomeIndexChanged() {
-                const r = home.place(Launcher.homeIndex)
+                const r = Launcher.byPointer ? null : home.place(Launcher.homeIndex)
                 if (r) homeFlick.contentY = Math.max(0, Math.min(r.y - Theme.spaceXl, Math.max(homeFlick.contentY, r.y + r.height + Theme.spaceS - homeFlick.height)))
             }
         }

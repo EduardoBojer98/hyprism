@@ -160,6 +160,17 @@ Singleton {
     // home view, in keyboard order: frequent apps, then recent items, then quick actions
     readonly property var homeItems: homeOrder.reduce((all, h) => all.concat(homeParts[h]), [])
     property int homeIndex: 0
+    // Only a pointer that moves selects: a row that appears or scrolls under a resting one must not take Enter
+    property var pointer: null
+    property bool byPointer: false   // while it selects: the lists scroll after the keys only, or they would creep under it
+    function point(area, select) {
+        const p = area.mapToItem(null, area.mouseX, area.mouseY), was = pointer
+        pointer = p
+        if (was === null || (Math.abs(p.x - was.x) < 1 && Math.abs(p.y - was.y) < 1)) return
+        byPointer = true
+        select()
+        byPointer = false
+    }
     property string category: "All"
     property bool open: popup.open
     // open, or drawn unseen for the one warm-up after start (CursorPopup.prewarm): the home view's lists build then too
@@ -177,6 +188,7 @@ Singleton {
         expanded = []
         field.text = ""
         homeIndex = 0
+        pointer = null
         Calendar.now = new Date()
         if (mode === "clip") Clipboard.prepare()   // the clip list is read only when it is shown: opening stays instant
         if (Anchor.fresh) Anchor.at = 0   // a bar or dock click opens it like a shortcut: where the pointer is (CursorPopup.free)

@@ -11,6 +11,13 @@ ListView {
     boundsBehavior: Flickable.StopAtBounds
     highlightFollowsCurrentItem: false
     highlightMoveDuration: 0
+    // the highlight is ours, so following the keys is too; clear of the fade at the foot (MoreBelow)
+    onCurrentIndexChanged: {
+        if (Launcher.byPointer) return
+        positionViewAtIndex(currentIndex, ListView.Contain)
+        const it = itemAtIndex(currentIndex), under = it ? it.y + it.height + 32 - contentY - height : 0
+        if (under > 0) contentY = Math.max(contentY, Math.min(contentY + under, originY + contentHeight - height))
+    }
 
     // PgDn / PgUp: the first row of the next / the current-or-previous group (the top hit is a group of its own)
     function jump(down) {
@@ -81,7 +88,8 @@ ListView {
                 Accessible.onPressAction: Launcher.activate(row.modelData)
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: results.currentIndex = row.index
+                onEntered: Launcher.point(rowArea, () => { results.currentIndex = row.index })
+                onPositionChanged: Launcher.point(rowArea, () => { results.currentIndex = row.index })
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => mouse.button === Qt.RightButton ? Launcher.menuFor(row.modelData, rowArea, mouse.x, mouse.y) : Launcher.activate(row.modelData)
             }

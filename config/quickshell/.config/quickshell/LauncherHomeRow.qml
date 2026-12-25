@@ -26,7 +26,8 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onEntered: Launcher.homeIndex = row.at
+        onEntered: Launcher.point(area, () => { Launcher.homeIndex = row.at })
+        onPositionChanged: Launcher.point(area, () => { Launcher.homeIndex = row.at })
         onClicked: mouse => mouse.button === Qt.RightButton ? Launcher.menuFor(row.item, area, mouse.x, mouse.y) : Launcher.activate(row.item)
     }
 }
