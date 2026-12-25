@@ -1,0 +1,533 @@
+#!/usr/bin/env python3
+# What your coding agents are doing, for the bar's Coding agents item: Claude Code (also with a local model), Codex, and
+# the models Ollama holds in memory. Reads the files the agents keep themselves; nothing leaves this computer.
+#   agent-sessions once               one JSON line: sessions, models, and whether the hook is on
+#   agent-sessions watch              the same line again each time something changes, until stopped
+#   agent-sessions open ID            bring that session up: in the Claude app, or its terminal's window
+#   agent-sessions projects           the folders you worked in last, for a new session (JSON)
+#   agent-sessions new FOLDER         a new Claude Code session there, in the Claude app
+#   agent-sessions usage              how much of your Claude plan is used (JSON, kept five minutes)
+#   agent-sessions hook on|off        let the panel answer permission requests: adds a PermissionRequest hook to Claude
+#                                     Code's settings.json (a copy is kept beside it), or takes it out again
+#   agent-sessions answer KEY allow|session|deny   your answer to one request (session: and the same until it ends)
+#   agent-sessions hook               run by Claude Code itself, one per request; its own prompt stays usable meanwhile
+import glob, json, os, re, secrets, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+from datetime import datetime
+
+HOME = os.path.expanduser("~")
+CLAUDE = os.environ.get("CLAUDE_CONFIG_DIR") or HOME + "/.claude"
+CLAUDES = [CLAUDE, HOME + "/.claude-local"]   # the second: where a Claude Code that runs on a local model keeps its own
+CODEX = os.environ.get("CODEX_HOME") or HOME + "/.codex"
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir(), f"hyprism-agents-{os.getuid()}")   # requests and answers: yours alone (0700), gone at logout
+EVERY = 1             # seconds between looks; a look at unchanged files only stats them
+TAIL = 256 * 1024     # how much of a conversation's end is read
+HOOK = "~/.local/bin/agent-sessions hook"
+MAX_ASK = 20000       # characters: a longer request is answered in its session, where it can be read properly
+
+
+def private_dir():
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+    st = os.lstat(RUN)
+    if os.path.islink(RUN) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+        sys.exit("agent-sessions: " + RUN + " is not private")   # someone else could answer for you
+
+
+def write(path, data, mode=0o600):
+    """All of it or nothing, so a reader never sees half a file."""
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(data)
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}   # gone, or half written: the next look has it
+    return d if isinstance(d, dict) else {}
+
+
+def proc(pid):
+    """/proc/PID/stat after the name: [state, parent, …]; [] when it has ended."""
+    try:
+        with open(f"/proc/{int(pid)}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()
+    except (OSError, ValueError, TypeError, IndexError):
+        return []
+
+
+def alive(s):
+    """The process is still this session: a file left by a crash may name a pid that is someone else's now."""
+    st = proc(s.get("pid"))
+    return bool(st) and str(s.get("procStart") or st[19]) == st[19]
+
+
+def clip(text, n=160):
+    """The first line that says something, without Markdown's marks."""
+    for line in str(text or "").splitlines():
+        line = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
+        line = re.sub(r"^\s*(#+|[-*>]|\d+\.)\s+|\*\*|`", "", line).strip()
+        if re.search(r"\w", line):
+            return line if len(line) <= n else line[:n - 1].rstrip() + "…"
+    return ""
+
+
+def tool(name, given):
+    """A tool call in plain words."""
+    given = given if isinstance(given, dict) else {}
+    base = os.path.basename(str(given.get("file_path") or given.get("notebook_path") or ""))
+    if name == "AskUserQuestion":
+        asked = given.get("questions")
+        first = asked[0] if isinstance(asked, list) and asked else {}
+        return clip(first.get("question") if isinstance(first, dict) else "")
+    if name == "ExitPlanMode":
+        return "A plan is ready for your OK"
+    if name == "Bash":
+        return clip(given.get("description")) or "Running a command"
+    if name in ("Edit", "MultiEdit", "Write", "NotebookEdit"):
+        return "Editing " + base
+    if name == "Read":
+        return "Reading " + base
+    if name in ("Grep", "Glob"):
+        return "Searching the files"
+    if name == "WebSearch":
+        return clip("Searching the web: " + str(given.get("query", "")))
+    if name == "WebFetch":
+        return "Reading a web page"
+    if name in ("Agent", "Task"):
+        return clip("Agent: " + str(given.get("description", "")))
+    return "Using " + name.split("__")[-1].replace("_", " ")
+
+
+def tail(path):
+    """The lines at a conversation's end, newest first, parsed; the cut first one and a half-written last one are skipped."""
+    try:
+        with open(path, "rb") as f:
+            size = f.seek(0, 2)
+            f.seek(max(0, size - TAIL))
+            lines = f.read().splitlines()
+    except OSError:
+        return
+    for line in reversed(lines):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict):
+            yield d
+
+
+seen = {}   # path -> (stamp, what was read)
+
+
+def cached(path, read):
+    try:
+        st = os.stat(path)
+    except OSError:
+        return read(None)
+    stamp = (st.st_mtime_ns, st.st_size)
+    if seen.get(path, (None,))[0] != stamp:
+        seen[path] = (stamp, read(path))
+    return seen[path][1]
+
+
+# ---- Claude Code ------------------------------------------------------------------------------------------------------
+
+def claude_last(path):
+    """The last thing Claude did: (tool name or "", text, model, tokens in its context)."""
+    name = text = model = ""
+    used = 0
+    for d in tail(path) if path else ():   # shortcut: nothing found when one result fills TAIL, read further back if that shows
+        m = d.get("message")
+        if d.get("type") != "assistant" or d.get("isSidechain") or not isinstance(m, dict):
+            continue
+        u = m.get("usage")
+        if not used and isinstance(u, dict):
+            used = sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            model = str(m.get("model") or "")
+        for p in reversed(m.get("content") if isinstance(m.get("content"), list) else []):
+            if text or not isinstance(p, dict):
+                continue
+            if p.get("type") == "tool_use" and p.get("name") != "mcp__ccd_turn__update_plan":   # a list beside the work, not the work
+                name, text = p.get("name", ""), tool(p.get("name", ""), p.get("input"))
+            elif p.get("type") == "text":
+                text = clip(p.get("text"))
+        if text and used:
+            break
+    return name, text, model, used
+
+
+paths = {}   # session id -> its conversation
+
+
+def conversation(home, sid):
+    if not re.fullmatch(r"[0-9a-f-]{36}", str(sid)):
+        return claude_last(None)
+    if not os.path.exists(paths.get(sid, "")):
+        found = glob.glob(f"{glob.escape(home)}/projects/*/{sid}.jsonl")
+        if not found:
+            return claude_last(None)
+        paths[sid] = max(found, key=os.path.getmtime)
+    return cached(paths[sid], claude_last)
+
+
+def room(home, model):
+    """Tokens until Claude Code sums the conversation up: the model's window, or less when autoCompactWindow says so."""
+    size = re.search(r"ctx(\d+)", model)   # a local model made with a context of its own
+    size = int(size[1]) if size else 200000 if re.search(r"haiku-4|-4-5|-3-", model) else 1000000
+    own = cached(home + "/settings.json", lambda p: load(p)).get("autoCompactWindow") if model.startswith("claude-") else None
+    return min(size, own) if isinstance(own, int) and own > 0 else size
+
+
+def claude_files():
+    for home in dict.fromkeys(CLAUDES):
+        for path in glob.glob(f"{glob.escape(home)}/sessions/*.json"):
+            s = load(path)
+            if s.get("cwd") != RUN and alive(s):   # RUN: our own look at the usage
+                yield home, s
+
+
+def requests():
+    """The permission requests a hook is waiting on, oldest first: session id -> [request]."""
+    out = {}
+    for path in sorted(glob.glob(RUN + "/*.ask"), key=lambda p: os.stat(p).st_mtime if os.path.exists(p) else 0):
+        r = load(path)
+        if r and alive(r):
+            out.setdefault(r.get("session"), []).append(r)
+    return out
+
+
+def claude():
+    asks = requests()
+    for home, s in claude_files():
+        state = s.get("status") if s.get("status") in ("waiting", "busy") else "idle"
+        name, text, model, used = conversation(home, s.get("sessionId"))
+        need, ask = "", None
+        if state == "waiting":
+            why = str(s.get("waitingFor") or "")
+            need = ("plan" if name == "ExitPlanMode" else "question" if name == "AskUserQuestion"
+                    else "permission" if "permission" in why or "sandbox" in why else "dialog")
+            if need == "dialog":
+                text = why[:1].upper() + why[1:]
+            ask = next(iter(asks.get(s.get("sessionId"), [])), None)
+            if ask:
+                need, text = "permission", ask["text"]
+        since = s.get("statusUpdatedAt") or s.get("startedAt") or 0
+        if state == "busy":
+            since = s.get("promptedAt") or since   # the whole turn, not the part after your last answer
+        local = bool(model) and not model.startswith(("claude-", "<"))
+        yield {"id": str(s["pid"]), "agent": re.sub(r"-ctx\d+|:latest", "", model) if local else "",
+               "name": clip(s.get("name"), 80) or "Claude Code", "project": os.path.basename(str(s.get("cwd") or "").rstrip("/")),
+               "state": state, "need": need, "text": text, "since": int(since / 1000),
+               "full": round(min(1, used / room(home, model)), 2) if used else 0,
+               "ask": {"key": ask["key"], "tool": ask["tool"], "full": ask["full"], "rules": [rule_text(r) for r in ask["rules"]]} if ask else None}
+
+
+# ---- Codex: every running one keeps its "rollout" file open, one JSON line per event -----------------------------------
+
+def codex_last(path):
+    r = {"state": "", "text": "", "name": "", "since": 0, "full": 0, "limits": []}
+    done, first = set(), True
+    for d in tail(path) if path else ():
+        p = d.get("payload") if isinstance(d.get("payload"), dict) else {}
+        kind = p.get("type")
+        if d.get("type") == "event_msg":
+            if kind in ("task_started", "turn_started", "task_complete", "turn_complete", "turn_aborted") and not r["state"]:
+                r["state"] = "busy" if "started" in kind else "idle"
+                r["text"] = r["text"] or clip(p.get("last_agent_message"))
+                try:
+                    r["since"] = datetime.fromisoformat(str(d.get("timestamp")).replace("Z", "+00:00")).timestamp()
+                except ValueError:
+                    pass   # the file's own time is used
+            elif kind == "token_count" and not r["full"]:
+                info, limits = p.get("info") or {}, p.get("rate_limits") or {}
+                if info.get("model_context_window"):
+                    r["full"] = round(min(1, (info.get("last_token_usage") or {}).get("total_tokens", 0) / info["model_context_window"]), 2)
+                for w in (limits.get("primary"), limits.get("secondary")):
+                    if w and w.get("window_minutes"):
+                        h = w["window_minutes"] / 60
+                        r["limits"].append({"name": "Codex, " + (f"{h:.0f} hours" if h < 48 else f"{h / 24:.0f} days"), "used": round(w.get("used_percent") or 0),
+                                            "resets": time.strftime("%a %H:%M", time.localtime(w["resets_at"])) if w.get("resets_at") else ""})
+        elif d.get("type") == "response_item":
+            if kind == "function_call_output":
+                done.add(p.get("call_id"))
+            elif kind == "function_call":
+                try:
+                    given = json.loads(p.get("arguments") or "{}")
+                except ValueError:
+                    given = {}
+                given = given if isinstance(given, dict) else {}
+                command = given.get("cmd") or given.get("command") or ""
+                command = " ".join(map(str, command)) if isinstance(command, list) else str(command)
+                if first and not r["state"] and p.get("call_id") not in done and given.get("sandbox_permissions") == "require_escalated":
+                    r["state"], r["text"] = "waiting", clip(given.get("justification")) or clip(command)
+                r["text"] = r["text"] or (clip(command) or "Using " + str(p.get("name") or "a tool").replace("_", " "))
+            elif kind == "message":
+                said = clip(" ".join(str(c.get("text", "")) for c in p.get("content") or [] if isinstance(c, dict)))
+                if p.get("role") == "assistant":
+                    r["text"] = r["text"] or said
+                elif p.get("role") == "user" and said and not said.startswith("<") and not r["name"]:
+                    r["name"] = clip(said, 80)
+            first = False
+        if r["state"] and r["text"] and r["name"] and r["full"]:
+            break
+    return r
+
+
+def codex_cwd(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return str(json.loads(f.readline())["payload"]["cwd"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
+def codex():
+    if not os.path.isdir(CODEX + "/sessions"):
+        return
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            with open(f"/proc/{pid}/comm") as f:
+                if not f.read().startswith("codex"):
+                    continue
+            files = {os.readlink(fd) for fd in glob.glob(f"/proc/{pid}/fd/*")}
+            files = [f for f in files if "/rollout-" in f and f.endswith(".jsonl")]
+            path = max(files, key=os.path.getmtime) if files else ""
+        except OSError:
+            continue   # ended meanwhile, or not yours
+        if path:
+            r = cached(path, codex_last)
+            cwd = codex_cwd(path)
+            yield {"id": pid, "agent": "Codex", "name": r["name"] or "Codex", "project": os.path.basename(cwd), "state": r["state"] or "busy",
+                   "need": "maybe" if r["state"] == "waiting" else "", "text": r["text"], "since": int(r["since"] or os.path.getmtime(path)),
+                   "full": r["full"], "ask": None, "limits": r["limits"]}
+
+
+# ---- the models Ollama holds in memory --------------------------------------------------------------------------------
+
+def models():
+    if not (os.environ.get("OLLAMA_HOST") or shutil.which("ollama")):
+        return []
+    host = os.environ.get("OLLAMA_HOST") or "127.0.0.1:11434"
+    try:
+        with urllib.request.urlopen(("" if "://" in host else "http://") + host.replace("0.0.0.0", "127.0.0.1") + "/api/ps", timeout=0.5) as f:
+            loaded = json.load(f).get("models") or []
+        return [{"name": re.sub(r"-ctx\d+|:latest", "", str(m["name"])), "gb": round(m.get("size", 0) / 1e9, 1)} for m in loaded]
+    except (OSError, ValueError, KeyError, AttributeError):
+        return []   # not running, or busy: nothing to show
+
+
+def hooked(settings):
+    return [h for g in (settings.get("hooks") or {}).get("PermissionRequest") or [] for h in g.get("hooks") or [] if h.get("command") == HOOK]
+
+
+def look(slow):
+    # Codex means a walk through /proc and Ollama a request, so those are asked every fifth look
+    if slow is None or slow["n"] % 5 == 0:
+        fresh = {"codex": list(codex()), "models": models()}
+        if slow is None:
+            slow = {"n": 0}
+        slow.update(fresh)
+    slow["n"] += 1
+    found = list(claude()) + slow["codex"]
+    return slow, json.dumps({"sessions": sorted(found, key=lambda s: (-s["since"], s["id"])), "models": slow["models"],
+                             "hook": bool(hooked(cached(CLAUDE + "/settings.json", load)))}, ensure_ascii=False)
+
+
+# ---- doing things -----------------------------------------------------------------------------------------------------
+
+def focus(pid):
+    windows = {c["pid"]: c["address"] for c in json.loads(subprocess.check_output(["hyprctl", "clients", "-j"]))}
+    while pid > 1 and pid not in windows:   # up from the session to the terminal that has a window
+        st = proc(pid)
+        pid = int(st[1]) if st else 0
+    if pid not in windows:
+        sys.exit("agent-sessions: that session has no window here")
+    os.execvp("hyprctl", ["hyprctl", "dispatch", f'hl.dsp.focus({{ window = "address:{windows[pid]}" }})'])
+
+
+def bring_up(pid):
+    s = next((s for _, s in claude_files() if s["pid"] == pid), None)
+    if not s and not any(c["id"] == str(pid) for c in codex()):
+        sys.exit(f"agent-sessions: no running session {pid}")
+    host = str((s or {}).get("hostSessionId") or "")
+    if re.fullmatch(r"local_[0-9a-f-]+", host):   # it lives in the Claude app, which has a link for it
+        os.execvp("xdg-open", ["xdg-open", "claude://code/needs-input?session=" + host])
+    focus(pid)
+
+
+def has_app():
+    try:
+        return bool(subprocess.run(["xdg-mime", "query", "default", "x-scheme-handler/claude"], capture_output=True, text=True).stdout.strip())
+    except OSError:
+        return False
+
+
+def projects():
+    """The five folders worked in last that still exist, from the newest conversation of each."""
+    out = []
+    newest = {}
+    for path in glob.glob(f"{glob.escape(CLAUDE)}/projects/*/*.jsonl"):
+        try:
+            when = os.path.getmtime(path)
+        except OSError:
+            continue
+        d = os.path.dirname(path)
+        if when > newest.get(d, (0, ""))[0]:
+            newest[d] = (when, path)
+    for _, path in sorted(newest.values(), reverse=True)[:20]:
+        cwd = next((d["cwd"] for d in tail(path) if d.get("cwd")), "")
+        if cwd and os.path.isdir(cwd) and not re.match(r"/tmp/|/run/|.*/\.", cwd) and cwd not in out:
+            out.append(cwd)
+    return [{"name": os.path.basename(p) or p, "path": p} for p in out[:5]] if has_app() else []
+
+
+def usage():
+    """Claude Code's own /usage, which costs nothing: it asks no model."""
+    private_dir()
+    kept = RUN + "/usage.json"
+    if os.path.exists(kept) and time.time() - os.path.getmtime(kept) < 300:
+        with open(kept, encoding="utf-8") as f:
+            return f.read()
+    limits = []
+    try:
+        said = subprocess.run(["claude", "-p", "/usage", "--output-format", "json", "--no-session-persistence", "--setting-sources", ""],
+                              cwd=RUN, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=40).stdout
+        for name, used, rest in re.findall(r"^(Current [^:\n]+): (\d+)% used(.*)$", str(json.loads(said).get("result")), re.M):
+            resets = re.search(r"resets ([^(·]+)", rest)
+            name = {"Current session": "5 hours", "Current week (all models)": "Week"}.get(name) or re.sub(r"Current week \((.*)\)", r"Week, \1", name)
+            limits.append({"name": name, "used": int(used), "resets": resets[1].strip() if resets else ""})
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired) as e:
+        print(f"agent-sessions: no usage: {e}", file=sys.stderr)
+    data = json.dumps(limits, ensure_ascii=False)
+    if limits:
+        write(kept, data)
+    return data
+
+
+def set_hook(on):
+    path = os.path.realpath(CLAUDE + "/settings.json")
+    settings = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            before = f.read()
+        try:
+            settings = json.loads(before)
+        except ValueError:
+            sys.exit(f"agent-sessions: {path} is not valid JSON, left alone")
+        if bool(hooked(settings)) == on:
+            return
+        write(path + ".before-hyprism", before)
+    elif not on:
+        return
+    groups = settings.setdefault("hooks", {}).setdefault("PermissionRequest", [])
+    if on:
+        groups.append({"hooks": [{"type": "command", "command": HOOK, "timeout": 3600}]})
+    else:
+        for g in groups:
+            g["hooks"] = [h for h in g.get("hooks") or [] if h.get("command") != HOOK]
+        groups[:] = [g for g in groups if g["hooks"]]
+        if not groups:
+            del settings["hooks"]["PermissionRequest"]
+    write(path, json.dumps(settings, indent=2, ensure_ascii=False) + "\n", os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o600)
+
+
+def session_rules(r):
+    """The rules Claude Code itself suggests for "don't ask again"; never a change of mode or folders."""
+    return [{"toolName": str(x["toolName"])} | ({"ruleContent": str(x["ruleContent"])} if x.get("ruleContent") else {})
+            for s in r.get("permission_suggestions") or [] if isinstance(s, dict) and s.get("type") == "addRules" and s.get("behavior") == "allow"
+            for x in s.get("rules") or [] if isinstance(x, dict) and x.get("toolName")]
+
+
+def rule_text(rule):
+    return plain(rule["toolName"] + (f"({rule['ruleContent']})" if rule.get("ruleContent") else ""))
+
+
+def plain(text):
+    """What will really run: characters that hide or reorder text are shown as codes."""
+    return "".join(c if c == "\n" or c.isprintable() else "    " if c == "\t" else f"\\u{{{ord(c):x}}}" for c in text)
+
+
+def shown(name, given):
+    """A request in full, nothing left out."""
+    if name == "Bash" and set(given) <= {"command", "description", "timeout"}:
+        return plain(str(given.get("command")))
+    if name == "Write" and set(given) <= {"file_path", "content"}:
+        return plain(f"{given.get('file_path')}\n\n{given.get('content')}")
+    if name == "Edit" and set(given) <= {"file_path", "old_string", "new_string", "replace_all"}:
+        every = "\n(everywhere in the file)" if given.get("replace_all") else ""
+        return plain(f"{given.get('file_path')}{every}\n\nReplace\n{given.get('old_string')}\n\nwith\n{given.get('new_string')}")
+    return plain(json.dumps(given, indent=2, ensure_ascii=False))
+
+
+def hook():
+    """One permission request: shown in the panel until you answer there, or in the session itself."""
+    r = json.load(sys.stdin)
+    name, given, sid = str(r.get("tool_name")), r.get("tool_input") or {}, r.get("session_id")
+    full = shown(name, given)
+    if name in ("AskUserQuestion", "ExitPlanMode") or len(full) > MAX_ASK:
+        return   # needs more than a yes or no
+    private_dir()
+    rules = session_rules(r)
+    key, me = secrets.token_hex(16), os.getpid()
+    ask, answer, parent = f"{RUN}/{key}.ask", f"{RUN}/{key}.answer", os.getppid()
+    write(ask, json.dumps({"key": key, "session": sid, "tool": name, "text": tool(name, given), "full": full, "rules": rules, "pid": me, "procStart": proc(me)[19]}))
+    try:
+        started = time.time()
+        while os.getppid() == parent and time.time() - started < 3500:
+            if os.path.exists(answer):
+                with open(answer, encoding="utf-8") as f:
+                    said = f.read()
+                decision = {"allow": {"behavior": "allow"}, "deny": {"behavior": "deny", "message": "Denied from the menu bar"},
+                            "session": {"behavior": "allow", "updatedPermissions": [{"type": "addRules", "rules": rules, "behavior": "allow", "destination": "session"}]}}.get(said)
+                if decision and (said != "session" or rules):
+                    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}))
+                return
+            # answered in the session itself: it is no longer waiting (a moment's grace, the state is written about now)
+            if time.time() - started > 2 and not any(s.get("sessionId") == sid and s.get("status") == "waiting" for _, s in claude_files()):
+                return
+            time.sleep(0.25)
+    finally:
+        for path in (ask, answer):
+            if os.path.exists(path):
+                os.unlink(path)
+
+
+def reply(key, said):
+    if not re.fullmatch(r"[0-9a-f]{32}", key) or not alive(load(f"{RUN}/{key}.ask")):
+        sys.exit("agent-sessions: that request is gone")
+    write(f"{RUN}/{key}.answer", said)
+
+
+what = sys.argv[1:]
+if what == ["once"]:
+    print(look(None)[1])
+elif what == ["watch"]:
+    slow = before = None
+    while True:
+        slow, now = look(slow)
+        if now != before:
+            print(now, flush=True)
+            before = now
+        time.sleep(EVERY)
+elif len(what) == 2 and what[0] == "open" and what[1].isdigit():
+    bring_up(int(what[1]))
+elif what == ["projects"]:
+    print(json.dumps(projects(), ensure_ascii=False))
+elif len(what) == 2 and what[0] == "new" and os.path.isdir(what[1]):
+    os.execvp("xdg-open", ["xdg-open", "claude://code/new?folder=" + urllib.parse.quote(what[1], safe="")])
+elif what == ["usage"]:
+    print(usage())
+elif what == ["hook"]:
+    hook()
+elif len(what) == 2 and what[0] == "hook" and what[1] in ("on", "off"):
+    set_hook(what[1] == "on")
+elif len(what) == 3 and what[0] == "answer" and what[2] in ("allow", "session", "deny"):
+    reply(what[1], what[2])
+else:
+    with open(__file__, encoding="utf-8") as f:
+        print("".join(l[2:] for l in f.readlines()[1:13]), end="")
+    sys.exit(0 if what in (["-h"], ["--help"]) else 2)

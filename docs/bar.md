@@ -1,6 +1,6 @@
 # The bar
 
-The bar is the Dynamic Island: a pill on the left, the island in the middle and a pill on the right, at the top of the screen. Weather, Control Center, system and keyboard grow out of their pill when opened. What sits in it is a list of **items**. Each item is
+The bar is the Dynamic Island: a pill on the left, the island in the middle and a pill on the right, at the top of the screen. Weather, Control Center, system, keyboard and Coding agents grow out of their pill when opened. What sits in it is a list of **items**. Each item is
 its own small folder, and each has its own settings.
 
 ## Where things are
@@ -54,6 +54,15 @@ first and what goes between, or a Qt date pattern of your own (`"ddd d MMM, HH:m
 item has the switches and a live preview; the keys are in
 [the clock's README](../config/quickshell/.config/quickshell/bar/items/clock/README.md). `bar.clock24` and
 `bar.seconds` are what a clock uses until it has its own (`bar.clock24` is also the lock screen's).
+
+## Coding agents
+
+The `claude` item is Clawd, Claude Code's mascot: it hops with a red number while a coding agent waits for you, types while
+one works, cheers when one has finished, sleeps when all are idle and is hidden while none runs. It follows Claude Code (also
+on a local model) and Codex, and lists the models Ollama has loaded. A click opens the panel: allow or deny a permission
+request, go to a session, start one, see how full each context and your plan are. `Super+Alt+A` goes to the one that has waited
+longest. Add it in Settings → Menu Bar. More in
+[its README](../config/quickshell/.config/quickshell/bar/items/claude/README.md).
 
 ## Settings every item understands
 

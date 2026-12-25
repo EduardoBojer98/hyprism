@@ -20,8 +20,8 @@ Singleton {
     readonly property bool media: playing || hold.running
     readonly property var views: media ? ["media", "calendar", "notifications"] : ["calendar", "notifications"]   // grows with each widget (phase 6)
     // panels that grow out of the pill holding their bar item (or the central island when it is not on the bar)
-    readonly property var hosted: ["weather", "controlcenter", "system", "keyboard"]
-    readonly property var owners: ({ weather: ["weather"], controlcenter: ["status"], system: ["sysinfo", "cpu", "memory", "gpu"], keyboard: ["keyboard"] })
+    readonly property var hosted: ["weather", "controlcenter", "system", "keyboard", "claude"]
+    readonly property var owners: ({ weather: ["weather"], controlcenter: ["status"], system: ["sysinfo", "cpu", "memory", "gpu"], keyboard: ["keyboard"], claude: ["claude"] })
     property string view: ""
     property string side: ""        // "center" | "left" | "right" while a view is open
     onViewChanged: {

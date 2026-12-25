@@ -25,7 +25,7 @@ SettingGroup {
     readonly property var kinds: ({
         apps: [], tray: [], workspaces: [], window: [],
         clock: ["mouse"], date: ["mouse"], battery: ["mouse"], status: ["mouse"], sysinfo: ["mouse"],
-        notifications: ["mouse"], keyboard: ["mouse"], recording: ["mouse"], launcher: ["mouse"], controls: ["mouse"],
+        notifications: ["mouse"], keyboard: ["mouse"], recording: ["mouse"], launcher: ["mouse"], controls: ["mouse"], claude: ["mouse"],
         bluetooth: ["icon", "mouse"], power: ["icon", "mouse"], "power-profile": ["icon", "mouse"],
         network: ["icon", "label", "mouse"], volume: ["icon", "label", "mouse"], brightness: ["icon", "label", "mouse"],
         media: ["icon", "label", "mouse"],
@@ -134,6 +134,19 @@ SettingGroup {
         SettingRow {
             visible: g.kind === "workspaces"; label: "Empty workspaces"; hint: "Off: only the current one and those with windows"
             Toggle { Accessible.name: "Empty workspaces"; checked: g.merged.empty !== false; onToggled: on => g.put("empty", on ? undefined : false) }
+        }
+
+        SettingRow {
+            visible: g.kind === "claude"
+            label: "Allow or deny in the panel"
+            hint: "Adds a hook to Claude Code's settings.json. Its own prompt keeps working. Applies to all copies"
+            Toggle { Accessible.name: "Allow or deny in the panel"; checked: ClaudeCode.hook; onToggled: on => ClaudeCode.setHook(on) }
+        }
+        SettingRow {
+            visible: g.cur === "claude"   // one sound, so one switch: the first copy's
+            label: "Sound when left waiting"
+            hint: "Once, after five minutes. Never during Do Not Disturb"
+            Toggle { Accessible.name: "Sound when left waiting"; checked: g.merged.sound === true; onToggled: on => g.put("sound", on ? true : undefined) }
         }
 
         SettingRow {   // an item with nothing to set

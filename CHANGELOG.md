@@ -2,6 +2,17 @@
 
 All notable changes to Hyprism. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- A Coding agents item for the menu bar (Settings → Menu Bar → Add to the bar): Clawd, Claude Code's pixel mascot, hops
+  while a session waits for you, types while one works and cheers when one has finished. It follows Claude Code (also on a
+  local model), Codex and the models Ollama has loaded. Its panel shows what each asks or does, how full its context is
+  and how much of your plan is used, goes to a session and starts a new one. Super+Alt+A goes to the one waiting longest.
+- Permission requests of Claude Code can be answered in that panel: Deny, Allow for session or Allow once, with everything
+  that will run in view. Off until you switch it on (the item's settings), as it adds a hook to Claude Code's settings.
+
 ## 2.1.0 (2026-12-25)
 
 ### Added

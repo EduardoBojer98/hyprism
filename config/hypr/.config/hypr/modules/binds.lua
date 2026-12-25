@@ -45,6 +45,7 @@ add("find-files","Apps", "Spotlight: files",             key("SHIFT + Space"), h
 add("all-apps",  "Apps", "All applications",             key("A"), hl.dsp.global("hyprism:launcher-apps"))
 add("control-center", "Apps", "Control Center",          key("C"), hl.dsp.global("hyprism:controlcenter"))
 add("notifications", "Apps", "Notification centre",       key("N"), hl.dsp.global("hyprism:notifications"))
+add("agents-next",   "Apps", "Go to the coding agent that waits for you", key("ALT + A"), hl.dsp.global("hyprism:agents-next"))
 add("dnd",           "Apps", "Do Not Disturb on / off",   key("SHIFT + N"), hl.dsp.global("hyprism:notifications-dnd"))
 add("overview",      "Windows", "Mission Control",          key("W"), hl.dsp.global("hyprism:overview"))
 add("cheatsheet",    "Apps", "Keyboard shortcuts (this list)", key("slash"), hl.dsp.global("hyprism:cheatsheet"))

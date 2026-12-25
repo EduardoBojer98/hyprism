@@ -269,6 +269,7 @@ every one on screen**. They are defined in `config/hypr/.config/hypr/modules/bin
 | `Super+A` | All applications |
 | `Super+C` | Control Center |
 | `Super+N` | Notification centre |
+| `Super+Alt+A` | Go to the coding agent that waits for you |
 | `Super+Shift+N` | Do Not Disturb on / off |
 | `Super+/` | Keyboard shortcuts (this list) |
 | `Ctrl+Shift+Esc` | Task manager |

@@ -75,7 +75,7 @@ Scope {
             }
         }
 
-        // ---- a panel grown out of its pill: the body of WeatherView / ControlCenterView / SystemView / KeyboardView, as
+        // ---- a panel grown out of its pill: the body of WeatherView / ControlCenterView / SystemView / KeyboardView / ClaudeView, as
         // wide as it is and as tall as it is up to Theme.panelMaxHeight (then it scrolls). `side` says which pill it is in.
         component Hosted: Item {
             id: h
@@ -101,7 +101,7 @@ Scope {
                 boundsBehavior: Flickable.StopAtBounds
                 interactive: contentHeight > height
                 Repeater {
-                    model: ["weather", "controlcenter", "system", "keyboard"]
+                    model: ["weather", "controlcenter", "system", "keyboard", "claude"]
                     Loader {
                         id: ld
                         required property string modelData
@@ -113,7 +113,7 @@ Scope {
                         // built unseen one after another soon after start, so even the first open is as quick as the rest
                         Timer { running: true; interval: Theme.startQuiet + ld.index * Theme.warmFor; onTriggered: ld.used = true }
                         active: used
-                        source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml" })[modelData]
+                        source: ({ weather: "WeatherView.qml", controlcenter: "ControlCenterView.qml", system: "SystemView.qml", keyboard: "KeyboardView.qml", claude: "ClaudeView.qml" })[modelData]
                         onLoaded: {
                             item.shown = Qt.binding(() => h.want && ld.mine)
                             item.close.connect(IslandState.close)
