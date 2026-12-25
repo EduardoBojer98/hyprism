@@ -70,6 +70,17 @@ Singleton {
         Config.set("launcher", "recent", [key].concat((Config.launcher.recent ?? []).filter(k => k !== key)).slice(0, 12))
     }
 
+    // Apps made for another desktop (OnlyShowIn=XFCE: its "Log Out", its settings) stay findable, but rank lower than
+    // what is really for this one: typing "log out" means the action here
+    property var foreign: []   // their ids
+    Process {
+        id: foreignScan
+        running: true
+        command: ["sh", "-c", 'IFS=:; for d in ${XDG_DATA_HOME:-$HOME/.local/share} ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do [ -d "$d/applications" ] && find -L "$d/applications" -name "*.desktop" -print0; done | xargs -0r awk -v here="${XDG_CURRENT_DESKTOP:-Hyprland}" -f "$1"', "sh", Quickshell.shellPath("foreign-apps.awk")]
+        stdout: StdioCollector { onStreamFinished: root.foreign = text.trim().split("\n") }
+    }
+    Connections { target: DesktopEntries; function onApplicationsChanged() { foreignScan.running = true } }   // installed or removed
+
     function apps(q) {
         const out = []
         for (const e of DesktopEntries.applications.values) {
@@ -81,7 +92,7 @@ Singleton {
                                Math.max(0, ...e.categories.map(c => match(c, q))) * 0.5)
             if (s > 0) out.push({ key: "app:" + e.id, kind: "Applications", title: e.name,
                 subtitle: e.genericName || e.comment, icon: e.icon, entry: e,
-                score: 40 + s * 50 + usageBonus("app:" + e.id), run: () => e.execute() })
+                score: 40 + s * 50 + usageBonus("app:" + e.id) - (foreign.includes(e.id) ? 30 : 0), run: () => e.execute() })
         }
         return out
     }

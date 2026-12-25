@@ -9,7 +9,7 @@ Scope {
 
     readonly property var bat: UPower.displayDevice
     readonly property int pct: Math.round((bat?.percentage ?? 1) * 100)
-    readonly property bool draining: UPower.onBattery && (bat?.isPresent ?? false)
+    readonly property bool draining: UPower.onBattery && (bat?.ready ?? false) && bat.isPresent   // until ready it reads 0%
     property int warned: 0   // 0 none yet, 1 low, 2 critical
 
     function check() {

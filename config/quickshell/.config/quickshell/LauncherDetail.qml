@@ -22,6 +22,7 @@ Item {
         Column {
             anchors { left: parent.left; right: parent.right; bottom: actions.top; top: parent.top; margins: Theme.spaceL; topMargin: Theme.spaceXl }
             spacing: Theme.spaceXs
+            clip: true   // a very short screen: the actions stay, the picture gives way
             visible: pane.r !== null && !pane.r.more
             Item {
                 width: parent.width
