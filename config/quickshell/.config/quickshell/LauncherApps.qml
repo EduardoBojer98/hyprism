@@ -11,7 +11,7 @@ Item {
     readonly property Item grid: pad ? padView : gridView
     readonly property alias flick: gridView
     readonly property bool pad: Launcher.bare
-    visible: Launcher.view === "apps"
+    visible: Launcher.view === "apps" && !Launcher.confirmFor
     // the wave plays once per open, not on every keystroke that refilters the grid
     property bool wave: true   // armed while closed, so the icons made as it opens play it
     Connections { target: Launcher; function onOpenChanged() { if (Launcher.open) waveEnd.restart(); else apps.wave = true } }

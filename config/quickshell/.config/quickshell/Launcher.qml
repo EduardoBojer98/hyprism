@@ -287,6 +287,7 @@ Singleton {
         Search.activate(r)
     }
     property var confirmFor: null          // an action marked "ask first"
+    function confirm() { const r = confirmFor; confirmFor = null; popup.hide(); if (r) Search.activate(r) }
     // Quick Look: the selected result's file or folder ("" for anything else); Space opens it once you've moved with the arrows
     property bool browsed: false
     // the selected result (home or list), for the foot and the detail pane

@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 
-// Launcher part: the results / browse panel under the search pill: confirmation strip, home, clipboard,
+// Launcher part: the results / browse panel under the search pill: the question before some actions, home, clipboard,
 // apps grid and ranked list, plus the key hints. Used by Launcher.qml; reads state from the Launcher singleton.
 Glass {
     id: panel
@@ -24,25 +24,37 @@ Glass {
           : Launcher.preset?.pane ? 440   // Panel: one height, so nothing jumps while you type
           : Launcher.spot ? (spotView.count === 0 ? 150 : Math.min(440, Math.max(64, spotView.contentHeight + Theme.spaceS)))
           : resultsView.count === 0 ? 150   // room for the empty state
-          : Math.min(440, Math.max(64, resultsView.contentHeight + Theme.spaceS * 2 + (Launcher.confirmFor ? 44 : 0))))
+          : Math.min(440, Math.max(64, resultsView.contentHeight + Theme.spaceS * 2)))
     // a style's `fill` holds for the browsing views; suggestions and results
     // stay as tall as they are (no empty sheet under them)
     readonly property bool filled: Launcher.look.fill > 0 && (Launcher.view === "apps" || Launcher.view === "clip")
     height: Math.max(0, filled ? Math.round(Launcher.room * Launcher.look.fill) : Math.min(natural, Launcher.room))
 
-    // Confirmation strip for actions marked "ask first"
+    // Asking before an action marked "ask first": it takes the place of the lists. Enter or its button runs it, Esc goes back
     Rectangle {
-        id: confirmBar
+        id: confirmBox
         visible: Launcher.confirmFor !== null
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceS }
-        height: 36
-        radius: Launcher.corner === 0 ? 0 : Theme.radiusSmall
-        color: Qt.rgba(Theme.warning.r, Theme.warning.g, Theme.warning.b, 0.16)
-        Text {
-            anchors { left: parent.left; leftMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
-            text: "Run “" + (Launcher.confirmFor?.title ?? "") + "”? Enter to confirm, Esc to cancel"
-            color: Theme.text
-            font { family: Theme.font; pixelSize: Theme.fontSize }
+        anchors { centerIn: parent; verticalCenterOffset: -keys.height / 2 }
+        width: ask.width + Theme.spaceXl * 2
+        height: ask.height + Theme.spaceXl * 2
+        radius: Launcher.corner
+        color: Launcher.bare ? Launcher.surface : "transparent"   // Launchpad has no sheet under it
+        Column {
+            id: ask
+            anchors.centerIn: parent
+            spacing: Theme.spaceL
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: (Launcher.confirmFor?.title ?? "") + "?"
+                color: Theme.text
+                font { family: Launcher.rowFont; pixelSize: Theme.fontHeading; weight: Font.DemiBold }
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: Theme.spaceS
+                PillButton { text: "Cancel  Esc"; Accessible.name: "Cancel"; onClicked: { Launcher.confirmFor = null; Launcher.field.forceActiveFocus() } }
+                PillButton { primary: true; text: (Launcher.confirmFor?.title ?? "") + "  \u21B5"; Accessible.name: Launcher.confirmFor?.title ?? ""; onClicked: Launcher.confirm() }
+            }
         }
     }
 
@@ -71,7 +83,7 @@ Glass {
 
     LauncherSpotResults {
         id: spotView
-        anchors { top: parent.top; bottom: parent.bottom; left: parent.left; right: detail.left; topMargin: confirmBar.visible ? 52 : 0; bottomMargin: keys.height }
+        anchors { top: parent.top; bottom: parent.bottom; left: parent.left; right: detail.left; bottomMargin: keys.height }
     }
 
     LauncherDetail {
@@ -85,7 +97,7 @@ Glass {
 
     LauncherResults {
         id: resultsView
-        anchors { fill: parent; margins: Theme.spaceS; topMargin: confirmBar.visible ? 52 : Theme.spaceS; bottomMargin: keys.height }
+        anchors { fill: parent; margins: Theme.spaceS; bottomMargin: keys.height }
     }
 
     // a cut-off row fades out instead of showing a sliver of icons
@@ -118,6 +130,7 @@ Glass {
         }
         Row {
             id: capRow
+            visible: !Launcher.confirmFor   // the question's buttons say their keys
             anchors { right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter }
             spacing: Theme.spaceL
             Repeater {

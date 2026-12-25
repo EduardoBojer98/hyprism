@@ -5,7 +5,7 @@ import QtQuick
 // past Launcher.groupCap rows ends in a "Show all N" row. Same contract as LauncherResults (currentIndex, jump()).
 ListView {
     id: results
-    visible: Launcher.spot && Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
+    visible: Launcher.spot && !Launcher.confirmFor && Launcher.view !== "apps" && Launcher.view !== "clip" && Launcher.view !== "home"
     clip: true
     model: Launcher.open && Launcher.spot ? Launcher.listModel : []
     boundsBehavior: Flickable.StopAtBounds

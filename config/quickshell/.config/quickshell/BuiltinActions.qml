@@ -64,9 +64,9 @@ Singleton {
         a("lock", "Power", "Lock screen", "lock", "\u{F033E}", cmd("loginctl", "lock-session"), { showIn: ["launcher", "corner"] }),
         a("suspend", "Power", "Sleep", "suspend sleep", "\u{F04B2}", cmd("systemctl", "suspend")),
         a("hibernate", "Power", "Hibernate", "hibernate", "\u{F0717}", cmd("systemctl", "hibernate"), { when: { hardware: "canHibernate" } }),
-        a("logout", "Power", "Log out", "logout log out exit", "\u{F0343}", cmd("hyprshutdown")),
-        a("reboot", "Power", "Restart", "restart reboot", "\u{F0709}", cmd("systemctl", "reboot")),
-        a("poweroff", "Power", "Shut down", "shutdown shut down power off", "\u{F0425}", cmd("systemctl", "poweroff")),
+        a("logout", "Power", "Log out", "logout log out exit", "\u{F0343}", cmd("hyprshutdown"), { confirm: true }),
+        a("reboot", "Power", "Restart", "restart reboot", "\u{F0709}", cmd("systemctl", "reboot"), { confirm: true }),
+        a("poweroff", "Power", "Shut down", "shutdown shut down power off", "\u{F0425}", cmd("systemctl", "poweroff"), { confirm: true }),
         a("powermenu", "Power", "Power menu", "power menu shutdown restart log out sleep", "\u{F0425}", fn(() => PowerMenu.show())),
     ]
 

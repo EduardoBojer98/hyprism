@@ -153,7 +153,7 @@ Item {
                 else if (Launcher.bare && event.key === Qt.Key_Escape && Launcher.grid.folder) { Launcher.grid.closeFolder() }
                 else if (Launcher.bare && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !Launcher.confirmFor) { Launcher.grid.activate() }
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (Launcher.confirmFor) { const r = Launcher.confirmFor; Launcher.confirmFor = null; Launcher.close(); Search.activate(r) }
+                    if (Launcher.confirmFor) { if (!event.isAutoRepeat) Launcher.confirm() }   // Enter held down asks, it never answers
                     else if (inGrid) { const e = Launcher.appGrid[Launcher.grid.currentIndex]; if (e) { Launcher.close(); Search.remember("app:" + e.id); e.execute() } }
                     else Launcher.activate(Launcher.listModel[Launcher.results.currentIndex])
                 }

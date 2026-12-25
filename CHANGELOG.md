@@ -26,6 +26,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The launcher is redesigned (Spotlight and Panel): a large search field with All, Apps, Files, Actions and Clipboard as
   tabs under it, up to six apps as plain icons, one-line rows and a neutral selection that slides. Panel keeps one size
   while you type, and its preview shows pictures and lists what you can do with the result. The arrow keys go where they point.
+- Shut down, Restart and Log out ask first in the launcher (and wherever else you put those actions). The question has buttons
+  to click, and holding Enter doesn't answer it.
 - Tapping Super opens Spotlight only for a short press, and a hot corner fires after a rest of 0.4 s (it was 0.15 s), so
   neither opens it by accident: before, holding Super and letting go did, and so did a Hyprland reload while it was held.
 - The weather dropdown is redrawn: the sky over your place with the sun or the moon where it really is, a sentence that
