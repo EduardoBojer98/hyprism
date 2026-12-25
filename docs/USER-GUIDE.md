@@ -39,11 +39,11 @@ every shortcut. The full key list is in the [README](../README.md#keys).
 - **Shortcuts from apps**: apps that ask for global shortcuts through the desktop portal (OBS, Discord, …) show
   in Settings → Keyboard Shortcuts → From apps once they have run. Give one keys there and it works while the app
   is in the background; a saved one stays listed ("not running now") when the app is closed.
-- **Control Center** (`Super+C`): Wi-Fi, Bluetooth, Focus, Night Light, Caffeine, sliders, power mode.
-  Every section and tile is a module in Settings > Control Center: add, remove, drag or use the arrows to
-  reorder, and open a section's options with its gear. It fits without scrolling; extra buttons fold behind "N more".
-  Its foot is a row of your own shortcuts (an app, an action, a Settings page or a command, up to 6): edit them in
-  Settings > Control Center > Shortcuts, or with the pencil at the end of the row.
+- **Control Center** (`Super+C`): up to four large tiles (Wi-Fi, Bluetooth and the like) beside upright sliders for the
+  volume and the brightness, round switches under them, and the power mode. Click a round icon to switch it; a name with
+  an arrow opens its list. Drag a slider up or down, click its icon to mute, or its number for the devices, the apps and
+  the microphone. Settings > Control Center shows the panel itself: click a piece for its options, drag it to move it,
+  and add or take off tiles, sliders and the buttons at the bottom.
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
   the card. Settings → Notifications picks one of six designs (Tile, Capsule, Feed, Cover,

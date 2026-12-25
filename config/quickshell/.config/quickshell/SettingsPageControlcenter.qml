@@ -2,84 +2,144 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
-// Control Center: arrange it beside a live preview of the panel. Drag sections up and down and switch them off;
-// drag a tile between Large and Small to change its size, or within a row to move it; click a tile to show or
-// hide it. Saved in Config.controlCenter (sections / tiles / sliders / toggles orders and a hidden list).
+// Control Center: the panel itself, drawn here at its real size, is the editor. Click a piece and its options show beside
+// it; drag it to move it (ControlCenterPiece lies over each one and calls `choose`, `placed`, `nudge` and `remove` here).
+// Beside it: what is picked, what can be added, and the look. Saved in Config.controlCenter (sections / tiles / sliders /
+// toggles orders, folded, shortcuts and a hidden list).
 ColumnLayout {
     id: page
     spacing: 20
 
-    readonly property var hidden: Config.controlCenter.hidden
-    readonly property bool wide: width >= 720
-    readonly property PanelState preview: PanelState {}   // the preview's own state: nothing in it opens
+    readonly property var hidden: Array.from(Config.controlCenter.hidden)
+    readonly property bool wide: width >= 640
+    readonly property bool cards: ControlCenter.cards
+    readonly property PanelState preview: PanelState { editor: page }   // the drawn panel's own state: nothing in it opens
+    readonly property Item floatOn: parent   // a dragged piece floats above the whole page
+    property string refocus                  // "kind:id": the piece that takes the focus when it is made again
 
-    // `id` goes right before or after `target` in `group` (target "": at the end). Large and small tiles share
-    // their ids, so a tile dropped on the other group leaves its old one.
-    function place(group, id, target, after) {
+    // ---- what is picked ----
+    property var pick: null                  // { kind, id }, see ControlCenterPiece
+    readonly property bool tile: pick?.kind === "cc-tile"
+    readonly property bool large: tile && ControlCenter.split.tiles.includes(pick.id)
+    readonly property bool sound: pick !== null && (pick.kind === "cc-part" ? pick.id === "sound" : pick.kind === "cc-row" && pick.id === "audio")
+    readonly property var picked: {
+        if (!pick) return { label: "", glyph: "", about: "" }
+        if (pick.kind === "cc-head") return { label: "Battery and temperature", glyph: "\u{F0079}", about: "The top line. Settings, Lock and Power always stay beside it." }
+        if (pick.kind === "cc-shortcut") return CcShortcuts.list[pick.id] ? Object.assign({ about: "A button at the bottom of the panel" }, CcShortcuts.describe(CcShortcuts.list[pick.id])) : { label: "", glyph: "", about: "" }
+        const inf = ControlCenter.info(pick.id)
+        return { label: inf.label, glyph: inf.glyph, about: inf.about ?? inf.hint ?? "" }
+    }
+    readonly property var peers: !pick ? [] : pick.kind === "cc-tile" ? (large ? ControlCenter.split.tiles : ControlCenter.split.toggles) : pick.kind === "cc-part" ? ControlCenter.blockParts
+                               : pick.kind === "cc-row" ? ControlCenter.allRows.filter(r => ControlCenter.rowShown(r, true)) : pick.kind === "cc-shortcut" ? CcShortcuts.list.map((x, i) => i) : []
+    readonly property int place: pick ? peers.indexOf(pick.id) : -1
+    readonly property bool removable: pick !== null && pick.kind !== "cc-head" && pick.id !== "block"
+    function choose(kind, id) {
+        pick = pick?.kind === kind && pick?.id === id ? null : { kind: kind, id: id }
+        if (pick && wide && flick) Qt.callLater(() => flick.contentY = 0)   // its options are at the top
+    }
+
+    // ---- moving: `id` goes right before or after `target` ----
+    function write(key, value) { Config.set("controlCenter", key, value) }
+    function moved(list, id, target, after) {
+        const l = list.filter(x => x !== id), i = l.indexOf(target)
+        l.splice(i < 0 ? l.length : i + (after ? 1 : 0), 0, id)
+        return l
+    }
+    function saveRows(rows) {   // "block" back into its sections, in their own order
+        const block = ControlCenter.order("sections").filter(x => ControlCenter.blockSections.includes(x))
+        write("sections", rows.reduce((l, r) => l.concat(r === "block" ? block : [r]), []))
+    }
+    // both groups as they are drawn, then the ones that don't show
+    function saveTiles(tiles, toggles) {
+        if (cards) while (tiles.length > ControlCenter.blockMax) toggles = [tiles.pop()].concat(toggles)
+        const rest = ControlCenter.order("tiles").concat(ControlCenter.order("toggles")).filter(x => !tiles.includes(x) && !toggles.includes(x))
+        const rows = ControlCenter.unarranged ? ["connections"].concat(ControlCenter.order("sections").filter(x => x !== "connections")) : null
+        write("tiles", tiles)
+        write("toggles", toggles.concat(rest))
+        if (rows) { write("sections", rows); setShown("connections", true) }
+    }
+    function settle() { if (ControlCenter.unarranged) saveTiles(ControlCenter.split.tiles.slice(), ControlCenter.split.toggles.slice()) }
+    function placed(kind, id, target, after) {
         if (id === target) return
-        const list = ControlCenter.order(group).filter(x => x !== id)
-        const i = target === "" ? list.length : list.indexOf(target)
-        if (i < 0) return
-        list.splice(i + (after ? 1 : 0), 0, id)
-        const other = group === "tiles" ? "toggles" : group === "toggles" ? "tiles" : ""
-        if (other !== "") Config.set("controlCenter", other, ControlCenter.order(other).filter(x => x !== id))
-        Config.set("controlCenter", group, list)
+        settle()
+        const s = ControlCenter.split
+        if (kind === "cc-tile") {
+            const t = s.tiles.filter(x => x !== id), r = s.toggles.filter(x => x !== id)
+            if (t.includes(target)) saveTiles(moved(t, id, target, after), r)
+            else saveTiles(t, moved(r, id, target, after))
+        } else if (kind === "cc-row") saveRows(moved(ControlCenter.allRows, id, target, after))
+        else if (kind === "cc-part") {
+            const parts = moved(ControlCenter.blockParts, id, target, after)
+            const secs = parts.map(p => p === "sound" || p === "mic" ? "audio" : p).filter((x, i, all) => all.indexOf(x) === i)
+            const block = secs.concat(ControlCenter.blockSections.filter(x => !secs.includes(x)))
+            write("sections", ControlCenter.allRows.reduce((l, r) => l.concat(r === "block" ? block : [r]), []))
+            const bars = parts.filter(p => p === "sound" || p === "mic")
+            if (bars.length > 1) write("sliders", bars)
+        } else if (kind === "cc-shortcut") {
+            const l = CcShortcuts.list.slice(), to = target + (after ? 1 : 0) - (id < target ? 1 : 0)
+            l.splice(to, 0, l.splice(id, 1)[0])
+            CcShortcuts.save(l)
+            if (pick?.kind === kind) pick = { kind: kind, id: to }
+        }
     }
-    function setShown(id, on) { Config.set("controlCenter", "hidden", on ? hidden.filter(x => x !== id) : hidden.concat([id])) }
-    // a hidden tile you bring back joins the end of the shown ones, where you'll see it
-    function add(group, id) { place(group, id, "", false); setShown(id, true) }
-    // keyboard: move `id` one step along its row (sections: all of them; tiles: the shown ones)
-    function nudge(group, id, step) {
-        const list = ControlCenter.order(group).filter(x => group === "sections" || !hidden.includes(x))
-        const i = list.indexOf(id), j = i + step
-        if (i < 0 || j < 0 || j >= list.length) return
-        refocus = group + ":" + id
-        place(group, id, list[j], step > 0)
+    function placedIn(group, id) {   // dropped on the free room of the large or the round ones
+        settle()
+        const t = ControlCenter.split.tiles.filter(x => x !== id), r = ControlCenter.split.toggles.filter(x => x !== id)
+        if (group === "tiles") {
+            if (cards && t.length >= ControlCenter.blockMax) r.unshift(t.pop())   // full: the last one makes room
+            saveTiles(t.concat([id]), r)
+        } else saveTiles(t, r.concat([id]))
     }
-    // the row is rebuilt after a move, so the moved piece takes focus back when it is made again
-    property string refocus
-    // the page's scroll view, so the preview can stay in sight while you work down a long list
+    function nudge(kind, id, step) {
+        const same = pick?.kind === kind && pick?.id === id
+        const l = kind === "cc-tile" ? (ControlCenter.split.tiles.includes(id) ? ControlCenter.split.tiles : ControlCenter.split.toggles) : kind === "cc-part" ? ControlCenter.blockParts
+                : kind === "cc-row" ? ControlCenter.allRows.filter(r => ControlCenter.rowShown(r, true)) : CcShortcuts.list.map((x, i) => i)
+        const j = l.indexOf(id) + step
+        if (j < 0 || j >= l.length) return
+        if (!same || step === 0) refocus = kind + ":" + (kind === "cc-shortcut" ? j : id)
+        placed(kind, id, l[j], step > 0)
+    }
+
+    // ---- showing and hiding ----
+    function setShown(id, on) { write("hidden", on ? hidden.filter(x => x !== id) : hidden.filter(x => x !== id).concat([id])) }
+    function setFolded(key, on) { const l = Array.from(Config.controlCenter.folded ?? []).filter(k => k !== key); write("folded", on ? l.concat([key]) : l) }
+    readonly property bool micShown: cards ? ControlCenter.micBeside : ControlCenter.shownSliders.includes("mic")
+    function setMic(on) {   // cards: beside the volume or behind its arrow; else on the Sound card or not
+        if (cards) setFolded("sound", !on)
+        if (on || !cards) setShown("mic", on)
+    }
+    function remove(kind, id) {
+        if (kind === "cc-head" || id === "block") return
+        settle()
+        if (kind === "cc-shortcut") CcShortcuts.save(CcShortcuts.list.filter((x, i) => i !== id))
+        else if (kind === "cc-part") { if (id === "mic") setMic(false); else setShown(id === "sound" ? "audio" : id, false) }
+        else setShown(id, false)
+        pick = null
+    }
+    // what is off the panel and could be on it (what this computer lacks is left out)
+    readonly property var offRows: ["audio", "screen", "toggles", "media", "power"].concat(cards ? [] : ["connections"]).filter(x => hidden.includes(x) && (x !== "screen" || !cards || Sys.brightness >= 0))
+    readonly property var offTiles: ControlCenter.order("tiles").concat(ControlCenter.order("toggles")).filter(x => hidden.includes(x) && ControlCenter.available(x))
+    function add(id) {
+        settle()
+        const row = ["audio", "screen", "toggles", "media", "power", "connections"].includes(id)
+        setShown(id, true)
+        if (!row) {
+            saveTiles(ControlCenter.split.tiles.filter(x => x !== id), ControlCenter.split.toggles.filter(x => x !== id).concat([id]))
+            if (hidden.includes("toggles")) setShown("toggles", true)
+        }
+        pick = row ? (cards && (id === "audio" || id === "screen") ? { kind: "cc-part", id: id === "audio" ? "sound" : id } : { kind: "cc-row", id: id }) : { kind: "cc-tile", id: id }
+    }
+    function addName(id) { return cards && id === "screen" ? "Brightness" : cards && id === "audio" ? "Volume" : ControlCenter.info(id).label }
+
+    // the page's scroll view, so the panel can stay in sight while you work down the options
     property Item flick: null
     // looked up again once the Loader has put the page in the scroll view (at completion it may not be there yet)
     function findFlick() { let p = parent; while (p && p.contentY === undefined) p = p.parent; flick = p }
-    Component.onCompleted: { findFlick(); Qt.callLater(findFlick) }
+    Component.onCompleted: { findFlick(); Qt.callLater(findFlick); ControlCenter.edited = true }
+    Component.onDestruction: ControlCenter.edited = false
     onParentChanged: findFlick()
 
-    Text {
-        Layout.fillWidth: true
-        text: "Every section and tile is a module: add or remove it, drag or use the arrows to move it, and open its options with the gear. The preview is the real panel; changes apply straight away."
-        color: Theme.subtext
-        wrapMode: Text.Wrap
-        font { family: Theme.font; pixelSize: Theme.fontLabel }
-    }
-
-    // a section's options, edited in a sheet: whether it starts folded to one line (Config.controlCenter.folded)
-    property string editing
-    readonly property string editKey: editing === "audio" ? "sound" : editing
-    readonly property bool editFolded: Array.from(Config.controlCenter.folded ?? []).includes(editKey)
-    function setFolded(on) {
-        const l = Array.from(Config.controlCenter.folded ?? []).filter(k => k !== editKey)
-        Config.set("controlCenter", "folded", on ? l.concat([editKey]) : l)
-    }
-    SettingsSheet {
-        id: sheet
-        section: "controlCenter"; key: "folded"
-        title: ControlCenter.info(page.editing).label
-        Text {
-            Layout.fillWidth: true
-            text: ControlCenter.info(page.editing).about ?? ""
-            wrapMode: Text.WordWrap
-            color: Theme.subtext
-            font { family: Theme.font; pixelSize: Theme.fontCaption }
-        }
-        SettingRow {
-            label: "Start folded"
-            hint: "Shows its title and a one-line summary; click the title in the panel to open it"
-            Toggle { checked: page.editFolded; accessibleName: "Start folded"; onToggled: on => page.setFolded(on) }
-        }
-    }
-
-    // ---- the foot's shortcuts: the list below edits Config.controlCenter.shortcuts, one in a sheet at a time ----
+    // ---- the foot's shortcuts: the round buttons edit Config.controlCenter.shortcuts, one in a sheet at a time ----
     property int scEdit: -2                 // the one being edited: its index, -1 a new one, -2 none
     property var draft: ({ kind: "app", id: "" })
     property string query
@@ -101,12 +161,6 @@ ColumnLayout {
         if (scEdit < 0) l.push(d); else l[scEdit] = d
         CcShortcuts.save(l)
         scSheet.close()
-    }
-    function moveShortcut(i, step) {
-        const l = CcShortcuts.list.slice(), j = i + step
-        if (j < 0 || j >= l.length) return
-        l.splice(j, 0, l.splice(i, 1)[0])
-        CcShortcuts.save(l)
     }
     // what the picker lists for the chosen kind, matching the words typed (first few only)
     readonly property var matches: {
@@ -194,314 +248,150 @@ ColumnLayout {
         }
     }
 
-    // a tile in the editor: shown ones drag (between Large and Small too) and click to hide; hidden ones click to add.
-    // Keyboard: Left / Right move it, Space shows or hides it.
-    component Chip: DragItem {
-        id: chip
-        required property string modelData
-        property var editor            // the page (inline components can't see its id)
-        property string group
-        readonly property var inf: ControlCenter.info(modelData)
-        readonly property bool on: !editor.hidden.includes(modelData)
-        readonly property bool here: ControlCenter.available(modelData)
-        function flip() { on ? editor.setShown(modelData, false) : editor.add(group, modelData) }
-        width: chipRow.implicitWidth + 18
-        height: 30
-        payload: modelData
-        floatOn: editor.parent
-        draggable: on   // a hidden tile is added with a click; then it can move
-        radius: Theme.radius === 0 ? 0 : 15
-        onClicked: flip()
-        activeFocusOnTab: true
-        Keys.onSpacePressed: flip()
-        Keys.onReturnPressed: flip()
-        Keys.onLeftPressed: if (on) editor.nudge(group, modelData, -1)
-        Keys.onRightPressed: if (on) editor.nudge(group, modelData, 1)
-        Component.onCompleted: if (editor.refocus === group + ":" + modelData) { forceActiveFocus(); editor.refocus = "" }
-        Accessible.role: Accessible.CheckBox
-        Accessible.name: (on ? "" : "Add ") + inf.label
-        Accessible.description: on ? "Space hides it; drag or Left and Right move it" : ""
-        Accessible.checked: on
-        Accessible.onPressAction: flip()
-        Rectangle {
-            anchors.fill: parent
-            radius: chip.radius
-            // shown: a quiet filled chip, its icon in the accent; hidden: a dashed-looking outline to add it back
-            color: chip.hovered ? Theme.fillHover : chip.on ? Theme.fill : "transparent"
-            border { color: chip.hovered ? Theme.strokeStrong : Theme.stroke; width: 1 }
-            Row {
-                id: chipRow
-                anchors.centerIn: parent
-                spacing: 6
-                Text { anchors.verticalCenter: parent.verticalCenter; text: chip.on ? chip.inf.glyph : "\u{F0415}"; color: chip.on && chip.here ? Theme.accent : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: chip.inf.label
-                    color: chip.on && chip.here ? Theme.text : Theme.subtext
-                    font { family: Theme.font; pixelSize: Theme.fontLabel }
-                }
-                Text {   // shown, but this computer lacks the hardware, so the panel leaves it out
-                    visible: !chip.here
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "not here"
-                    color: Theme.muted
-                    font { family: Theme.font; pixelSize: Theme.fontCaption }
-                }
-            }
-        }
-        DropSpot { enabled: chip.on && !chip.dragging; anchors.fill: parent; key: chip.key; owner: chip; onPlaced: (id, after) => chip.editor.place(chip.group, id, chip.modelData, after) }
-        FocusRing { radius: chip.radius + 3 }
+    Text {
+        Layout.fillWidth: true
+        text: "This is your panel. Click a piece to change it, drag it to move it."
+        color: Theme.subtext
+        wrapMode: Text.Wrap
+        font { family: Theme.font; pixelSize: Theme.fontLabel }
     }
 
-    Item {   // wide: the look and the editor, the preview beside them; narrow: the preview under them
+    Item {   // wide: the panel, its options beside it; narrow: the options under it
+        id: desk
         Layout.fillWidth: true
-        implicitHeight: page.wide ? Math.max(leftCol.implicitHeight, previewCol.implicitHeight) : leftCol.implicitHeight + 20 + previewCol.implicitHeight
+        implicitHeight: page.wide ? Math.max(side.implicitHeight, stage.height) : stage.height + 20 + side.implicitHeight
 
-      ColumnLayout {
-        id: leftCol
-        width: page.wide ? parent.width - previewCol.width - 24 : parent.width
-        spacing: 20
-
-        // ---- the look: next to the preview, so each change shows at once ---------------------------------
-        SettingGroup {
-            title: "Look"
-            Layout.fillWidth: true
-            SettingRow {
-                label: "Panel style"
-                hint: ({ panel: "Tiles on soft fills, the panel's large corners", compact: "Smaller tiles and tighter spacing", borderless: "Flat tiles with hairline edges, no panel border" })[Config.controlCenter.style] ?? ""
-                ConfigChoice { section: "controlCenter"; key: "style"; values: ["panel", "compact", "borderless"]; labels: ["Panel", "Compact", "Borderless"] }
-            }
-            SettingRow {
-                label: "Width"
-                hint: "The flyouts of the bar's items take it too"
-                ConfigSlider { section: "controlCenter"; key: "width"; from: 280; to: 460; step: 10; format: v => v + " px" }
-            }
-            SettingRow {
-                label: "CPU temperature in Power mode"
-                hint: "Shown beside the power mode; click it for the hardware settings"
-                ConfigToggle { section: "controlCenter"; key: "showHardware" }
-            }
-        }
-
-        // ---- the foot of the panel: round buttons you choose ------------------------------------------
-        SettingGroup {
-            title: "Shortcuts"
-            Layout.fillWidth: true
-            Text {
-                Layout.fillWidth: true
-                Layout.margins: 12
-                Layout.bottomMargin: 0
-                text: "The round buttons at the bottom of the panel: an app, an action, a Settings page or your own command. Up to " + CcShortcuts.max + " are shown, and a pencil after them brings you back here."
-                color: Theme.subtext
-                wrapMode: Text.Wrap
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-            Repeater {
-                model: CcShortcuts.list
-                SettingRow {
-                    id: scRow
-                    required property var modelData
-                    required property int index
-                    readonly property var d: CcShortcuts.describe(modelData)
-                    label: d.label
-                    hint: CcShortcuts.kindNames[Math.max(0, CcShortcuts.kinds.indexOf(modelData.kind))] + (d.ok ? "" : " \u00B7 not available here") + (index >= CcShortcuts.max ? " \u00B7 not shown, over the limit" : "")
-                    Row {
-                        spacing: 2
-                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0143}"; label: "Move " + scRow.d.label + " up"; onClicked: page.moveShortcut(scRow.index, -1) }
-                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0140}"; label: "Move " + scRow.d.label + " down"; onClicked: page.moveShortcut(scRow.index, 1) }
-                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F03EB}"; label: "Edit " + scRow.d.label; onClicked: page.openShortcut(scRow.index) }
-                        IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0156}"; label: "Remove " + scRow.d.label
-                                       onClicked: CcShortcuts.save(CcShortcuts.list.filter((x, i) => i !== scRow.index)) }
-                    }
+        // ---- the panel: the very view the island shows, so the two can't drift apart ----
+        Rectangle {
+            id: stage
+            readonly property int margin: Theme.spaceL
+            readonly property real s: Math.min(1, (width - margin * 2) / ControlCenter.customWidth)
+            // wide: rides down beside the options as you scroll, never past their end
+            readonly property real scrolled: page.flick ? (page.flick.contentY, desk.y, page.y, page.flick.contentY - desk.mapToItem(page.flick.contentItem, 0, 0).y + 16) : 0
+            y: page.wide ? Math.max(0, Math.min(scrolled, desk.height - height)) : 0
+            width: page.wide ? Math.min(ControlCenter.customWidth + margin * 2, page.width - 276 - 20) : parent.width
+            height: panel.height * s + margin * 2
+            radius: Theme.radius
+            color: Theme.fill
+            MouseArea { anchors.fill: parent; onClicked: page.pick = null }   // beside the panel: nothing picked
+            Glass {
+                id: panel
+                x: (parent.width - width * stage.s) / 2; y: stage.margin
+                width: ControlCenter.customWidth
+                height: view.implicitHeight
+                scale: stage.s
+                transformOrigin: Item.TopLeft
+                strong: true
+                radius: ControlCenter.panelRadius
+                border.width: ControlCenter.style === "borderless" ? 0 : 1
+                ControlCenterView {
+                    id: view
+                    host: page.preview
+                    shown: true
+                    width: parent.width
                 }
             }
-            SettingRow {
-                label: ""
-                PillButton { text: "+ Add shortcut"; primary: true; enabled: CcShortcuts.list.length < CcShortcuts.max; onClicked: page.openShortcut(-1) }
-            }
         }
 
-        // ---- the editor: sections, and the tiles inside them ------------------------------------------
-        SettingGroup {
-            id: editor
-            title: "Tiles and sections"
-            Layout.fillWidth: true
-            Text {
+        ColumnLayout {
+            id: side
+            x: page.wide ? stage.width + 20 : 0
+            y: page.wide ? 0 : stage.height + 20
+            width: parent.width - x
+            spacing: 20
+
+            // ---- the picked piece ----
+            SettingGroup {
+                visible: page.pick !== null
+                title: page.picked.label
                 Layout.fillWidth: true
-                Layout.margins: 12
-                Layout.bottomMargin: 0
-                text: "Drag a section or tile to move it; drag a tile between Large and Small to resize it. Click a tile to hide it; click one under Hidden to add it back. With the keyboard: Tab to it, arrows move it, Space shows or hides it."
-                color: Theme.subtext
-                wrapMode: Text.Wrap
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.margins: 8
-                spacing: 6
-
-                Repeater {
-                    model: ControlCenter.order("sections")
-                    DragItem {
-                        id: sec
-                        required property string modelData
-                        readonly property var inf: ControlCenter.info(modelData)
-                        readonly property bool on: !page.hidden.includes(modelData)
-                        // large and small tiles take each other's tiles; the Sound card's sliders keep to themselves
-                        readonly property string chipKey: inf.group === "sliders" ? "cc-slider" : "cc-tile"
-                        Layout.fillWidth: true
-                        implicitHeight: secCol.implicitHeight + 20
-                        key: "sections"
-                        payload: modelData
-                        floatOn: page.parent
-                        radius: Theme.radiusSmall + 2
-                        activeFocusOnTab: true   // keyboard: Up / Down move it, Space shows or hides it
-                        Keys.onUpPressed: page.nudge("sections", modelData, -1)
-                        Keys.onDownPressed: page.nudge("sections", modelData, 1)
-                        Keys.onSpacePressed: page.setShown(modelData, !on)
-                        Component.onCompleted: if (page.refocus === "sections:" + modelData) { forceActiveFocus(); page.refocus = "" }
-                        Accessible.role: Accessible.ListItem
-                        Accessible.name: inf.label + (on ? "" : ", hidden")
-                        Accessible.description: "Up and Down move it, Space shows or hides it"
-                        FocusRing { radius: sec.radius + 3 }
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: sec.radius
-                            color: sec.hovered ? Theme.fillHover : "transparent"
-                            ColumnLayout {
-                                id: secCol
-                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 10 }
-                                spacing: 8
-                                RowLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 10
-                                    Text { text: "\u{F01DD}"; color: Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }   // drag handle
-                                    Text { text: sec.inf.glyph; color: sec.on ? Theme.accent : Theme.muted; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
-                                    Column {
-                                        Layout.fillWidth: true
-                                        Text {
-                                            width: parent.width
-                                            text: sec.inf.label
-                                            elide: Text.ElideRight
-                                            color: sec.on ? Theme.text : Theme.subtext
-                                            font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold }
-                                        }
-                                        Text {
-                                            width: parent.width
-                                            text: sec.on ? sec.inf.about ?? "" : "Hidden"
-                                            wrapMode: Text.Wrap
-                                            maximumLineCount: 2
-                                            elide: Text.ElideRight
-                                            color: Theme.subtext
-                                            font { family: Theme.font; pixelSize: Theme.fontCaption }
-                                        }
-                                    }
-                                    IslandButton { visible: ["screen", "audio", "power"].includes(sec.modelData); size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0493}"; label: "Options for " + sec.inf.label
-                                                   onClicked: { page.editing = sec.modelData; sheet.show() } }
-                                    IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0143}"; label: "Move " + sec.inf.label + " up"; onClicked: page.nudge("sections", sec.modelData, -1) }
-                                    IslandButton { size: 26; glyphSize: Theme.glyphS; glyph: "\u{F0140}"; label: "Move " + sec.inf.label + " down"; onClicked: page.nudge("sections", sec.modelData, 1) }
-                                    Toggle { checked: sec.on; accessibleName: "Show " + sec.inf.label; onToggled: on => page.setShown(sec.modelData, on) }
-                                }
-
-                                // its tiles: drag to move (between Large and Small too), click to show or hide
-                                Item {
-                                    visible: sec.inf.group !== undefined && sec.on
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: 26
-                                    implicitHeight: Math.max(chips.implicitHeight, 34)
-                                    DropSpot {   // the row's end, and an empty row
-                                        anchors.fill: parent
-                                        key: sec.chipKey
-                                        mode: "fill"
-                                        onPlaced: id => page.place(sec.inf.group, id, "", false)
-                                    }
-                                    Text {
-                                        visible: chips.count === 0
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "Drag a tile here"
-                                        color: Theme.muted
-                                        font { family: Theme.font; pixelSize: Theme.fontCaption }
-                                    }
-                                    Flow {
-                                        id: chips
-                                        readonly property alias count: chipRep.count
-                                        width: parent.width
-                                        spacing: 6
-                                        Repeater {
-                                            id: chipRep
-                                            model: sec.inf.group ? ControlCenter.order(sec.inf.group).filter(x => !page.hidden.includes(x)) : []
-                                            Chip { editor: page; group: sec.inf.group; key: sec.chipKey }
-                                        }
-                                    }
-                                }
-                                Flow {   // the hidden ones, apart, to add back
-                                    visible: sec.inf.group !== undefined && sec.on && offRep.count > 0
-                                    Layout.fillWidth: true
-                                    Layout.leftMargin: 26
-                                    spacing: 6
-                                    Text { height: 30; verticalAlignment: Text.AlignVCenter; rightPadding: 2; text: "Hidden"; color: Theme.muted; font { family: Theme.font; pixelSize: Theme.fontCaption } }
-                                    Repeater {
-                                        id: offRep
-                                        model: sec.inf.group ? ControlCenter.order(sec.inf.group).filter(x => page.hidden.includes(x)) : []
-                                        Chip { editor: page; group: sec.inf.group; key: sec.chipKey }
-                                    }
-                                }
+                Text {
+                    visible: text !== ""
+                    Layout.fillWidth: true
+                    Layout.margins: 12
+                    Layout.bottomMargin: 4
+                    text: page.picked.about
+                    color: Theme.subtext
+                    wrapMode: Text.Wrap
+                    font { family: Theme.font; pixelSize: Theme.fontCaption }
+                }
+                SettingRow {
+                    visible: page.tile
+                    label: "Size"
+                    Choice { options: ["Large", "Small"]; index: page.large ? 0 : 1; onPicked: i => { if ((i === 0) !== page.large) page.placedIn(i === 0 ? "tiles" : "toggles", page.pick.id) } }
+                }
+                SettingRow {
+                    visible: page.sound
+                    label: "Microphone"
+                    Toggle { checked: page.micShown; accessibleName: "Show the microphone"; onToggled: on => page.setMic(on) }
+                }
+                SettingRow {
+                    visible: page.pick?.kind === "cc-head" || (!page.cards && page.pick?.id === "power")
+                    label: "CPU temperature"
+                    ConfigToggle { section: "controlCenter"; key: "showHardware" }
+                }
+                SettingRow {
+                    visible: page.peers.length > 1
+                    label: "Position"
+                    Row {
+                        spacing: 6
+                        readonly property bool vertical: page.pick?.kind === "cc-row"
+                        Repeater {
+                            model: [-1, 1]
+                            PillButton {
+                                required property int modelData
+                                enabled: page.place + modelData >= 0 && page.place + modelData < page.peers.length
+                                text: parent.vertical ? (modelData < 0 ? "Up" : "Down") : modelData < 0 ? "Back" : "Next"
+                                onClicked: page.nudge(page.pick.kind, page.pick.id, modelData)
                             }
                         }
-                        DropSpot { anchors.fill: parent; key: "sections"; vertical: true; owner: sec; onPlaced: (id, after) => page.place("sections", id, sec.modelData, after) }
                     }
                 }
+                Flow {
+                    visible: page.removable
+                    Layout.fillWidth: true
+                    Layout.margins: 12
+                    spacing: 8
+                    PillButton { visible: page.pick?.kind === "cc-shortcut"; text: "Change\u2026"; onClicked: page.openShortcut(page.pick.id) }
+                    PillButton { text: "Take it off"; onClicked: page.remove(page.pick.kind, page.pick.id) }
+                }
             }
-        }
-      }
 
-        // ---- the preview: the real panel body, drawn here and not clickable --------------------------------
-        ColumnLayout {
-            id: previewCol
-            x: page.wide ? parent.width - width : (parent.width - width) / 2
-            // wide: rides down beside the editor as you scroll, never past its end
-            readonly property real scrolled: page.flick ? (page.flick.contentY, parent.y, page.y, page.flick.contentY - parent.mapToItem(page.flick.contentItem, 0, 0).y + 56) : 0
-            y: page.wide ? Math.max(0, Math.min(scrolled, parent.height - height)) : leftCol.height + 20
-            width: page.wide ? Math.min(ControlCenter.customWidth, page.width * 0.46) : Math.min(ControlCenter.customWidth, page.width)
-            spacing: 8
-            Text {
-                text: "Preview"
-                leftPadding: 4
-                color: Theme.subtext
-                font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
-            }
-            Item {
-                id: frame
-                // fits the width and, beside the editor, the window's height too, so its foot is never off-screen
-                readonly property real room: page.wide && page.flick ? page.flick.height - 170 : Infinity   // below the page title, description and the Preview label
-                readonly property real s: Math.min(1, previewCol.width / ControlCenter.customWidth, room / Math.max(1, body.implicitHeight))
+            // ---- what is off the panel ----
+            SettingGroup {
+                visible: page.offRows.length + page.offTiles.length > 0
+                title: "Add to the panel"
                 Layout.fillWidth: true
-                implicitHeight: panel.height * s
-                Glass {
-                    id: panel
-                    width: ControlCenter.customWidth
-                    height: body.implicitHeight
-                    scale: frame.s
-                    transformOrigin: Item.TopLeft
-                    strong: true
-                    radius: ControlCenter.panelRadius
-                    border.width: ControlCenter.style === "borderless" ? 0 : 1
-                    ControlCenterView {   // the very view the island shows, so the two can't drift apart
-                        id: body
-                        host: page.preview
-                        shown: true
-                        enabled: false
-                        width: parent.width
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.margins: 12
+                    spacing: 6
+                    Repeater {
+                        model: page.offRows.concat(page.offTiles)
+                        PillButton {
+                            required property string modelData
+                            text: page.addName(modelData)
+                            Accessible.name: "Add " + text
+                            onClicked: page.add(modelData)
+                        }
                     }
                 }
             }
-            Text {
+
+            // ---- the look ----
+            SettingGroup {
+                title: "Look"
                 Layout.fillWidth: true
-                text: "Media shows only while something plays. Tiles marked \"not here\" need hardware this computer doesn't have."
-                color: Theme.subtext
-                wrapMode: Text.Wrap
-                font { family: Theme.font; pixelSize: Theme.fontCaption }
+                SettingRow {
+                    label: "Style"
+                    hint: ({ panel: "The panel has a thin edge", compact: "Tighter spacing", borderless: "No edge around the panel" })[Config.controlCenter.style] ?? ""
+                    ConfigChoice { section: "controlCenter"; key: "style"; values: ["panel", "compact", "borderless"]; labels: ["Panel", "Compact", "Borderless"] }
+                }
+                SettingRow {
+                    label: "Width"
+                    hint: "The bar items' panels take it too"
+                    ConfigSlider { section: "controlCenter"; key: "width"; from: 280; to: 460; step: 10; format: v => v + " px" }
+                }
             }
         }
     }

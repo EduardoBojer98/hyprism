@@ -11,6 +11,7 @@ QtObject {
     property string fixed: ""               // a flyout's one list: always folded out
     property var passwordFor: null          // Wi-Fi network waiting for a password
     property string wifiFailed: ""          // name of the network that just failed to connect
+    property var editor: null               // Settings > Control Center: the page that edits the panel in place (ControlCenterPiece)
     property Item hintItem: null
     property string hintText: ""
 

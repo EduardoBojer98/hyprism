@@ -23,14 +23,15 @@ Singleton {
     id: cc
 
     readonly property bool open: IslandState.view === "controlcenter"
+    property bool edited: false   // its Settings page is open and draws the panel
     // ---- layout (Settings > Control Center): order of sections and tiles, and what's hidden ----
     // `tiles` (large) and `toggles` (small) share their ids: an id sits in one of the two
     readonly property var defaults: ({
         sections: ["connections", "screen", "audio", "toggles", "media", "power"],
-        tiles: ["wifi", "bt"],
+        tiles: cards ? ["wifi", "bt", "focus", "caffeine"] : ["wifi", "bt"],   // cards: four on the top block
         sliders: ["sound", "mic"],   // the Sound card's rows
-        toggles: ["focus", "nightlight", "caffeine", "phone", "darkmode", "floatall", "micmute", "airplane", "monitor", "keylight", "keyboard", "touchpad", "touchscreen", "record", "screenshot", "clipboard", "ocr", "emoji", "colorpicker", "mission"]
-                 .concat(userTiles.map(a => "action:" + a.id))
+        toggles: (cards ? ["nightlight"] : ["focus", "nightlight", "caffeine"]).concat(["phone", "darkmode", "floatall", "micmute", "airplane", "monitor", "keylight", "keyboard", "touchpad", "touchscreen", "record", "screenshot", "clipboard", "ocr", "emoji", "colorpicker", "mission"]
+                 .concat(userTiles.map(a => "action:" + a.id)))
     })
     // your actions shown here (Settings > Actions, "Control Center"): small tiles after the built-in ones, "action:<id>"
     readonly property var userTiles: Actions.user.filter(a => (a.showIn ?? []).includes("controlcenter") && !Actions.builtinIds.includes(a.id))
@@ -60,22 +61,53 @@ Singleton {
     }
     function shown(group) { return order(group).filter(id => !Config.controlCenter.hidden.includes(id) && available(id)) }
     readonly property var shownSections: shown("sections")
-    // a section's place and whether it shows; the shared modules don't know about it
-    function row(id) { return Math.max(0, shownSections.indexOf(id)) }
     function shows(id) { return shownSections.includes(id) }
     readonly property var shownTiles: shown("tiles")
     readonly property var shownToggles: shown("toggles")
     readonly property var shownSliders: shown("sliders")
 
+    // ---- cards: the large tiles, the volume and the brightness share one block (ControlCenterBlock) ----
+    readonly property var blockSections: ["connections", "audio", "screen"]
+    // the large tiles were switched off (or never arranged since they moved into the block): the first four tiles with a
+    // list stand in for them, block first. Any move in Settings writes this down as it is drawn
+    readonly property bool unarranged: cards && Config.controlCenter.hidden.includes("connections")
+    readonly property int blockMax: 4   // more large tiles than this join the round ones
+    readonly property var split: {
+        if (!cards) return { tiles: shownTiles, toggles: shownToggles }
+        if (!unarranged) return { tiles: shownTiles.slice(0, blockMax), toggles: shownTiles.slice(blockMax).concat(shownToggles) }
+        const large = shownToggles.filter(id => items[id]?.list !== undefined).slice(0, blockMax)
+        return { tiles: large, toggles: shownToggles.filter(id => !large.includes(id)) }
+    }
+    // the microphone has its own upright slider; else it waits behind the volume's arrow
+    readonly property bool micBeside: cards && shows("audio") && shownSliders.includes("mic") && !(shownSliders.includes("sound") && Array.from(Config.controlCenter.folded ?? []).includes("sound"))
+    // the block from left to right: "connections" (the large tiles), "sound", "mic", "screen"
+    readonly property var blockParts: {
+        const l = order("sections").filter(x => blockSections.includes(x))
+        if (unarranged) l.sort((a, b) => (b === "connections") - (a === "connections"))
+        return l.reduce((out, x) => out.concat(x === "connections" ? (split.tiles.length > 0 ? [x] : [])
+                                             : x === "screen" ? (shows(x) && Sys.brightness >= 0 ? [x] : [])
+                                             : shows(x) ? shownSliders.filter(p => p === "sound" || micBeside) : []), [])
+    }
+    // the panel's rows from top to bottom, hidden ones too (cards: "block" stands for its three sections)
+    readonly property var allRows: {
+        const l = order("sections").map(x => cards && blockSections.includes(x) ? "block" : x).filter((x, i, all) => all.indexOf(x) === i)
+        return unarranged ? ["block"].concat(l.filter(x => x !== "block")) : l
+    }
+    // the editor in Settings also shows Media while nothing plays
+    function rowShown(id, editing) {
+        return id === "block" ? blockParts.length > 0 || shows("screen") : editing && id === "media" ? !Config.controlCenter.hidden.includes(id) : shows(id)
+    }
+
     // sections and sliders, for the editor in Settings > Control Center (tiles describe themselves in `items`)
     readonly property var itemInfo: ({
-        connections: { label: "Large tiles", glyph: "\u{F0570}", group: "tiles", about: "Big tiles with their state; Wi-Fi and Bluetooth open their lists" },
-        screen: { label: "Screen", glyph: "\u{F00DF}", about: "Brightness and external monitors; hidden when nothing can be dimmed" },
-        audio: { label: "Sound", glyph: "\u{F057E}", group: "sliders", about: "Output and microphone, each with its device list" },
-        toggles: { label: "Small buttons", glyph: "\u{F0176}", group: "toggles", about: "A compact grid: click to switch, right-click for options" },
+        connections: { label: "Large tiles", glyph: "\u{F0570}", group: "tiles", about: "Each with what it is doing" },
+        screen: { label: "Screen", glyph: "\u{F00DF}", about: "Brightness, and other screens when there are any" },
+        audio: { label: "Sound", glyph: "\u{F057E}", group: "sliders", about: "The volume and the microphone, each with its devices" },
+        toggles: { label: cards ? "Round buttons" : "Buttons", glyph: "\u{F0176}", group: "toggles", about: "Click one to switch it" },
         media: { label: "Media", glyph: "\u{F075A}", about: "Only while something plays" },
         power: { label: "Power mode", glyph: "\u{F0079}", about: "Silent, Balanced or Performance" },
-        sound: { label: "Output", glyph: "\u{F057E}" },
+        block: { label: "Tiles and sliders", glyph: "\u{F0570}", about: "The large tiles beside the volume and the brightness" },
+        sound: { label: cards ? "Volume" : "Output", glyph: "\u{F057E}" },
         mic: { label: "Microphone", glyph: "\u{F036C}" }
     })
     function info(id) { return itemInfo[id] ?? items[id] ?? { label: id, glyph: "" } }

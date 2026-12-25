@@ -24,7 +24,7 @@ Singleton {
         "dgpu", "dgpu_temp", "dgpu_vram", "dgpu_power", "ram", "swap", "disk", "disk_io", "disk_temp", "net", "net_down", "net_up",
         "battery", "battery_power", "battery_time", "fans", "profile", "uptime", "load"]
     // the Control Center's temperature line needs only the CPU temperature
-    readonly property var wantIds: open ? panelIds : ControlCenter.open ? ["cpu_temp"] : []
+    readonly property var wantIds: open ? panelIds : ControlCenter.open || ControlCenter.edited ? ["cpu_temp"] : []
     property var asked: []
     onWantIdsChanged: { Metrics.unwant(asked); asked = wantIds; Metrics.want(asked, 2, true) }   // true: the System panel is the one reader allowed to ask the sleeping-capable card for numbers
 

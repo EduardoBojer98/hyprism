@@ -75,6 +75,9 @@ ColumnLayout {
                 isExpanded: mod.host.expanded === it.list
                 onToggled: ControlCenter.activate(modelData)
                 onExpand: mod.host.toggleExpanded(it.list)
+                activeFocusOnTab: !mod.host?.editor
+                Item { id: whole; anchors.fill: parent }
+                ControlCenterPiece { over: whole; host: mod.host; what: modelData; name: it.label; glyph: it.glyph }   // Settings edits it in place
             }
         }
     }

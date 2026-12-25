@@ -41,7 +41,7 @@ Singleton {
     function nodeName(n) {
         const d = n?.description ?? "", nick = n?.nickname ?? ""
         if (/HDMI|DisplayPort|\bDP\b/.test(d) && nick) return nick
-        if (/Analog/.test(d) && /Controller/.test(d)) return n.type === PwNodeType.AudioSink ? "Built-in speakers" : "Built-in microphone"
+        if (/Analog/.test(d) && /Controller|Built-in Audio/.test(d)) return n.type === PwNodeType.AudioSink ? "Built-in speakers" : "Built-in microphone"   // "… HD Audio Controller Analog Stereo", "Built-in Audio Analog Stereo"
         return d || nick || n?.name || ""
     }
 

@@ -6,13 +6,15 @@ import QtQuick.Layouts
 // Slider row: the icon (click it to mute when there is a hint), a thick track whose accent fill carries the
 // handle at its end (cards: the fill's round end is the handle), the value, and (expandable) a chevron that opens its device list. The whole row height
 // grabs the track; the wheel and Left / Right (Tab to it) step by 5 %.
-// The layout shapes it: a fat pill with the icon inside the track (cards), an ink-edged block (bento), or an ascii
+// The layout shapes it: a fat pill with the icon, its name and the value inside the track (cards), an ink-edged block (bento), or an ascii
 // meter `vol [████████░░] 80` whose short name mutes (hud). Every one still drags, scrolls and steps.
 Item {
     id: bar
+    readonly property Item slider: bar   // for ControlCenterBarWords, whose own property is called `bar` too
     property real value: 0
     property string icon
     property string hint
+    property string label            // cards: what it changes, written in the track ("Speakers", "Brightness")
     property bool expandable: false
     property bool isExpanded: false
     property string expandHint: ""   // what the chevron opens, for its tooltip ("Built-in speakers")
@@ -25,7 +27,8 @@ Item {
     readonly property bool round: Theme.radius > 0
     readonly property bool pill: ControlCenter.cards   // the icon rides inside the track
     readonly property bool hud: ControlCenter.hud
-    readonly property int trackH: pill ? Theme.ccWell : Theme.ccTrack
+    readonly property int trackH: pill ? Theme.ccWell + 6 : Theme.ccTrack
+    readonly property bool filled: v > 0   // muted or at nothing: no fill, so it can't pass for a low level
 
     Layout.fillWidth: true
     Layout.preferredHeight: implicitHeight
@@ -35,24 +38,24 @@ Item {
     Keys.onLeftPressed: bar.moved(Math.max(0, bar.v - 0.05))
     Keys.onRightPressed: bar.moved(Math.min(1, bar.v + 0.05))
     Accessible.role: Accessible.Slider
-    Accessible.name: bar.hint || "Level"
+    Accessible.name: bar.label || bar.hint || "Level"
     Accessible.description: Math.round(bar.v * 100) + "%"
     Accessible.focusable: true
 
     Rectangle {   // the icon well: mutes when the slider has a hint, otherwise just names the slider
         id: well
-        anchors { left: parent.left; leftMargin: bar.hud ? Theme.spaceS : 0; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; leftMargin: bar.hud ? Theme.spaceS : bar.pill ? 3 : 0; verticalCenter: parent.verticalCenter }
         z: 2   // pill: over the track it sits in
         width: bar.hud ? tagText.implicitWidth + Theme.spaceXs : Theme.ccWell; height: Theme.ccWell
         radius: bar.pill && bar.round ? height / 2 : Theme.radiusSmall
-        color: wellArea.pressed && !bar.hud ? (bar.pill ? Qt.alpha(Theme.accentText, 0.24) : Theme.fillActive)
-             : wellArea.containsMouse && !bar.hud ? (bar.pill ? Qt.alpha(Theme.accentText, 0.14) : Theme.fillHover) : "transparent"
+        color: wellArea.pressed && !bar.hud ? (bar.pill ? Qt.alpha(bar.wellInk, 0.24) : Theme.fillActive)
+             : wellArea.containsMouse && !bar.hud ? (bar.pill ? Qt.alpha(bar.wellInk, 0.14) : Theme.fillHover) : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
         Text {
             anchors.centerIn: parent
             visible: !bar.hud
             text: bar.icon
-            color: bar.pill ? Theme.accentText : bar.v > 0 ? Theme.text : Theme.subtext
+            color: bar.pill ? bar.wellInk : bar.v > 0 ? Theme.text : Theme.subtext
             font { family: Theme.iconFont; pixelSize: Theme.glyph }
         }
         Text {   // hud: the meter's name; muted, it dims
@@ -79,7 +82,7 @@ Item {
 
     Item {   // the track, with the handle riding at the end of its fill; the hit area is the whole row height
         id: slide
-        anchors { left: bar.pill ? parent.left : well.right; leftMargin: (bar.pill ? 0 : Theme.spaceXs) + bar.pad; right: valueText.left; rightMargin: Theme.spaceS + bar.pad; top: parent.top; bottom: parent.bottom }
+        anchors { left: bar.pill ? parent.left : well.right; leftMargin: (bar.pill ? 0 : Theme.spaceXs) + bar.pad; right: bar.pill ? (chev.visible ? chev.left : parent.right) : valueText.left; rightMargin: (bar.pill ? (chev.visible ? Theme.spaceXs : 0) : Theme.spaceS) + bar.pad; top: parent.top; bottom: parent.bottom }
         Rectangle {
             id: track
             visible: !bar.hud
@@ -92,7 +95,22 @@ Item {
                 width: slide.width * bar.v + bar.pad * 2
                 height: parent.height
                 radius: parent.radius
-                color: Theme.selected
+                visible: bar.filled || !bar.pill
+                color: bar.pill ? Theme.text : Theme.selected
+            }
+            // the words twice, cut where the fill ends: in the fill's ink before it, in the track's after it
+            readonly property real edge: bar.filled ? slide.width * bar.v + bar.pad * 2 : 0
+            Item {
+                visible: bar.pill
+                width: track.edge; height: parent.height
+                clip: true
+                ControlCenterBarWords { bar: bar.slider; width: track.width; ink: Theme.islandGround; dim: Theme.islandGround }
+            }
+            Item {
+                visible: bar.pill
+                x: track.edge; width: track.width - x; height: parent.height
+                clip: true
+                ControlCenterBarWords { bar: bar.slider; x: -track.edge; width: track.width; ink: Theme.text; dim: Theme.subtext }
             }
         }
         Row {   // hud: [████████░░], as many cells as fit; the empty ones dimmed
@@ -131,11 +149,13 @@ Item {
             onWheel: wheel => bar.moved(Math.max(0, Math.min(1, bar.v + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
         }
     }
+    readonly property color wellInk: filled ? Theme.islandGround : Theme.text
     readonly property real pad: hud ? 0 : trackH / 2   // the track's rounded end: the handle's centre stops this far in
     readonly property int knob: Theme.ccKnob
 
     Text {
         id: valueText
+        visible: !bar.pill   // cards write it in the track
         anchors { right: chev.visible ? chev.left : parent.right; rightMargin: chev.visible ? Theme.spaceXs : 2; verticalCenter: parent.verticalCenter }
         width: Math.ceil(fm.advanceWidth("100%")) + 1
         horizontalAlignment: Text.AlignRight

@@ -23,18 +23,25 @@ Item {
     }
 
     RowLayout {
-        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+        anchors.fill: parent
         spacing: 2
         Repeater {
             model: CcShortcuts.list.slice(0, CcShortcuts.max)
             Btn {
                 id: sc
                 required property var modelData
+                required property int index
                 readonly property var d: CcShortcuts.describe(modelData)
                 tip: d.label
                 glyph: d.icon !== "" ? "" : d.glyph
                 opacity: d.ok ? 1 : 0.4
-                onClicked: { foot.activated(); CcShortcuts.run(modelData) }
+                onClicked: { if (foot.host?.editor) return; foot.activated(); CcShortcuts.run(modelData) }
+                Item { id: whole; anchors.fill: parent }
+                ControlCenterPiece {   // Settings edits it in place
+                    over: whole
+                    host: foot.host; kind: "cc-shortcut"; what: sc.index; radius: sc.width / 2
+                    name: sc.d.label; glyph: sc.d.glyph
+                }
                 IconImage {   // an app shows its own icon
                     visible: sc.d.icon !== ""
                     anchors.centerIn: parent
@@ -44,6 +51,12 @@ Item {
             }
         }
         Item { Layout.fillWidth: true; implicitHeight: 1 }
-        Btn { tip: "Edit shortcuts"; glyph: "\u{F03EB}"; onClicked: { foot.activated(); SettingsApp.show("controlcenter") } }
+        Btn {
+            readonly property var editor: foot.host?.editor ?? null
+            visible: editor === null || CcShortcuts.list.length < CcShortcuts.max
+            tip: editor ? "Add a shortcut" : "Edit shortcuts"
+            glyph: editor ? "\u{F0415}" : "\u{F03EB}"
+            onClicked: { if (editor) return editor.openShortcut(-1); foot.activated(); SettingsApp.show("controlcenter") }
+        }
     }
 }

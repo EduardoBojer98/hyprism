@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 // The Control Center's contents: its sections in the order Settings gives them, then a footer with the battery
 // and the panel's own buttons (Arrange, Settings, Lock, Power). Used by ControlCenter.qml for the panel and by
-// Settings > Control Center as a live preview (with its own PanelState and `enabled: false`).
+// Settings > Control Center, which edits it in place (its PanelState has an `editor`, see ControlCenterPiece).
 ColumnLayout {
     id: body
     property var host: null   // the PanelState of the panel it sits in
@@ -13,24 +13,79 @@ ColumnLayout {
     property bool footer: true // the battery and the panel's own buttons (the view has them in its hero)
     spacing: ControlCenter.groupGap
 
-    GridLayout {   // one column; each section takes the row of its place in ControlCenter.shownSections
+    readonly property bool editing: (host?.editor ?? null) !== null
+    readonly property bool cards: ControlCenter.cards
+    readonly property var rows: ControlCenter.allRows.filter(id => ControlCenter.rowShown(id, editing))
+    function on(id) { return rows.includes(id) }
+    function at(id) { return Math.max(0, rows.indexOf(id)) }
+
+    GridLayout {   // one column; each section takes the row of its place, and arrives in that order (the last few share one)
         Layout.fillWidth: true
         columns: 1
         rowSpacing: ControlCenter.groupGap
 
-        // each section arrives in turn, in its place's order (the last few share one)
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("connections"), 3); Layout.row: ControlCenter.row("connections"); visible: ControlCenter.shows("connections") && connections.tiles.length > 0
-            ControlCenterConnections { id: connections; width: parent.width; host: body.host; tiles: ControlCenter.shownTiles } }
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("screen"), 3); Layout.row: ControlCenter.row("screen"); visible: ControlCenter.shows("screen") && screen.hasAny
-            ControlCenterSliders { id: screen; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Screen"; parts: ["display"] } }
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("audio"), 3); Layout.row: ControlCenter.row("audio"); visible: ControlCenter.shows("audio") && audio.hasAny
-            ControlCenterSliders { id: audio; width: parent.width; height: Layout.preferredHeight; host: body.host; inPanel: true; title: "Sound"; parts: ControlCenter.shownSliders } }
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("toggles"), 3); Layout.row: ControlCenter.row("toggles"); visible: ControlCenter.shows("toggles") && toggles.ids.length > 0
-            ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: ControlCenter.shownToggles; limit: 6 } }
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("media"), 3); Layout.row: ControlCenter.row("media"); visible: ControlCenter.shows("media")
-            ControlCenterMedia { width: parent.width; host: body.host } }
-        PanelPart { shown: body.shown; order: body.orderBase + Math.min(ControlCenter.row("power"), 3); Layout.row: ControlCenter.row("power"); visible: ControlCenter.shows("power")
-            ControlCenterPower { width: parent.width; host: body.host; inPanel: true } }
+        // cards: the large tiles beside the upright sliders, then the round switches
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("block"), 3); Layout.row: body.at("block")
+            visible: body.on("block")
+            ControlCenterBlock { id: block; width: parent.width; host: body.host }
+            ControlCenterPiece { over: block; host: body.host; kind: "cc-row"; what: "block"; name: ControlCenter.info("block").label; glyph: ControlCenter.info("block").glyph; under: true }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("toggles"), 3); Layout.row: body.at("toggles")
+            visible: body.cards && body.on("toggles") && rounds.ids.length > 0
+            ControlCenterRounds { id: rounds; width: parent.width; host: body.host; ids: body.cards ? ControlCenter.split.toggles : [] }
+            ControlCenterPiece { over: rounds; host: body.host; kind: "cc-row"; what: "toggles"; name: ControlCenter.info("toggles").label; glyph: ControlCenter.info("toggles").glyph; under: true }
+        }
+        // the other layouts: each section on its own
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("connections"), 3); Layout.row: body.at("connections")
+            visible: body.on("connections") && connections.tiles.length > 0
+            ControlCenterConnections { id: connections; width: parent.width; host: body.host; tiles: body.cards ? [] : ControlCenter.shownTiles }
+            ControlCenterPiece { over: connections; host: body.host; kind: "cc-row"; what: "connections"; name: ControlCenter.info("connections").label; glyph: ControlCenter.info("connections").glyph; under: true }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("screen"), 3); Layout.row: body.at("screen")
+            visible: body.on("screen") && !body.cards && screen.hasAny
+            ControlCenterSliders { id: screen; width: parent.width; height: Layout.preferredHeight; enabled: !body.editing; host: body.host; inPanel: true; title: "Screen"; parts: body.cards ? [] : ["display"] }
+            ControlCenterPiece { over: screen; host: body.host; kind: "cc-row"; what: "screen"; name: ControlCenter.info("screen").label; glyph: ControlCenter.info("screen").glyph }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("audio"), 3); Layout.row: body.at("audio")
+            visible: body.on("audio") && !body.cards && audio.hasAny
+            ControlCenterSliders { id: audio; width: parent.width; height: Layout.preferredHeight; enabled: !body.editing; host: body.host; inPanel: true; title: "Sound"; parts: body.cards ? [] : ControlCenter.shownSliders }
+            ControlCenterPiece { over: audio; host: body.host; kind: "cc-row"; what: "audio"; name: ControlCenter.info("audio").label; glyph: ControlCenter.info("audio").glyph }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("toggles"), 3); Layout.row: body.at("toggles")
+            visible: body.on("toggles") && !body.cards && toggles.ids.length > 0
+            ControlCenterToggles { id: toggles; width: parent.width; host: body.host; ids: body.cards ? [] : ControlCenter.shownToggles; limit: body.editing ? 0 : 6 }
+            ControlCenterPiece { over: toggles; host: body.host; kind: "cc-row"; what: "toggles"; name: ControlCenter.info("toggles").label; glyph: ControlCenter.info("toggles").glyph; under: true }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("media"), 3); Layout.row: body.at("media")
+            visible: body.on("media")
+            Item {
+                id: media
+                width: parent.width
+                height: Sys.player ? player.implicitHeight : Theme.ccTile
+                ControlCenterMedia { id: player; visible: Sys.player !== null; width: parent.width; enabled: !body.editing; host: body.host }
+                Rectangle {   // the editor keeps its place while nothing plays
+                    visible: Sys.player === null
+                    anchors.fill: parent
+                    radius: Theme.radiusLarge
+                    color: Theme.fill
+                    Text { anchors.centerIn: parent; text: "Media, while something plays"; color: Theme.subtext; font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption } }
+                }
+            }
+            ControlCenterPiece { over: media; host: body.host; kind: "cc-row"; what: "media"; name: "Media"; glyph: ControlCenter.info("media").glyph }
+        }
+        PanelPart {
+            shown: body.shown; order: body.orderBase + Math.min(body.at("power"), 3); Layout.row: body.at("power")
+            visible: body.on("power")
+            ControlCenterPower { id: power; width: parent.width; enabled: !body.editing; host: body.host; inPanel: true }
+            ControlCenterPiece { over: power; host: body.host; kind: "cc-row"; what: "power"; name: ControlCenter.info("power").label; glyph: ControlCenter.info("power").glyph }
+        }
     }
 
     Rectangle {   // hud: a rule closes the readout above the footer, like a status line

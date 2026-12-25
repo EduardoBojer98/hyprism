@@ -12,7 +12,8 @@ import QtQuick.Layouts
 // Control Center part: one card of sliders, in the order of `parts`: the screen (brightness, external monitors over
 // DDC/CI), sound and microphone (each with its device list). The Control Center uses two cards, Screen (["display"])
 // and Sound (["sound", "mic"]), each under its short `title`; a chevron opens a device list. A flyout shows only its
-// `parts`, each headed by its device name.
+// `parts`, each headed by its device name. In the cards layout the main sliders stand upright in the top block
+// (ControlCenterBlock) and this is the `drawer` under them: the rest, shown once one of their arrows is open.
 ControlCenterTile {
     id: mod
     Layout.fillWidth: true
@@ -20,6 +21,9 @@ ControlCenterTile {
     property var host: null   // the panel it sits in (PanelState): ControlCenter.view or a Flyout's
     property var parts: ["display", "sound", "mic"]
     property bool inPanel: false
+    property bool drawer: false
+    readonly property bool hasMore: ddcShown > 0 || hasArrange   // the screen's drawer has something in it
+    readonly property bool drawn: parts.includes("display") ? hasMore && (host.expanded === "screen" || !hasDisplay) : hasSound && host.expanded === "out" || hasMic && host.expanded === "in"
     property string title: ""   // the card's label in the Control Center
     readonly property bool whole: inPanel   // older name
     readonly property bool hasDisplay: parts.includes("display") && Sys.brightness >= 0
@@ -48,7 +52,7 @@ ControlCenterTile {
         return p.join(" · ")
     }
     readonly property int first: inPanel && title !== "" ? 1 : 0   // rows below the card's label
-    visible: hasAny
+    visible: drawer ? drawn : hasAny
 
     GridLayout {
         id: rows
@@ -74,17 +78,18 @@ ControlCenterTile {
             spacing: Theme.spaceS
             ControlCenterSliderHead { visible: !mod.inPanel; title: "Screen" }
             Text { // names only once there's more than one screen to tell apart
-                visible: mod.hasDisplay && externals.count > 0
+                visible: mod.hasDisplay && externals.count > 0 && !ControlCenter.cards
                 Layout.bottomMargin: -6
                 text: "Built-in"
                 color: Theme.subtext
                 font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption }
             }
             ControlCenterBar {
-                visible: mod.hasDisplay
+                visible: mod.hasDisplay && !mod.drawer
                 host: mod.host
                 tag: "bri"
                 icon: "\u{F00DF}"
+                label: mod.ddcShown > 0 ? "Built-in screen" : "Brightness"
                 value: Sys.brightness / 100
                 onMoved: v => Sys.setBrightness(v * 100)
             }
@@ -106,12 +111,14 @@ ControlCenterTile {
                     Layout.fillWidth: true
                     spacing: 4
                     Text {
+                        visible: !ControlCenter.cards
                         text: ext.modelData.lastIpcObject?.model || ext.modelData.name
                         color: Theme.subtext
                         font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption }
                     }
                     ControlCenterBar {
                         tag: "ext"
+                        label: ext.modelData.lastIpcObject?.model || ext.modelData.name
                         icon: "\u{F0379}"
                         value: Math.max(0, ext.value)
                         onMoved: v => { ext.value = Math.max(0.01, v); ddcSet.restart() }
@@ -183,13 +190,14 @@ ControlCenterTile {
                 onClicked: mod.host.toggleExpanded("out")
             }
             ControlCenterBar {
-                visible: mod.hasSound
+                visible: mod.hasSound && !mod.drawer
                 host: mod.host
                 expandable: mod.whole
                 isExpanded: mod.host.expanded === "out"
                 expandHint: Sys.nodeName(Sys.sink) || "No output"
                 onExpand: mod.host.toggleExpanded("out")
                 tag: "vol"
+                label: mod.whole ? expandHint : ""
                 icon: Sys.sink?.audio?.muted ? "\u{F075F}" : "\u{F057E}"
                 hint: Sys.sink?.audio?.muted ? "Unmute" : "Mute"
                 value: Sys.sink?.audio?.muted ? 0 : (Sys.sink?.audio?.volume ?? 0)
@@ -222,6 +230,7 @@ ControlCenterTile {
                         Layout.bottomMargin: 4
                         spacing: 4
                         Text {
+                            visible: !ControlCenter.cards
                             Layout.fillWidth: true
                             text: app.modelData.properties["application.name"] || app.modelData.description || app.modelData.name
                             elide: Text.ElideRight
@@ -231,6 +240,7 @@ ControlCenterTile {
                         ControlCenterBar {
                             host: mod.host
                             tag: "app"
+                            label: app.modelData.properties["application.name"] || app.modelData.description || app.modelData.name
                             icon: app.modelData.audio?.muted ? "\u{F075F}" : "\u{F057E}"
                             hint: app.modelData.audio?.muted ? "Unmute" : "Mute"
                             value: app.modelData.audio?.muted ? 0 : (app.modelData.audio?.volume ?? 0)
@@ -245,7 +255,7 @@ ControlCenterTile {
 
     // ---- microphone --------------------------------------------------------------------------
         ColumnLayout {
-            visible: mod.hasMic && !mod.folded
+            visible: mod.hasMic && !mod.folded && !(mod.drawer && ControlCenter.micBeside && mod.host.expanded !== "in")
             Layout.row: mod.first + Math.max(0, mod.parts.indexOf("mic"))
             Layout.fillWidth: true
             spacing: Theme.spaceS
@@ -257,13 +267,14 @@ ControlCenterTile {
                 onClicked: mod.host.toggleExpanded("in")
             }
             ControlCenterBar {
-                visible: mod.hasMic
+                visible: mod.hasMic && !(mod.drawer && ControlCenter.micBeside)
                 host: mod.host
                 expandable: mod.whole
                 isExpanded: mod.host.expanded === "in"
                 expandHint: Sys.nodeName(Sys.source) || "No input"
                 onExpand: mod.host.toggleExpanded("in")
                 tag: "mic"
+                label: mod.whole ? expandHint : ""
                 icon: Sys.source?.audio?.muted ? "\u{F036D}" : "\u{F036C}"
                 hint: Sys.source?.audio?.muted ? "Unmute" : "Mute"
                 value: Sys.source?.audio?.muted ? 0 : (Sys.source?.audio?.volume ?? 0)

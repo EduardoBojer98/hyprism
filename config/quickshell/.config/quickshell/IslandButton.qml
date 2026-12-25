@@ -9,6 +9,7 @@ Item {
     property int size: 36
     property int glyphSize: Theme.glyphL
     property bool filled: false
+    property bool plate: false                  // the soft plate stays, for buttons that stand alone
     signal clicked()
 
     implicitWidth: size
@@ -24,7 +25,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: width / 2
-        color: b.filled ? Theme.islandInk : area.pressed ? Theme.islandFillStrong : area.containsMouse ? Theme.islandFill : "transparent"
+        color: b.filled ? Theme.islandInk : area.pressed ? Theme.islandFillStrong : area.containsMouse ? (b.plate ? Theme.islandFillStrong : Theme.islandFill) : b.plate ? Theme.islandFill : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
     }
     Text {

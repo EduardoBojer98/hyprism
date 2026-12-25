@@ -10,6 +10,7 @@ Rectangle {
     property var options: []
     property int current: -1
     property string accessibleName: ""
+    property bool quiet: false   // the picked one a soft step, not the bright thumb
     signal picked(int index)
     Layout.fillWidth: true
     implicitHeight: Theme.ccSlider
@@ -35,7 +36,7 @@ Rectangle {
         y: seg.inset
         x: seg.inset + Math.max(0, seg.current) * width
         radius: Math.max(0, Theme.radiusSmall - seg.inset)
-        color: Theme.selectInverse ? Theme.segOn : Theme.thumb
+        color: Theme.selectInverse ? Theme.segOn : seg.quiet ? Theme.fillActive : Theme.thumb
         Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
     }
     Row {
@@ -52,7 +53,7 @@ Rectangle {
                     width: Math.min(implicitWidth, parent.width - 4)
                     elide: Text.ElideRight
                     text: modelData
-                    color: seg.current === index ? (Theme.selectInverse ? Theme.segOnText : Theme.thumbText) : segArea.containsMouse ? Theme.text : Theme.subtext
+                    color: seg.current === index ? (Theme.selectInverse ? Theme.segOnText : seg.quiet ? Theme.text : Theme.thumbText) : segArea.containsMouse ? Theme.text : Theme.subtext
                     font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }

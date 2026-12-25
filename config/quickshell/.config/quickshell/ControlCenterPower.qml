@@ -16,12 +16,21 @@ ColumnLayout {
     id: pw
     property var host: null   // the panel it sits in (PanelState): ControlCenter.view or a Flyout's
     property bool inPanel: false   // the Control Center: the card folds to one line (Config.controlCenter.folded "power")
-    readonly property bool folded: inPanel && Array.from(Config.controlCenter.folded ?? []).includes("power")
+    readonly property bool folded: inPanel && !ControlCenter.cards && Array.from(Config.controlCenter.folded ?? []).includes("power")
     readonly property string temp: Config.controlCenter.showHardware && !isNaN(Sensors.cpu) ? `CPU ${Math.round(Sensors.cpu)}°` : ""
     spacing: ControlCenter.gap
 
     // ---- power mode ---------------------------------------------------------------------
+    ControlCenterSegmented {   // cards: one quiet row; the head says how warm it is
+        visible: pw.inPanel && ControlCenter.cards
+        options: ["Silent", "Balanced", "Performance"]
+        current: PowerMode.profile
+        quiet: true
+        accessibleName: "Power mode"
+        onPicked: i => PowerMode.set(i)
+    }
     ControlCenterModule {
+        visible: !(pw.inPanel && ControlCenter.cards)
         title: "Power mode"
         detail: pw.folded ? ["Silent", "Balanced", "Performance"][PowerMode.profile] + (pw.temp ? " · " + pw.temp : "") : pw.temp
         warn: Sensors.cpu >= 90

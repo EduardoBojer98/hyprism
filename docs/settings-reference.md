@@ -222,9 +222,9 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `tiles` | `list<string>` | `[]` |  |
 | `sliders` | `list<string>` | `[]` |  |
 | `toggles` | `list<string>` | `[]` |  |
-| `folded` | `list<string>` | `["screen", "power"]` | cards folded to one line (click a card's title): screen, sound, power |
+| `folded` | `list<string>` | `["sound", "screen", "power"]` | folded to one line (Poster, Monolith); in the other themes "sound" keeps the microphone behind the volume's arrow |
 | `hidden` | `list<string>` | `["colorpicker", "mission", "airplane", "clipboard", "ocr"...` |  |
-| `shortcuts` | `var` | `[{ kind: "settings", id: "controlcenter" }, { kind: "acti...` |  |
+| `shortcuts` | `var` | `[{ kind: "action", id: "shot" }, { kind: "action", id: "p...` |  |
 
 ## lockscreen
 
