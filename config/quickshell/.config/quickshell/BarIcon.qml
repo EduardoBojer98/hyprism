@@ -41,8 +41,9 @@ Item {
         card: () => ({ line: "M2 4.2H16V12.6H2ZM4.6 15.4V12.8M7.6 15.4V12.8", dim: ic.ring(1), solid: ic.dot(9, 8.4, 0.9), over: ic.ring(ic.part) }),
         ram: () => ({ line: "M2 5H16V11.8H2Z", dim: "M4.6 14.6V14M7.5 14.6V14M10.4 14.6V14M13.4 14.6V14" + ic.cells(ic.cellCount, 4), over: ic.cells(0, ic.cellCount) }),
         update: () => ({ line: "M3 11.4V15H15V11.4", mark: "M9 2.4V10.6M5.8 7.6L9 10.8L12.2 7.6" }),
-        caps: () => ({ line: "M9 2.8L15 8.8H11.6V12H6.4V8.8H3Z", solid: "M9 2.8L15 8.8H11.6V12H6.4V8.8H3Z", mark: "M6.4 15.2H11.6" }),
-        num: () => ({ line: "M3 3H15V15H3ZM7.6 7.2L9.4 5.9V12.2" }),
+        // keycaps. Caps Lock on is a full one with its sign cut out: it changes all you type. Num Lock only has an outline
+        caps: () => ic.on ? ({ markSolid: ic.keycap + ic.capsSign }) : ({ dim: ic.keycap, solid: ic.capsSign }),
+        num: () => ({ [ic.on ? "line" : "dim"]: ic.keycap, over: "M7.6 7.3L9.5 5.9V12.2" }),
         float: () => ({ line: "M6.6 6V3H15.4V10.6H13", solid: "M2.6 7H12V14.8H2.6Z" }),
         tiled: () => ({ line: "M10.4 3H15.4V7.8H10.4ZM10.4 10.2H15.4V15H10.4Z", solid: "M2.6 2.4H8V15.6H2.6Z" }),
         // the sky
@@ -65,6 +66,8 @@ Item {
     readonly property string slash: "M3 3L15 15"
     readonly property string speaker: "M2 7.2H4.6L8.2 4.2V13.8L4.6 10.8H2Z"
     readonly property string bellShape: "M9 2.2C5.9 2.2 4.6 4.5 4.6 7.2C4.6 10.6 3.2 11.4 3.2 12.6H14.8C14.8 11.4 13.4 10.6 13.4 7.2C13.4 4.5 12.1 2.2 9 2.2Z"
+    readonly property string keycap: "M5 2H13A3 3 0 0 1 16 5V13A3 3 0 0 1 13 16H5A3 3 0 0 1 2 13V5A3 3 0 0 1 5 2Z"
+    readonly property string capsSign: "M9 4L13.4 8.4H11V10.6H7V8.4H4.6ZM7 12H11V13.6H7Z"
     readonly property string gem: "M13 1.8L16.4 5.2L13 8.6L9.6 5.2Z"
     readonly property string moon: "M14.6 11A6.4 6.4 0 1 1 7.2 3A5.2 5.2 0 0 0 14.6 11Z"
     function dot(x, y, r) { return "M" + (x - r) + " " + y + "a" + r + " " + r + " 0 1 0 " + 2 * r + " 0a" + r + " " + r + " 0 1 0 " + -2 * r + " 0Z" }

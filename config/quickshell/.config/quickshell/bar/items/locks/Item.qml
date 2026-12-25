@@ -11,5 +11,5 @@ BarIndicator {
     glyph: [caps ? "\u{F0632}" : "", num ? "\u{F03A0}" : ""].filter(g => g).join(" ")
     word: [caps ? "caps" : "", num ? "num" : ""].filter(w => w).join(" ")
     tip: [caps ? "Caps Lock is on" : "", num ? "Num Lock is on" : ""].filter(t => t).join(" · ")
-    active: true
+    active: false   // the keycap is the mark: no plate behind it
 }

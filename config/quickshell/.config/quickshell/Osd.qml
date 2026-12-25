@@ -18,14 +18,16 @@ PanelWindow {
     property string label                // a word instead of the level bar ("Mic muted", "US")
     property bool armed: false           // set a moment after start, so the initial state stays quiet
     readonly property string pos: Config.osd.position
+    property var lock: null              // { kind: "caps" | "num", on }: a lock key, drawn as its keycap
     property real fullAt: 1              // the value a full bar stands for: 1.5 with Louder than 100%
 
     // kind is the settings key that turns this one on or off
-    function show(kind, i, v, t, max) {
+    function show(kind, i, v, t, max, key) {
         if (!armed || !Config.osd[kind]) return
-        present(i, v, t, max)
+        present(i, v, t, max, key)
     }
-    function present(i, v, t, max) {
+    function present(i, v, t, max, key) {
+        lock = key ?? null
         fullAt = max ?? 1
         icon = i
         value = v
@@ -75,8 +77,8 @@ PanelWindow {
     // Caps Lock and Num Lock as Keyboard reads them from Hyprland (all keyboards, with or without a light)
     Connections {
         target: Keyboard
-        function onCapsLockChanged() { if (Keyboard.locksKnown && Config.osd.capsLock) osd.show("capsLock", "\u{F0632}", 0, Keyboard.capsLock ? "Caps Lock on" : "Caps Lock off") }
-        function onNumLockChanged() { if (Keyboard.locksKnown && Config.osd.capsLock) osd.show("capsLock", "\u{F03A0}", 0, Keyboard.numLock ? "Num Lock on" : "Num Lock off") }
+        function onCapsLockChanged() { if (Keyboard.locksKnown && Config.osd.capsLock) osd.show("capsLock", "\u{F0632}", 0, Keyboard.capsLock ? "Caps Lock on" : "Caps Lock off", 1, { kind: "caps", on: Keyboard.capsLock }) }
+        function onNumLockChanged() { if (Keyboard.locksKnown && Config.osd.capsLock) osd.show("capsLock", "\u{F03A0}", 0, Keyboard.numLock ? "Num Lock on" : "Num Lock off", 1, { kind: "num", on: Keyboard.numLock }) }
     }
 
     IpcHandler {
@@ -98,6 +100,7 @@ PanelWindow {
         level: osd.value
         fullAt: osd.fullAt
         label: osd.label
+        lock: osd.lock
         size: Config.osd.size
         opacity: hideTimer.running ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: hideTimer.running ? Theme.enter : Theme.exit; easing.type: Theme.easing } }
