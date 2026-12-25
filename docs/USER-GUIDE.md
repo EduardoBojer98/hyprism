@@ -19,7 +19,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
 - **The dock** shows pinned and open apps, at the bottom, left or right edge. Right-click an app for its windows
   and actions (new window, minimise, pin, quit). Drag an app to move it: pinned apps keep their order; open apps
   start in workspace order and keep yours until you log out.
-- **The launcher and the menu.** `Super+Space` opens Spotlight. The **Actions** tab (click it, or press Tab) is the
+- **The launcher and the menu.** `Super+Space` opens Spotlight. Before you type it lists your apps and recent items: `Alt+1`
+  to `Alt+8` open them by number. The **Actions** tab (click it, or press Tab) is the
   menu: with nothing typed it lists everything under headings; type to find one.
   - **Appearance**: Themes, one "Theme: name" per theme (a new theme folder appears by itself), Light mode, Dark
     mode, Theme's own light/dark, and a "Bar layout: name" for each bar preset.

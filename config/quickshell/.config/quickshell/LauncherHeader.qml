@@ -132,7 +132,10 @@ Item {
                     return
                 }
                 if (Launcher.view === "home" && !Launcher.confirmFor) {
-                    if (event.key === Qt.Key_Right) Launcher.homeIndex = Launcher.homeStep(1, 0)
+                    // Alt and a row's number opens it
+                    const nth = event.modifiers & Qt.AltModifier ? event.key - Qt.Key_1 : -1
+                    if (nth >= 0 && nth < Launcher.homeOffset("quick")) Launcher.activate(Launcher.homeItems[nth])
+                    else if (event.key === Qt.Key_Right) Launcher.homeIndex = Launcher.homeStep(1, 0)
                     else if (event.key === Qt.Key_Left) Launcher.homeIndex = Launcher.homeStep(-1, 0)
                     else if (event.key === Qt.Key_Down) Launcher.homeIndex = Launcher.homeStep(0, 1)
                     else if (event.key === Qt.Key_Up) Launcher.homeIndex = Launcher.homeStep(0, -1)

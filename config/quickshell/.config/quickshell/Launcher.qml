@@ -63,8 +63,8 @@ Singleton {
     // Spotlight and Panel: the scopes as a row of tabs under the field, one-line rows (LauncherLine) with a sliding
     // highlight, a detail pane in Panel (LauncherSpotResults, LauncherDetail); Launchpad keeps its own lists
     readonly property bool spot: preset?.spot ?? false
-    // the detail pane for the selected result: only beside results, never on the home view
-    readonly property bool pane: (preset?.pane ?? false) && ["search", "files", "actions"].includes(view) && listModel.length > 0
+    // the detail pane for the selected result: beside the results and the suggestions
+    readonly property bool pane: (preset?.pane ?? false) && (view === "home" ? homeItems.length > 0 : ["search", "files", "actions"].includes(view) && listModel.length > 0)
     // Launchpad: always the whole screen, apps straight on a dark scrim (every theme), typing filters them
     readonly property bool pad: preset?.bare ?? false
     readonly property bool bare: pad && view === "apps"
@@ -76,19 +76,19 @@ Singleton {
     readonly property string verb: ({ Calculator: "Copy", tz: "Copy", Actions: "Run", Command: "Run", Web: "Search" })[picked?.kind] ?? "Open"
     readonly property bool hints: Config.launcher.hints && (rl.hints ?? true)
     readonly property var homeSections: (rl.home ?? ["glance", "frequent", "recent", "quick"]).filter(h => Config.launcher.home.includes(h))
-    // at most six frequent apps and three recent items; the quick actions are your own shortcuts, all of them shown
+    // at most five frequent apps and three recent items; the quick actions are your own shortcuts, all of them shown
     readonly property var homeParts: {
         const all = { frequent: Search.frequentApps, recent: Search.recentItems, quick: Search.quickActions }
         const out = {}
-        for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, h === "frequent" ? 6 : 3)) : []
+        for (const h of homeOrder) out[h] = homeSections.includes(h) ? (h === "quick" ? all[h] : all[h].slice(0, h === "frequent" ? 5 : 3)) : []
         return out
     }
     readonly property var homeOrder: ["frequent", "recent", "quick"]   // as the home view draws them, which is the keyboard's order too
-    // quick actions as a list beside Recent, or across the panel in two or three columns
-    readonly property int quickCols: homeParts.recent.length ? 1 : homeParts.quick.length % 3 === 0 ? 3 : 2
+    // the quick actions in one row, or in rows of three
+    readonly property int quickCols: Math.max(1, homeParts.quick.length <= 4 ? homeParts.quick.length : 3)
     // where a home section starts in keyboard order
     function homeOffset(h) { return homeOrder.slice(0, homeOrder.indexOf(h)).reduce((n, k) => n + homeParts[k].length, 0) }
-    function homeStep(dx, dy) { return HomeStep.step(homeIndex, dx, dy, homeParts.frequent.length, homeParts.recent.length, homeParts.quick.length, quickCols) }
+    function homeStep(dx, dy) { return HomeStep.step(homeIndex, dx, dy, homeOffset("quick"), homeParts.quick.length, quickCols) }
     // a result's title with the typed letters in accent (prompt): the first run that matches, else each letter in
     // order (initials); StyledText, so the title is escaped
     function marked(title, q) {

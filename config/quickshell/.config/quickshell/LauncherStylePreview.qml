@@ -1,7 +1,7 @@
 import QtQuick
 
 // A small drawing of one launcher style for Settings > Search & Launcher, in the active theme's colours, built
-// like the real thing: Spotlight (a bar over a row of apps), Panel (results beside a detail pane) and
+// like the real thing: Spotlight (a bar over a list), Panel (results beside a detail pane) and
 // Launchpad (a search pill over a grid of icons on the darkened screen). Click to pick it.
 Item {
     id: card
@@ -74,20 +74,24 @@ Item {
                 Repeater { model: 4; Rectangle { required property int index; width: 10 * card.s; height: 5 * card.s; radius: height / 2; color: index === 0 ? Theme.fillActive : Theme.fill } }
             }
 
-            // Spotlight: four apps, the first one selected
-            Row {
+            // Spotlight: the suggestions as a list, the quick actions under it
+            Column {
                 visible: !card.panel
-                x: (parent.width - width) / 2; y: box.fh + 9 * card.s
-                spacing: 1 * card.s
+                x: 4 * card.s; y: box.fh + 8 * card.s; width: parent.width - 8 * card.s
                 Repeater {
-                    model: 4
+                    model: 3
                     Rectangle {
                         required property int index
-                        width: 24 * card.s; height: 30 * card.s; radius: card.r
+                        width: parent.width; height: 9 * card.s; radius: card.r * 0.7
                         color: index === 0 ? Theme.fillActive : "transparent"
-                        Rectangle { x: (parent.width - width) / 2; y: 4 * card.s; width: 13 * card.s; height: width; radius: 3 * card.s; color: index === 0 ? Theme.accent : Theme.muted }
-                        Rectangle { x: parent.width * 0.2; y: 22 * card.s; width: parent.width * 0.6; height: Math.max(1.5, card.s); radius: height / 2; color: Theme.muted }
+                        Rectangle { x: 3 * card.s; anchors.verticalCenter: parent.verticalCenter; width: 5 * card.s; height: width; radius: 1.5 * card.s; color: index === 0 ? Theme.accent : Theme.muted }
+                        Rectangle { x: 12 * card.s; anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.35; height: Math.max(1.5, card.s * 1.2); radius: height / 2; color: Theme.muted }
                     }
+                }
+                Item { width: 1; height: 3 * card.s }
+                Row {
+                    spacing: 2 * card.s
+                    Repeater { model: 3; Rectangle { width: (box.width - 12 * card.s) / 3; height: 7 * card.s; radius: card.r * 0.7; color: Theme.fill } }
                 }
             }
 

@@ -24,8 +24,10 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   default (it was 300; a number you saved stays), and each copy is written to disk at once, so a crash doesn't lose it.
 - Settings → Clipboard starts with what is kept now: how many, since when, how large and of what kind.
 - The launcher is redesigned (Spotlight and Panel): a large search field with All, Apps, Files, Actions and Clipboard as
-  tabs under it, up to six apps as plain icons, one-line rows and a neutral selection that slides. Panel keeps one size
-  while you type, and its preview shows pictures and lists what you can do with the result. The arrow keys go where they point.
+  tabs under it, one-line rows and a neutral selection that slides. Panel keeps one size while you type, and its preview
+  shows pictures and lists what you can do with the result.
+- The launcher's suggestions are one list from top to bottom, your apps and then what you opened lately, each opened with
+  Alt and its number; the quick actions are a row of buttons under it.
 - Shut down, Restart and Log out ask first in the launcher (and wherever else you put those actions). The question has buttons
   to click, and holding Enter doesn't answer it.
 - The launcher ranks apps made for another desktop (Xfce's "Log Out" and settings) below your own actions and apps.

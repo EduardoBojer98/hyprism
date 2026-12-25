@@ -19,9 +19,8 @@ Glass {
     NumberAnimation { id: swap; targets: [homeFlick, clipView, apps, resultsView, spotView]; property: "opacity"; from: 0.25; to: 1; duration: Theme.anim; easing.type: Theme.easing }
     // no staged arrival: the launcher is opened too often to wait for, so the panel comes with the field
     // as tall as its content, never past the dock (the home view scrolls then); a style with `fill` keeps one height
-    readonly property real natural: keys.height + (Launcher.view === "home" ? home.implicitHeight + Theme.spaceS
-          : Launcher.view === "apps" || Launcher.view === "clip" ? 440
-          : Launcher.preset?.pane ? 440   // Panel: one height, so nothing jumps while you type
+    readonly property real natural: keys.height + (Launcher.preset?.pane || Launcher.view === "apps" || Launcher.view === "clip" ? 460   // Panel: one height, so nothing jumps
+          : Launcher.view === "home" ? home.implicitHeight + Theme.spaceS
           : Launcher.spot ? (spotView.count === 0 ? 150 : Math.min(440, Math.max(64, spotView.contentHeight + Theme.spaceS)))
           : resultsView.count === 0 ? 150   // room for the empty state
           : Math.min(440, Math.max(64, resultsView.contentHeight + Theme.spaceS * 2)))
@@ -60,9 +59,17 @@ Glass {
 
     Flickable {
         id: homeFlick
-        anchors { fill: parent; bottomMargin: keys.height }
+        anchors { left: parent.left; right: detail.left; top: parent.top; bottom: parent.bottom; bottomMargin: keys.height }
         visible: Launcher.view === "home" && !Launcher.confirmFor
         clip: true
+        // the arrows keep the selected one in sight
+        Connections {
+            target: Launcher
+            function onHomeIndexChanged() {
+                const r = home.place(Launcher.homeIndex)
+                if (r) homeFlick.contentY = Math.max(0, Math.min(r.y - Theme.spaceXl, Math.max(homeFlick.contentY, r.y + r.height + Theme.spaceS - homeFlick.height)))
+            }
+        }
         contentHeight: home.implicitHeight + Theme.spaceS
         boundsBehavior: Flickable.StopAtBounds
         LauncherHome { id: home }
@@ -109,7 +116,7 @@ Glass {
             flick: modelData
             opacity: modelData.visible ? 1 : 0   // only over the view on show (MoreBelow's own visible: more to scroll)
             ground: Launcher.bare ? "transparent" : Launcher.surface
-            anchors { left: parent.left; right: modelData === spotView ? detail.left : parent.right; bottom: keys.top; leftMargin: 1; rightMargin: 1 }
+            anchors { left: parent.left; right: modelData === spotView || modelData === homeFlick ? detail.left : parent.right; bottom: keys.top; leftMargin: 1; rightMargin: 1 }
         }
     }
 
@@ -137,6 +144,7 @@ Glass {
                 model: Launcher.view === "clip" ? [["Paste", "\u21B5"], ["Pin", "Ctrl P"], ["Remove", "Del"], ["Next tab", "Tab"]]
                      : (Launcher.picked || Launcher.view === "apps" && Launcher.appGrid.length ? [[Launcher.picked?.more ? "Show" : Launcher.verb, "\u21B5"]] : [])
                        .concat(Config.launcher.quickLook && Launcher.selectedPath() ? [["Preview", "Ctrl Y"]] : [])
+                       .concat(Launcher.view === "home" && Launcher.homeOffset("quick") > 1 ? [["Open by number", "Alt 1\u2013" + Launcher.homeOffset("quick")]] : [])
                        .concat([["Next tab", "Tab"]])
                 Row {
                     required property var modelData
