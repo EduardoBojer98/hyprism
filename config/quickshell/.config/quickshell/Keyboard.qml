@@ -8,6 +8,7 @@ import QtQuick.Layouts
 // Keyboard layouts: the ones set in Settings > Keyboard (Hyprland's kb_layout /
 // kb_variant), the active one, and the bar's dropdown to switch between them.
 //   Keyboard.short ("US") · Keyboard.layouts · Keyboard.use(i) · `qs ipc call keyboard toggle`
+//   Keyboard.keys: the letters on each layout's three letter rows, for the dropdown's picture
 //   Keyboard.catalog: every layout and variant xkb knows, for Settings to add from
 Singleton {
     id: root
@@ -45,7 +46,7 @@ Singleton {
     }
 
     function toggle(from) { IslandState.toggle("keyboard", from) }
-    onOpenChanged: if (open) refresh()
+    onOpenChanged: if (open) { refresh(); readKeys(true) }
     function refresh() { reader.running = false; reader.running = true }
     Timer { id: retry; interval: 1000; onTriggered: root.refresh() }
     function use(i) { Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", String(i)]); active = i }
@@ -83,6 +84,38 @@ Singleton {
                     return { code: c, variant: v, name: lookup[v ? `${c}(${v})` : c] ?? c.toUpperCase() }
                 })
                 root.active = Math.max(0, kb.active_layout_index ?? 0)
+            }
+        }
+    }
+
+    // each layout's [row, row, row] in the order of `layouts`; null while unknown (the dropdown then has no picture).
+    // Kept per layout once read: the list can change and change back within a moment (a virtual keyboard comes and goes).
+    readonly property var specs: layouts.map(l => l.code + (l.variant ? ":" + l.variant : ""))   // "rs:latin"
+    property var letters: ({})
+    readonly property var keys: specs.map(s => letters[s] ?? null)
+    onSpecsChanged: readKeys()
+    function keep(names, rows) {
+        const all = Object.assign({}, letters)
+        names.forEach((s, i) => all[s] = rows[i] ?? null)
+        letters = all
+    }
+    function readKeys(again) {   // again: also those that failed (an update links the script after the shell reloads)
+        const missing = specs.filter(s => again ? !letters[s] : !(s in letters))
+        if (keyReader.running || !missing.length) return
+        keep(missing, [])   // asked once until the next opening, also when it fails
+        keyReader.asked = missing
+        keyReader.running = true
+    }
+    Process {
+        id: keyReader
+        property var asked: []
+        command: ["layout-keys", ...asked]
+        onRunningChanged: if (!running) root.readKeys()   // layouts added meanwhile
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.keep(keyReader.asked, JSON.parse(text))
+                } catch (e) { console.warn("layout-keys: " + e) }
             }
         }
     }

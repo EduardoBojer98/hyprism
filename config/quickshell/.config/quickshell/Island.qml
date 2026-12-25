@@ -66,8 +66,9 @@ Scope {
             Keys.onLeftPressed: IslandState.step(-1)
             Keys.onRightPressed: IslandState.step(1)
             // the notification centre: Up / Down reach its cards
-            Keys.onDownPressed: if (root.view === "notifications") NotificationCenter.step(keys, true)
-            Keys.onUpPressed: if (root.view === "notifications") NotificationCenter.step(keys, false)
+            // (any other view: not accepted here, or onPressed above would never see them)
+            Keys.onDownPressed: e => { if (root.view === "notifications") NotificationCenter.step(keys, true); else e.accepted = false }
+            Keys.onUpPressed: e => { if (root.view === "notifications") NotificationCenter.step(keys, false); else e.accepted = false }
             Connections {
                 target: root
                 function onOpenViewChanged() { if (root.openView) keys.forceActiveFocus() }

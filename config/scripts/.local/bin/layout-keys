@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# The letters each keyboard layout puts on the three letter rows, for the picture in the bar's layout dropdown.
+#
+#   layout-keys LAYOUT[:VARIANT]...     layout-keys us rs:latin
+#
+# Prints JSON, one entry per layout in order: [[row, row, row], ...], a row being its keys' caps from left to right
+# ("" for a key without one). A layout xkb doesn't know is null.
+set -euo pipefail
+# shellcheck source=config/scripts/.local/lib/hyprism/common.sh
+. "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
+case ${1:-} in -h | --help) usage ;; "") usage 2 >&2 ;; esac
+need python3
+exec python3 -I -c '
+import ctypes as C, json, sys, unicodedata
+
+x = C.CDLL("libxkbcommon.so.0")   # Hyprland itself reads layouts with it
+class Names(C.Structure):
+    _fields_ = [(n, C.c_char_p) for n in ("rules", "model", "layout", "variant", "options")]
+x.xkb_context_new.restype = x.xkb_keymap_new_from_names.restype = C.c_void_p
+x.xkb_context_new.argtypes = [C.c_int]
+x.xkb_context_set_log_level.argtypes = [C.c_void_p, C.c_int]
+x.xkb_keymap_new_from_names.argtypes = [C.c_void_p, C.POINTER(Names), C.c_int]
+x.xkb_keymap_unref.argtypes = [C.c_void_p]
+x.xkb_keymap_key_get_syms_by_level.argtypes = [C.c_void_p, C.c_uint32, C.c_uint32, C.c_uint32, C.POINTER(C.POINTER(C.c_uint32))]
+x.xkb_keysym_to_utf32.argtypes = [C.c_uint32]
+x.xkb_keysym_to_utf32.restype = C.c_uint32
+x.xkb_keysym_get_name.argtypes = [C.c_uint32, C.c_char_p, C.c_size_t]
+
+# evdev keycodes: Q to ], A to the key beside Enter (by Return on ISO boards, above it on ANSI ones), Z to /
+ROWS = [range(24, 36), [*range(38, 49), 51], range(52, 62)]
+DEAD = dict(acute="´", grave="`", circumflex="^", diaeresis="¨", tilde="~", caron="ˇ", cedilla="¸", abovering="°",
+            macron="¯", breve="˘", abovedot="˙", doubleacute="˝", ogonek="˛")
+
+def char(keymap, key, level):
+    syms = C.POINTER(C.c_uint32)()
+    if x.xkb_keymap_key_get_syms_by_level(keymap, key, 0, level, C.byref(syms)) != 1: return ""
+    code = x.xkb_keysym_to_utf32(syms[0])
+    if code > 32: return chr(code)
+    name = C.create_string_buffer(64)
+    x.xkb_keysym_get_name(syms[0], name, 64)
+    return DEAD.get(name.value.decode().removeprefix("dead_"), "")
+
+# a letter is shown as its own capital, taken from the layout: Turkish i gives İ, and Hebrew, whose Shift types Latin, stays
+def cap(keymap, key):
+    low, up = char(keymap, key, 0), char(keymap, key, 1)
+    if low.isalpha() and up.isalpha() and (up.lower()[0] == low or up.upper() == low.upper()): return up
+    return "◌" + low if low and unicodedata.category(low)[0] == "M" else low
+
+context, out = x.xkb_context_new(0), []
+x.xkb_context_set_log_level(context, 0)
+for spec in sys.argv[1:]:
+    layout, _, variant = spec.partition(":")
+    keymap = x.xkb_keymap_new_from_names(context, Names(None, None, layout.encode(), variant.encode(), None), 0)
+    out.append([[cap(keymap, k) for k in row] for row in ROWS] if keymap else None)
+    if keymap: x.xkb_keymap_unref(keymap)
+print(json.dumps(out, ensure_ascii=False))
+' "$@"

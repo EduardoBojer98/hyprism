@@ -34,6 +34,13 @@ check "desktop-reset keeps the old settings.json" '[[ -n $kept && $(cat "$kept")
 check "desktop-reset removes it from ~/.config" '[[ ! -e $t/home/quickshell/settings.json ]]'
 check "desktop-reset seeds hypridle.conf" '[[ -f $t/home/hypr/settings/hypridle.conf ]]'
 
+# layout-keys reads a layout's own capitals from xkb, and an unknown layout is null, not an error
+if python3 -I -c 'import ctypes; ctypes.CDLL("libxkbcommon.so.0")' 2>/dev/null; then
+    # shellcheck disable=SC2034  # read inside check's condition
+    out=$(bash "$bin/layout-keys" us rs:latin tr il nope 2>/dev/null | jq -c '[.[0][0][5], .[1][0][5], .[1][0][10], .[2][1][10], .[3][1][0], .[4]]')
+    check "layout-keys gives each layout's letters" '[[ $out == "[\"Y\",\"Z\",\"Š\",\"İ\",\"ש\",null]" ]]'
+else echo "skipped: layout-keys (no libxkbcommon)"; fi
+
 # every script (nv is plain sh and has no help) answers --help: exit 0, at least 2 lines, no raw "#" comment marks
 for f in "$bin"/*; do
     n=${f##*/}
