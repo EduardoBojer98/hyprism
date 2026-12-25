@@ -73,11 +73,11 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/features/launcher.webp" alt="Launcher with every app in a grid and category filters"></td>
-    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with Wi-Fi and Bluetooth tiles, sound sliders, small toggles and the power mode"></td>
+    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with large tiles beside tall volume and brightness sliders, round switches and the power mode"></td>
   </tr>
   <tr>
-    <td><b>Spotlight</b> (tap <code>Super</code>): apps, files, settings, actions, a calculator with unit, money and time zone conversion, and web search. Three styles: Spotlight, Panel and Launchpad. Space previews a file; right-click an app to pin it, see its info or uninstall it.</td>
-    <td><b>Control Center</b> (<code>Super+C</code>): Wi-Fi, Bluetooth, sound and screen sliders, Focus, Night Light, Caffeine, Phone, Dark mode, power mode and more. Rearrange the tiles in Settings; the last row holds your own shortcuts.</td>
+    <td><b>Spotlight</b> (tap <code>Super</code>): apps, files, settings, actions, a calculator with unit, money and time zone conversion, and web search. It opens on your most used apps and recent items, each a press of <code>Alt</code> and its number away. Three styles: Spotlight, Panel and Launchpad. Space previews a file; right-click an app to pin it, see its info or uninstall it.</td>
+    <td><b>Control Center</b> (<code>Super+C</code>): up to four large tiles beside tall sliders for the volume and the brightness, round switches (Focus, Night Light, Caffeine, Phone and more) and the power mode. Settings shows the panel itself: drag its pieces where you want them.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/settings-home.webp" alt="Settings app, Home page: what needs attention, the state of the computer and quick switches"></td>
@@ -100,7 +100,7 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
     <td><img src="docs/screenshots/features/calendar.webp" alt="Calendar with a month grid, week number and the holidays coming up"></td>
   </tr>
   <tr>
-    <td><b>Notifications</b> (<code>Super+N</code>): grouped by app, with progress and buttons, and a history that survives a restart. Three designs (Tile, Capsule, Feed), six places, time and sound per priority, Do Not Disturb on a schedule.</td>
+    <td><b>Notifications</b> (<code>Super+N</code>): grouped by app, with progress and buttons, and a history that survives a restart. Six designs (Tile, Capsule, Feed, Cover, Dial, Bubble), six places, time and sound per priority, Do Not Disturb on a schedule.</td>
     <td><b>Calendar</b> (click the time): public holidays for your country, observances, moon phases, week numbers and what is coming up.</td>
   </tr>
   <tr>
@@ -153,8 +153,10 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
 - **Focus** modes (Work, Client call, Sleep or your own), on a schedule or while an app is open; **Night Light**; **Caffeine**.
 - **Phone:** link it through KDE Connect for its battery, notifications, files, clipboard and ringing it.
 - **Network:** VPN from a file, DNS servers, a fixed address, a hotspot, sharing Wi-Fi with a code.
-- **Clipboard history** with images, kept over restarts (`Super+V`), an emoji picker (`Super+.`), an on-screen keyboard.
-- **Weather:** several saved places, kept for offline use (Open-Meteo, no account needed).
+- **Clipboard history** (`Super+V`): day by day, with filters for text, links, images, files and colours, kept over restarts.
+- **Typing:** the keyboard dropdown draws each layout and marks the keys that change; Caps Lock shows in the bar. An emoji
+  picker (`Super+.`) and an on-screen keyboard.
+- **Weather:** the sky over your place, when it turns wet or dry, the hours in one chart and ten days; several saved places, kept for offline use (Open-Meteo, no account needed).
 - **Accessibility:** larger text, higher contrast, colour filters, zoom (`Super+=` and `Super+-`), less motion, and the bar,
   dock and Settings from the keyboard.
 - **Small tools:** `record` (screen recording), `dropterm` (drop-down terminal), `webapp add "Name" URL` (a site as

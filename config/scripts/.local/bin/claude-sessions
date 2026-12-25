@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+# What your Claude Code sessions are doing, for the bar's Claude item. Reads the files Claude Code keeps itself
+# (~/.claude/sessions and the end of each conversation): no hooks, no network, and nothing is changed.
+#   claude-sessions once         one JSON line: every running session
+#   claude-sessions watch        the same line again each time something changes, until stopped
+#   claude-sessions open PID     bring that session up: in the Claude app, or its terminal's window
+# A session: pid, name, project, state (waiting | busy | idle), need (permission | question | plan | dialog, while
+# waiting), text (what it asks, does now, or said last), since (when that state began, Unix seconds).
+import glob, json, os, re, subprocess, sys, time
+
+HOME = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+EVERY = 1             # seconds between looks; a look at unchanged files only stats them
+TAIL = 256 * 1024     # how much of a conversation's end is read
+
+
+def alive(s):
+    """The process is still this session: a file left by a crash may name a pid that is someone else's now."""
+    try:
+        with open(f"/proc/{int(s['pid'])}/stat") as f:
+            started = f.read().rsplit(")", 1)[1].split()[19]
+    except (OSError, KeyError, ValueError, TypeError, IndexError):
+        return False
+    return str(s.get("procStart") or started) == started
+
+
+def clip(text, n=160):
+    """The first line that says something, without Markdown's marks."""
+    for line in str(text or "").splitlines():
+        line = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
+        line = re.sub(r"^\s*(#+|[-*>]|\d+\.)\s+|\*\*|`", "", line).strip()
+        if re.search(r"\w", line):
+            return line if len(line) <= n else line[:n - 1].rstrip() + "…"
+    return ""
+
+
+def tool(name, given):
+    """A tool call in plain words."""
+    given = given if isinstance(given, dict) else {}
+    base = os.path.basename(str(given.get("file_path") or given.get("notebook_path") or ""))
+    if name == "AskUserQuestion":
+        asked = given.get("questions")
+        first = asked[0] if isinstance(asked, list) and asked else {}
+        return clip(first.get("question") if isinstance(first, dict) else "")
+    if name == "ExitPlanMode":
+        return "A plan is ready for your OK"
+    if name == "Bash":
+        return clip(given.get("description") or given.get("command"))
+    if name in ("Edit", "MultiEdit", "Write", "NotebookEdit"):
+        return "Editing " + base
+    if name == "Read":
+        return "Reading " + base
+    if name in ("Grep", "Glob"):
+        return "Searching the files"
+    if name == "WebSearch":
+        return clip("Searching the web: " + str(given.get("query", "")))
+    if name == "WebFetch":
+        return "Reading a web page"
+    if name in ("Agent", "Task"):
+        return clip("Agent: " + str(given.get("description", "")))
+    return "Using " + name.split("__")[-1].replace("_", " ")
+
+
+def last(path):
+    """The last thing Claude did in a conversation: (tool name or "", text)."""
+    try:
+        with open(path, "rb") as f:
+            size = f.seek(0, 2)
+            f.seek(max(0, size - TAIL))
+            lines = f.read().splitlines()
+    except OSError:
+        return "", ""
+    for line in reversed(lines):   # shortcut: nothing found when one result fills TAIL, read further back if that shows
+        if b'"assistant"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+            parts = d["message"]["content"]
+        except (ValueError, KeyError, TypeError):
+            continue   # the first line is cut, the last may still be being written
+        if d.get("type") != "assistant" or d.get("isSidechain") or not isinstance(parts, list):
+            continue
+        for p in reversed(parts):
+            if not isinstance(p, dict):
+                continue
+            if p.get("type") == "tool_use" and p.get("name") != "mcp__ccd_turn__update_plan":   # a list beside the work, not the work
+                return p.get("name", ""), tool(p.get("name", ""), p.get("input"))
+            if p.get("type") == "text" and clip(p.get("text")):
+                return "", clip(p["text"])
+    return "", ""
+
+
+paths, seen = {}, {}   # session id -> its conversation; path -> (stamp, last())
+
+
+def conversation(sid):
+    if not re.fullmatch(r"[0-9a-f-]{36}", str(sid)):
+        return "", ""
+    path = paths.get(sid)
+    if not path:
+        found = glob.glob(f"{glob.escape(HOME)}/projects/*/{sid}.jsonl")
+        if not found:
+            return "", ""
+        path = paths[sid] = max(found, key=os.path.getmtime)
+    try:
+        st = os.stat(path)
+    except OSError:
+        paths.pop(sid)   # moved: looked up again next time
+        return "", ""
+    stamp = (st.st_mtime_ns, st.st_size)
+    if seen.get(path, (None,))[0] != stamp:
+        seen[path] = (stamp, last(path))
+    return seen[path][1]
+
+
+def files():
+    for path in glob.glob(f"{glob.escape(HOME)}/sessions/*.json"):
+        try:
+            with open(path, encoding="utf-8") as f:
+                s = json.load(f)
+        except (OSError, ValueError):
+            continue   # gone, or half written: the next look has it
+        if isinstance(s, dict) and alive(s):
+            yield s
+
+
+def sessions():
+    out = []
+    for s in files():
+        state = s.get("status") if s.get("status") in ("waiting", "busy") else "idle"
+        name, text = conversation(s.get("sessionId"))
+        need = ""
+        if state == "waiting":
+            why = str(s.get("waitingFor") or "")
+            need = ("plan" if name == "ExitPlanMode" else "question" if name == "AskUserQuestion"
+                    else "permission" if "permission" in why or "sandbox" in why else "dialog")
+            if need == "dialog":
+                text = why[:1].upper() + why[1:]
+        since = s.get("statusUpdatedAt") or s.get("startedAt") or 0
+        if state == "busy":
+            since = s.get("promptedAt") or since   # the whole turn, not the part after your last answer
+        out.append({"pid": s["pid"], "name": clip(s.get("name"), 80) or "Claude Code",
+                    "project": os.path.basename(str(s.get("cwd") or "").rstrip("/")),
+                    "state": state, "need": need, "text": text, "since": int(since / 1000)})
+    return sorted(out, key=lambda s: (-s["since"], s["pid"]))
+
+
+def bring_up(pid):
+    s = next((s for s in files() if s["pid"] == pid), None)
+    if not s:
+        sys.exit(f"claude-sessions: no running session {pid}")
+    host = str(s.get("hostSessionId") or "")
+    if re.fullmatch(r"local_[0-9a-f-]+", host):   # it lives in the Claude app, which has a link for it
+        os.execvp("xdg-open", ["xdg-open", "claude://code/needs-input?session=" + host])
+    windows = {c["pid"]: c["address"] for c in json.loads(subprocess.check_output(["hyprctl", "clients", "-j"]))}
+    while pid > 1 and pid not in windows:   # up from the session to the terminal that has a window
+        with open(f"/proc/{pid}/stat") as f:
+            pid = int(f.read().rsplit(")", 1)[1].split()[1])
+    if pid not in windows:
+        sys.exit("claude-sessions: that session has no window here")
+    os.execvp("hyprctl", ["hyprctl", "dispatch", f'hl.dsp.focus({{ window = "address:{windows[pid]}" }})'])
+
+
+what = sys.argv[1:]
+if what == ["once"]:
+    print(json.dumps(sessions(), ensure_ascii=False))
+elif what == ["watch"]:
+    before = None
+    while True:
+        now = json.dumps(sessions(), ensure_ascii=False)
+        if now != before:
+            print(now, flush=True)
+            before = now
+        time.sleep(EVERY)
+elif len(what) == 2 and what[0] == "open" and what[1].isdigit():
+    bring_up(int(what[1]))
+else:
+    with open(__file__, encoding="utf-8") as f:
+        print("".join(l[2:] for l in f.readlines()[1:8]), end="")
+    sys.exit(0 if what in (["-h"], ["--help"]) else 2)

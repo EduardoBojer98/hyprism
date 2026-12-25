@@ -22,8 +22,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
 - **The launcher and the menu.** `Super+Space` opens Spotlight. Before you type it lists your apps and recent items: `Alt+1`
   to `Alt+8` open them by number. The **Actions** tab (click it, or press Tab) is the
   menu: with nothing typed it lists everything under headings; type to find one.
-  - **Appearance**: Themes, one "Theme: name" per theme (a new theme folder appears by itself), Light mode, Dark
-    mode, Theme's own light/dark, and a "Bar layout: name" for each bar preset.
+  - **Phone** and **Focus**: the linked phone, and each Focus mode.
+  - **Appearance**: its settings, Light mode, Dark mode, Default light/dark, and a "Bar layout: name" for each bar preset.
   - **Screens & capture**: screenshots, record the screen or an area, stop recording, text from the screen, colour
     picker, Mission Control, Night Light, Displays, the shared monitor (only when set up).
   - **Network & sound**: Wi-Fi and Bluetooth (only where the computer has them), Sound output and input.
@@ -31,7 +31,8 @@ every shortcut. The full key list is in the [README](../README.md#keys).
     Hyprism, Check this computer (doctor), ROG Control Center (ASUS only). Update and doctor open a terminal that
     stays open at the end.
   - **Power**: Lock, Sleep, Hibernate (where it works), Log out, Restart, Shut down, Power menu. The menu has three
-    designs (Settings → Power → Power Menu); Log out, Restart and Shut down ask for a second press.
+    designs (Settings → Power → Power Menu); Log out, Restart and Shut down ask for a second press
+    there, and ask first in the launcher; Lock runs at once.
   - **Your actions**: buttons and toggles you make in Settings → Actions (a command, an app, a snippet to paste, a
     folder or link to open, a chain of actions). Show them in Spotlight, on a bar click or a hot corner, or give one
     a key in Keyboard Shortcuts → Your shortcuts. A failing action shows a notification; every run is logged in
@@ -159,9 +160,10 @@ shortcuts, and it opens at once (even the first time after login). Settings → 
 styles: **Spotlight** (the default: a compact bar with your suggestions until you type,
 then a Top Hit and one-line results), **Panel** (wider, with a detail pane beside the results: open, pin, more) and
 **Launchpad** (the whole screen darkened, every app as a big icon, category tabs; typing filters the apps). Adjust sets
-size, corners, the dim behind it, key hints and how many results; Suggestions picks what shows before you type (up
-to three frequent apps as cards, three recent items beside the quick actions; the arrow keys follow the layout) and which quick actions, all of them shown, in your order (Recent leaves
-them out). Settings → Default Apps picks the default terminal.
+size, corners, the dim behind it, key hints and how many results; Home picks what shows before
+you type (up to five frequent apps and three recent items in one list, each opened with Alt and its number, and the quick
+actions as buttons under it) and which quick actions, all of them shown, in your order (Recent leaves them out). Apps made
+for another desktop, such as Xfce's settings, are found but come after your own. Settings → Default Apps picks the default terminal.
 
 **Quick Look.** In Spotlight's results, move onto a file or folder with ↑↓ and press Space (Ctrl+Y works any time):
 a large preview opens (images, the first three PDF pages, a frame of a video, the first lines of text or code, a

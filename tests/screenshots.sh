@@ -19,13 +19,19 @@ $n start
 # shellcheck disable=SC1091  # written by nested.sh: T is the throwaway home
 . "$run/hyprism-nested-$HYPRISM_TEST_NAME/env"
 
+# your own apps stay out of the pictures: hidden for the test desktop only (HYPRISM_SHOT_HIDE="id id")
+mkdir -p "$T/.local/share/applications"
+for id in ${HYPRISM_SHOT_HIDE:-}; do
+    printf '[Desktop Entry]\nType=Application\nName=hidden\nNoDisplay=true\n' >"$T/.local/share/applications/$id.desktop"
+done
+
 # neutral: the shell files that print the network's or the computer's name, copied with a made-up one
 shell=$T/.config/quickshell
 while IFS= read -r f; do
-    sed -E 's/(find\(n => n\.connected\)\?\.name)/\1.replace(\/^.*$\/, "Home Wi-Fi")/; s/\$\(cat \/etc\/hostname[^)]*\)/hyprism/; s/uname -n;/echo hyprism;/' "$f" >"$T/neutral.qml"
+    sed -E 's/(find\(n => n\.connected\)\?\.name)/\1.replace(\/^.*$\/, "Home Wi-Fi")/; s/network\?\.name \?\?/(network ? "Home Wi-Fi" : null) ??/; s/\$\(cat \/etc\/hostname[^)]*\)/hyprism/; s/uname -n;/echo hyprism;/' "$f" >"$T/neutral.qml"
     rm "$f"
     mv "$T/neutral.qml" "$f"
-done < <(grep -lE 'find\(n => n\.connected\)\?\.name|/etc/hostname|uname -n;' "$shell"/*.qml)
+done < <(grep -lE 'find\(n => n\.connected\)\?\.name|network\?\.name \?\?|/etc/hostname|uname -n;' "$shell"/*.qml)
 $n hypr dispatch 'hl.dsp.exec_cmd("qs kill; sleep 1; qs")' >/dev/null # with those files (a hot reload misses some)
 sleep 6
 $n hypr reload >/dev/null
@@ -46,7 +52,7 @@ snap() {
 top=(-gravity North -crop "1050x700+0+0" +repage)
 right=(-gravity NorthEast -crop "1050x700+0+0" +repage)
 middle=(-gravity Center -crop "1200x800+0+0" +repage)
-small=(-gravity Center -crop "900x600+0-40" +repage) # Spotlight sits a little above the middle
+small=(-gravity Center -crop "900x680+0-60" +repage) # Spotlight sits a little above the middle
 
 for mode in light dark; do
     $n ipc config set appearance mode "$mode" >/dev/null
