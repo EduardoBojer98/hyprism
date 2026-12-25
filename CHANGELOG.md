@@ -27,6 +27,15 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   as tiles, and arrow keys that go where they point.
 - The weather dropdown is redrawn: the sky over your place with the sun or the moon where it really is, a sentence that
   says when it turns wet or dry, all the hours in one chart, and the days side by side. Ten days fit without scrolling.
+- The input sources dropdown draws the keyboard: point at a layout and its real letters appear on the keys, with the ones
+  that differ from your current layout marked and counted. It also names the shortcut that switches layouts.
+- Caps Lock shows as a filled keycap in the menu bar (Num Lock as an outlined one), and the pop-up says what the keys type
+  now: ABC or abc, 123 or arrows.
+- The Control Center is redrawn: the volume and the brightness are tall sliders you push up and down, beside up to four
+  large tiles; the other switches are round, the power mode is one row, and the top says how the battery is doing, with
+  a Settings button beside Lock and Power.
+- Settings → Control Center is now the panel itself: click a piece for its options, drag it to where you want it, and add
+  what is missing from the list beside it.
 - The shell uses less memory, about 70 MB on a test desktop (log out and in once).
 - The system monitor dropdown is laid out anew and fits without scrolling: one line says how the computer is doing, then
   four tiles, network, battery and fans, and the busiest apps by name and icon. More details holds every other reading.
@@ -35,6 +44,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- The arrow keys work in the input sources dropdown, and scroll the system panel when it is taller than the screen.
 - **The bar and dock no longer disappear for a few seconds when windows close.** Closing a window made the dock restart
   every window picture, and Hyprland then dropped the shell. Pictures now stay with their window, which also saves work.
 - A quick tap of Alt+Tab switches; it could leave the row of windows stuck open, or go back to the window you came from.
