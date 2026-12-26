@@ -235,7 +235,7 @@ hw_override() {
 # The system's keyboard, as the distro installer or localectl left it: "layout|variant|switch key" ("" when unknown).
 # Hyprland takes none of it by itself. Read as text and filtered: the values end up in a Lua file and a login command.
 system_keyboard() {
-    local x=$HW_ROOT/etc/X11/xorg.conf.d/00-keyboard.conf v=$HW_ROOT/etc/vconsole.conf layout="" variant="" options="" o
+    local x=$HW_ROOT/etc/X11/xorg.conf.d/00-keyboard.conf v=$HW_ROOT/etc/vconsole.conf layout="" variant="" options="" keymap
     if [[ -r $x ]]; then
         layout=$(sed -nE 's/^[^#]*"XkbLayout"[[:space:]]+"([^"]*)".*/\1/p' "$x" | head -1)
         variant=$(sed -nE 's/^[^#]*"XkbVariant"[[:space:]]+"([^"]*)".*/\1/p' "$x" | head -1)
@@ -245,10 +245,32 @@ system_keyboard() {
         layout=$(sed -nE 's/^XKBLAYOUT="?([^"]*)"?$/\1/p' "$v" | head -1)
         variant=$(sed -nE 's/^XKBVARIANT="?([^"]*)"?$/\1/p' "$v" | head -1)
         options=$(sed -nE 's/^XKBOPTIONS="?([^"]*)"?$/\1/p' "$v" | head -1)
+        if [[ -z $layout ]]; then # only the console's keymap (archinstall): systemd's own table says which layout that is
+            # shortcut: a keymap that isn't in the table stays US, add names here if someone's is missing
+            keymap=$(sed -nE 's/^KEYMAP="?([^"]*)"?$/\1/p' "$v" | head -1)
+            read -r layout variant < <(awk -v k="$keymap" '$1 == k { print $2, ($4 == "-" ? "" : $4); exit }' \
+                /usr/share/systemd/kbd-model-map 2>/dev/null) || true
+        fi
     fi
+    _keyboard_line "$layout" "$variant" "$options"
+}
+
+# The login screen's keyboard, in the same form: the layouts picked in Settings > Keyboard, else the system's
+login_keyboard() {
+    local f=$HOME/.config/hypr/settings/input.lua line=""
+    # shellcheck disable=SC2329 # called below
+    _lua() { sed -nE "s/.*\\[\"$1\"\\] = \"([^\"]*)\".*/\\1/p" "$f" | head -1; }
+    [[ ! -r $f ]] || line=$(_keyboard_line "$(_lua kb_layout)" "$(_lua kb_variant)" "$(_lua kb_options)")
+    if [[ -n $line ]]; then echo "$line"; else system_keyboard; fi
+}
+
+_keyboard_line() { # LAYOUT VARIANT OPTIONS: filtered, or nothing when the layout isn't one
+    local layout=$1 variant=$2 o
     [[ $layout =~ ^[a-z0-9_,]+$ ]] || return 0
     [[ $variant =~ ^[A-Za-z0-9_,-]*$ ]] || variant=""
-    o=$(tr ',' '\n' <<<"$options" | grep -xE 'grp:(alt_shift|ctrl_shift|caps)_toggle' | head -1 || true) # the ones Settings offers
+    o=$(tr ',' '\n' <<<"$3" | grep -xE 'grp:(alt_shift|ctrl_shift|caps)_toggle' | head -1 || true) # the ones Settings offers
+    # "ru,us" without a switch key could never type a Latin password
+    [[ $layout != *,* ]] || o=${o:-grp:alt_shift_toggle}
     echo "$layout|$variant|$o"
 }
 

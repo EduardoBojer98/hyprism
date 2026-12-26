@@ -68,6 +68,8 @@ bash tests/scripts.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/system-keyboard.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+bash tests/bootstrap.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/system-undo.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/module-steps.sh | grep -v '^ok'

@@ -13,6 +13,12 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - An ASUS desktop or motherboard no longer gets the ROG laptop keys in Settings → Shortcuts.
 - The one-line install says so plainly when GitHub can't be reached, and installs the copy that is there when only
   the update of it failed.
+- The terminal starts fish whatever your login shell is, so the prompt and greeting in Settings → Terminal work on a
+  system that logs in with bash. Another shell: `command = bash` in `~/.config/ghostty/user.conf`.
+- A system that only names a console keymap (`KEYMAP=de-latin1`, as archinstall writes) starts with that layout too.
+- The login screen takes the layouts from Settings → Keyboard: "Use these layouts" there updates it. With several
+  layouts and no switch key, Alt+Shift switches them on the login screen.
+- `HYPRISM_BRANCH=develop` with the one-line install also switches a clone you already have.
 
 ### Changed (no releases)
 

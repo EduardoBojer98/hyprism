@@ -11,8 +11,8 @@ for c in greetd regreet cage wlr-randr; do
     }
 done
 
-# cage starts with a US keyboard unless told: the login password has to be typeable as at install
-IFS='|' read -r layout variant options <<<"$(system_keyboard)"
+# cage starts with a US keyboard unless told: the login password has to be typeable, with the layouts from Settings > Keyboard
+IFS='|' read -r layout variant options <<<"$(login_keyboard)"
 xkb=""
 if [[ -n $layout && ($layout != us || -n $variant) ]]; then
     xkb="env XKB_DEFAULT_LAYOUT=$layout ${variant:+XKB_DEFAULT_VARIANT=$variant }${options:+XKB_DEFAULT_OPTIONS=$options }"

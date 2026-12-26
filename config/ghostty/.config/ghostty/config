@@ -21,6 +21,8 @@ cursor-style = bar
 cursor-style-blink = true
 mouse-hide-while-typing = true
 
+# fish, whatever your login shell is: the prompt, greeting and aliases are fish's. Another one: command = bash in user.conf
+command = fish
 shell-integration = fish
 
 # One Ghostty stays running in the background (~55 MB), so new windows open in ~0.2 s instead of

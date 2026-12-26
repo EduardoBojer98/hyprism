@@ -149,6 +149,19 @@ ColumnLayout {
                 onPicked: i => page.set("shortcut", i)
             }
         }
+        SettingRow {
+            visible: greeter.themed
+            label: "Login screen"
+            hint: "Keeps the layouts it was set up with. Update it after a change here; a terminal asks for your password"
+            PillButton { text: "Use these layouts"; onClicked: BuiltinActions.inRepo("./install.sh --step greeter/10-greetd.sh") }
+        }
+        Process { // Hyprism's own login screen, which that step writes
+            id: greeter
+            property bool themed: false
+            running: true
+            command: ["test", "-e", "/etc/greetd/session.sh"]
+            onExited: code => themed = code === 0
+        }
     }
 
     SettingGroup {

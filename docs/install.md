@@ -209,8 +209,8 @@ btrfs, use your snapshots for those (the doctor says whether you have them).
 ## Keyboard layout
 
 The first session and the login screen start with the system's layout (`localectl status`; US when it names none).
-Change it later in Settings → Keyboard; the login screen keeps the one it was set up with (`./install.sh --step
-greeter/10-greetd.sh` reads the system again).
+Change it later in Settings → Keyboard; "Use these layouts" there gives them to the login screen too (or run
+`./install.sh --step greeter/10-greetd.sh`).
 
 ## Removing
 

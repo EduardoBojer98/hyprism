@@ -5,7 +5,7 @@
 #   curl -fsSL .../bootstrap.sh | bash -s -- --dry-run      any install.sh option goes after "--"
 #
 #   HYPRISM_DIR=~/somewhere   where to clone (default ~/hyprism)
-#   HYPRISM_BRANCH=develop    which branch (default main, the stable channel)
+#   HYPRISM_BRANCH=develop    which branch (default main, the stable channel; a clone you have keeps its own)
 set -Eeuo pipefail
 
 # all in one function, called on the last line: a download cut short runs nothing
@@ -33,6 +33,13 @@ main() {
 
     if [[ -d $DIR/.git ]]; then
         echo "==> Hyprism is already in $DIR: updating it"
+        if [[ -n ${HYPRISM_BRANCH:-} && $(git -C "$DIR" rev-parse --abbrev-ref HEAD) != "$BRANCH" ]]; then
+            echo "==> Switching it to $BRANCH"
+            { git -C "$DIR" fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" && git -C "$DIR" switch -q "$BRANCH"; } || {
+                echo "Couldn't switch to $BRANCH (offline, no such branch, or local changes in $DIR). Nothing was installed." >&2
+                exit 1
+            }
+        fi
         git -C "$DIR" pull --ff-only || echo "!! Couldn't update it (offline, or it has commits of its own): installing the copy as it is." >&2
     elif [[ -e $DIR ]]; then
         echo "$DIR exists and isn't a Hyprism clone. Move it, or set HYPRISM_DIR=another/folder." >&2

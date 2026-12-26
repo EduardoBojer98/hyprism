@@ -206,7 +206,7 @@ Look first without changing anything (any `install.sh` option goes after `--`):
 curl -fsSL https://raw.githubusercontent.com/EduardoBojer98/hyprism/main/bootstrap.sh | bash -s -- --dry-run
 ```
 
-`HYPRISM_DIR=...` clones somewhere else; `HYPRISM_BRANCH=develop` takes the dev channel. Running it again updates
+`HYPRISM_DIR=...` clones somewhere else; `HYPRISM_BRANCH=develop` takes the dev channel, also on a clone you have. Running it again updates
 the clone and re-runs the install. By hand instead:
 
 ```bash

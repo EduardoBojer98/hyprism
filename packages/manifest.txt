@@ -11,7 +11,7 @@ curl                     core      weather and holidays in the shell, downloads 
 jq                       core      JSON in scripts (hyprctl -j, settings.json, startup-apps)
 bsdtar                   core      unpacks downloaded icon/cursor themes (theme-add)
 build-tools              core      compiler + pkg-config to build plugins/ (title-bar minimise) via hypr-plugins
-fish                     core      the shell the terminal setup is made for (chsh -s /usr/bin/fish makes it yours)
+fish                     core      the shell Ghostty starts; your login shell stays (chsh -s /usr/bin/fish changes it)
 python                   core      the keyboard pictures, layout switcher, coding agents and terminal greeting
 socat                    core      hands the login password to the keyring (pam_kwallet_init)
 update-check             core      counts the waiting system updates for the bar's Updates item (checkupdates)

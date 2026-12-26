@@ -343,7 +343,7 @@ updates and `./install.sh uninstall` leave them alone, and they load last, so th
 | For | Your file | What goes in it |
 |---|---|---|
 | Hyprland | `~/.config/hypr/user.lua` | Lua, like the files in `~/.config/hypr/modules/`: binds, rules, settings. A mistake shows in `hyprctl configerrors`. |
-| Ghostty | `~/.config/ghostty/user.conf` | Ghostty settings, e.g. `font-size = 13`. |
+| Ghostty | `~/.config/ghostty/user.conf` | Ghostty settings, e.g. `font-size = 13`, or `command = bash` for another shell than fish. |
 | Fish | any new file in `~/.config/fish/conf.d/` | aliases, functions, variables; `~/.config/fish/config.fish` is yours too. |
 | Starship | a copy of `~/.config/starship.toml` under another name | point fish at it: `set -gx STARSHIP_CONFIG ~/.config/my-starship.toml` in a `conf.d` file. |
 
