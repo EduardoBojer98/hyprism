@@ -22,6 +22,7 @@ update-check             none                               none
 build-tools              gcc-c++,make,pkgconf-pkg-config,cmake,meson,ninja-build repo
 fish                     fish                               repo
 socat                    socat                              repo
+python                   python3                            repo
 # hyprland 0.57.0-2.fc44 (same as Arch 0.57.0, built with Lua; Lua config needs 0.56+). hyprland-devel 0.57.0-2.
 hyprland                 hyprland,hyprland-devel            copr:sdegler/hyprland
 # xdg-desktop-portal-hyprland 1.5.0-1.fc44

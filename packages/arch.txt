@@ -13,6 +13,7 @@ update-check             pacman-contrib                     repo
 build-tools              base-devel                         repo
 fish                     fish                               repo
 socat                    socat                              repo
+python                   python                             repo
 hyprland                 hyprland                           repo
 portal-hyprland          xdg-desktop-portal-hyprland        repo
 portal-gtk               xdg-desktop-portal-gtk             repo

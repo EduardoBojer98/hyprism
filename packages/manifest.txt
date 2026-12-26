@@ -12,6 +12,7 @@ jq                       core      JSON in scripts (hyprctl -j, settings.json, s
 bsdtar                   core      unpacks downloaded icon/cursor themes (theme-add)
 build-tools              core      compiler + pkg-config to build plugins/ (title-bar minimise) via hypr-plugins
 fish                     core      your login shell
+python                   core      the keyboard pictures, layout switcher, coding agents and terminal greeting
 socat                    core      hands the login password to the keyring (pam_kwallet_init)
 update-check             core      counts the waiting system updates for the bar's Updates item (checkupdates)
 

@@ -131,7 +131,7 @@ if has(HW.input.touchpad) then
 end
 -- ASUS laptops: the vendor key, the keyboard light's effect key and the fan key (the kernel's hid-asus names them Launch1, 3 and 4).
 -- Their sleep and airplane keys need no bind: logind and the kernel act on those.
-if HW.machine.tools == "asus" then
+if HW.machine.tools == "asus" and HW.machine.form == "laptop" then
     add("vendor-key", "Hardware", "ROG Control Center (ROG key)", "XF86Launch1", exec("qs ipc call actions run rog"))
     add("aura-key",   "Hardware", "Keyboard light: next effect (Aura key)", "XF86Launch3", exec("asusctl aura effect --next-mode"))
     if has(HW.power.profiles) then add("power-mode-key", "Hardware", "Next power mode (fan key)", "XF86Launch4", exec("powermode next")) end
