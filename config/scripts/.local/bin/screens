@@ -3,6 +3,10 @@
 #
 #   screens off   with an external monitor attached: externals DPMS off, laptop panel dark by backlight only
 #   screens on    every screen DPMS on, and the panel's backlight back if `off` darkened it
+#   screens wake   after sleep: `on`, then redraw every screen
+#
+# Hyprland 0.57.2 draws nothing after sleep until the pointer moves, so the lock screen looks frozen (fixed upstream
+# in 361cb009d; `wake` can go back to `on` once a release has it). DPMS on does nothing for a screen that is already on.
 #
 # The panel stays DPMS on next to an external monitor: a DPMS-off panel frees its CRTC, a monitor that drops out
 # meanwhile (its auto input scan or deep sleep) takes it, and the next wake fails to restore both screens and
@@ -27,8 +31,9 @@ case ${1:-} in
             hyprctl dispatch 'hl.dsp.dpms({ action = "disable" })'
         fi
         ;;
-    on)
+    on | wake)
         hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' || true
+        [[ $1 == on ]] || hyprctl dispatch 'hl.dsp.force_renderer_reload()' || true
         if [[ -e $dark ]]; then
             rm -f "$dark"
             brightnessctl -q -r

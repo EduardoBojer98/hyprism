@@ -32,7 +32,7 @@ Scope {
                         + "\n    on-timeout = idle-sleep " + sleepMin + " " + powerMin + " " + m + "\n}")
         return "# Written by Quickshell from Settings > Lock & Sleep (settings.json idle). hypridle uses hyprlang.\n"
             + "general {\n    lock_cmd         = clipstore locked & pidof hyprlock || hyprlock\n    before_sleep_cmd = hypr-crashlog mark sleep; loginctl lock-session; " + screensOn + "\n"
-            + "    after_sleep_cmd  = hypr-crashlog mark wake; " + screensOn + "\n}\n\n" + blocks.join("\n\n") + "\n"
+            + "    after_sleep_cmd  = hypr-crashlog mark wake; screens wake\n}\n\n" + blocks.join("\n\n") + "\n"
     }
     function inputTable(i, t) {
         const list = Array.from(i.layouts), many = list.length > 1

@@ -209,12 +209,15 @@ screens_run() {
 {
     sc_off=$(screens_run "$t/sc/two" off) sc_on=$(screens_run "$t/sc/two" on)
     sc_off1=$(screens_run "$t/sc/one" off) sc_on1=$(screens_run "$t/sc/one" on)
+    sc_wake=$(screens_run "$t/sc/one" wake)
 }
 check "screens off with an external: only the external DPMS off, the panel's backlight to 0" \
     '[[ $sc_off == *"monitor = \"HDMI-A-1\""* && $sc_off != *eDP* && $sc_off == *"brightnessctl -q set 0"* ]]'
 check "screens on after that: DPMS on and the panel's backlight restored" '[[ $sc_on == *enable* && $sc_on == *"brightnessctl -q -r"* ]]'
 check "screens off and on with the panel alone: plain DPMS, backlight untouched" \
     '[[ $sc_off1 == *disable* && $sc_off1 != *monitor* && $sc_off1$sc_on1 != *brightnessctl* ]]'
+check "screens wake: DPMS on, then a redraw; plain on does not redraw" \
+    '[[ $sc_wake == *enable*force_renderer_reload* && $sc_on1 != *force_renderer_reload* ]]'
 
 # hypr-crashlog: a sleep with no wake before the next session start is reported as a freeze
 mkdir -p "$t/hc/hyprism/logs"

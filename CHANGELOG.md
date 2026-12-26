@@ -13,6 +13,11 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Permission requests of Claude Code can be answered in that panel: Deny, Allow for session or Allow once, with everything
   that will run in view. Off until you switch it on (the item's settings), as it adds a hook to Claude Code's settings.
 
+### Fixed
+
+- The lock screen no longer looks frozen after the lid opens: Hyprland 0.57.2 draws nothing after sleep until the
+  pointer moves, so waking now redraws every screen (`screens wake`).
+
 ## 2.1.0 (2026-12-25)
 
 ### Added
