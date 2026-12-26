@@ -17,6 +17,17 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   clipboard and recent files. "Edit widgets" adds, removes, resizes and rearranges them by drag or keys. It slides in at
   the right or left over your windows, or lives on the desktop behind them and comes to the front when called
   (Settings → Widgets → Place).
+- Three more designs for the on-screen display: Tile (a square with a large icon and ten cells), Fill (the whole card
+  fills with your accent) and Column (an upright level). It can also sit at the left or right of the screen. Settings →
+  On-Screen Display draws all four with volume, brightness, microphone, layout or Caps Lock, and shows any on your screen.
+- Settings → Keyboard and Settings → Shortcuts draw the keyboard you use: the built-in one in a laptop's shape, or one you
+  plug in, each with its own layout's letters. With several connected you pick which. About 1,300 models are known by
+  their USB id; for the others the shape is guessed from the country they report or the layout you type, and you can set it.
+  Seven sizes (laptop with or without number pad, 60%, 65%, 75%, no number pad, full) and four key shapes: ANSI, ISO,
+  Japanese (JIS) and Brazilian (ABNT).
+- The special keys of ASUS ROG laptops all work: the ROG key opens ROG Control Center, Aura picks the keyboard light's next
+  effect, the fan key the next power mode, the touchpad key turns it off and on, and the snip key takes a screenshot
+  (also Super+Shift+S). A pop-up says the touchpad's state and the power mode. Settings → Shortcuts shows what each does.
 - Two dock widgets: Coding agents (Clawd, with a count when a session waits) and Widgets, which opens the panel.
 - Settings → Widgets, and in Settings → Dock a gallery that draws every dock widget live; click one to add or remove it.
 
@@ -30,6 +41,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- Settings and the menu bar showed system updates that CachyOS's own update notifier didn't: with that notifier on, they
+  now show its list and change with it. "Check now" in Updates & Backups asks it to look again too.
 - The dock's launcher button lines up with the app icons.
 - The lock screen no longer looks frozen after the lid opens: Hyprland 0.57.2 draws nothing after sleep until the
   pointer moves, so waking now redraws every screen (`screens wake`).

@@ -58,6 +58,53 @@ ColumnLayout {
         font { family: Theme.font; pixelSize: Theme.fontCaption }
     }
 
+    // the keyboard drawn here and in Settings > Shortcuts: which one, and what it can't tell us about itself
+    readonly property var board: Keyboard.board
+    readonly property var shape: Keyboard.shapeOf(board)
+    function setShape(change) {
+        Config.set("input", "boards", Object.assign({}, Config.input.boards, { [board.id]: Object.assign({}, shape, change) }))
+    }
+    SettingGroup {
+        title: Keyboard.boards.length > 1 ? "Your keyboards" : "Your keyboard"
+        visible: page.board !== null
+        SettingRow {
+            label: page.board ? Keyboard.boardName(page.board) : ""
+            hint: ({ builtin: "The built-in keyboard", usb: "Connected by cable", bluetooth: "Connected by Bluetooth",
+                     ps2: "Connected to the keyboard port",
+                     receiver: "A wireless receiver or a mouse: these count as keyboards too" })[page.board?.where] ?? ""
+            Choice {
+                visible: Keyboard.boards.length > 1
+                accessibleName: "Keyboard to show"
+                options: Keyboard.boards.map(b => Keyboard.boardName(b))
+                index: Keyboard.boards.indexOf(Keyboard.board)
+                onPicked: i => Keyboard.pickedBoard = Keyboard.boards[i].id
+            }
+        }
+        KeyMap { plain: true; layoutIndex: Keyboard.active; Layout.fillWidth: true; Layout.margins: Theme.spaceL; Layout.topMargin: 0 }
+        SettingRow {
+            label: "Size"
+            hint: page.board?.size ? "Known for this model" : "This one doesn't say how large it is, so pick it if the picture is wrong"
+            Choice {
+                readonly property bool own: page.board?.where === "builtin"
+                readonly property var sizes: own ? ["laptop", "laptopfull"] : ["laptop", "60", "65", "75", "tkl", "full"]
+                options: own ? ["Laptop", "With number pad"] : ["Laptop", "60%", "65%", "75%", "No number pad", "Full size"]
+                index: sizes.indexOf(page.shape.size)
+                onPicked: i => page.setShape({ size: sizes[i] })
+            }
+        }
+        SettingRow {
+            label: "Keys"
+            hint: ["Wide Enter key (ANSI)", "Tall Enter key, one more key beside the left Shift (ISO)", "Japanese: tall Enter key, short space bar (JIS)", "Brazilian: tall Enter key, one more key beside each Shift (ABNT)"][forms.index]
+            Choice {
+                id: forms
+                readonly property var values: ["ansi", "iso", "jis", "abnt"]
+                options: ["ANSI", "ISO", "JIS", "ABNT"]
+                index: values.indexOf(page.shape.form)
+                onPicked: i => page.setShape({ form: values[i] })
+            }
+        }
+    }
+
     SettingGroup {
         title: "Keyboard layouts"
         Repeater {

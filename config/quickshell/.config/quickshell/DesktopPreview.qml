@@ -9,6 +9,7 @@ Item {
 
     property string show: "bar"          // theme (everything) | bar | dock | widgets | osd | corners
     property var corners: ({})          // show: "corners": { topLeft: "Mission Control", ... } ("" = nothing)
+    property var osd: ({})              // show: "osd": the sample in it, { icon, level, label, lock }
 
     readonly property real sw: Math.min(width, 400)
     readonly property real sh: sw * 0.5625
@@ -184,22 +185,24 @@ Item {
             }
         }
 
-        Rectangle {   // the on-screen display: volume
+        OsdCard {   // the on-screen display, the real card made small
             visible: pv.show === "osd"
             readonly property string at: Config.osd.position
-            width: 150 * pv.s * 2.2; height: 26 * pv.s * 2.2
-            x: (screen.width - width) / 2
-            y: at === "top" ? screen.room("top") + 6 : at === "center" ? (screen.height - height) / 2 : screen.height - height - screen.room("bottom") - 6
-            radius: Math.min(height / 2, Theme.radius)
-            color: Theme.base
-            border { color: Theme.accent; width: 1 }
+            readonly property real w: width * scale
+            readonly property real h: height * scale
+            width: implicitWidth; height: implicitHeight
+            scale: pv.s * 1.4
+            transformOrigin: Item.TopLeft
+            x: at === "left" ? screen.room("left") + 6 : at === "right" ? screen.width - w - screen.room("right") - 6 : (screen.width - w) / 2
+            y: at === "top" ? screen.room("top") + 6 : at === "bottom" ? screen.height - h - screen.room("bottom") - 6 : (screen.height - h) / 2
+            look: Config.osd.style
+            size: Config.osd.size
+            icon: pv.osd.icon ?? ""
+            level: pv.osd.level ?? 0
+            label: pv.osd.label ?? ""
+            lock: pv.osd.lock ?? null
+            Glide on x {}
             Glide on y {}
-            Text { id: osdIcon; anchors { left: parent.left; leftMargin: parent.height * 0.35; verticalCenter: parent.verticalCenter } text: "\u{F057E}"; color: Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
-            Rectangle {
-                anchors { left: osdIcon.right; leftMargin: 6; right: parent.right; rightMargin: parent.height * 0.4; verticalCenter: parent.verticalCenter }
-                height: 4; radius: 2; color: Theme.fill
-                Rectangle { width: parent.width * 0.6; height: parent.height; radius: 2; color: Theme.accent }
-            }
         }
 
         Repeater {   // the hot corners: a quarter circle in each, lit when it does something, and what

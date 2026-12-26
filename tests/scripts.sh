@@ -38,8 +38,49 @@ check "desktop-reset seeds hypridle.conf" '[[ -f $t/home/hypr/settings/hypridle.
 if python3 -I -c 'import ctypes; ctypes.CDLL("libxkbcommon.so.0")' 2>/dev/null; then
     # shellcheck disable=SC2034  # read inside check's condition
     out=$(bash "$bin/layout-keys" us rs:latin tr il nope 2>/dev/null | jq -c '[.[0][0][5], .[1][0][5], .[1][0][10], .[2][1][10], .[3][1][0], .[4]]')
+    # shellcheck disable=SC2034  # read inside check's condition
+    more=$(bash "$bin/layout-keys" jp br 2>/dev/null | jq -r '[.[0][3][13, 14, 15], .[1][3][13, 14]] | join(",")')
+    check "layout-keys gives the keys only Japanese and Brazilian boards have" '[[ $more == "<,\\,\\,\\,/" ]]'
     check "layout-keys gives each layout's letters" '[[ $out == "[\"Y\",\"Z\",\"Š\",\"İ\",\"ש\",null]" ]]'
 else echo "skipped: layout-keys (no libxkbcommon)"; fi
+
+# keyboards: the built-in one, a cable one, a Bluetooth one and a receiver are told apart; a power button and a program's are left out
+k=$t/kbd full="1000000000007 ff9f207ac14057ff febeffdfffefffff fffffffffffffffe"
+mkdir -p "$k/proc/bus/input" "$k/sys/class/dmi/id" "$k/sys/devices/usb1/1-3/input" "$k/sys/devices/usb1/1-4/input"
+echo "ROG Test" >"$k/sys/class/dmi/id/product_name"
+echo fixed >"$k/sys/devices/usb1/1-3/removable"
+echo removable >"$k/sys/devices/usb1/1-4/removable"
+dev() { printf 'I: Bus=%s Vendor=%s Product=0001 Version=0\nN: Name="%s"\nS: Sysfs=%s\nB: KEY=%s\n\n' "$@"; }
+{
+    dev 0003 000a "Inside" /devices/usb1/1-3/input "$full"
+    dev 0003 000b "Cable K" /devices/usb1/1-4/input "$full"
+    dev 0005 000c "Air" /devices/virtual/misc/uhid/input "$full"
+    dev 0003 000d "Some USB Receiver" /devices/usb1/1-4/input "$full"
+    dev 0019 000e "Power Button" /devices/pnp "8000 10000000000000 0"
+    dev 0006 000f "made up" /devices/virtual/input/input9 "$full"
+} >"$k/proc/bus/input/devices"
+# shellcheck disable=SC2034  # read inside check's condition
+out=$(HYPRISM_ROOT=$k bash "$bin/keyboards" | jq -r 'map("\(.id) \(.slug) \(.where) \(.hotkeys)") | join(",")')
+check "keyboards tells the connected ones apart" '[[ $out == "000a:0001 inside builtin true,000b:0001 cable-k usb false,000c:0001 air bluetooth false,000d:0001 some-usb-receiver receiver false" ]]'
+
+# ...and what shape they are: by USB id, by the country a keyboard reports (in hex), and on a desktop no PS/2 port is "built in"
+u=/devices/usb1/1-5/1-5
+mkdir -p "$k/sys$u:1.0" "$k/sys$u:1.1/0003:X.1/input" "$k/sys/devices/b/0005:Y.1/input"
+echo 3 >"$k/sys/class/dmi/id/chassis_type"
+echo 02 >"$k/sys$u:1.0/bInterfaceProtocol"
+echo 0d >"$k/sys/devices/b/0005:Y.1/country"
+dev() { printf 'I: Bus=%s Vendor=%s Product=%s Version=0\nN: Name="%s"\nS: Sysfs=%s\nB: KEY=%s\n\n' "$@"; }
+{
+    dev 0011 0001 0001 "AT Keyboard" /devices/platform/i8042/input "$full"
+    dev 0003 3434 0102 "Known" /devices/usb1/1-4/input "$full"
+    dev 0003 05ac 024f "Keychron K2" /devices/usb1/1-4/input "$full"
+    dev 0005 004c 0250 "My Apple" /devices/c/input "$full"
+    dev 0005 000c 0002 "Says ISO" /devices/b/0005:Y.1/input "$full"
+    dev 0003 000d 0002 "Gaming Mouse" "$u:1.1/0003:X.1/input" "$full"
+} >"$k/proc/bus/input/devices"
+# shellcheck disable=SC2034  # read inside check's condition
+out=$(HYPRISM_ROOT=$k bash "$bin/keyboards" | jq -r 'map("\(.id) \(.where) \(.size)/\(.form)") | join(",")')
+check "keyboards knows the shape of the ones that can be told" '[[ $out == "0001:0001 ps2 /,3434:0102 usb 75/iso,05ac:024f usb /,004c:0250 bluetooth full/iso,000c:0002 bluetooth /iso,000d:0002 receiver /" ]]'
 
 # every script (nv is plain sh and has no help) answers --help: exit 0, at least 2 lines, no raw "#" comment marks
 for f in "$bin"/*; do
@@ -87,7 +128,7 @@ check "hypr-plugins build says so when its series has no release, without downlo
 
 # every distro backend defines the app-list functions
 for b in distros/*.sh; do
-    for fn in distro_pkg_owners distro_pkg_source distro_pkg_versions distro_pkg_info distro_pkg_url distro_pkg_remove_cmd; do
+    for fn in distro_pkg_owners distro_pkg_source distro_pkg_versions distro_pkg_info distro_pkg_url distro_pkg_remove_cmd distro_pkg_updates; do
         # shellcheck disable=SC2016  # expanded by the inner bash
         check "$b defines $fn" 'bash -c "run(){ :; }; warn(){ :; }; say(){ :; }; . \"\$1\"; declare -F \"\$2\" >/dev/null" x "$b" "$fn"'
     done

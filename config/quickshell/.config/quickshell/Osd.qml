@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import QtQuick
 
-// Pop-up above the dock (or at the top / centre) on the focused screen for volume, brightness, microphone
+// Pop-up above the dock (or at another edge / the centre) on the focused screen for volume, brightness, microphone
 // mute, keyboard layout and caps lock changes. Nothing shows for the state at shell start, only for changes.
 // Volume, mic and layout follow the system by themselves; brightness is pushed by the key binds:
 //   qs ipc call osd brightness <percent>
@@ -44,9 +44,11 @@ PanelWindow {
                                            : Displays.popupScreen
     anchors.bottom: pos === "bottom"
     anchors.top: pos === "top"
-    // above a bottom bar and the dock (a hiding one too, it shows when the pointer is down there)
-    margins.bottom: Theme.reserveBottom + (Config.dock.enabled && Config.dock.autoHide && Theme.dockEdge === "bottom" ? Theme.dockThickness + Theme.dockLift : 0) + 32
-    margins.top: Theme.reserveTop + 32
+    anchors.left: pos === "left"
+    anchors.right: pos === "right"
+    // clear of the bar and the dock (a hiding one too, it shows when the pointer is there)
+    function room(side) { return Theme.reserve(side) + (Config.dock.enabled && Config.dock.autoHide && Theme.dockEdge === side ? Theme.dockThickness + Theme.dockLift : 0) + 32 }
+    margins { bottom: room("bottom"); top: room("top"); left: room("left"); right: room("right") }
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight
     exclusiveZone: 0
@@ -74,6 +76,16 @@ PanelWindow {
         function onShortChanged() { osd.show("layout", "\u{F030C}", 0, Keyboard.short) }
     }
 
+    // changed by a key with nothing else to see: the touchpad and fan keys of a laptop
+    Connections {
+        target: Inputs
+        function onTouchpadChanged() { osd.show("modes", Inputs.touchpad ? "\u{F07F8}" : "\u{F0933}", 0, Inputs.touchpad ? "Touchpad on" : "Touchpad off") }
+    }
+    Connections {
+        target: PowerMode
+        function onProfileChanged() { osd.show("modes", ["\u{F0F86}", "\u{F0F85}", "\u{F04C5}"][PowerMode.profile], 0, ["Silent", "Balanced", "Performance"][PowerMode.profile]) }
+    }
+
     // Caps Lock and Num Lock as Keyboard reads them from Hyprland (all keyboards, with or without a light)
     Connections {
         target: Keyboard
@@ -91,7 +103,7 @@ PanelWindow {
     Timer { id: hideTimer; interval: 1400 }
 
     // Settings > On-Screen Display > Show a sample
-    Connections { target: SettingsApp; function onOsdDemo() { osd.present("\u{F057E}", 0.6) } }
+    Connections { target: SettingsApp; function onOsdDemo(s) { osd.present(s.icon, s.level, s.label, 1, s.lock) } }
 
     OsdCard {
         id: card
@@ -101,6 +113,7 @@ PanelWindow {
         fullAt: osd.fullAt
         label: osd.label
         lock: osd.lock
+        look: Config.osd.style
         size: Config.osd.size
         opacity: hideTimer.running ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: hideTimer.running ? Theme.enter : Theme.exit; easing.type: Theme.easing } }

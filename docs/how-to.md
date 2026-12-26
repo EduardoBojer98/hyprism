@@ -90,6 +90,11 @@ binds are fixed.
 with. File: `input.layouts` = `[{ "code": "us", "variant": "" }, { "code": "de", "variant": "" }]` (up to 4),
 `input.shortcut` = 0 Alt+Shift, 1 Ctrl+Shift, 2 Caps Lock, 3 none. `Super+Ctrl+Space` always works.
 
+**The keyboard in the pictures (Settings → Keyboard, Shortcuts).** Settings → Keyboard & Mouse → Keyboard → Your keyboard:
+which one, its size and its keys (ANSI, ISO, JIS, ABNT). File: `input.boards`. Models known by their USB id are listed in
+`config/scripts/.local/lib/hyprism/keyboards.tsv` (from QMK, the Linux kernel and Framework); `python3
+tests/keyboards-table.py` downloads the lists again.
+
 **Touchpad options.** Settings → Keyboard & Mouse → Mouse & Touchpad → Touchpad. File: `input.naturalScroll`,
 `input.tapToClick`, `input.disableWhileTyping`, `input.clickMethod` (`"clickfinger"` or `"buttonareas"`),
 `input.scrollFactor`, `input.middleEmulation`, `input.dragLock`, `input.sensitivity`.
@@ -116,8 +121,8 @@ only, for example `"ghostty +new-window"`).
 `"schedule"`; `nightLight.temperature` (K), `nightLight.from`, `nightLight.to`.
 
 **The on-screen display.** Settings → Notifications → On-screen display. File: `osd.volume`,
-`osd.brightness`, `osd.micMute`, `osd.layout`, `osd.capsLock`, `osd.position` (`"bottom"`, `"top"`, `"center"`),
-`osd.timeoutMs`.
+`osd.brightness`, `osd.micMute`, `osd.layout`, `osd.capsLock`, `osd.modes`, `osd.style` (`"bar"`, `"tile"`, `"fill"`, `"column"`),
+`osd.position` (`"bottom"`, `"top"`, `"left"`, `"right"`, `"center"`), `osd.size`, `osd.screen`, `osd.timeoutMs`.
 
 ## Power and hardware
 

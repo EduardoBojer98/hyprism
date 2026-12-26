@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# The letters each keyboard layout puts on the three letter rows, for the picture in the bar's layout dropdown.
+# The letters each keyboard layout puts on its keys, for the pictures in the bar's layout dropdown and in Settings.
 #
 #   layout-keys LAYOUT[:VARIANT]...     layout-keys us rs:latin
 #
-# Prints JSON, one entry per layout in order: [[row, row, row], ...], a row being its keys' caps from left to right
+# Prints JSON, one entry per layout in order: [[row, row, row, numbers], ...], a row being its keys' caps from left to right
 # ("" for a key without one). A layout xkb doesn't know is null.
 set -euo pipefail
 # shellcheck source=config/scripts/.local/lib/hyprism/common.sh
@@ -26,8 +26,10 @@ x.xkb_keysym_to_utf32.argtypes = [C.c_uint32]
 x.xkb_keysym_to_utf32.restype = C.c_uint32
 x.xkb_keysym_get_name.argtypes = [C.c_uint32, C.c_char_p, C.c_size_t]
 
-# evdev keycodes: Q to ], A to the key beside Enter (by Return on ISO boards, above it on ANSI ones), Z to /
-ROWS = [range(24, 36), [*range(38, 49), 51], range(52, 62)]
+# evdev keycodes: Q to ], A to the key beside Enter (by Return on ISO boards, above it on ANSI ones), Z to /, then the
+# number row and the keys only some boards have: 94 beside the left Shift (ISO), 97 beside the right one (Japan, Brazil)
+# and 132 beside Backspace (Japan)
+ROWS = [range(24, 36), [*range(38, 49), 51], range(52, 62), [49, *range(10, 22), 94, 97, 132]]
 DEAD = dict(acute="´", grave="`", circumflex="^", diaeresis="¨", tilde="~", caron="ˇ", cedilla="¸", abovering="°",
             macron="¯", breve="˘", abovedot="˙", doubleacute="˝", ogonek="˛")
 

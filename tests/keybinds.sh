@@ -53,7 +53,7 @@ hl = {
     end,
     define_submap = function(name, fn) local old = submap; submap = name; fn(); submap = old end,
 }
-HW = { machine = { form = "laptop" }, display = { internal = "eDP-1" },
+HW = { machine = { form = "laptop", tools = "asus" }, display = { internal = "eDP-1" },
        power = { backlight = "intel_backlight", kbd_backlight = "tpacpi::kbd_backlight", profiles = true },
        input = { touchpad = true } }
 package.path = "config/hypr/.config/hypr/modules/?.lua;" .. package.path

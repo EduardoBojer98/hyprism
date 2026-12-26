@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# The keyboards connected now, for the picture in Settings > Keyboard and Settings > Shortcuts.
+#
+#   keyboards     prints JSON: [{ "id": "046d:c548", "name", "slug", "where", "hotkeys", "size", "form" }, ...]
+#
+# where    builtin | usb | bluetooth | ps2 | receiver (a wireless receiver, or a mouse with keys of its own: they say they
+#          are keyboards too)
+# slug     the device's name in `hyprctl devices` (which may add -1, -2...)
+# hotkeys  a laptop with a row of volume, microphone and vendor keys above the F keys
+# size     laptop | 60 | 65 | 75 | tkl | full, and form: ansi | iso | jis | abnt; "" = not known, so picked in Settings. Known
+#          for the USB ids in lib/hyprism/keyboards.tsv, and the form also from a keyboard that reports its country
+# Virtual keyboards, power buttons and media-key devices are left out. HYPRISM_ROOT points a test at made-up /proc and /sys folders.
+set -euo pipefail
+# shellcheck source=config/scripts/.local/lib/hyprism/common.sh
+. "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
+case ${1:-} in -h | --help) usage ;; "") ;; *) usage 2 >&2 ;; esac
+need python3
+exec python3 -I -c '
+import json, os, pathlib, re, sys
+
+root = pathlib.Path(os.environ.get("HYPRISM_ROOT", "/"))
+def read(path):
+    try: return (root / path).read_text().strip()
+    except OSError: return ""
+
+LETTERS = [*range(16, 26), *range(30, 39), *range(44, 51), 57]   # Q-P, A-L, Z-M and Space in the kernel codes
+def types(bits):   # 64-bit words in hex, the highest first
+    words = [int(w, 16) for w in reversed(bits.split())]
+    return all(k // 64 < len(words) and words[k // 64] >> k % 64 & 1 for k in LETTERS)
+
+known = {}
+for line in open(sys.argv[1]):
+    if line[0] != "#":
+        key, size, form = line.split()
+        known[key] = (size, form.strip("-"))
+def kind(key, name):
+    if key.startswith("004c:"): key = "05ac:" + key[5:]   # Apple over Bluetooth
+    elif key.startswith("05ac:") and "Apple" not in name: return "", ""   # other makers borrow its numbers
+    return known.get(key, ("", ""))
+
+# the country a USB or Bluetooth keyboard may report (HID 1.11, 6.2.1); most say 0. Only those with one usual shape
+COUNTRY = {**dict.fromkeys([2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 17, 18, 19, 22, 24, 25, 26, 27, 28, 29, 31, 32, 34, 35], "iso"),
+           **dict.fromkeys([16, 30, 33], "ansi"), 15: "jis"}
+def country(sysfs):
+    for d in pathlib.Path(sysfs).parents:
+        code = read(str(d / "country").lstrip("/"))
+        if code: return COUNTRY.get(int(code, 16), "")   # sysfs writes it in hex
+    return ""
+
+def mouse(sysfs):   # the first interface of a USB device says what it mainly is: 01 a keyboard, 02 a mouse
+    port = re.match(r"(.*/)([\d.-]+):[\d.]+/", sysfs)
+    return bool(port) and read(f"{port[1]}{port[2]}:1.0/bInterfaceProtocol".lstrip("/")) == "02"
+
+# a desktop has PS/2 ports, with a keyboard in one or not; no chassis type (ARM) counts as a laptop
+laptop = read("sys/class/dmi/id/chassis_type") in ("", "8", "9", "10", "11", "14", "30", "31", "32")
+
+def fixed(sysfs):   # soldered in, as the USB port says
+    for d in [pathlib.Path(sysfs), *pathlib.Path(sysfs).parents]:
+        state = read(str(d / "removable").lstrip("/"))
+        if state: return state == "fixed"
+    return False
+
+found = {}
+for block in read("proc/bus/input/devices").split("\n\n"):
+    ids = re.search(r"^I: Bus=(\w+) Vendor=(\w+) Product=(\w+)", block, re.M)
+    get = lambda key: (re.search(rf"^{key}(.*)$", block, re.M) or ["", ""])[1].strip().strip("\"")
+    if not ids or not types(get("B: KEY=")): continue
+    sysfs, name = get("S: Sysfs="), get("N: Name=")
+    if "/devices/virtual/input/" in sysfs: continue   # made by a program; Bluetooth ones are under /devices/virtual/misc
+    bus, key = ids[1], f"{ids[2]}:{ids[3]}".lower()
+    where = ("bluetooth" if bus == "0005" else "receiver" if re.search("receiver", name, re.I) or mouse("sys" + sysfs)
+             else ("builtin" if laptop else "ps2") if bus == "0011"
+             else "builtin" if laptop and (bus in ("0018", "0019", "001c") or fixed("sys" + sysfs)) else "usb")   # I2C, the host itself, SPI
+    size, form = kind(key, name)
+    found.setdefault(key, dict(id=key, name=name, slug=re.sub("[^a-z0-9]", "-", name.lower()), where=where,
+                               hotkeys=where == "builtin" and read("sys/class/dmi/id/product_name").startswith("ROG "),
+                               size=size, form=form or country("sys" + sysfs)))
+print(json.dumps(list(found.values()), ensure_ascii=False))
+' "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/keyboards.tsv"

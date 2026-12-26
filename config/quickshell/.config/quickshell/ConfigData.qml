@@ -148,8 +148,10 @@ JsonAdapter {
         property bool brightness: true
         property bool micMute: true
         property bool layout: true
+        property bool modes: true               // the touchpad turned on or off, and the power mode
         property bool capsLock: true            // shows Caps Lock and Num Lock on/off (Hyprland's state, read when the key is pressed)
-        property string position: "bottom"      // bottom | top | center
+        property string style: "bar"            // bar | tile | fill | column
+        property string position: "bottom"      // bottom | top | left | right | center
         property string screen: "main"          // main (Settings > Displays' main screen) | cursor (the screen you work on)
         property string size: "regular"         // compact | regular | large
     }
@@ -401,6 +403,7 @@ JsonAdapter {
         property bool swipeInvert: false         // workspace swipes go the other way
         property bool swipeCreate: false         // swiping past the last workspace makes a new one
         property bool swipeForever: false        // one long swipe goes through several workspaces
+        property var boards: ({})                // how your keyboards look, for the pictures: { "vendor:product": { size: laptop | laptopfull | 60 | 65 | 75 | tkl | full, form: ansi | iso | jis | abnt } }
         property bool imported: false
     }
     property JsonObject touch: JsonObject {     // Settings > Touch & Tablet

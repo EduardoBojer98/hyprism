@@ -16,7 +16,7 @@ Singleton {
     property bool open: false
     property bool sheetOpen: false
     property Item sheetHost                 // the layer over the Settings window that a SettingsSheet opens in
-    signal osdDemo()                         // Settings > On-Screen Display: Osd.qml shows a sample
+    signal osdDemo(var sample)               // Settings > On-Screen Display: Osd.qml shows it, { icon, level, label, lock }
     property string section: "home"   // the group open in the sidebar
     property string pageId: "home"    // the page shown
 
@@ -62,7 +62,7 @@ Singleton {
         { id: "lockscreen",    name: "Lock Screen",         glyph: "\u{F033E}", keys: "lock design style horizon tiles column modules greeting clock date avatar user picture blur brightness widgets battery media layout lock after password" },
         { id: "controlcenter", name: "Control Center",      glyph: "\u{F0493}", keys: "quick settings tiles toggles sliders shortcuts" },
         { id: "notifications", name: "Notifications",       glyph: "\u{F009A}", keys: "do not disturb dnd design style tile capsule feed cover dial ring bubble chat look progress sound banners history muted apps" },
-        { id: "osd",           name: "On-Screen Display",   glyph: "\u{F057E}", keys: "osd pop-up popup volume brightness microphone mic mute caps lock keyboard layout position size" },
+        { id: "osd",           name: "On-Screen Display",   glyph: "\u{F057E}", keys: "osd pop-up popup volume brightness microphone mic mute caps lock keyboard layout position size design style bar tile fill column" },
         { id: "focus",         name: "Focus",               glyph: "\u{F0594}", keys: "focus modes work call meeting sleep do not disturb dnd allow apps schedule wallpaper night light caffeine concentrate quiet" },
         { id: "launcher",      name: "Search & Launcher",   glyph: "\u{F0349}", keys: "spotlight apps files web search actions" },
         { id: "actions",       name: "Actions",             glyph: "\u{F140B}", keys: "actions buttons toggles commands scripts snippets custom run sequence terminal shell" },

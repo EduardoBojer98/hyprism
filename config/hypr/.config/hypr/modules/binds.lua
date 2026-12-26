@@ -97,6 +97,7 @@ add("send-scratchpad", "Workspaces", "Send window to scratchpad",    key("ALT + 
 -- The screen freezes while you pick: drag an area or click a window. What happens next (annotate, copy, save) is
 -- Settings > Screenshots (Config.capture).
 add("screenshot",          "Screen", "Screenshot: drag an area or click a window", "ALT + SHIFT + S", hl.dsp.global("hyprism:shot"))
+add("screenshot-snip",     "Screen", "Screenshot (a laptop's snip key)", key("SHIFT + S"), hl.dsp.global("hyprism:shot"))   -- what the key sends
 add("capture-bar",         "Screen", "Capture bar: area, window, screen, delay, record", "Print", hl.dsp.global("hyprism:capture"))
 add("screenshot-copy",     "Screen", "Screenshot an area, copy only", "CTRL + Print", hl.dsp.global("hyprism:shot-copy"))
 add("screenshot-screen",   "Screen", "Screenshot this screen", "SHIFT + Print", exec("screenshot screen"))
@@ -112,6 +113,7 @@ add("record",              "Screen", "Record the screen (again: stop)", key("ALT
 add("record-area",         "Screen", "Record an area (again: stop)", key("ALT + SHIFT + R"), exec("record area"))
 add("colour-picker",       "Screen", "Colour picker",                key("SHIFT + C"), exec("hyprpicker -a"))
 add("displays-switch",    "Screen", "Display switcher: extend, mirror, one screen, presets", key("P"), hl.dsp.global("hyprism:displays-switcher"))
+add("displays-key",       "Screen", "Display switcher (a laptop's screen key)", "XF86Display", hl.dsp.global("hyprism:displays-switcher"))
 
 -- Shared monitor: hand it to the other computer and back (~/.local/bin/monswitch; off without ~/.config/monswitch.conf)
 if file_exists(config .. "/monswitch.conf") then
@@ -123,6 +125,16 @@ add("lid-close",  "Hardware", "Lid closed",      "switch:on:Lid Switch",        
 add("lid-open",   "Hardware", "Lid opened",      "switch:off:Lid Switch",                 exec("panel lid open"),   { locked = true, fixed = true })
 if has(HW.power.profiles) then
     add("power-mode", "Hardware", "Next power mode (Quiet, Balanced, Performance)", key("F5"), exec("powermode next"))
+end
+if has(HW.input.touchpad) then
+    add("touchpad-key", "Hardware", "Touchpad on / off", "XF86TouchpadToggle", exec("qs ipc call actions run touchpad"))
+end
+-- ASUS laptops: the vendor key, the keyboard light's effect key and the fan key (the kernel's hid-asus names them Launch1, 3 and 4).
+-- Their sleep and airplane keys need no bind: logind and the kernel act on those.
+if HW.machine.tools == "asus" then
+    add("vendor-key", "Hardware", "ROG Control Center (ROG key)", "XF86Launch1", exec("qs ipc call actions run rog"))
+    add("aura-key",   "Hardware", "Keyboard light: next effect (Aura key)", "XF86Launch3", exec("asusctl aura effect --next-mode"))
+    if has(HW.power.profiles) then add("power-mode-key", "Hardware", "Next power mode (fan key)", "XF86Launch4", exec("powermode next")) end
 end
 
 -- Keyboard access to the bar (Quickshell BarFocus)

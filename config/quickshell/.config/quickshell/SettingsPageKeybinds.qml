@@ -252,6 +252,11 @@ ColumnLayout {
         }
         return out
     }
+    readonly property var combos: {   // every shortcut by its keys, for what a laptop's F keys do with Fn
+        const out = {}
+        for (const b of binds.concat(custom, portal)) if (b.keys) out[norm(b.keys)] = b.label
+        return out
+    }
     SettingGroup {
         title: "Keys in use"
         SettingRow {
@@ -259,7 +264,13 @@ ColumnLayout {
             hint: keymap.said ? "" : "Filled keys do something; point at one to see what"
             Choice { accessibleName: "Held keys"; options: ["Super", "+ Shift", "+ Ctrl", "+ Alt", "Alt", "None"]; index: page.hold; onPicked: i => page.hold = i }
         }
-        KeyMap { id: keymap; Layout.fillWidth: true; Layout.margins: Theme.spaceL; Layout.topMargin: 0; taken: page.takenKeys }
+        SettingRow {
+            visible: Keyboard.boards.length > 1
+            label: "Keyboard"
+            hint: "Its size and Enter key are in Settings > Keyboard"
+            Choice { options: Keyboard.boards.map(b => Keyboard.boardName(b)); index: Keyboard.boards.indexOf(Keyboard.board); onPicked: i => Keyboard.pickedBoard = Keyboard.boards[i].id }
+        }
+        KeyMap { id: keymap; Layout.fillWidth: true; Layout.margins: Theme.spaceL; Layout.topMargin: 0; taken: page.takenKeys; combos: page.hold === 5 ? page.combos : null }
     }
 
     SettingGroup {

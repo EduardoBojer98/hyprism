@@ -28,8 +28,8 @@ Item {
 
     property int at: Keyboard.active                       // the layout pointed at: the headline and the keys show it
     readonly property bool inUse: at === Keyboard.active
-    readonly property var keys: Keyboard.keys[at] ?? null
-    readonly property var usedKeys: Keyboard.keys[Keyboard.active] ?? null
+    readonly property var keys: Keyboard.keys[at]?.slice(0, 3) ?? null   // the letter rows
+    readonly property var usedKeys: Keyboard.keys[Keyboard.active]?.slice(0, 3) ?? null
     function moved(r, k) { return !!keys && !!usedKeys && keys[r][k] !== usedKeys[r][k] }
     readonly property int changes: keys ? keys.reduce((n, row, r) => n + row.filter((_, k) => moved(r, k)).length, 0) : 0
     readonly property string shortcut: ["Alt+Shift", "Ctrl+Shift", "Caps Lock"][Config.input.shortcut] ?? ""   // as in Settings > Keyboard

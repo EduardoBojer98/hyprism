@@ -79,7 +79,7 @@ Singleton {
         terminal: { cursor: ["theme", "block", "bar", "underline", "block_hollow"], blink: ["theme", "on", "off"],
                     opacity: ["theme", "solid", "soft", "glass", "clear"], padding: ["theme", "tight", "normal", "roomy"],
                     trail: "bool", typing: ["pulse", "sparks", "ghost", "ripple", "none"], transientPrompt: "bool", greeting: ["default", "off", "fastfetch", "pokemon", "bonsai"] },
-        osd: { timeoutMs: [600, 5000], volume: "bool", brightness: "bool", micMute: "bool", layout: "bool", capsLock: "bool", position: ["bottom", "top", "center"], screen: ["main", "cursor"],
+        osd: { timeoutMs: [600, 5000], volume: "bool", brightness: "bool", micMute: "bool", layout: "bool", capsLock: "bool", modes: "bool", style: ["bar", "tile", "fill", "column"], position: ["bottom", "top", "left", "right", "center"], screen: ["main", "cursor"],
                size: ["compact", "regular", "large"] },
         caffeine: { defaultMinutes: [0, 600], on: "bool", minutes: [0, 600], endsAt: [0, 1e15] },
         focus: { modes: "focusModes", active: "string", last: "string", auto: "bool", restore: "object" },
@@ -127,7 +127,7 @@ Singleton {
                  naturalScroll: "bool", tapToClick: "bool", disableWhileTyping: "bool", clickMethod: ["buttonareas", "clickfinger"],
                  scrollFactor: [0.2, 3], middleEmulation: "bool", dragLock: "bool", mouseNaturalScroll: "bool", mouseScrollFactor: [0.2, 3],
                  accelProfile: ["adaptive", "flat"], leftHanded: "bool", mouseByApp: "bool", numlock: "bool", capsLock: ["caps", "escape", "ctrl", "off"],
-                 swipeInvert: "bool", swipeCreate: "bool", swipeForever: "bool", imported: "bool" },
+                 swipeInvert: "bool", swipeCreate: "bool", swipeForever: "bool", boards: "boards", imported: "bool" },
         touch: { output: "name", swipe: "bool", autoRotate: "bool", oskInTablet: "bool", oskAuto: "bool", oskLayouts: "bool" },
         displays: { layout: "displays", autoHdr: "bool", sendContentType: "bool", xwaylandNativeScale: "bool",
                     vrr: ["off", "on", "fullscreen"], preferHighRefresh: "bool", presets: "presets", defaultPreset: "string",
@@ -160,6 +160,10 @@ Singleton {
                 && /^0x[0-9a-fA-F]{1,2}$/.test(m?.otherInput ?? "")) ? "" : "Up to 3 more monitors, each with its two inputs"
         if (rule === "layouts") return value && typeof value.length === "number" && value.length >= 1 && value.length <= 4
             && Array.from(value).every(l => /^[a-z]{2,8}$/.test(l?.code ?? "") && /^[a-z0-9_-]*$/.test(l?.variant ?? "")) ? "" : "One to four keyboard layouts"
+        if (rule === "boards") return value !== null && typeof value === "object" && !Array.isArray(value)
+            && Object.keys(value).every(k => /^[0-9a-f]{4}:[0-9a-f]{4}$/.test(k) && ["laptop", "laptopfull", "60", "65", "75", "tkl", "full"].includes(value[k]?.size)
+                && ["ansi", "iso", "jis", "abnt"].includes(value[k].form))
+            ? "" : "Each keyboard needs a size and its Enter key"
         if (rule === "places") return value && typeof value.length === "number" && value.length <= 20
             && Array.from(value).every(l => typeof l?.name === "string" && l.name.length > 0
                 && typeof l?.latitude === "number" && Math.abs(l.latitude) <= 90

@@ -185,8 +185,10 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `brightness` | `bool` | `true` |  |
 | `micMute` | `bool` | `true` |  |
 | `layout` | `bool` | `true` |  |
+| `modes` | `bool` | `true` | the touchpad turned on or off, and the power mode |
 | `capsLock` | `bool` | `true` | shows Caps Lock and Num Lock on/off (Hyprland's state, read when the key is pressed) |
-| `position` | `string` | `"bottom"` | bottom \| top \| center |
+| `style` | `string` | `"bar"` | bar \| tile \| fill \| column |
+| `position` | `string` | `"bottom"` | bottom \| top \| left \| right \| center |
 | `screen` | `string` | `"main"` | main (Settings > Displays' main screen) \| cursor (the screen you work on) |
 | `size` | `string` | `"regular"` | compact \| regular \| large |
 
@@ -459,6 +461,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `swipeInvert` | `bool` | `false` | workspace swipes go the other way |
 | `swipeCreate` | `bool` | `false` | swiping past the last workspace makes a new one |
 | `swipeForever` | `bool` | `false` | one long swipe goes through several workspaces |
+| `boards` | `var` | `{}` | how your keyboards look, for the pictures: { "vendor:product": { size: laptop \| laptopfull \| 60 \| 65 \| 75 \| tkl \| full, form: ansi \| iso \| jis \| abnt } } |
 | `imported` | `bool` | `false` |  |
 
 ## touch
