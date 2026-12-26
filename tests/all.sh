@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Everything CI runs, on this computer, through Docker: the lint suite as CI runs it (in an Arch container,
-# as root, on a copy), the install test on Arch and Fedora, the update test (from the previous release;
+# as root, on a copy), the install test on Arch and Fedora, the update test (from version 2.0.0;
 # it skips itself in a git worktree) and the system-steps test (systemd in a container). Changes nothing
 # outside throwaway containers.
 #   tests/all.sh             all of them
