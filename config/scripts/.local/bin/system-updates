@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The system's waiting updates for the shell (Updates.qml), one per line: "pkg=", "aur=" or "flatpak=", or "error=".
+# Where the distro has its own update checker switched on (arch-update, CachyOS's cachy-update) these are its lists, so
+# both always say the same. Elsewhere it asks the distro backend (distros/*.sh) and Flatpak itself.
+#   system-updates          what is waiting (the distro checker's last look)
+#   system-updates check    let the distro's checker look again first
+set -uo pipefail # no -e: one source that can't be asked must not hide the others
+# shellcheck source=config/scripts/.local/lib/hyprism/common.sh
+. "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
+case ${1:-} in -h | --help) usage ;; esac
+
+lists=${XDG_STATE_HOME:-$HOME/.local/state}/arch-update
+if command -v arch-update >/dev/null && systemctl --user is-enabled -q arch-update.timer 2>/dev/null; then
+    # its own service, so a look that is already running is waited for, not doubled; the first look ever is asked for too
+    if [[ ${1:-} == check || ! -s $lists/last_updates_check_time ]]; then
+        systemctl --user start arch-update.service || echo "error=The system's update checker failed"
+    fi
+    for k in packages:pkg aur:aur flatpak:flatpak; do
+        sed -n "s/^\(..*\)$/${k#*:}=\1/p" "$lists/last_updates_check_${k%:*}" 2>/dev/null
+    done
+    exit 0
+fi
+
+# The distro backend, picked as installed-apps does; without one only Flatpak is asked
+repo=$(repo_root)
+for id in $(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}"); do
+    # shellcheck source=distros/arch.sh
+    [[ -f $repo/distros/$id.sh ]] && . "$repo/distros/$id.sh" && distro_pkg_updates && break
+done
+command -v flatpak >/dev/null && flatpak remote-ls --updates --columns=application 2>/dev/null | sed 's/^/flatpak=/'
+exit 0

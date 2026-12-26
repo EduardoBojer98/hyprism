@@ -5,8 +5,8 @@ import QtQuick
 
 // Updates waiting: Hyprism's (the channel this copy follows and the new changes on it) and the system's (packages,
 // AUR, Flatpak), for Settings > Updates & Backups and the bar's Updates item. It only looks; `./install.sh update` installs.
-// Hyprism: git fetch every 6 hours and when that page opens. System: every hour (checkupdates on Arch, which never
-// touches the real package database; dnf check-update on Fedora).
+// Hyprism: git fetch every 6 hours and when that page opens. System: every hour, by the script system-updates: the lists
+// of the distro's own checker where it has one (CachyOS), else checkupdates (Arch) or dnf check-update (Fedora).
 //   channel: "stable" (branch main), "dev" (branch develop) or "" (another branch, a tag, not a git copy)
 //   qs ipc call updates refresh      look again now (the update terminal calls it when it is done)
 Singleton {
@@ -23,8 +23,8 @@ Singleton {
     readonly property string summary: [[packages.length, "package"], [aur.length, "AUR"], [flatpaks.length, "Flatpak"], [count, "Hyprism change"]]
         .filter(p => p[0] > 0).map(p => p[0] + " " + p[1] + (p[0] > 1 && p[1].endsWith("e") ? "s" : "")).join(" · ")
 
-    function refreshSystem() { if (!sysLook.running) sysLook.running = true }
-    function refreshAll() { refresh(true); refreshSystem() }
+    function refreshSystem(check) { if (!sysLook.running) { sysLook.check = check === true; sysLook.running = true } }
+    function refreshAll() { refresh(true); refreshSystem(true) }
     // the whole update (system, Flatpak, Hyprism) in a terminal, then a fresh look
     function install() {
         Quickshell.execDetached(Actions.inTerminal(["sh", "-c",
@@ -48,13 +48,8 @@ Singleton {
 
     Process {
         id: sysLook
-        // one line per update, "pkg=", "aur=" or "flatpak=", or "error=" when a source couldn't be asked
-        command: ["sh", "-c", 'if command -v checkupdates >/dev/null; then u=$(checkupdates 2>/dev/null); [ $? = 1 ] && echo "error=checkupdates failed (offline?)"; '
-            + 'elif command -v dnf >/dev/null; then u=$(dnf check-update -q 2>/dev/null | awk \'NF == 3 && $1 ~ /\\./\'); fi\n'
-            + '[ -n "$u" ] && printf "%s\\n" "$u" | sed "s/^/pkg=/"\n'
-            + 'h=$(command -v paru || command -v yay) && "$h" -Qua 2>/dev/null | sed "s/^/aur=/"\n'
-            + 'command -v flatpak >/dev/null && flatpak remote-ls --updates --columns=application 2>/dev/null | sed "s/^/flatpak=/"\n'
-            + 'true']
+        property bool check: false   // ask the distro's own checker to look again, not only what it last found
+        command: ["system-updates"].concat(check ? ["check"] : [])
         stdout: StdioCollector {
             onStreamFinished: {
                 const o = { pkg: [], aur: [], flatpak: [], error: [] }
@@ -68,6 +63,12 @@ Singleton {
                 root.systemError = o.error.join(". ")
             }
         }
+    }
+    FileView {   // the distro's checker looked, or its updater installed: show the same at once
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/arch-update/last_updates_check"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: { reload(); root.refreshSystem() }
     }
     Timer { interval: 3600 * 1000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refreshSystem() }
 

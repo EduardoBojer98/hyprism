@@ -168,3 +168,16 @@ distro_pkg_url() { pacman -Qi -- "$1" | arch_pick 'URL=x' | cut -f2; }
 
 # distro_pkg_remove_cmd PACKAGE: the removal command, as words on one line
 distro_pkg_remove_cmd() { echo "sudo pacman -Rns -- $1"; }
+
+# distro_pkg_updates: the waiting updates, "pkg=NAME OLD -> NEW" and "aur=..." lines, or "error=..." (checkupdates never
+# touches the real package database)
+distro_pkg_updates() {
+    local u helper
+    if command -v checkupdates >/dev/null; then
+        u=$(checkupdates 2>/dev/null)
+        [[ $? == 1 ]] && echo "error=checkupdates failed (offline?)"
+        [[ -n $u ]] && printf '%s\n' "$u" | sed 's/^/pkg=/'
+    fi
+    helper=$(aur_helper) && "$helper" -Qua 2>/dev/null | sed 's/^/aur=/'
+    return 0
+}

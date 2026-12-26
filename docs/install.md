@@ -179,7 +179,7 @@ new packages, relinks, runs module steps that are new or changed (asked first), 
 thing is **Settings → About → Update**. Settings → About also says when there are new changes (it looks every
 6 hours and when the page opens; About gets a dot in the sidebar) and lists them. The menu bar's **Updates** item
 counts everything waiting (system packages, AUR, Flatpak, Hyprism), hides when nothing is, and runs this update
-on a click.
+on a click. Where the system has its own update checker (CachyOS), the list is that checker's.
 
 ### Channels: stable or dev
 

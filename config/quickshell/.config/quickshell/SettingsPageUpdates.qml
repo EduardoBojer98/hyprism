@@ -55,7 +55,7 @@ ColumnLayout {
             label: page.updateText[0]
             hint: page.updateText[1]
             Value { visible: Updates.count > 0; text: Updates.count + " new"; color: Theme.accent; font.weight: Font.DemiBold }
-            PillButton { enabled: !Updates.checking; text: Updates.checking ? "Checking…" : "Check now"; onClicked: Updates.refresh(true) }
+            PillButton { enabled: !Updates.checking && !Updates.checkingSystem; text: enabled ? "Check now" : "Checking…"; onClicked: Updates.refreshAll() }
         }
         SettingRow {   // Quickshell only runs well with the Qt it was built for
             visible: Updates.qt.length === 2

@@ -21,8 +21,9 @@ CachyOS, EndeavourOS and Manjaro say `ID_LIKE=arch`). A backend only talks to th
 | `distro_pkg_info PACKAGE` | `Label<TAB>value` lines for the app details panel |
 | `distro_pkg_url PACKAGE` | homepage URL, or nothing |
 | `distro_pkg_remove_cmd PACKAGE` | the removal command as words on one line (run in a terminal by `installed-apps`) |
+| `distro_pkg_updates` | print the waiting updates: `pkg=…` lines (Arch also `aur=…`), or `error=…` when it can't look (`system-updates`) |
 
-The `distro_pkg_*` functions are also used by `installed-apps`, which sources the backend on its own:
+The `distro_pkg_*` functions are also used by `installed-apps` and `system-updates`, which source the backend on its own:
 they must not call `run`, `warn`, `say` or `sys_write`, and sourcing a backend must not run anything.
 
 Plus `packages/<ID>.txt`: every logical name from `packages/manifest.txt` mapped to real package names

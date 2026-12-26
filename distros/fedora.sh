@@ -115,3 +115,9 @@ distro_pkg_url() { rpm -q --qf '%{URL}' "$1"; }
 
 # distro_pkg_remove_cmd PACKAGE: the removal command, as words on one line
 distro_pkg_remove_cmd() { echo "sudo dnf remove $1"; }
+
+# distro_pkg_updates: the waiting updates, one "pkg=NAME.ARCH VERSION REPO" line each
+distro_pkg_updates() {
+    dnf check-update -q 2>/dev/null | awk 'NF == 3 && $1 ~ /\./ { print "pkg=" $0 }'
+    return 0
+}
