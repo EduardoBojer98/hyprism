@@ -5,7 +5,6 @@
 **One Wayland desktop with a Dynamic Island, designed as a whole.**
 Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install command, one Settings app, no config files to edit.
 
-[![Release](https://img.shields.io/github/v/release/EduardoBojer98/hyprism?color=3DD598&label=release)](https://github.com/EduardoBojer98/hyprism/releases/latest)
 [![CI](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml/badge.svg)](https://github.com/EduardoBojer98/hyprism/actions/workflows/ci.yml)
 ![Hyprland 0.57](https://img.shields.io/badge/Hyprland-0.57-58E1FF?logo=hyprland&logoColor=white)
 ![Quickshell 0.3](https://img.shields.io/badge/Quickshell-0.3-7E57C2)
@@ -33,7 +32,7 @@ Hyprland and a Quickshell shell for Arch, CachyOS and Fedora: one install comman
 - **Your choices stay yours.** Settings are saved to `~/.config/quickshell/settings.json`, never in the repo, with a
   restore point at every start. [docs/settings-reference.md](docs/settings-reference.md) lists every key.
 - **Free software only.** No paid apps, trials or subscriptions.
-- **Arch, CachyOS and Fedora 44+.** CI installs on Arch and Fedora and tests an update from the last release.
+- **Arch, CachyOS and Fedora 44+.** CI installs on Arch and Fedora and tests an update from an older version.
 
 What it is made of:
 

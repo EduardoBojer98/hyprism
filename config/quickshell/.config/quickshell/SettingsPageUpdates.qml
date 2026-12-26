@@ -41,7 +41,7 @@ ColumnLayout {
         title: "Update"
         SettingRow {
             label: "Channel"
-            hint: "Stable gets tested releases. Dev gets the newest work first and can break; you can switch back any time"
+            hint: "Stable gets work that passed the checks. Dev gets the newest work first and can break; you can switch back any time"
             Choice {
                 accessibleName: "Update channel"
                 enabled: !!page.repo

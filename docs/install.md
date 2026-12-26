@@ -190,7 +190,7 @@ on a click. Where the system has its own update checker (CachyOS), the list is t
 
 | Channel | Branch | What you get |
 |---|---|---|
-| `stable` | `main` | tested releases; a fresh clone starts here |
+| `stable` | `main` | work that passed the checks; a fresh clone starts here |
 | `dev` | `develop` | the newest work, days or weeks before stable; it can break |
 
 Switching asks first, needs a repo with no edited files, and runs a full update. The same switch is **Settings →
@@ -205,6 +205,12 @@ A migration is a one-time change that moves your files to a newer layout. Each r
 
 goes back to the Hyprism version from before the last update (on the same channel). It does not touch system packages: on Arch with
 btrfs, use your snapshots for those (the doctor says whether you have them).
+
+## Keyboard layout
+
+The first session and the login screen start with the system's layout (`localectl status`; US when it names none).
+Change it later in Settings → Keyboard; the login screen keeps the one it was set up with (`./install.sh --step
+greeter/10-greetd.sh` reads the system again).
 
 ## Removing
 

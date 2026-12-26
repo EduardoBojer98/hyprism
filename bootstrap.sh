@@ -33,13 +33,16 @@ main() {
 
     if [[ -d $DIR/.git ]]; then
         echo "==> Hyprism is already in $DIR: updating it"
-        git -C "$DIR" pull --ff-only
+        git -C "$DIR" pull --ff-only || echo "!! Couldn't update it (offline, or it has commits of its own): installing the copy as it is." >&2
     elif [[ -e $DIR ]]; then
         echo "$DIR exists and isn't a Hyprism clone. Move it, or set HYPRISM_DIR=another/folder." >&2
         exit 1
     else
         echo "==> Cloning Hyprism ($BRANCH) into $DIR"
-        git clone --branch "$BRANCH" "$URL" "$DIR"
+        git clone --branch "$BRANCH" "$URL" "$DIR" || {
+            echo "Couldn't download Hyprism from $URL (offline?). Check the connection and run this again." >&2
+            exit 1
+        }
     fi
 
     # curl | bash feeds this script on stdin, so install.sh's questions read from the terminal instead

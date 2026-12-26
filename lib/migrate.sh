@@ -97,7 +97,7 @@ update() {
     $DRY || doctor || FAILED+=("the doctor found problems (above)")
 }
 
-# Channels: stable follows the branch main (released and tested), dev follows develop (where work lands first;
+# Channels: stable follows the branch main (tested), dev follows develop (where work lands first;
 # it can break). The channel is simply the branch this copy has checked out.
 channel_branch() {
     case $1 in

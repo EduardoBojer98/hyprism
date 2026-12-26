@@ -5,8 +5,8 @@
 #   install a fresh install in Arch and Fedora containers: the right modules per hardware profile, install
 #           twice, a third run changes nothing, the doctor is clean, a failure is reported, uninstall leaves
 #           the home folder as it was
-#   update  a computer set up with the newest release tag is updated to this code: migrations once, no dead links,
-#           doctor clean, settings kept (Arch and Fedora; needs the tags pushed)
+#   update  a computer set up with version 2.0.0 is updated to this code: migrations once, no dead links,
+#           doctor clean, settings kept (Arch and Fedora)
 #   system  an install in an Arch container that boots systemd: services, firewall, the login-manager switch
 #           and /etc files really change, and uninstall puts every one back
 # AUR packages and real hardware steps can't run here (docs/testing covers those by hand).
@@ -63,9 +63,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0 # the test clones the previous release (a tag) and fetches this commit from the checkout
-          fetch-tags: true
-      - name: update from the last release (${{ matrix.image }})
+          fetch-depth: 0 # the test clones an older commit and fetches this one from the checkout
+      - name: update from 2.0.0 (${{ matrix.image }})
         run: docker run --rm -v "$PWD":/mnt/repo:ro ${{ matrix.image }} bash /mnt/repo/tests/update-test.sh
 
   system:

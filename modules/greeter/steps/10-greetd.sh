@@ -11,12 +11,19 @@ for c in greetd regreet cage wlr-randr; do
     }
 done
 
-sys_write /etc/greetd/config.toml '[terminal]
+# cage starts with a US keyboard unless told: the login password has to be typeable as at install
+IFS='|' read -r layout variant options <<<"$(system_keyboard)"
+xkb=""
+if [[ -n $layout && ($layout != us || -n $variant) ]]; then
+    xkb="env XKB_DEFAULT_LAYOUT=$layout ${variant:+XKB_DEFAULT_VARIANT=$variant }${options:+XKB_DEFAULT_OPTIONS=$options }"
+fi
+
+sys_write /etc/greetd/config.toml "[terminal]
 vt = 1
 
 [default_session]
-command = "cage -s -m extend -- sh /etc/greetd/session.sh"
-user = "greeter"'
+command = \"${xkb}cage -s -m extend -- sh /etc/greetd/session.sh\"
+user = \"greeter\""
 
 # runs inside cage before ReGreet: every screen but one goes dark, so the login box isn't stretched over all of them
 # shellcheck disable=SC2016 # a script for later, its $ are its own

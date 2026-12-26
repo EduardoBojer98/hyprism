@@ -56,12 +56,12 @@ Other test commands:
 
 ## Releasing
 
-1. On `develop` with CI green: set `VERSION` (drop `-dev`) and rename "Unreleased" in
-   [CHANGELOG.md](CHANGELOG.md) to the version and date, in one `chore(release): X.Y.Z` commit.
-2. Wait for CI on that commit (the update test then runs from the previous release tag).
-3. Tag it and publish: `git tag -a vX.Y.Z -m vX.Y.Z`, then the fast-forward from "Changes" above, and
-   `git push origin develop main vX.Y.Z`.
-4. Back on `develop`: set `VERSION` to the next `-dev` and add an empty "Unreleased" section.
+There are no GitHub releases or tags to make: installs and updates follow the branch `main`.
 
-The update test picks the newest `v*` tag by itself; `OLD_TAG=v1.1.0` (`docker run -e OLD_TAG=...`) tests an
-update from an older one.
+1. On `develop` with CI green: fast-forward `main` (see "Changes" above) and push both branches.
+2. For a new version number: set `VERSION` and rename "Unreleased" in [CHANGELOG.md](CHANGELOG.md) to it and the
+   date, in one `chore(release): X.Y.Z` commit, before the fast-forward; then set `VERSION` to the next `-dev` and add
+   an empty "Unreleased" section.
+
+The update test installs version 2.0.0 (the commit, so it needs no tag) and updates it to the code under test;
+`OLD_REF=<commit>` (`docker run -e OLD_REF=...`) starts from another one.

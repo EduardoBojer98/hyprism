@@ -92,6 +92,7 @@ repark() {
 # wraps apply_displays(). A layout saved in Settings (DISPLAYS has the screen) still wins.
 pin() { # pin OUTPUT MODE POSITION SCALE: add a screen to the pinned list and apply it now
     local f=$T/.config/hypr/hardware/hyprism-test.lua
+    mkdir -p "$(dirname "$f")" # no module with a Lua file = no folder yet
     echo "$1 $2 $3 $4" >>"$state/screens"
     {
         echo "-- written by tests/nested.sh: the test screens keep their scale through reloads"

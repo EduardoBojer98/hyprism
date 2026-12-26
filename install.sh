@@ -6,7 +6,7 @@
 #   ./install.sh update       pull Hyprism, update the system, run new migrations, relink, doctor
 #   ./install.sh channel [stable|dev]
 #                             show the update channel, or switch to it and update (stable = branch main,
-#                             released; dev = branch develop, newest work, can break)
+#                             tested; dev = branch develop, newest work, can break)
 #   ./install.sh doctor       check this computer against the repo; changes nothing
 #   ./install.sh detect       look at the hardware again and print hardware.toml
 #   ./install.sh modules      list the optional modules and which are on (--json: for Settings)
