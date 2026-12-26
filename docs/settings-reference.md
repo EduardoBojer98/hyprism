@@ -74,6 +74,20 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `order` | `list<string>` | `[]` | where each thing sits on the dock: "launcher", "app:<id>", "running" (open apps), "widget:<id>"; missing ones take their usual place |
 | `pinned` | `list<string>` | `["firefox", "google-chrome", "com.microsoft.VSCode", "com...` |  |
 
+## widgets
+
+| Setting | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `side` | `string` | `"right"` | the side of the screen it slides in from: right \| left |
+| `place` | `string` | `"panel"` | panel: slides in when called \| desktop: always there, behind the windows, and called to the front |
+| `screen` | `string` | `""` | place "desktop": the screen it is on (Displays.keyForName); "" = the first |
+| `items` | `list<string>` | `["weather:m", "clock:s", "calendar:s", "media:m", "todo:m...` | the widgets on it, in order: "id:size" (s \| m \| l), ids of Widgets.all |
+| `cell` | `int` | `158` | the side of a small widget, px at the normal text size: 146 to 200 |
+| `seconds` | `bool` | `true` | Clock: a seconds hand |
+| `ring` | `bool` | `true` | Timer: a sound with its notification |
+| `folder` | `string` | `""` | Recent files: the folder it shows; "" = Downloads |
+| `clocks` | `list<string>` | `["Europe/London", "America/New_York", "Asia/Tokyo"]` | the World clock's places: time zones, up to four |
+
 ## missionControl
 
 | Setting | Type | Default | What it does |

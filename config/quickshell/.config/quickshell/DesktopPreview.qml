@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: pv
 
-    property string show: "bar"          // theme (everything) | bar | dock | osd | corners
+    property string show: "bar"          // theme (everything) | bar | dock | widgets | osd | corners
     property var corners: ({})          // show: "corners": { topLeft: "Mission Control", ... } ("" = nothing)
 
     readonly property real sw: Math.min(width, 400)
@@ -17,7 +17,7 @@ Item {
 
     implicitHeight: sh + Theme.spaceM * 2
     Accessible.role: Accessible.Graphic
-    Accessible.name: "Preview of the " + ({ theme: "desktop", bar: "menu bar", dock: "dock", osd: "on-screen display", corners: "hot corners" })[show]
+    Accessible.name: "Preview of the " + ({ theme: "desktop", bar: "menu bar", dock: "dock", widgets: "widget panel", osd: "on-screen display", corners: "hot corners" })[show]
 
     component Glide: Behavior { enabled: Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
 
@@ -160,6 +160,27 @@ Item {
                 spacing: dock.pad
                 Repeater { model: 6; Rectangle { width: dock.icon; height: width; radius: width * 0.28; color: Theme.text; opacity: index === 1 ? 0.95 : 0.55
                                                  required property int index } }
+            }
+        }
+
+        Repeater {   // the widget panel: its tiles where they are, each with its sign
+            model: pv.show === "widgets" ? Widgets.saved.map(k => Widgets.idOf(k)) : []
+            Rectangle {
+                required property string modelData
+                readonly property var cell: Widgets.grid.cells[modelData] ?? { x: 0, y: 0, w: 1, h: 1 }
+                readonly property real gap: 12 * pv.s * 0.75
+                readonly property real u: Config.widgets.cell * pv.s * 0.62
+                readonly property real start: Config.widgets.side === "left" ? screen.room("left") : screen.width - screen.room("right") - u * 2 - gap
+                x: start + cell.x * (u + gap); y: screen.room("top") + cell.y * (u + gap)
+                width: cell.w * (u + gap) - gap; height: cell.h * (u + gap) - gap
+                radius: Math.min(Theme.radiusPanel * pv.s, height / 2)
+                color: Theme.glassStrong
+                border { color: Theme.accent; width: 1 }
+                Glide on x {}
+                Glide on y {}
+                Glide on width {}
+                Glide on height {}
+                Text { anchors.centerIn: parent; text: Widgets.all[parent.modelData].glyph; color: Theme.text; font { family: Theme.iconFont; pixelSize: Math.round(parent.u * 0.5) } }
             }
         }
 

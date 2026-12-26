@@ -25,7 +25,7 @@ if [[ -z $fmt ]]; then
     problem "Qt 6 qmlformat not found (Arch: qt6-declarative, Fedora: qt6-qtdeclarative-devel)"
 else
     # shellcheck disable=SC2016  # the inner sh expands these
-    unread=$(printf '%s\0' "$q"/*.qml "$q"/bar/items/*/*.qml | xargs -0 -P "$(nproc)" -n 8 sh -c 'for f; do "$0" "$f" >/dev/null 2>&1 || echo "$f"; done' "$fmt")
+    unread=$(printf '%s\0' "$q"/*.qml "$q"/bar/items/*/*.qml "$q"/dock/*.qml "$q"/widgets/*.qml | xargs -0 -P "$(nproc)" -n 8 sh -c 'for f; do "$0" "$f" >/dev/null 2>&1 || echo "$f"; done' "$fmt")
     for f in $unread; do problem "QML doesn't parse: $f"; done
 fi
 
@@ -41,7 +41,7 @@ fi
 
 # --- colours: hex values only in the theme data (Themes.qml), the tokens (Theme.qml) and lines marked "// palette"
 while IFS= read -r hit; do problem "colour outside the theme files: $hit"; done < <(
-    grep -nE '"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"' "$q"/*.qml | grep -vE "^$q/(Themes|Theme)\.qml:|// palette|//.*\"#" | cut -c1-160
+    grep -nE '"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"' "$q"/*.qml "$q"/dock/*.qml "$q"/widgets/*.qml | grep -vE "^$q/(Themes|Theme)\.qml:|// palette|//.*\"#" | cut -c1-160
 )
 
 # --- shell scripts: formatting and shellcheck, when the tools (or Docker) are here; CI always runs them
@@ -95,6 +95,8 @@ bash tests/foreign-apps.sh | grep -v '^ok'
 bash tests/clip-kind.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/dock-order.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
+bash tests/widget-grid.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/converters.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1

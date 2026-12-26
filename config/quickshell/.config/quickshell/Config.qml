@@ -46,6 +46,7 @@ Singleton {
     readonly property alias battery: adapter.battery
     readonly property alias sound: adapter.sound
     readonly property alias hotCorners: adapter.hotCorners
+    readonly property alias widgets: adapter.widgets
     readonly property alias missionControl: adapter.missionControl
     readonly property alias powerMenu: adapter.powerMenu
     readonly property bool loaded: file.loaded
@@ -59,6 +60,7 @@ Singleton {
         },
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
                 iconSize: [24, 72], autoHide: "bool", look: ["theme", "solid", "frosted", "clear", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
+        widgets: { side: ["right", "left"], place: ["panel", "desktop"], screen: "string", items: "list", cell: [146, 200], seconds: "bool", ring: "bool", folder: "string", clocks: "list" },
         launcher: { webSearch: "string", showFiles: "bool", usage: "object",
                     style: ["spotlight", "panel", "launchpad"],
                     columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool",

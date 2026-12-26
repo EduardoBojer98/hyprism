@@ -70,6 +70,9 @@ Keys: `Super+Q` close, `Super+F` fullscreen, `Super+T` float or tile (floated ag
 `Super+Shift+1` to `0` send the window there, `Super+W` Mission Control, `Super+drag` and `Super+right-drag` move
 and resize. A three-finger swipe sideways switches workspace. The full list: `Super+/`.
 
+`Super+D` brings up your widgets at the side of the screen; Escape or a click beside them closes. "Edit widgets" under them
+adds, removes, resizes and rearranges. Settings → Widgets → Place keeps them on the desktop behind your windows instead.
+
 `Alt+Tab` shows the open windows, most recently used first: hold Alt and press Tab again (Shift+Tab goes back),
 let go of Alt to switch. One Alt+Tab goes back to the window before. Escape or a click outside cancels.
 

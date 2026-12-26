@@ -271,7 +271,10 @@ Singleton {
         screenshot: { name: "Screenshot", about: "Click to capture an area; right-click for the other screen tools" },
         trash: { name: "Trash", about: "What's in the trash; right-click twice to empty it" },
         downloads: { name: "Downloads", about: "Files downloaded today; click to open the folder" },
-        missionControl: { name: "Mission Control", about: "Click to see every workspace and window at once" }
+        missionControl: { name: "Mission Control", about: "Click to see every workspace and window at once" },
+        claude: { name: "Coding agents", about: "Clawd hops while a session needs you; click for the sessions, right-click to go to the one waiting longest",
+                  options: [{ key: "idle", label: "While no agent runs", values: ["sleep", "hide"], labels: ["Asleep", "Hidden"] }] },
+        widgets: { name: "Widgets", about: "Opens the widget panel at the side of the screen" }
     })
     readonly property bool dockReserves: Config.dock.enabled && !Config.dock.autoHide
     function dockShownOn(screen) { return Config.dock.enabled && !(screen && Config.dock.hiddenOn.some(k => Displays.matches(k, screen))) }

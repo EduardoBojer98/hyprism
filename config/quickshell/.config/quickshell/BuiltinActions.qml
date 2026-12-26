@@ -99,6 +99,7 @@ Singleton {
         panel("controlcenter", "Control Center", "\u{F0493}", () => ControlCenter.toggle(), { showIn: ["bar", "corner"] }),
         panel("launcher", "Spotlight", "\u{F0349}", () => Launcher.toggle(), { showIn: ["bar", "corner"] }),
         panel("notifications", "Notifications", "\u{F009A}", () => NotificationCenter.toggle(), { showIn: ["bar", "corner"] }),
+        panel("widgets", "Widgets", "\u{F056E}", () => Widgets.toggle(), { showIn: ["bar", "corner", "launcher"], words: "widgets panel side dashboard today notes to-do timer" }),
         panel("calendar", "Calendar", "\u{F00ED}", () => Calendar.toggle()),
         panel("weather", "Weather", "\u{F0595}", () => Weather.toggle()),
         panel("system", "System monitor", "\u{F035B}", () => Sensors.toggle()),

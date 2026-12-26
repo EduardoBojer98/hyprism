@@ -12,14 +12,25 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   and how much of your plan is used, goes to a session and starts a new one. Super+Alt+A goes to the one waiting longest.
 - Permission requests of Claude Code can be answered in that panel: Deny, Allow for session or Allow once, with everything
   that will run in view. Off until you switch it on (the item's settings), as it adds a hook to Claude Code's settings.
+- A widget panel (Super+D, or a Widgets button in the menu bar or dock) with 15 widgets in up to three sizes: weather,
+  clock, calendar, now playing, to-do, notes, timer, system, batteries, network, storage, coding agents, world clock,
+  clipboard and recent files. "Edit widgets" adds, removes, resizes and rearranges them by drag or keys. It slides in at
+  the right or left over your windows, or lives on the desktop behind them and comes to the front when called
+  (Settings → Widgets → Place).
+- Two dock widgets: Coding agents (Clawd, with a count when a session waits) and Widgets, which opens the panel.
+- Settings → Widgets, and in Settings → Dock a gallery that draws every dock widget live; click one to add or remove it.
 
 ### Changed
 
+- The dock's widgets are redrawn: each fills its whole tile like an app icon. The weather widget is the sky outside, media
+  the cover with its progress, volume a level, battery a battery, load and network graphs, and Downloads shows the newest
+  file's type. They work with the keyboard now, like the app icons.
 - Laptops: a short press of the power button sleeps instead of shutting down at once. Shutting down is in the power menu.
   An install you have gets it with `./install.sh --step laptop/10-lid.sh`, from the next restart.
 
 ### Fixed
 
+- The dock's launcher button lines up with the app icons.
 - The lock screen no longer looks frozen after the lid opens: Hyprland 0.57.2 draws nothing after sleep until the
   pointer moves, so waking now redraws every screen (`screens wake`).
 

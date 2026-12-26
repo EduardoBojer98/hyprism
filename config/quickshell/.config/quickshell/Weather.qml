@@ -62,6 +62,15 @@ Singleton {
             : k >= 71 && k <= 77 || k === 85 || k === 86 ? "snow" : k >= 95 ? "storm" : "cloudy"
     }
 
+    // the sky's colours, top and foot; dark enough everywhere for light text (palette). low: the sun near the horizon
+    function skyTones(k, night, low) {
+        const kind = iconOf(Math.max(0, k), !night), falling = ["rain", "snow", "storm"].includes(kind), covered = falling || kind === "fog" || kind === "cloudy"
+        if (night) return kind === "snow" ? ["#141b2b", "#36435a"] : covered ? ["#0b1119", "#263443"] : ["#070b1f", "#23305f"]   // palette
+        return low ? ["#2b3a6b", "#a85a3c"]   // palette
+             : kind === "storm" ? ["#1c1d2e", "#434060"] : kind === "rain" ? ["#2b3a48", "#4d6375"]   // palette
+             : kind === "snow" ? ["#4a5a6d", "#66788f"] : covered ? ["#414d59", "#62707d"] : ["#174a87", "#35719f"]   // palette
+    }
+
     function toggle(from) { IslandState.toggle("weather", from) }
     function show(i) { viewIndex = i ?? 0; if (!open) IslandState.open("weather") }
     onOpenChanged: if (open && (Date.now() - updated.getTime() > 10 * 60 * 1000 || stale)) refresh()

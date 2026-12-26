@@ -28,7 +28,7 @@ SettingsPageDisplays.qml:its MouseArea drags a screen rectangle; the clicks are 
 "
 n=0
 list=""
-for f in "$qs"/*.qml; do
+for f in "$qs"/*.qml "$qs"/dock/*.qml "$qs"/widgets/*.qml; do
     b=${f##*/}
     grep -q 'MouseArea' "$f" || continue
     grep -q 'onClicked' "$f" || continue

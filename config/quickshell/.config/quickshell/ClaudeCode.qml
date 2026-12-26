@@ -48,6 +48,7 @@ Singleton {
         const first = all.filter(s => s.mood === "alert").sort((a, b) => a.since - b.since)[0]
         if (first) show(first.id); else toggle()
     }
+    function readPlan() { plan.running = true }
     function age(since) {
         const m = Math.floor((Sys.now.getTime() / 1000 - since) / 60)
         return m < 1 ? "now" : m < 60 ? m + " min" : m < 1440 ? Math.floor(m / 60) + " h" : Math.floor(m / 1440) + " d"
@@ -65,7 +66,7 @@ Singleton {
         if (open && list.length === 0 && models.length === 0) IslandState.close()   // Claude Code was closed: its item goes, so does the panel
     }
     onOpenChanged: {
-        if (open) { plan.running = true; folders.running = true }
+        if (open) { readPlan(); folders.running = true }
         else { fresh = {}; take(all) }   // you have seen what finished
     }
 

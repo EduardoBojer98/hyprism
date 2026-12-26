@@ -71,7 +71,13 @@ between (`dock.iconSize`, 24 to 72 px). Open windows as names (`dock.nameOnly`) 
 name only, without an icon, picture or title, in the dock and in the bar.
 **Dock widgets.** Settings → Dock → Widgets (floating dock only). File: `dock.widgets`, ids in order: `clock`, `date`,
 `weather`, `media`, `volume`, `battery`, `load`, `network`, `screenshot`, `trash` (right-click twice to empty),
-`downloads`. Each reads only while it is on the dock.
+`downloads`, `missionControl`, `claude` (the coding agents), `widgets` (opens the widget panel). Each reads only while it
+is on the dock. A new one: a file `dock/<id>.qml` (a `DockBody`) and a row in `Theme.dockWidgets`.
+**Widget panel.** `Super+D` opens it; Settings → Widgets. File: `widgets.items`, in order, as `"id:size"` with size `s`,
+`m` or `l`; `widgets.side` = `"right"` or `"left"`; `widgets.place` = `"panel"` (slides in when called) or `"desktop"`
+(always there behind the windows, called to the front the same ways), `widgets.screen` for which screen then. Notes, to-dos
+and the timer are kept in `~/.local/share/hyprism/widgets.json`. A new one: a file `widgets/<id>.qml` (a `WidgetBody`)
+and a row in `Widgets.all`.
 
 ## Keys, input, screens
 

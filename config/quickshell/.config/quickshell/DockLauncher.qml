@@ -26,6 +26,9 @@ Item {
         id: launcherTile
         readonly property bool lit: Launcher.open || launcherArea.containsMouse
         anchors.centerIn: parent
+        // in line with the app icons and the widgets, which sit a little off the edge for their open-app mark
+        anchors.horizontalCenterOffset: dock.vertical ? -3 * dock.sign : 0
+        anchors.verticalCenterOffset: dock.vertical ? 0 : -3 * dock.sign
         width: dock.iconSize
         height: dock.iconSize
         radius: dock.shape === "block" ? 0 : Math.round(dock.iconSize * 0.27)

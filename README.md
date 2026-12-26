@@ -143,7 +143,9 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
   **System info** shows any of 27 readings (processor, temperatures, graphics, memory, drives, network, battery, fans…)
   in your order, as icons or words, with warning levels.
 - **Dock:** at the bottom, left or right, on the screens you choose. Pinned apps (drag to reorder), open windows as pictures,
-  icons or names, previews on hover, auto-hide, five looks, and widgets (clock, weather, media, downloads and more).
+  icons or names, previews on hover, auto-hide, five looks, and widgets (clock, weather, media, downloads, coding agents and more).
+- **Widgets:** a panel at the side of the screen (`Super+D`) or on the desktop behind your windows, with 15 widgets: weather,
+  calendar, to-do, notes, timer, batteries, system, world clock and more.
 - **Windows:** tiled (split, main + stack or scrolling) or floating, focus that follows the mouse, snapping, rules per app,
   a window switcher (`Alt+Tab`), hot corners, touchpad gestures, a scratchpad, workspaces made as needed or fixed per screen.
 - **Displays:** arrange, scale, rotate, adaptive sync, HDR, layouts remembered per monitor, a quick switcher (`Super+P`), and
@@ -269,6 +271,7 @@ every one on screen**. They are defined in `config/hypr/.config/hypr/modules/bin
 | `Super+A` | All applications |
 | `Super+C` | Control Center |
 | `Super+N` | Notification centre |
+| `Super+D` | Widgets |
 | `Super+Alt+A` | Go to the coding agent that waits for you |
 | `Super+Shift+N` | Do Not Disturb on / off |
 | `Super+/` | Keyboard shortcuts (this list) |

@@ -27,11 +27,7 @@ Item {
     function arcX(t) { return riseX + (setX - riseX) * (1 - Math.cos(Math.PI * t)) / 2 }
     function arcY(t) { return ground - Math.sin(Math.PI * t) * arcH }
 
-    // top and foot of the sky; dark enough everywhere for light text (palette)
-    readonly property var tones: night ? (kind === "snow" ? ["#141b2b", "#36435a"] : falling || covered ? ["#0b1119", "#263443"] : ["#070b1f", "#23305f"])   // palette
-        : low ? ["#2b3a6b", "#a85a3c"]   // palette
-        : kind === "storm" ? ["#1c1d2e", "#434060"] : kind === "rain" ? ["#2b3a48", "#4d6375"]   // palette
-        : kind === "snow" ? ["#4a5a6d", "#66788f"] : covered ? ["#414d59", "#62707d"] : ["#174a87", "#35719f"]   // palette
+    readonly property var tones: Weather.skyTones(code, night, low)   // top and foot of the sky
 
     Rectangle {
         anchors.fill: parent

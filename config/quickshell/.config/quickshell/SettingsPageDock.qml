@@ -12,9 +12,7 @@ ColumnLayout {
 
     property string query: ""
     readonly property var pinned: Config.dock.pinned
-    // every widget: the shown ones in their order, then the rest
     readonly property var widgets: Config.dock.widgets.filter(id => Theme.dockWidgets[id] !== undefined)
-    readonly property var widgetList: widgets.concat(Object.keys(Theme.dockWidgets).filter(id => !widgets.includes(id)))
     // everything on the dock in its order (DockOrder.arrange): a move saves dock.order, and pinned and widgets in
     // the same order, so the dock's own drag agrees with it
     readonly property var order: DockOrder.arrange(Config.dock.order, Config.dock.launcher, pinned, widgets)
@@ -302,7 +300,70 @@ ColumnLayout {
         }
     }
 
-    // one list of everything on the dock, in its order: drag a row or use the arrows; add apps and widgets below
+    // every widget, drawn as it looks on the dock now; a click puts it on or takes it off
+    SettingGroup {
+        visible: Config.dock.enabled
+        title: "Widgets"
+        SettingRow { label: "Choose your widgets"; hint: "Click one to add it at the dock's end or take it off. Their order and options are below" }
+        Flow {   // section "dock", key "widgets"
+            id: gallery
+            Layout.fillWidth: true; Layout.leftMargin: Theme.spaceM; Layout.rightMargin: Theme.spaceM; Layout.bottomMargin: Theme.spaceM
+            readonly property int columns: Math.max(3, Math.floor(width / 112))
+            Repeater {
+                model: Object.keys(Theme.dockWidgets)
+                Rectangle {
+                    id: tile
+                    required property string modelData
+                    readonly property bool on: page.widgets.includes(modelData)
+                    function flip() { page.showWidget(modelData, !on) }
+                    width: Math.floor(gallery.width / gallery.columns); height: 96
+                    radius: Theme.radius
+                    color: tileArea.containsMouse ? Theme.fillHover : "transparent"
+                    activeFocusOnTab: true
+                    Keys.onReturnPressed: flip()
+                    Keys.onSpacePressed: flip()
+                    FocusRing {}
+                    WidgetSample {
+                        id: pic
+                        modelData: tile.modelData
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: Theme.spaceM }
+                        lit: tileArea.containsMouse || tile.activeFocus
+                    }
+                    Rectangle {   // on the dock
+                        visible: tile.on
+                        anchors { left: pic.right; top: pic.top; leftMargin: -12; topMargin: -6 }
+                        width: 18; height: 18; radius: Theme.radius === 0 ? 0 : 9
+                        color: Theme.accent
+                        border { width: 2; color: Theme.surfaceColor }
+                        Text { anchors.centerIn: parent; text: "\u{F012C}"; color: Theme.accentText; font { family: Theme.iconFont; pixelSize: Theme.fontCaption } }
+                    }
+                    Text {
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: Theme.spaceS }
+                        horizontalAlignment: Text.AlignHCenter
+                        text: Theme.dockWidgets[tile.modelData].name
+                        elide: Text.ElideRight
+                        color: tile.on ? Theme.text : Theme.subtext
+                        font { family: Theme.font; pixelSize: Theme.fontCaption }
+                    }
+                    MouseArea {
+                        id: tileArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: tile.flip()
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.name: Theme.dockWidgets[tile.modelData].name
+                        Accessible.description: Theme.dockWidgets[tile.modelData].about
+                        Accessible.checkable: true
+                        Accessible.checked: tile.on
+                        Accessible.onPressAction: tile.flip()
+                    }
+                }
+            }
+        }
+    }
+
+    // one list of everything on the dock, in its order: drag a row or use the arrows; add apps below
     SettingGroup {
         title: "Order · drag to arrange the whole dock"
         Repeater {
@@ -336,8 +397,12 @@ ColumnLayout {
                         implicitSize: 24
                         source: it.kind === "app" ? Quickshell.iconPath(DesktopEntries.byId(it.modelData.slice(4))?.icon ?? "", "application-x-executable") : ""
                     }
+                    Loader {
+                        active: it.kind === "widget"
+                        sourceComponent: WidgetSample { modelData: it.modelData.slice(7); s: 28; lit: it.hovered }
+                    }
                     Rectangle {
-                        visible: it.kind !== "app"
+                        visible: it.kind === "launcher" || it.kind === "running"
                         anchors.fill: parent
                         radius: Math.round(width * 0.27)
                         color: Qt.alpha(Theme.text, 0.08)
@@ -345,8 +410,8 @@ ColumnLayout {
                         Text {
                             visible: it.kind !== "launcher"
                             anchors.centerIn: parent
-                            text: it.kind === "running" ? "\u{F05AF}" : "\u{F056E}"
-                            color: it.kind === "running" ? Theme.text : Theme.accent
+                            text: "\u{F05AF}"
+                            color: Theme.text
                             font { family: Theme.iconFont; pixelSize: Theme.fontSize }
                         }
                     }
@@ -362,7 +427,7 @@ ColumnLayout {
                     }
                     Text {
                         width: parent.width
-                        text: ({ launcher: "Opens Search & Launcher", app: "Pinned app", widget: "Widget",
+                        text: ({ launcher: "Opens Search & Launcher", app: "Pinned app", widget: Theme.dockWidgets[it.modelData.slice(7)]?.about ?? "Widget",
                                  running: Config.dock.showRunning ? (Config.dock.combine ? "Apps you have open that aren't pinned" : "Every open window") : "Off: turn on Show open apps above" })[it.kind]
                         elide: Text.ElideRight
                         color: Theme.subtext
@@ -411,19 +476,10 @@ ColumnLayout {
             }
         }
         SettingRow {
-            visible: page.widgetList.length > page.widgets.length || !Config.dock.launcher
-            label: "Add to the dock"
-            hint: "Widgets join at the end; drag them anywhere"
-        }
-        Flow {
-            visible: page.widgetList.length > page.widgets.length || !Config.dock.launcher
-            Layout.fillWidth: true; Layout.leftMargin: 16; Layout.rightMargin: 16; Layout.bottomMargin: 12
-            spacing: 8
-            PillButton { visible: !Config.dock.launcher; text: "+ Launcher button"; onClicked: Config.set("dock", "launcher", true) }
-            Repeater {
-                model: page.widgetList.filter(id => !page.widgets.includes(id))
-                PillButton { required property string modelData; text: "+ " + Theme.dockWidgets[modelData].name; onClicked: page.showWidget(modelData, true) }
-            }
+            visible: !Config.dock.launcher
+            label: "Launcher button"
+            hint: "Opens Search & Launcher"
+            PillButton { text: "Add"; onClicked: Config.set("dock", "launcher", true) }
         }
     }
 
@@ -441,6 +497,14 @@ ColumnLayout {
         id: widgetSheet
         section: "dock"; key: "widgetOptions"
         title: Theme.dockWidgets[page.editingWidget]?.name ?? ""
+        Loader {   // it follows the options as you pick them
+            id: sheetPic
+            property string of: page.editingWidget
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: Theme.spaceS
+            active: widgetSheet.shown && of !== ""
+            sourceComponent: WidgetSample { modelData: sheetPic.of; s: 72 }
+        }
         Text {
             Layout.fillWidth: true
             text: Theme.dockWidgets[page.editingWidget]?.about ?? ""
