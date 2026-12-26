@@ -1,6 +1,7 @@
 # Module: laptop
 
 Lid behaviour for any laptop: sleep when the lid closes, keep running when an external screen is connected.
+A short press of the power button sleeps as well; shutting down is in the power menu.
 
 - **On when:** the computer is a laptop (`machine.form`).
 - **Adds:** one system file, `/etc/systemd/logind.conf.d/50-hyprism-lid.conf`.

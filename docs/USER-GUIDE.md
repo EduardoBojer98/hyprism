@@ -212,7 +212,7 @@ change a choice or a slider, Page Up and Page Down scroll the page.
 A dot after a setting means you changed it: click the dot to put its default back. **Undo** (`Ctrl+Z`, or the button that
 shows after a change) takes back the last change. `Alt+Left` and `Alt+Right`, or the mouse's side buttons, go back and forward.
 
-Everything applies right away except language (next login) and lid behaviour (a system file set by the `laptop` module).
+Everything applies right away except language (next login) and lid and power button behaviour (a system file set by the `laptop` module).
 
 ## Your files
 

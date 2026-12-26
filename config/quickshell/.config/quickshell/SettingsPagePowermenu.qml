@@ -184,7 +184,7 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        text: "It opens from the Control Center's power button, the utility menu or the Power key. Arrows pick an action and Enter runs it, or press its letter or number. Escape closes."
+        text: "It opens from the Control Center's power button or the utility menu. Arrows pick an action and Enter runs it, or press its letter or number. Escape closes."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontCaption }

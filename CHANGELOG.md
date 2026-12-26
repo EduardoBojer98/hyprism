@@ -13,6 +13,11 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Permission requests of Claude Code can be answered in that panel: Deny, Allow for session or Allow once, with everything
   that will run in view. Off until you switch it on (the item's settings), as it adds a hook to Claude Code's settings.
 
+### Changed
+
+- Laptops: a short press of the power button sleeps instead of shutting down at once. Shutting down is in the power menu.
+  An install you have gets it with `./install.sh --step laptop/10-lid.sh`, from the next restart.
+
 ### Fixed
 
 - The lock screen no longer looks frozen after the lid opens: Hyprland 0.57.2 draws nothing after sleep until the
