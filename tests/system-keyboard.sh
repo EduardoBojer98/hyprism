@@ -13,6 +13,7 @@ check() { if eval "$2"; then echo "ok: $1"; else
 fi; }
 mkdir -p "$t/etc/X11/xorg.conf.d"
 x=$t/etc/X11/xorg.conf.d/00-keyboard.conf
+# shellcheck disable=SC2329 # called inside the check strings
 kb() { HYPRISM_ROOT=$t bash -c '. lib/detect.sh && system_keyboard'; }
 
 check "no files: nothing" '[[ -z $(kb) ]]'
