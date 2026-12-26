@@ -135,4 +135,10 @@ if "$s" open 999999999 2>/dev/null; then
     echo "xx opening an ended session must fail"
     fail=1
 else echo "ok: opening an ended session fails"; fi
+session 9 '{"status":"idle","hostSessionId":"local_00-9"}' "$(said '{"type":"text","text":"done"}')"
+mkdir "$CLAUDE_CONFIG_DIR/bin"
+printf '%s\n' '#!/bin/sh' "echo \"\$1\"" >"$CLAUDE_CONFIG_DIR/bin/xdg-open"
+chmod +x "$CLAUDE_CONFIG_DIR/bin/xdg-open"
+json=$(PATH=$CLAUDE_CONFIG_DIR/bin:$PATH "$s" open "${pids[-1]}" | jq -R .)
+expect "one in the Claude app opens there, also when it isn't waiting" . "claude://code/continue?session=local_00-9"
 exit "$fail"

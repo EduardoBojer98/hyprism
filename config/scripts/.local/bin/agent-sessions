@@ -354,8 +354,8 @@ def bring_up(pid):
     if not s and not any(c["id"] == str(pid) for c in codex()):
         sys.exit(f"agent-sessions: no running session {pid}")
     host = str((s or {}).get("hostSessionId") or "")
-    if re.fullmatch(r"local_[0-9a-f-]+", host):   # it lives in the Claude app, which has a link for it
-        os.execvp("xdg-open", ["xdg-open", "claude://code/needs-input?session=" + host])
+    if re.fullmatch(r"local_[0-9a-f-]+", host):   # it lives in the Claude app; its needs-input link only finds waiting ones
+        os.execvp("xdg-open", ["xdg-open", "claude://code/continue?session=" + host])
     focus(pid)
 
 
