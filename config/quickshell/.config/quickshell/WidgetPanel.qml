@@ -46,8 +46,8 @@ PanelWindow {
     WlrLayershell.keyboardFocus: raised ? WlrKeyboardFocus.Exclusive : pinned ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     mask: Region { item: win.raised ? strip : win.pinned ? tiles : null; Region { item: win.editing ? gallery : null } }
     // armed a beat after opening: Hyprland clears a grab that starts in the same commit as the panel's new mask
-    HyprlandFocusGrab { id: grab; windows: [win]; onCleared: Widgets.close() }
-    Timer { id: arm; interval: Theme.menuArm; onTriggered: grab.active = win.raised }
+    HyprlandFocusGrab { id: grab; property bool armed: false; active: armed && !Osk.visible; windows: [win]; onCleared: Widgets.close() }
+    Timer { id: arm; interval: Theme.menuArm; onTriggered: grab.armed = win.raised }
 
     property real reveal: 0
     Binding on reveal { value: win.raised || win.pinned ? 1 : 0 }
@@ -59,7 +59,7 @@ PanelWindow {
         if (draft) Widgets.save(draft)
         draft = null; dragged = ""
     }
-    onRaisedChanged: if (raised) { arm.restart(); if (!pinned) flick.contentY = 0; root.forceActiveFocus() } else { arm.stop(); grab.active = false; draft = null; dragged = "" }
+    onRaisedChanged: if (raised) { arm.restart(); if (!pinned) flick.contentY = 0; root.forceActiveFocus() } else { arm.stop(); grab.armed = false; draft = null; dragged = "" }
 
     FocusScope {
         id: root

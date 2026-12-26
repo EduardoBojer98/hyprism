@@ -10,7 +10,8 @@ set -euo pipefail
 . "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
 case ${1:-} in -h | --help) usage ;; esac
 
-rotate() { hyprctl eval "laptop_panel($1)" >/dev/null; } # function from hypr/modules/monitors.lua
+tablet_file=${XDG_RUNTIME_DIR:-/run/user/$UID}/hyprism-tablet # there while folded; Inputs.qml reads it when the shell starts
+rotate() { hyprctl eval "laptop_panel($1)" >/dev/null; }      # function from hypr/modules/monitors.lua
 # Settings > Touch & Tablet (settings.json touch): the value, or the default when unset or unreadable
 touch_setting() { jq -r --arg k "$1" --arg d "$2" 'if (.touch // {}) | has($k) then .touch[$k] | tostring else $d end' "$HOME/.config/quickshell/settings.json" 2>/dev/null || echo "$2"; }
 osk() { busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b "$1" >/dev/null 2>&1 || true; }
@@ -22,10 +23,12 @@ case "${1:-} ${2:-}" in
     "tablet on")
         pkill -f "panel rotate" || true
         [[ $(touch_setting autoRotate true) == true ]] && setsid -f "$0" rotate
+        touch "$tablet_file"
         qs ipc call tablet set true >/dev/null 2>&1 || true # finger-sized controls in the shell
         [[ $(touch_setting oskInTablet false) == true ]] && osk true
         ;;
     "tablet off")
+        rm -f "$tablet_file"
         qs ipc call tablet set false >/dev/null 2>&1 || true
         [[ $(touch_setting oskInTablet false) == true ]] && osk false
         pkill -f "panel rotate" || true

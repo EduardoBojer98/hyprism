@@ -41,6 +41,10 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- On-screen keyboard: with the screen folded back it opens when you tap a text field and closes when you leave it, in
+  apps and in the launcher (Settings → Touch & Tablet; on by default, was off). The menu bar gets a button to hide or open
+  it while folded. It no longer stays on the screen, or stays away for good, after an app quits with a field in use, and
+  a tap on its keys no longer closes the launcher.
 - Settings and the menu bar showed system updates that CachyOS's own update notifier didn't: with that notifier on, they
   now show its list and change with it. "Check now" in Updates & Backups asks it to look again too.
 - The dock's launcher button lines up with the app icons.

@@ -411,7 +411,8 @@ JsonAdapter {
         property bool swipe: false               // three fingers sideways on the screen switch workspaces
         property bool autoRotate: true           // tablet mode turns the screen with the device (~/.local/bin/panel)
         property bool oskInTablet: false         // tablet mode shows the on-screen keyboard
-        property bool oskAuto: false             // the on-screen keyboard pops up when a text field is tapped
+        property bool oskAutoTablet: true        // in tablet mode the on-screen keyboard pops up when a text field is focused
+        property bool oskAuto: false             // it pops up outside tablet mode too
         property bool oskLayouts: true           // the on-screen keyboard offers your keyboard layouts
     }
     property JsonObject displays: JsonObject {

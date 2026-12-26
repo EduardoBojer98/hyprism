@@ -252,6 +252,7 @@ Scope {
         visible: popup.visible
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore
+        margins.bottom: Osk.inset(screen)
         color: "transparent"
         WlrLayershell.namespace: "qs-" + popup.name
         WlrLayershell.layer: WlrLayer.Overlay
@@ -398,10 +399,11 @@ Scope {
         onVisibleChanged: if (visible) popup.takeFocus()
     }
 
-    // the catcher above only covers this monitor; Hyprland reports clicks on the others
+    // the catcher above only covers this monitor; Hyprland reports clicks on the others. Not with the on-screen
+    // keyboard: a tap on a key would count as outside, and a field focused through a grab never calls the keyboard
     HyprlandFocusGrab {
         windows: [win]
-        active: popup.open
+        active: popup.open && !Osk.auto && !Osk.visible
         onCleared: popup.hide()
     }
 

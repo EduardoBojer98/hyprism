@@ -10,11 +10,17 @@ Singleton {
     id: root
     property bool touchpad: true
     property bool touchscreen: true
-    // tablet mode (a 2-in-1 folded): controls grow to finger size (Theme.hit). Set by ~/.local/bin/panel
+    // tablet mode (a 2-in-1 folded): controls grow to finger size (Theme.hit). Set by ~/.local/bin/panel,
+    // which also leaves a file, so a shell that restarts while folded still knows
     property bool tablet: false
     IpcHandler {
         target: "tablet"
         function set(on: bool): void { root.tablet = on }
+    }
+    Process {
+        running: true
+        command: ["sh", "-c", '[ -e "$XDG_RUNTIME_DIR/hyprism-tablet" ]']
+        onExited: code => { if (code === 0) root.tablet = true }
     }
     property string touchpadName: ""
     property bool hasTouchscreen: false

@@ -472,7 +472,8 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `swipe` | `bool` | `false` | three fingers sideways on the screen switch workspaces |
 | `autoRotate` | `bool` | `true` | tablet mode turns the screen with the device (~/.local/bin/panel) |
 | `oskInTablet` | `bool` | `false` | tablet mode shows the on-screen keyboard |
-| `oskAuto` | `bool` | `false` | the on-screen keyboard pops up when a text field is tapped |
+| `oskAutoTablet` | `bool` | `true` | in tablet mode the on-screen keyboard pops up when a text field is focused |
+| `oskAuto` | `bool` | `false` | it pops up outside tablet mode too |
 | `oskLayouts` | `bool` | `true` | the on-screen keyboard offers your keyboard layouts |
 
 ## displays

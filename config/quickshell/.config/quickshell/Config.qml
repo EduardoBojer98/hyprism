@@ -128,7 +128,7 @@ Singleton {
                  scrollFactor: [0.2, 3], middleEmulation: "bool", dragLock: "bool", mouseNaturalScroll: "bool", mouseScrollFactor: [0.2, 3],
                  accelProfile: ["adaptive", "flat"], leftHanded: "bool", mouseByApp: "bool", numlock: "bool", capsLock: ["caps", "escape", "ctrl", "off"],
                  swipeInvert: "bool", swipeCreate: "bool", swipeForever: "bool", boards: "boards", imported: "bool" },
-        touch: { output: "name", swipe: "bool", autoRotate: "bool", oskInTablet: "bool", oskAuto: "bool", oskLayouts: "bool" },
+        touch: { output: "name", swipe: "bool", autoRotate: "bool", oskInTablet: "bool", oskAutoTablet: "bool", oskAuto: "bool", oskLayouts: "bool" },
         displays: { layout: "displays", autoHdr: "bool", sendContentType: "bool", xwaylandNativeScale: "bool",
                     vrr: ["off", "on", "fullscreen"], preferHighRefresh: "bool", presets: "presets", defaultPreset: "string",
                     newScreen: ["right", "left", "above", "below", "mirror"], main: "string", barOnMainOnly: "bool", imported: "bool" },

@@ -49,9 +49,15 @@ ColumnLayout {
         }
         SettingRow {
             visible: Osk.installed
-            label: "Show the on-screen keyboard"
-            hint: "Opens when the screen folds back, closes when it comes up"
+            label: "Show the keyboard right away"
+            hint: "Opens when the screen folds back, before you tap a field"
             ConfigToggle { section: "touch"; key: "oskInTablet" }
+        }
+        SettingRow {
+            visible: Osk.installed
+            label: "Pop up the keyboard for text fields"
+            hint: "Opens when you tap a field, closes when you leave it. The menu bar gets a button to open or hide it yourself"
+            ConfigToggle { section: "touch"; key: "oskAutoTablet" }
         }
     }
 
@@ -64,8 +70,8 @@ ColumnLayout {
         }
         SettingRow {
             visible: Osk.installed
-            label: "Pop up when I tap a text field"
-            hint: "Off: only the keyboard button (Control Center, the menu bar) shows it"
+            label: "Pop up outside tablet mode too"
+            hint: "For every text field, also one you click or reach with the keys"
             ConfigToggle { section: "touch"; key: "oskAuto" }
         }
         SettingRow {

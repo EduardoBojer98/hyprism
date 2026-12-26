@@ -54,7 +54,7 @@ OUTSIDE = ("access", "appearance", "displays", "idle", "input", "terminal", "tou
 SHELL = {
     "appearance.mode", "appearance.desktopMode", "appearance.appMode", "appearance.wallpaper", "appearance.wallpaperColours",
     "appearance.fontScale", "appearance.monoTray", "displays.barOnMainOnly",
-    "touch.autoRotate", "touch.oskInTablet",   # read by `panel` when the screen folds
+    "touch.autoRotate", "touch.oskInTablet", "touch.oskAutoTablet",   # count when the screen folds (`panel`, Osk.qml)
 }
 # options that only count together with another one
 NEEDS = {

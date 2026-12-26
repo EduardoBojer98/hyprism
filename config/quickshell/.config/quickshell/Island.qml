@@ -31,7 +31,12 @@ Scope {
     // your bar layout: the island draws the middle list, the satellites the two ends
     readonly property var layout: Theme.barLayoutFor(name)
     readonly property var leftItems: layout.start.filter(i => BarItems.settings(i).enabled !== false)   // hidden in Settings > Menu Bar
-    readonly property var rightItems: layout.end.filter(i => BarItems.settings(i).enabled !== false)   // hidden in Settings > Menu Bar
+    readonly property var rightItems: {
+        const own = layout.end.filter(i => BarItems.settings(i).enabled !== false)
+        // tablet mode: the on-screen keyboard's button, unless your bar has one
+        const all = layout.start.concat(layout.center, layout.end)
+        return Inputs.tablet && Osk.installed && !all.some(i => BarItems.base(i) === "osk") ? ["osk"].concat(own) : own
+    }
 
     PanelWindow {
         id: win
@@ -53,7 +58,7 @@ Scope {
         Connections { target: root; function onOpenViewChanged() { if (root.openView) grabLater.restart(); else win.grabbing = false } }
         HyprlandFocusGrab {
             windows: [win]
-            active: win.grabbing
+            active: win.grabbing && !Osk.visible   // a tap on the on-screen keyboard is not a click outside
             onCleared: IslandState.close()
         }
 

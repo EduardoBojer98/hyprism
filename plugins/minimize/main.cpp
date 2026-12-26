@@ -9,6 +9,8 @@
 // Hyprland tells every Wayland app it is maximised (so apps skip their own borders), watch() tells X11 apps too, and an app button that already
 // asked to un-maximise stays dead. A window floated after it opened, without a title bar, is told it isn't, until
 // it is tiled or maximised again, so its own maximise button works.
+// On-screen keyboard: an app that quits with a text field focused leaves the input method half told (Hyprland sends
+// deactivate without the done that applies it), so squeekboard stayed up, or hidden for good: watchField() sends it.
 // Built and loaded by ~/.local/bin/hypr-plugins.
 #define WLR_USE_UNSTABLE
 #include <chrono>
@@ -25,6 +27,9 @@
 #include <hyprland/src/plugins/PluginAPI.hpp>
 #include <hyprland/src/desktop/state/FocusState.hpp>
 #include <hyprland/src/output/Monitor.hpp>
+#include <hyprland/src/managers/input/InputManager.hpp>
+#include <hyprland/src/protocols/InputMethodV2.hpp>
+#include <hyprland/src/protocols/TextInputV3.hpp>
 #include <hyprland/src/protocols/XDGShell.hpp>
 #include <hyprland/src/protocols/core/DataDevice.hpp>
 #include <hyprland/src/protocols/core/Compositor.hpp>
@@ -190,6 +195,22 @@ static void opened(PHLWINDOW w) {
     });
 }
 
+// one listener per app's text input, replaced when its address is used again. A done with nothing new changes
+// nothing, so it needs no check for whether one was missing
+static std::unordered_map<CTextInputV3*, CHyprSignalListener> g_fields;
+
+static void watchField(WP<CTextInputV3> ref) {
+    const auto input = ref.lock();
+    if (!input)
+        return;
+    g_fields[input.get()] = input->m_events.destroy.listen([] {
+        g_pEventLoopManager->doLater([] {   // after Hyprland's own deactivate
+            if (const auto ime = g_pInputManager->m_relay.m_inputMethod.lock())
+                ime->done();
+        });
+    });
+}
+
 static void watch(PHLWINDOW w) {
     // X11 apps too (Hyprland tells only Wayland ones): ONLYOFFICE told it isn't drew its own frame and shadow in the tile
     w->backend().setMaximized(true);
@@ -216,6 +237,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     static auto onOpen    = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { watch(w); opened(w); });
     static auto onClose   = Event::bus()->m_events.window.close.listen([](PHLWINDOW w) { closing(w); });
+    static auto onField   = PROTO::textInputV3->m_events.newTextInput.listen([](const auto& input) { watchField(input); });
     static auto onDestroy = Event::bus()->m_events.window.destroy.listen([](PHLWINDOWREF w) { g_listeners.erase(w.get()); g_fullscreenAt.erase(w.get()); });
     static auto onFs      = Event::bus()->m_events.window.fullscreen.listen([](PHLWINDOW w) { g_fullscreenAt[w.get()] = std::chrono::steady_clock::now(); });
     static auto onMouse   = Event::bus()->m_events.input.mouse.move.listen([](Vector2D, Event::SCallbackInfo&) { mouseMoved(); });
@@ -239,4 +261,5 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
 APICALL EXPORT void PLUGIN_EXIT() {
     g_listeners.clear();
+    g_fields.clear();
 }
