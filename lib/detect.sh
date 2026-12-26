@@ -232,6 +232,26 @@ hw_override() {
     printf '%s = %s\n' "$1" "$2" >>"$HW_FILE"
 }
 
+# The system's keyboard, as the distro installer or localectl left it: "layout|variant|switch key" ("" when unknown).
+# Hyprland takes none of it by itself. Read as text and filtered: the values end up in a Lua file and a login command.
+system_keyboard() {
+    local x=$HW_ROOT/etc/X11/xorg.conf.d/00-keyboard.conf v=$HW_ROOT/etc/vconsole.conf layout="" variant="" options="" o
+    if [[ -r $x ]]; then
+        layout=$(sed -nE 's/^[^#]*"XkbLayout"[[:space:]]+"([^"]*)".*/\1/p' "$x" | head -1)
+        variant=$(sed -nE 's/^[^#]*"XkbVariant"[[:space:]]+"([^"]*)".*/\1/p' "$x" | head -1)
+        options=$(sed -nE 's/^[^#]*"XkbOptions"[[:space:]]+"([^"]*)".*/\1/p' "$x" | head -1)
+    fi
+    if [[ -z $layout && -r $v ]]; then
+        layout=$(sed -nE 's/^XKBLAYOUT="?([^"]*)"?$/\1/p' "$v" | head -1)
+        variant=$(sed -nE 's/^XKBVARIANT="?([^"]*)"?$/\1/p' "$v" | head -1)
+        options=$(sed -nE 's/^XKBOPTIONS="?([^"]*)"?$/\1/p' "$v" | head -1)
+    fi
+    [[ $layout =~ ^[a-z0-9_,]+$ ]] || return 0
+    [[ $variant =~ ^[A-Za-z0-9_,-]*$ ]] || variant=""
+    o=$(tr ',' '\n' <<<"$options" | grep -xE 'grp:(alt_shift|ctrl_shift|caps)_toggle' | head -1 || true) # the ones Settings offers
+    echo "$layout|$variant|$o"
+}
+
 # True when every NVIDIA card is Turing (GTX 16 / RTX 20) or newer: the current driver (open kernel modules) runs
 # them. Older cards (Pascal, Maxwell, Volta) need the 580xx branch. Turing's first PCI id is 0x1e02; every older
 # chip is below 0x1e00 (NVIDIA's supported-chips list). A card without a readable id counts as new.

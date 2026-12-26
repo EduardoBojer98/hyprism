@@ -80,6 +80,15 @@ links() {
     local settings=$HOME/.config/hypr/settings f
     [[ -d $settings ]] || run mkdir -p "$settings"
     for f in "$REPO"/config/hypr/.config/hypr/defaults/*.conf; do [[ -e $settings/$(basename "$f") ]] || run cp "$f" "$settings/"; done
+    # A first install starts with the system's keyboard layout, not US: the lock screen asks for your password with it
+    local kb layout variant options
+    kb=$(system_keyboard)
+    IFS='|' read -r layout variant options <<<"$kb"
+    if [[ ! -e $settings/input.lua && -n $layout && ($layout != us || -n $variant) ]]; then
+        echo "   keyboard layout from the system: $layout${variant:+ ($variant)}"
+        $DRY || printf 'return { ["kb_layout"] = "%s", ["kb_variant"] = "%s", ["kb_options"] = "%s" }\n' \
+            "$layout" "$variant" "$options" >"$settings/input.lua"
+    fi
     # shortcut: the first wallpaper is a fixed file until themes become folders (roadmap C1)
     [[ -e $settings/wallpaper || ! -e $HOME/Pictures/Wallpapers/glass-night.png ]] || run ln -s "$HOME/Pictures/Wallpapers/glass-night.png" "$settings/wallpaper"
     [[ -e $HOME/.config/fuzzel/theme.ini ]] || { run mkdir -p "$HOME/.config/fuzzel" && run cp "$REPO/config/fuzzel/.config/fuzzel/theme-default.ini" "$HOME/.config/fuzzel/theme.ini"; }

@@ -49,6 +49,8 @@ repo=/opt/elsewhere/my-setup
 git -C $repo rev-parse --git-dir >/dev/null 2>&1 ||
     sudo -u tester -H bash -c "cd $repo && rm -f .git && git init -q && git add -A && git -c user.name=t -c user.email=t@t commit -qm test"
 bash $repo/tests/detect.sh make /opt/fixtures
+# a German keyboard on that computer: the login screen and the first session must start with it
+mkdir -p /opt/fixtures/laptop-intel/etc && echo 'XKBLAYOUT="de"' >/opt/fixtures/laptop-intel/etc/vconsole.conf
 as() { sudo -u tester -H env HYPRISM_ROOT=/opt/fixtures/laptop-intel bash -c "cd $repo && $1"; }
 state=/home/tester/.local/state/hyprism
 units=(NetworkManager.service docker.socket docker.service ufw.service greetd.service fakedm.service)
@@ -87,6 +89,8 @@ echo "===== INSTALLED"
 [[ $(dm) == greetd.service ]] || fail "greetd is not the display manager ($(dm))"
 ! systemctl is-enabled -q fakedm.service || fail "the old login manager is still enabled"
 { grep -q session.sh /etc/greetd/config.toml && grep -q "exec regreet" /etc/greetd/session.sh; } || fail "/etc/greetd does not start ReGreet"
+grep -q 'command = "env XKB_DEFAULT_LAYOUT=de cage ' /etc/greetd/config.toml || fail "the login screen does not get the system's keyboard layout"
+grep -q '"kb_layout"\] = "de"' /home/tester/.config/hypr/settings/input.lua || fail "the first session does not get the system's keyboard layout"
 [[ -f /etc/systemd/logind.conf.d/50-hyprism-lid.conf ]] || fail "the laptop's lid file is missing"
 grep -q "^HandlePowerKey=suspend" /etc/systemd/logind.conf.d/50-hyprism-lid.conf || fail "the power button does not sleep"
 systemctl is-enabled -q docker.socket || fail "docker.socket is not enabled"
