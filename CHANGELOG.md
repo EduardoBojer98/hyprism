@@ -4,6 +4,21 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Fixed (first install)
+
+- A keyboard that isn't US starts with its own layout: the installer reads the system's (localectl) and gives it to
+  the first session, the lock screen and the themed login screen. Before, all three were US.
+- Python is installed. The keyboard pictures, the layout switcher and the coding agents need it, and no package list
+  named it.
+- An ASUS desktop or motherboard no longer gets the ROG laptop keys in Settings → Shortcuts.
+- The one-line install says so plainly when GitHub can't be reached, and installs the copy that is there when only
+  the update of it failed.
+
+### Changed (no releases)
+
+- Installs and updates follow the branch `main`; there are no GitHub releases or tags to make. Settings → About shows
+  the version and commit, and the update test starts from 2.0.0 by commit.
+
 ### Added
 
 - A Coding agents item for the menu bar (Settings → Menu Bar → Add to the bar): Clawd, Claude Code's pixel mascot, hops
