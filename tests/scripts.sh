@@ -43,7 +43,8 @@ printf '#!/bin/sh\necho "$*" >>"%s/qs.log"\n[ "$1" = list ] && echo "[{\\"pid\\"
 chmod +x "$t/qsbin/qs"
 PATH="$t/qsbin:$PATH" bash "$bin/shell-stop"
 check "shell-stop ends the shell" '! kill -0 "$shell" 2>/dev/null'
-check "shell-stop ends its helpers" '! kill -0 "$(<"$t/helper")" 2>/dev/null'
+# gone or a zombie: in CI's container nothing reaps the orphaned helper, and `kill -0` still finds a zombie
+check "shell-stop ends its helpers" '[[ $(ps -o stat= -p "$(<"$t/helper")") != [!Z]* ]]'
 check "shell-stop never uses qs kill" '[[ $(<"$t/qs.log") == "list --json" ]]'
 printf '#!/bin/sh\necho none; exit 255\n' >"$t/qsbin/qs"
 check "shell-stop is fine with no shell running" 'PATH="$t/qsbin:$PATH" bash "$bin/shell-stop"'
