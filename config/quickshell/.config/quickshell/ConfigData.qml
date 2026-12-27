@@ -197,7 +197,7 @@ JsonAdapter {
         property var blocks: ({})               // { orbs: ["wifi:2x1", ...], ... }
         property bool showHardware: true        // the processor's temperature in the head
         property string style: "panel"          // panel (regular spacing), compact (tighter)
-        property int width: 330                 // panel width in px (280..460); Shelf is twice as wide
+        property int width: 300                 // panel width in px (280..460); Shelf is twice as wide
     }
     // Lock screen: LockScreen.qml lays it out, ThemeSync writes it to hypr/settings/hyprlock-theme.conf
     property JsonObject lockscreen: JsonObject {

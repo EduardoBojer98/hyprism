@@ -377,7 +377,6 @@ Singleton {
     // two radii (tiles and panels take `radius`, wells and buttons inside them `radiusSmall`), and one "on" signal:
     // an accent icon well (wash themes) or a solid accent tile (solid themes).
     readonly property int ccGap: spaceS                                                   // between tiles in a group
-    readonly property int ccGroupGap: spaceL                                              // between groups
     readonly property int ccPad: spaceM                                                   // panel edge to content
     readonly property int ccInset: Math.round(10 * density)                               // tile edge to its content
     readonly property int ccWell: Math.max(Math.round(32 * Math.sqrt(density)), hit)      // icon well, footer button

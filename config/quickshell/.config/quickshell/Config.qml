@@ -512,6 +512,7 @@ Singleton {
                 })
                 if (old.commands.length) adapter.actions.list = list
                 adapter.controlCenter.blocks = { orbs: old.blocks }
+                adapter.controlCenter.width = 300   // the old width was for smaller tiles: here it would make every block big
             }
             if (adapter.version >= 7) adapter.version = 10   // else migrateDisplays() sets it once there are screens
         }

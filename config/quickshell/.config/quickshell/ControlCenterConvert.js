@@ -34,7 +34,8 @@ function blocks(cc) {
     const folded = Array.isArray(cc.folded) ? cc.folded : ["sound"]
     const bars = sections.filter(shows).reduce((out, s) => out.concat(s === "screen" ? ["screen"] : s !== "audio" ? []
         : order(list("sliders"), ["sound", "mic"], []).filter(p => shows(p) && (p === "sound" || !folded.includes("sound")))), [])
-    const wide = tiles.map(x => x + ":2x1"), tall = bars.map(x => x + ":1x2")
+    // two wide ones beside the upright sliders; more would make the panel much taller than the old one
+    const wide = tiles.map((x, i) => x + (i < 2 ? ":2x1" : ":1x1")), tall = bars.map(x => x + ":1x2")
     const barsFirst = shows("connections") && sections.indexOf("connections") > Math.min(sections.indexOf("audio"), sections.indexOf("screen"))
     // upright sliders are two rows tall: the second tile goes after them, so it lands under the first
     const top = barsFirst ? tall.concat(wide) : wide.slice(0, 1).concat(tall, wide.slice(1))

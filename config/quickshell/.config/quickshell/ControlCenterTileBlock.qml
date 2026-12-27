@@ -54,7 +54,7 @@ Rectangle {
     }
     Rectangle {
         id: well
-        readonly property int size: tile.disc ? Math.min(tile.height - Theme.spaceS * 2, Theme.ccWell + 16) : tile.height
+        readonly property int size: tile.disc ? Math.min(tile.height - Theme.spaceS * 2, Theme.ccWell + (tile.tight ? 8 : 16)) : tile.height
         x: tile.disc ? (tile.height - size) / 2 : 0
         anchors.verticalCenter: parent.verticalCenter
         width: tile.wide ? size : tile.width; height: size
@@ -91,7 +91,7 @@ Rectangle {
         id: words
         visible: tile.wide
         readonly property bool inline: tile.layout === "rows"   // the state beside the name, not under it
-        anchors { left: well.right; leftMargin: tile.disc ? Theme.spaceS : 0; right: parent.right; rightMargin: tail.room; verticalCenter: parent.verticalCenter }
+        anchors { left: well.right; leftMargin: tile.disc ? Theme.spaceXs + 2 : 0; right: parent.right; rightMargin: tail.room; verticalCenter: parent.verticalCenter }
         height: inline ? name.implicitHeight : name.implicitHeight + (state_.visible || more.visible ? state_.implicitHeight : 0)
         Text {
             id: name
@@ -129,7 +129,7 @@ Rectangle {
         // counted, not read from its width: a Row keeps its old width when its last part goes while the panel is closed
         readonly property bool hasSwitch: tile.layout === "rows" && tile.full && !tile.it.action
         readonly property bool hasArrow: tile.expandable && !tile.tight
-        readonly property real room: Theme.spaceM + (hasSwitch ? toggle.width + Theme.spaceS : 0) + (hasArrow ? arrowEnd.width + Theme.spaceS : 0)
+        readonly property real room: (tile.tight ? Theme.spaceS : Theme.spaceM) + (hasSwitch ? toggle.width + Theme.spaceS : 0) + (hasArrow ? arrowEnd.width + Theme.spaceS : 0)
         anchors { right: parent.right; rightMargin: tile.wide ? Theme.spaceS + 2 : 0; verticalCenter: parent.verticalCenter }
         spacing: Theme.spaceS
         visible: tile.wide
