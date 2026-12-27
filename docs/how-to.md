@@ -73,11 +73,12 @@ name only, without an icon, picture or title, in the dock and in the bar.
 `weather`, `media`, `volume`, `battery`, `load`, `network`, `screenshot`, `trash` (right-click twice to empty),
 `downloads`, `missionControl`, `claude` (the coding agents), `widgets` (opens the widget panel). Each reads only while it
 is on the dock. A new one: a file `dock/<id>.qml` (a `DockBody`) and a row in `Theme.dockWidgets`.
-**Widget panel.** `Super+D` opens it; Settings → Widgets. File: `widgets.items`, in order, as `"id:size"` with size `s`,
-`m` or `l`; `widgets.side` = `"right"` or `"left"`; `widgets.place` = `"panel"` (slides in when called) or `"desktop"`
-(always there behind the windows, called to the front the same ways), `widgets.screen` for which screen then. Notes, to-dos
-and the timer are kept in `~/.local/share/hyprism/widgets.json`. A new one: a file `widgets/<id>.qml` (a `WidgetBody`)
-and a row in `Widgets.all`.
+**Widget panel.** `Super+D` opens it; Settings → Widgets. File: `widgets.items`, in order, as `"id:size"` with the size in
+cells, such as `"weather:4x2"` (four columns; each widget's sizes are in `Widgets.all`); `widgets.side` = `"right"` or `"left"`; `widgets.place` = `"panel"` (slides in when called) or `"desktop"`
+(always there behind the windows, called to the front the same ways), `widgets.screen` for which screen then, `widgets.apps` the
+Apps widget's desktop ids, `widgets.photos` the Photos folder. Notes, to-dos, habits, countdowns and the timer are kept in `~/.local/share/hyprism/widgets.json`. A new one: a file `widgets/<id>.qml` (a `WidgetBody`)
+that
+looks at its `cols` and `rows`, and a row in `Widgets.all`.
 
 ## Keys, input, screens
 

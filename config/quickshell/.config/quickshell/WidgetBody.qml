@@ -1,20 +1,29 @@
 import QtQuick
 
 // What one widget of the panel shows (widgets/<id>.qml), on the tile WidgetCard.qml gives it.
-//   size       "s" (one cell), "m" (two side by side), "l" (two by two)
-//   live       the panel can be seen: anything that reads or ticks runs only then
+//   size       "4x2": columns by rows; `cols` and `rows` the same as numbers
+//   live       the tile can be seen: anything that reads, ticks or moves runs only then
+//   wake       0 to 1 while it comes into view: figures and rings grow with it
+//   tone       its colour: the light on its ground, its icon and its figures
+//   full       it paints the whole tile itself (a sky, a picture): no light on the ground
 //   readings   Metrics ids it needs while live
 //   opens      what a click on the tile does, in words ("" = nothing); go() does it
-//   ground     the tile's colour
 Item {
     id: body
     required property var card
     readonly property string size: card.size
-    readonly property bool wide: size !== "s"
-    readonly property bool tall: size === "l"
+    readonly property int cols: Number(size[0])
+    readonly property int rows: Number(size[2])
+    readonly property bool tiny: cols === 1
+    readonly property bool wide: cols === 4
+    readonly property bool tall: rows >= 4
     readonly property bool live: card.panel.live
-    readonly property int pad: Theme.spaceM + 2
+    readonly property int pad: tiny ? Theme.spaceS + 2 : Theme.spaceL
+    property color tone: card.info.tone
     property color ground: Theme.glassStrong
+    property bool full: false
+    property real wake: live ? 1 : 0
+    Behavior on wake { enabled: Theme.moves && body.live; NumberAnimation { duration: Theme.pulse; easing.type: Theme.easing } }
     property string opens: ""
     function go() {}
     property var readings: []

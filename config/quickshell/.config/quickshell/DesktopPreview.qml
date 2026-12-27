@@ -169,9 +169,9 @@ Item {
             Rectangle {
                 required property string modelData
                 readonly property var cell: Widgets.grid.cells[modelData] ?? { x: 0, y: 0, w: 1, h: 1 }
-                readonly property real gap: 12 * pv.s * 0.75
-                readonly property real u: Config.widgets.cell * pv.s * 0.62
-                readonly property real start: Config.widgets.side === "left" ? screen.room("left") : screen.width - screen.room("right") - u * 2 - gap
+                readonly property real gap: 10 * pv.s
+                readonly property real u: Config.widgets.cell * pv.s * 0.9
+                readonly property real start: Config.widgets.side === "left" ? screen.room("left") : screen.width - screen.room("right") - u * 4 - gap * 3
                 x: start + cell.x * (u + gap); y: screen.room("top") + cell.y * (u + gap)
                 width: cell.w * (u + gap) - gap; height: cell.h * (u + gap) - gap
                 radius: Math.min(Theme.radiusPanel * pv.s, height / 2)

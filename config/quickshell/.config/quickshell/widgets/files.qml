@@ -23,10 +23,15 @@ WidgetBody {
         }
     }
     function type(name) { const m = /\.([A-Za-z0-9]{1,4})$/.exec(name); return m ? m[1].toUpperCase() : "" }
+    // a colour for each kind, so a list is read at a glance
+    function hueOf(t) {
+        return Theme.hue(/^(PNG|JPG|JPEG|WEBP|GIF|SVG)$/.test(t) ? 290 : t === "PDF" ? 5 : /^(ZIP|GZ|XZ|ZST|7Z|RAR|TAR)$/.test(t) ? 35 : /^(MP4|MKV|MOV|WEBM|MP3|FLAC|OGG|WAV)$/.test(t) ? 335 : /^(DOC|DOCX|ODT|TXT|MD)$/.test(t) ? 215 : /^(XLS|XLSX|ODS|CSV)$/.test(t) ? 140 : 195)
+    }
     WidgetLabel { visible: b.read && b.list.length === 0; anchors.centerIn: parent; look: "caption"; text: (Config.widgets.folder ? Config.widgets.folder.replace(/\/+$/, "").split("/").pop() : "Downloads") + " has no files" }
+    WidgetHead { id: head; anchors { left: parent.left; right: parent.right; top: parent.top; margins: b.pad } glyph: "\u{F01DA}"; title: "Recent files"; tone: b.tone }
     Column {
         id: rows
-        anchors { fill: parent; margins: Theme.spaceS }
+        anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: Theme.spaceS }
         Repeater {
             model: b.list.slice(0, b.fits)
             WidgetRow {
@@ -38,8 +43,8 @@ WidgetBody {
                 Rectangle {   // a page with the file's type, like the dock's Downloads
                     id: page
                     anchors { left: parent.left; leftMargin: Theme.spaceS - 2; verticalCenter: parent.verticalCenter }
-                    width: Theme.iconLarge - 4; height: Theme.iconLarge; radius: Theme.radius === 0 ? 0 : 4
-                    color: Theme.text
+                    width: Theme.iconLarge; height: Theme.iconLarge; radius: Theme.radius === 0 ? 0 : 8
+                    color: b.hueOf(b.type(row.modelData.name))
                     Text { anchors.centerIn: parent; text: b.type(row.modelData.name) || "\u{F0214}"; color: Theme.base; font { family: b.type(row.modelData.name) ? Theme.font : Theme.iconFont; pixelSize: b.type(row.modelData.name) ? Theme.fontBadge : Theme.glyph; weight: Font.Bold } }
                 }
                 Column {

@@ -62,9 +62,10 @@ Singleton {
     function openTaskManager() { taskManager?.execute() }   // the view asks its surface to close
     function toggle(from) { IslandState.toggle("system", from) }
 
-    // the apps using the computer most, all processes of an app together; read only while the panel is open
+    // the apps using the computer most, all processes of an app together; read only while something shows them
+    property int appReaders: 0   // widgets that show them now
     Process {
-        running: root.open
+        running: root.open || root.appReaders > 0
         command: ["metrics", "watch", "apps", "3"]
         stdout: SplitParser { onRead: line => { try { root.apps = JSON.parse(line).apps ?? root.apps } catch (e) {} } }
     }

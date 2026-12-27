@@ -2,13 +2,16 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "WidgetSums.js" as Sums
 
-// What you write into the widgets, kept in ~/.local/share/hyprism/widgets.json: your notes, your to-do list and the timer
+// What you write into the widgets, kept in ~/.local/share/hyprism/widgets.json: notes, to-dos, habits, countdowns and the timer
 // (which rings with the panel closed, and survives a restart of the shell).
 Singleton {
     id: root
     property string notes: ""
     property var todos: []             // { text, done }
+    property var habits: []            // { name, days: ["2026-12-27", …] }: the days it was done
+    property var countdowns: []        // { name, date: "2026-12-31" }
     property int length: 25            // the timer's length, minutes
     property double endsAt: 0          // ms since epoch while it runs, else 0
     property double left: 0            // ms left while it is paused, else 0
@@ -21,6 +24,17 @@ Singleton {
     function tick(i) { todos = todos.map((t, n) => n === i ? { text: t.text, done: !t.done } : t) }
     function dropTodo(i) { todos = todos.filter((t, n) => n !== i) }
     function clearDone() { todos = todos.filter(t => !t.done) }
+    function addHabit(name) { name = name.trim().slice(0, 60); if (name && !habits.some(h => h.name === name)) habits = habits.concat([{ name: name, days: [] }]) }
+    function dropHabit(i) { habits = habits.filter((h, n) => n !== i) }
+    function tickHabit(i, day) { habits = habits.map((h, n) => n !== i ? h : { name: h.name, days: h.days.includes(day) ? h.days.filter(d => d !== day) : h.days.concat([day]).sort() }) }
+    // false when the date isn't one ("2026-02-31")
+    function addCountdown(name, date) {
+        const d = Sums.day(date)
+        if (!name.trim() || !d) return false
+        countdowns = countdowns.concat([{ name: name.trim().slice(0, 60), date: date }]).sort((a, b) => a.date < b.date ? -1 : 1)
+        return true
+    }
+    function dropCountdown(i) { countdowns = countdowns.filter((c, n) => n !== i) }
     function start() { now = Date.now(); endsAt = now + remaining; left = 0 }
     function pause() { now = Date.now(); left = Math.max(1, endsAt - now); endsAt = 0 }
     function stop() { endsAt = 0; left = 0 }
@@ -42,12 +56,14 @@ Singleton {
     property bool restored: false
     onNotesChanged: later()
     onTodosChanged: later()
+    onHabitsChanged: later()
+    onCountdownsChanged: later()
     onLengthChanged: later()
     onEndsAtChanged: later()
     onLeftChanged: later()
     function later() { if (restored) saveLater.restart() }
     Timer { id: saveLater; interval: 400; onTriggered: root.write() }
-    function write() { store.setText(JSON.stringify({ notes: notes, todos: todos, timer: { length: length, endsAt: endsAt, left: left } }, null, 1)) }
+    function write() { store.setText(JSON.stringify({ notes: notes, todos: todos, habits: habits, countdowns: countdowns, timer: { length: length, endsAt: endsAt, left: left } }, null, 1)) }
     Component.onDestruction: if (saveLater.running) write()
     FileView {
         id: store
@@ -57,6 +73,8 @@ Singleton {
                 const d = JSON.parse(text())
                 root.notes = String(d.notes ?? "")
                 root.todos = (Array.isArray(d.todos) ? d.todos : []).filter(t => t && typeof t.text === "string").map(t => ({ text: t.text, done: t.done === true }))
+                root.habits = (Array.isArray(d.habits) ? d.habits : []).filter(h => h && typeof h.name === "string").map(h => ({ name: h.name, days: (Array.isArray(h.days) ? h.days : []).filter(x => Sums.day(x)) }))
+                root.countdowns = (Array.isArray(d.countdowns) ? d.countdowns : []).filter(c => c && typeof c.name === "string" && Sums.day(c.date)).map(c => ({ name: c.name, date: c.date }))
                 root.length = Number(d.timer?.length) || 25
                 root.endsAt = Number(d.timer?.endsAt) || 0
                 root.left = Number(d.timer?.left) || 0

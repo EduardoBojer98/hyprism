@@ -143,8 +143,8 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
   in your order, as icons or words, with warning levels.
 - **Dock:** at the bottom, left or right, on the screens you choose. Pinned apps (drag to reorder), open windows as pictures,
   icons or names, previews on hover, auto-hide, five looks, and widgets (clock, weather, media, downloads, coding agents and more).
-- **Widgets:** a panel at the side of the screen (`Super+D`) or on the desktop behind your windows, with 15 widgets: weather,
-  calendar, to-do, notes, timer, batteries, system, world clock and more.
+- **Widgets:** a panel at the side of the screen (`Super+D`) or on the desktop behind your windows, with 21 widgets on a grid,
+  from one cell to 4 × 6: weather, calendar, to-do, habits, countdown, photos, music, system, GitHub activity and more.
 - **Windows:** tiled (split, main + stack or scrolling) or floating, focus that follows the mouse, snapping, rules per app,
   a window switcher (`Alt+Tab`), hot corners, touchpad gestures, a scratchpad, workspaces made as needed or fixed per screen.
 - **Displays:** arrange, scale, rotate, adaptive sync, HDR, layouts remembered per monitor, a quick switcher (`Super+P`), and

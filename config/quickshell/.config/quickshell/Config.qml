@@ -60,7 +60,7 @@ Singleton {
         },
         dock: { enabled: "bool", size: ["compact", "regular", "roomy"], hiddenOn: "list",
                 iconSize: [24, 72], autoHide: "bool", look: ["theme", "solid", "frosted", "clear", "none"], tint: [0, 100], launcher: "bool", launcherIcon: ["grid", "orbit", "bloom", "search", "stack", "pulse"], showRunning: "bool", combine: "bool", nameOnly: "bool", previews: "bool", thumbnails: "bool", thumbRefresh: [10, 86400], pinned: "list", widgets: "list", widgetOptions: "object", order: "list" },
-        widgets: { side: ["right", "left"], place: ["panel", "desktop"], screen: "string", items: "list", cell: [146, 200], seconds: "bool", ring: "bool", folder: "string", clocks: "list" },
+        widgets: { side: ["right", "left"], place: ["panel", "desktop"], screen: "string", items: "list", cell: [80, 140], seconds: "bool", ring: "bool", folder: "string", photos: "string", apps: "list", clocks: "list" },
         launcher: { webSearch: "string", showFiles: "bool", usage: "object",
                     style: ["spotlight", "panel", "launchpad"],
                     columns: [5, 9], startView: ["theme", "home", "apps", "search"], recent: "list", order: "list", clipboardInside: "bool",
@@ -485,6 +485,12 @@ Singleton {
             for (const k of Object.keys(mons)) if (listed(mons[k])) mons[k] = island(mons[k])
             adapter.bar.monitors = mons
             if (adapter.version >= 7) adapter.version = 9   // else migrateDisplays() sets it once there are screens
+        }
+        // before 2026-12-28 the widgets had three sizes on two columns; each becomes the same shape on four, with cells to match
+        const wi = Array.from(adapter.widgets.items)
+        if (wi.some(k => /:[sml]$/.test(k))) {
+            adapter.widgets.items = wi.map(k => k.replace(/:([sml])$/, (all, s) => ":" + ({ s: "2x2", m: "4x2", l: "4x4" })[s]))
+            if (adapter.widgets.cell > 140) adapter.widgets.cell = Math.max(80, Math.min(140, Math.round(adapter.widgets.cell * 0.64)))
         }
         // a bad action is dropped alone, so one typo in settings.json doesn't take the others with it
         const acts = Array.from(adapter.actions.list ?? [])

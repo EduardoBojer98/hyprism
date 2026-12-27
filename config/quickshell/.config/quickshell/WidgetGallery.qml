@@ -25,7 +25,7 @@ Glass {
             width: parent.width
             spacing: 2
             WidgetLabel { look: "title"; text: Widgets.unused.length ? "Add a widget" : "Every widget is in use"; leftPadding: Theme.spaceS; topPadding: Theme.spaceXs }
-            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a tile to move it."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
+            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a widget to move it, and its corner to resize it."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
             Repeater {
                 model: Widgets.unused
                 WidgetRow {
@@ -36,7 +36,7 @@ Glass {
                     label: "Add " + info.name
                     enabled: gallery.shown
                     onClicked: Widgets.add(modelData)
-                    Text { id: mark; x: Theme.spaceS; anchors.verticalCenter: parent.verticalCenter; width: Theme.iconMedium; horizontalAlignment: Text.AlignHCenter; text: row.info.glyph; color: Theme.accent; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
+                    Text { id: mark; x: Theme.spaceS; anchors.verticalCenter: parent.verticalCenter; width: Theme.iconMedium; horizontalAlignment: Text.AlignHCenter; text: row.info.glyph; color: row.info.tone; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
                     Column {
                         id: words
                         anchors { left: mark.right; leftMargin: Theme.spaceS; right: parent.right; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }

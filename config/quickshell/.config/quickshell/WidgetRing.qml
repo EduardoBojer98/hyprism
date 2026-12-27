@@ -13,8 +13,13 @@ Item {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: Theme.fillActive; strokeWidth: ring.thick; fillColor: "transparent"
+            strokeColor: Qt.alpha(ring.tone, 0.16); strokeWidth: ring.thick; fillColor: "transparent"
             PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: (ring.width - ring.thick) / 2; radiusY: radiusX; startAngle: 0; sweepAngle: 360 }
+        }
+        ShapePath {   // its glow
+            strokeColor: ring.value > 0.005 ? Qt.alpha(ring.tone, 0.22) : "transparent"; strokeWidth: ring.thick * 1.7; fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: (ring.width - ring.thick) / 2; radiusY: radiusX; startAngle: -90; sweepAngle: 360 * Math.min(1, ring.value) }
         }
         ShapePath {
             strokeColor: ring.value > 0.005 ? ring.tone : "transparent"; strokeWidth: ring.thick; fillColor: "transparent"

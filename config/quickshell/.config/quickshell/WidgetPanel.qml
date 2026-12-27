@@ -3,13 +3,11 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Controls
-import "WidgetGrid.js" as Grid
 
-// The widget panel's window: a column of tiles at the side of the screen, straight on the desktop, between the bar and
-// the dock. They slide in one after another; Escape or a click beside them closes. Editing: drag a tile to move it, its
-// corner buttons remove and resize it, and the widgets not in use stand in a list beside the column.
+// The widget panel's window: the board at the side of the screen, straight on the desktop, between the bar and the dock.
+// Escape or a click beside it closes. A right-click on a tile (or "Edit widgets") arranges it; the widgets not in use then
+// stand in a list beside it.
 // `pinned`: the one that is part of the desktop. It stays, under the windows, and `raised` only brings it to the front.
-// Keys while editing: arrows move the focused tile, Enter changes its size, Delete removes it.
 PanelWindow {
     id: win
     property bool pinned: false
@@ -25,15 +23,8 @@ PanelWindow {
         function onRawEvent(e) { if (e.name === "openwindow" || e.name === "changefloatingmode") Hyprland.refreshToplevels() }
     }
     readonly property bool atRight: Config.widgets.side !== "left"
-    readonly property int unit: Math.round(Config.widgets.cell * Math.max(1, Theme.fontScale))   // one cell
-    readonly property int gap: Theme.spaceM
-    readonly property int column: unit * 2 + gap
+    readonly property int column: tiles.width
     readonly property int margin: Theme.spaceM
-    // the order while a tile is dragged; saved when it is let go
-    property var draft: null
-    readonly property var list: draft ?? Widgets.saved
-    readonly property var grid: Grid.pack(list)
-    property string dragged: ""
 
     screen: (pinned ? Widgets.home : Widgets.screen) ?? Quickshell.screens[0]
     visible: pinned || raised || reveal > 0
@@ -52,14 +43,7 @@ PanelWindow {
     property real reveal: 0
     Binding on reveal { value: win.raised || win.pinned ? 1 : 0 }
     Behavior on reveal { NumberAnimation { duration: win.reveal < 0.5 ? Theme.enter * 1.7 : Theme.exit; easing.type: Easing.Linear } }
-    // a tile's own way in: `order` of them later than the first, slowing down as it lands
-    function arrived(order) { const late = Math.min(order, 8) * 0.05; return 1 - Math.pow(1 - Math.max(0, Math.min(1, (reveal - late) / 0.6)), 3) }
-
-    function drop() {
-        if (draft) Widgets.save(draft)
-        draft = null; dragged = ""
-    }
-    onRaisedChanged: if (raised) { arm.restart(); if (!pinned) flick.contentY = 0; root.forceActiveFocus() } else { arm.stop(); grab.armed = false; draft = null; dragged = "" }
+    onRaisedChanged: if (raised) { arm.restart(); if (!pinned) flick.contentY = 0; root.forceActiveFocus() } else { arm.stop(); grab.armed = false; tiles.forget() }
 
     FocusScope {
         id: root
@@ -77,41 +61,41 @@ PanelWindow {
             Flickable {
                 id: flick
                 anchors.fill: parent
-                contentHeight: Math.max(height, tiles.height + foot.height + win.margin * 3)
+                contentHeight: Math.max(height, tiles.height + win.margin * 2 + (foot.visible ? foot.height + win.margin : 0) + (done.visible ? done.height + win.margin : 0))
                 boundsBehavior: Flickable.StopAtBounds
-                interactive: win.dragged === ""
+                interactive: tiles.draft === null
                 ScrollBar.vertical: GlassScrollBar {}
                 clip: true
-                Item {
+                WidgetBoard {
                     id: tiles
                     x: win.margin; y: win.margin
-                    width: win.column
-                    height: Math.max(0, win.grid.rows * (win.unit + win.gap) - win.gap)
-                    Repeater {
-                        // plain ids, so a tile stays the same tile when it moves or changes size
-                        model: ScriptModel { values: win.list.map(k => Grid.idOf(k)) }
-                        WidgetCard { panel: win }
-                    }
+                    editing: win.editing
+                    live: win.live
+                    atRight: win.atRight
+                    reveal: win.reveal
+                    onEdit: Widgets.show(win.screen?.name, true)
                 }
-                Row {
+                Ground {   // at the end of the side panel; on the desktop nothing but the widgets shows, a right-click edits them
                     id: foot
+                    visible: win.raised && !win.editing && !win.pinned
                     anchors { horizontalCenter: parent.horizontalCenter }
-                    y: tiles.y + tiles.height + (win.list.length ? win.margin : 0)
-                    spacing: Theme.spaceS
-                    visible: win.raised
-                    opacity: win.arrived(8)
-                    Repeater {
-                        model: win.editing ? ["Done"] : ["Edit widgets"]
-                        Rectangle {   // on the desktop itself, so it brings its own ground
-                            required property string modelData
-                            width: button.implicitWidth; height: button.implicitHeight; radius: button.radius
-                            color: Theme.glassStrong
-                            PillButton { id: button; text: parent.modelData; primary: win.editing; onClicked: Widgets.editing = !Widgets.editing }
-                        }
-                    }
+                    y: tiles.y + tiles.height + (Widgets.saved.length ? win.margin : 0)
+                    opacity: tiles.arrived(8)
+                    PillButton { text: "Edit widgets"; onClicked: Widgets.editing = true }
                 }
             }
-
+            Ground {   // always in reach, however far the tiles are scrolled
+                id: done
+                visible: win.editing
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: win.margin }
+                PillButton { text: "Done"; primary: true; onClicked: Widgets.editing = false }
+            }
+        }
+        component Ground: Rectangle {   // a button on the desktop itself brings its own ground
+            default property alias button: slot.data
+            width: slot.childrenRect.width; height: slot.childrenRect.height; radius: height / 2
+            color: Theme.glassStrong
+            Item { id: slot; anchors.fill: parent }
         }
 
         WidgetGallery {

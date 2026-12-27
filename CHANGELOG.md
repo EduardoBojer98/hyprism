@@ -4,6 +4,25 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Changed (widgets)
+
+- The widgets are redrawn, each in a colour of its own: the weather is the sky outside, now playing takes the colours of the
+  cover, notes are a yellow sheet, and rings, bars and figures move to their value when the panel opens.
+- They sit on a grid of four columns, in sizes from 1 × 1 up to 4 × 6, and a bigger size shows more: Weather adds the hours,
+  the days and then wind, humidity, UV and sun times; Calendar the whole month; System a graph each and the busiest apps.
+  Your widgets keep their place and get the size nearest to the one they had.
+- Settings → Widgets is the panel itself: drag to move, drag a corner to resize, click one for its sizes and its settings,
+  and add from a list you can search. New: three ready-made panels.
+
+### Added (widgets)
+
+- Six widgets: Countdown, Habits, Apps, Quick controls, Photos and GitHub activity (it needs the `gh` command, signed in).
+- Right-click a widget to edit the panel.
+
+### Fixed (widgets)
+
+- Widgets on the desktop no longer show "Edit widgets" when you scroll to the end.
+
 ### Fixed (on-screen keyboard)
 
 - With an external keyboard connected, a folded laptop no longer opens the on-screen keyboard by itself; the Control

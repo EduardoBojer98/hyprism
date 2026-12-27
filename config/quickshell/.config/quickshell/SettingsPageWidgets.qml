@@ -1,22 +1,22 @@
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
+import "WidgetGrid.js" as Grid
 
-// Widgets: the panel at the side of the screen (Super+D): which widgets are on it, the side it comes from, and the
-// World clock's places. Their order is easier to change on the panel itself (Edit the panel).
+// Widgets: the panel itself (Config.widgets.items), live, is the editor. Drag a widget to move it, drag its corner to resize it, click it to see its
+// sizes beside it; under that every other widget, to search and add. Then ready-made panels, where the panel is and what
+// opens it, and each widget's own settings (SettingsPageWidgetsOptions).
 ColumnLayout {
     id: page
     spacing: 20
 
-    readonly property var clocks: Array.from(Config.widgets.clocks)
+    readonly property bool wide: width >= 620
     readonly property var screens: Quickshell.screens.filter(s => Machine.realScreen(s.name))
-    property var zones: []
+    // groups with settings of their own further down, by widget
+    readonly property var ownGroup: ({ apps: "Apps", habits: "Habits", countdown: "Countdown", worldclock: "World clock", photos: "Folders", files: "Folders", clock: "Clock and timer", timer: "Clock and timer", weather: "Weather and calendar", calendar: "Weather and calendar" })
+    readonly property string pick: board.picked !== "" && Widgets.saved.some(k => Grid.idOf(k) === board.picked) ? board.picked : ""
     property string query: ""
-    readonly property var matches: {
-        const q = query.trim().toLowerCase().replace(/ /g, "_")
-        return q ? zones.filter(z => z.toLowerCase().includes(q) && !clocks.includes(z)).slice(0, 6) : []
-    }
+    readonly property var found: Widgets.unused.filter(id => { const w = Widgets.all[id]; return query.trim().toLowerCase().split(/\s+/).every(q => (w.name + " " + w.about + " " + w.group).toLowerCase().includes(q)) })
     // the panel's button on the bar (the shared layout) and on the dock
     readonly property string barPlace: ["start", "center", "end"].find(k => Array.from(Theme.barLayout[k]).some(id => BarItems.base(id) === "widgets")) ?? ""
     readonly property bool inDock: Config.dock.widgets.includes("widgets")
@@ -26,22 +26,153 @@ ColumnLayout {
         l[barPlace] = Array.from(Theme.barLayout[barPlace]).filter(id => BarItems.base(id) !== "widgets")
         Theme.setLayout(l)
     }
-    function placeName(zone) { return zone.split("/").pop().replace(/_/g, " ") }
-    Process {
-        running: true
-        command: ["timedatectl", "list-timezones"]
-        stdout: StdioCollector { onStreamFinished: page.zones = text.trim().split("\n") }
+
+    GridLayout {
+        id: editor
+        Layout.fillWidth: true
+        columns: page.wide ? 2 : 1
+        columnSpacing: 20; rowSpacing: 20
+
+        // ---- the panel
+        Rectangle {
+            id: stage
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: !page.wide
+            Layout.preferredWidth: page.wide ? Math.round((page.width - 20) * 0.54) : -1
+            readonly property int pad: Theme.spaceL
+            // stays in view while the longer list beside it scrolls: its top, or its bottom when it is taller than the page
+            transform: Translate { y: page.wide ? Math.max(0, Math.min(editor.height - stage.height, SettingsApp.scrolled - Math.max(0, stage.height - SettingsApp.pageHeight + Theme.spaceL))) : 0 }
+            readonly property real shrink: Math.min(1, (width - pad * 2) / Math.max(1, board.width))
+            implicitHeight: board.y + board.height * shrink + pad
+            radius: Theme.radiusPanel
+            color: Theme.fill
+            border { color: Theme.stroke; width: 1 }
+            Behavior on implicitHeight { enabled: Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
+            MouseArea { anchors.fill: parent; onClicked: board.picked = ""; Accessible.ignored: true }
+            WidgetLabel {
+                id: lead
+                x: stage.pad; y: Theme.spaceM; width: stage.width - stage.pad * 2
+                look: "caption"; wrapMode: Text.Wrap
+                text: Widgets.saved.length ? "Drag to move. Drag a corner to resize. Click for more." : "Nothing here yet. Add a widget, or start from a ready-made panel."
+            }
+            WidgetBoard {
+                id: board
+                y: lead.y + lead.height + Theme.spaceM
+                x: (stage.width - width * stage.shrink) / 2
+                scale: stage.shrink
+                transformOrigin: Item.TopLeft
+                editing: true
+                picks: true
+                live: SettingsApp.open
+                onPickedChanged: if (picked !== "" && page.wide && SettingsApp.scrolled > chosen.height) SettingsApp.scrollPage("top")   // its sizes are up there
+            }
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignTop
+            spacing: 20
+
+            // ---- the picked one
+            Rectangle {
+                Layout.fillWidth: true
+                visible: page.pick !== ""
+                readonly property var info: Widgets.all[page.pick] ?? ({ name: "", about: "", glyph: "", tone: Theme.accent, sizes: [] })
+                id: chosen
+                implicitHeight: about.implicitHeight + Theme.spaceL * 2
+                radius: Theme.radius
+                color: Qt.alpha(info.tone, 0.12)
+                border { color: Qt.alpha(info.tone, 0.5); width: 1 }
+                ColumnLayout {
+                    id: about
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceL }
+                    spacing: Theme.spaceM
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spaceM
+                        Sign { glyph: chosen.info.glyph; tone: chosen.info.tone }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            WidgetLabel { Layout.fillWidth: true; look: "title"; text: chosen.info.name }
+                            WidgetLabel { Layout.fillWidth: true; look: "caption"; text: chosen.info.about; wrapMode: Text.Wrap }
+                        }
+                    }
+                    WidgetSizes { Layout.fillWidth: true; visible: chosen.info.sizes.length > 1; widget: page.pick || "weather" }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: Theme.spaceS
+                        PillButton { visible: page.ownGroup[page.pick] !== undefined; text: "Its settings"; onClicked: SettingsApp.scrollPage(page.ownGroup[page.pick]) }
+                        PillButton { text: "Remove"; onClicked: { const id = page.pick; board.picked = ""; Widgets.remove(id) } }
+                    }
+                }
+            }
+
+            // ---- the others
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spaceS
+                WidgetLabel { Layout.leftMargin: 4; color: Theme.subtext; font { pixelSize: Theme.fontLabel; weight: Font.DemiBold } text: Widgets.unused.length ? "Add a widget" : "Every widget is on the panel" }
+                TextField { visible: Widgets.unused.length > 0; Layout.fillWidth: true; placeholder: "Search " + Widgets.unused.length + " widgets"; onTextChanged: page.query = text }
+                WidgetLabel { visible: Widgets.unused.length > 0 && page.found.length === 0; Layout.leftMargin: 4; look: "caption"; text: "No widget matches" }
+                Repeater {
+                    model: Widgets.groups.filter(g => page.found.some(id => Widgets.all[id].group === g))
+                    ColumnLayout {
+                        id: kind
+                        required property string modelData
+                        Layout.fillWidth: true
+                        spacing: Theme.spaceXs
+                        WidgetLabel { Layout.leftMargin: 4; Layout.topMargin: Theme.spaceXs; look: "caption"; text: kind.modelData }
+                        Repeater {
+                            model: page.found.filter(id => Widgets.all[id].group === kind.modelData)
+                            WidgetRow {
+                                id: row
+                                required property string modelData
+                                readonly property var info: Widgets.all[modelData]
+                                Layout.fillWidth: true
+                                implicitHeight: said.implicitHeight + Theme.spaceM * 2
+                                radius: Theme.radius
+                                color: lit ? Theme.fillHover : Theme.fill
+                                label: "Add " + info.name
+                                onClicked: Widgets.add(modelData)
+                                Sign { id: sign; x: Theme.spaceM; anchors.verticalCenter: parent.verticalCenter; glyph: row.info.glyph; tone: row.info.tone }
+                                Column {
+                                    id: said
+                                    anchors { left: sign.right; right: plus.left; leftMargin: Theme.spaceM; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
+                                    WidgetLabel { width: parent.width; text: row.info.name; font.weight: Font.DemiBold }
+                                    WidgetLabel { width: parent.width; look: "caption"; text: row.info.about; wrapMode: Text.Wrap }
+                                }
+                                Text { id: plus; anchors { right: parent.right; rightMargin: Theme.spaceM; verticalCenter: parent.verticalCenter } text: "\u{F0415}"; color: row.lit ? Theme.accent : Theme.subtext; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    component Sign: Rectangle {   // a widget's sign on its colour
+        property string glyph
+        property color tone
+        implicitWidth: 40; implicitHeight: 40; radius: Theme.radius === 0 ? 0 : 12
+        color: Qt.alpha(tone, 0.24)
+        Text { anchors.centerIn: parent; text: parent.glyph; color: parent.tone; font { family: Theme.iconFont; pixelSize: Theme.iconMedium } }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: Theme.spaceS
+        WidgetLabel { Layout.leftMargin: 4; color: Theme.subtext; font { pixelSize: Theme.fontLabel; weight: Font.DemiBold } text: "Ready-made panels" }
+        RowLayout {
+            Layout.fillWidth: true
+            uniformCellSizes: true
+            spacing: Theme.spaceM
+            Repeater { model: Widgets.sets; WidgetSet { Layout.fillWidth: true } }
+        }
+        WidgetLabel { Layout.leftMargin: 4; Layout.fillWidth: true; look: "caption"; wrapMode: Text.Wrap; text: "One of these takes the place of what is on the panel now. Undo brings yours back." }
     }
 
     SettingGroup {
         title: "Panel"
-        DesktopPreview { show: "widgets"; Layout.fillWidth: true; Layout.topMargin: 4 }
-        SettingRow {
-            saves: ["widgets.items"]
-            label: "Arrange it"
-            hint: "On the panel itself: drag to move a widget, change its size, or remove it"
-            PillButton { text: "Edit the panel"; primary: true; onClicked: Widgets.show("", true) }
-        }
         SettingRow {
             label: "Place"
             hint: Widgets.pinned ? "Always there, behind your windows. The bar, the dock or the key bring it over them" : "Slides in over your windows when you open it"
@@ -67,11 +198,11 @@ ColumnLayout {
         SettingRow {
             saves: ["widgets.cell"]
             label: "Size"
-            hint: "A small widget is " + Config.widgets.cell + " px wide"
+            hint: "One cell of the four columns is " + Config.widgets.cell + " px wide"
             PresetSlider {
-                values: [146, 158, 182]
+                values: [84, 100, 124]
                 options: ["Small", "Medium", "Large"]
-                from: 146; to: 200
+                from: 80; to: 140
                 value: Config.widgets.cell
                 unit: "px"
                 accessibleName: "Widget size"
@@ -104,100 +235,7 @@ ColumnLayout {
         }
     }
 
-    SettingGroup {
-        title: "Widgets"
-        Repeater {
-            model: Object.keys(Widgets.all)
-            SettingRow {
-                id: row
-                required property string modelData
-                readonly property var info: Widgets.all[modelData]
-                readonly property bool on: !Widgets.unused.includes(modelData)
-                label: info.name
-                hint: info.about
-                Row {
-                    spacing: Theme.spaceM
-                    Choice {
-                        visible: row.on && row.info.sizes.length > 1
-                        anchors.verticalCenter: parent.verticalCenter
-                        readonly property var sizes: ["s", "m", "l"].filter(s => row.info.sizes.includes(s))
-                        accessibleName: row.info.name + ", size"
-                        options: sizes.map(s => Widgets.sizeNames[s])
-                        index: sizes.indexOf(Widgets.sizeOf(row.modelData))
-                        onPicked: i => Widgets.resize(row.modelData, sizes[i])
-                    }
-                    Toggle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        accessibleName: row.info.name
-                        checked: row.on
-                        onToggled: if (row.on) Widgets.remove(row.modelData); else Widgets.add(row.modelData)
-                    }
-                }
-            }
-        }
-    }
-
-    SettingGroup {
-        title: "What they show"
-        SettingRow {
-            label: "Clock: seconds hand"
-            ConfigToggle { section: "widgets"; key: "seconds" }
-        }
-        SettingRow {
-            label: "Timer: ring"
-            hint: "A sound with the notification when the time is up"
-            ConfigToggle { section: "widgets"; key: "ring" }
-        }
-        SettingRow {
-            label: "Timer: minutes"
-            hint: "1 to 600, Enter to save. Quick lengths are on the widget itself"
-            TextField { width: 96; accessibleName: "Timer length in minutes"; text: WidgetData.length; onAccepted: { const m = Math.round(Number(text)); if (m > 0) WidgetData.setLength(m); text = Qt.binding(() => WidgetData.length) } }
-        }
-        SettingRow {
-            saves: ["widgets.folder"]
-            label: "Recent files: folder"
-            hint: "Such as ~/Documents, Enter to save. Empty: Downloads"
-            TextField { accessibleName: "Folder for Recent files"; placeholder: "Downloads"; text: Config.widgets.folder; onAccepted: Config.set("widgets", "folder", text.trim()) }
-        }
-        SettingRow {
-            label: "Weather and calendar"
-            hint: "They use your places, units, holidays and first day of the week"
-            Row {
-                spacing: Theme.spaceS
-                PillButton { text: "Weather"; onClicked: SettingsApp.show("weather") }
-                PillButton { text: "Calendar"; onClicked: SettingsApp.show("calendar") }
-            }
-        }
-    }
-
-    SettingGroup {
-        title: "World clock"
-        Repeater {
-            model: page.clocks
-            SettingRow {
-                required property string modelData
-                label: page.placeName(modelData)
-                hint: modelData
-                PillButton { text: "Remove"; onClicked: Config.set("widgets", "clocks", page.clocks.filter(z => z !== modelData)) }
-            }
-        }
-        SettingRow {
-            saves: ["widgets.clocks"]
-            visible: page.clocks.length < 4
-            label: "Add a place"
-            hint: "Up to four. Search by continent or a large city"
-            TextField { id: search; placeholder: "City or region"; onTextChanged: page.query = text }
-        }
-        Repeater {
-            model: page.clocks.length < 4 ? page.matches : []
-            SettingRow {
-                required property string modelData
-                label: page.placeName(modelData)
-                hint: modelData
-                PillButton { text: "Add"; onClicked: { Config.set("widgets", "clocks", page.clocks.concat([modelData])); search.text = "" } }
-            }
-        }
-    }
+    SettingsPageWidgetsOptions {}
 
     ResetGroup { sections: ["widgets"] }
 }

@@ -75,6 +75,10 @@ Singleton {
     readonly property color segOn: accentSegments ? accent : text
     readonly property color segOnText: accentSegments ? accentText : surfaceColor
     readonly property color thumb: light ? "#ffffff" : c.text
+    // a widget's own light (Widgets.all): a hue of the wheel, 0 to 360, as strong as this theme's ground takes
+    function hue(h) { return Qt.hsla((h % 360) / 360, 0.78, light ? 0.46 : 0.62) }
+    readonly property color paper: "#ffdf80"      // the Notes widget's sheet and its ink, the same in light and dark
+    readonly property color paperInk: "#2b230c"
     readonly property color onImage: "#f5f5f7"   // text over a photo (lock screen on a picture): light, whatever the theme
     readonly property color thumbText: light ? c.text : c.ground   // text on a thumb: white thumbs in light themes
     function tinted(k, alpha) { return Qt.rgba(base.r * k, base.g * k, base.b * k, alpha) }

@@ -6,7 +6,7 @@ Canvas {
     property var values: []
     property real ceiling: 0       // the value at the upper edge; 0: the highest of those shown
     property string flag: ""
-    readonly property color tone: Sensors.fillTone(flag)
+    property color tone: Sensors.fillTone(flag)
     onValuesChanged: requestPaint()
     onToneChanged: requestPaint()
     onWidthChanged: requestPaint()

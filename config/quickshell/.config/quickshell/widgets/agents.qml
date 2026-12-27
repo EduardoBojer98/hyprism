@@ -7,7 +7,8 @@ import qs
 WidgetBody {
     id: b
     readonly property var limits: ClaudeCode.limits.slice(0, 2)
-    readonly property int fits: tall ? 4 : 2
+    readonly property int fits: tall ? 5 : 3
+    tone: ({ alert: Theme.warning, happy: Theme.success })[ClaudeCode.mood] ?? card.info.tone
     opens: "Open the sessions"
     function go() { Widgets.close(); ClaudeCode.toggle() }
     property bool reading: false
@@ -17,7 +18,7 @@ WidgetBody {
     Component.onDestruction: read(false)
     Item {
         id: head
-        width: parent.width; height: Theme.spaceXl * 2 + Theme.spaceXs
+        width: parent.width; height: Theme.spaceXl * 2 + Theme.spaceM
         Rectangle {
             id: floor
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -29,7 +30,7 @@ WidgetBody {
             look: "title"
             text: ClaudeCode.waiting === 1 ? "1 session needs you" : ClaudeCode.waiting ? ClaudeCode.waiting + " sessions need you" : ClaudeCode.summary ? ClaudeCode.summary.split(" · ")[0].replace(/^/, "Now ") : "No agent is running"
         }
-        ClaudeMascot { id: clawd; anchors { right: parent.right; rightMargin: b.pad; bottom: floor.bottom; bottomMargin: Theme.spaceXs } size: 2.5; mood: ClaudeCode.mood; frantic: ClaudeCode.frantic }
+        ClaudeMascot { id: clawd; anchors { right: parent.right; rightMargin: b.pad; bottom: floor.bottom; bottomMargin: Theme.spaceXs } size: 3; mood: ClaudeCode.mood; frantic: ClaudeCode.frantic }
     }
     Column {
         anchors { left: parent.left; right: parent.right; top: head.bottom; margins: Theme.spaceS; topMargin: Theme.spaceXs }
@@ -57,6 +58,7 @@ WidgetBody {
             }
         }
     }
+    WidgetLabel { visible: ClaudeCode.ids.length === 0; anchors { left: parent.left; right: parent.right; top: head.bottom; margins: b.pad; topMargin: Theme.spaceM } look: "caption"; wrapMode: Text.Wrap; text: "Sessions show up here while they run, the ones that need you first." }
     Row {
         id: plan
         visible: b.tall && b.limits.length > 0

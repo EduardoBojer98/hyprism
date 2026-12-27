@@ -8,11 +8,11 @@ WidgetBody {
     readonly property bool idle: !WidgetData.running && WidgetData.left === 0
     WidgetRing {
         id: ring
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: b.pad }
+        x: b.pad; y: b.pad
         width: b.height - b.pad * 2
-        thick: 8
-        tone: WidgetData.running ? Theme.accent : Theme.subtext
-        value: WidgetData.remaining / (WidgetData.length * 60000)
+        thick: Math.round(width * 0.075)
+        tone: WidgetData.running || b.idle ? b.tone : Theme.subtext
+        value: WidgetData.remaining / (WidgetData.length * 60000) * b.wake
         WidgetRow {
             anchors { fill: parent; margins: ring.thick + 3 }
             radius: Theme.radius === 0 ? 0 : width / 2
@@ -20,8 +20,8 @@ WidgetBody {
             onClicked: if (WidgetData.running) WidgetData.pause(); else WidgetData.start()
             Column {
                 anchors.centerIn: parent
-                WidgetLabel { anchors.horizontalCenter: parent.horizontalCenter; look: "figure"; text: WidgetData.clock; font.pixelSize: WidgetData.clock.length > 5 ? Theme.fontHeading - 2 : Theme.fontDisplay }
-                WidgetLabel { anchors.horizontalCenter: parent.horizontalCenter; look: "caption"; text: WidgetData.running ? "Pause" : b.idle ? "Start" : "Resume" }
+                WidgetLabel { anchors.horizontalCenter: parent.horizontalCenter; look: "figure"; text: WidgetData.clock; font { pixelSize: Math.round(ring.width * (WidgetData.clock.length > 5 ? 0.17 : 0.24)); weight: Font.Bold } }
+                WidgetLabel { visible: !b.tiny; anchors.horizontalCenter: parent.horizontalCenter; look: "caption"; text: WidgetData.running ? "Pause" : b.idle ? "Start" : "Resume" }
             }
         }
         WheelHandler { enabled: b.idle; onWheel: e => WidgetData.setLength(WidgetData.length + (e.angleDelta.y > 0 ? 1 : -1)) }
@@ -32,7 +32,7 @@ WidgetBody {
         spacing: Theme.spaceS
         WidgetLabel { look: "title"; text: b.idle ? "Timer" : WidgetData.running ? "Rings at " + Sys.time(new Date(WidgetData.endsAt)) : "Paused" }
         Grid {
-            columns: 2; spacing: Theme.spaceXs
+            columns: 2; spacing: Theme.spaceS
             Repeater {
                 model: b.idle ? [5, 10, 25, 45] : []
                 Option { required property int modelData; text: modelData + " min"; on: WidgetData.length === modelData; onClicked: WidgetData.setLength(modelData) }
@@ -44,9 +44,10 @@ WidgetBody {
         id: option
         property string text
         property bool on: false
-        width: 64; height: Math.max(Theme.controlHeight, Theme.hit)
-        color: on ? Theme.accent : lit ? Theme.fillHover : Theme.fill
+        radius: Theme.radius
+        width: (b.width - ring.width - b.pad * 3 - Theme.spaceS) / 2; height: Math.max(Theme.controlHeight + Theme.spaceS, Theme.hit)
+        color: on ? b.tone : lit ? Theme.fillHover : Theme.fill
         label: text
-        WidgetLabel { anchors.centerIn: parent; text: option.text; color: option.on ? Theme.accentText : Theme.text }
+        WidgetLabel { anchors.centerIn: parent; text: option.text; color: option.on ? Theme.base : Theme.text }
     }
 }

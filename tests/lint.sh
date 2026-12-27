@@ -104,6 +104,8 @@ bash tests/dock-order.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/widget-grid.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+bash tests/widget-sums.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/converters.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/nmcli.sh | grep -v '^ok'

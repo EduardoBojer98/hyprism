@@ -11,6 +11,8 @@ Item {
     property bool night: false
     property real at: 0.5               // the light's way from rising (0, left) to setting (1, right)
     property bool south: false          // the moon is seen the other way up south of the equator
+    property bool bare: false           // no sun, moon or their way: a tile too small for them
+    property bool land: true            // the hills at the foot
     property bool run: false            // rain and snow fall (off while the panel is closed)
     property real phase: 0.5            // the moon: 0 new, 0.5 full
     clip: true
@@ -19,7 +21,8 @@ Item {
     readonly property bool falling: ["rain", "snow", "storm"].includes(kind)
     readonly property bool covered: falling || kind === "fog" || kind === "cloudy"
     readonly property bool low: !covered && !night && Math.min(at, 1 - at) < 0.12   // the sun near the horizon
-    readonly property real ground: height - 16         // where the light rises and sets
+    property real horizon: height       // how far down the light rises and sets; a tall sky keeps it near the top
+    readonly property real ground: horizon - 16         // where the light rises and sets
     // the light's way: an arc in the right half, clear of the temperature
     readonly property real riseX: width * 0.52
     readonly property real setX: width - 30
@@ -52,7 +55,7 @@ Item {
 
     // the way of the light: the part behind it is brighter than the part ahead
     Repeater {
-        model: 25
+        model: sky.bare ? 0 : 25
         Rectangle {
             required property int index
             readonly property real t: index / 24
@@ -63,6 +66,7 @@ Item {
         }
     }
     Shape {
+        visible: !sky.bare
         x: sky.arcX(sky.at); y: sky.arcY(sky.at)
         opacity: sky.covered ? 0.55 : 1
         preferredRendererType: Shape.CurveRenderer
@@ -82,7 +86,7 @@ Item {
         }
     }
     Shape {
-        visible: sky.night
+        visible: sky.night && !sky.bare
         x: sky.arcX(sky.at); y: sky.arcY(sky.at)
         rotation: sky.south ? 180 : 0
         transformOrigin: Item.TopLeft
@@ -176,6 +180,7 @@ Item {
 
     // the land: far hills in the haze, the near one in the panel's ground
     Shape {
+        visible: sky.land
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {

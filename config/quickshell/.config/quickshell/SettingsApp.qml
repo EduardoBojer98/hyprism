@@ -69,7 +69,7 @@ Singleton {
         { id: "clipboard",     name: "Clipboard",           glyph: "\u{F014C}", keys: "copy paste history images restart reboot passwords pinned clear" },
         { id: "capture",       name: "Screenshots",         glyph: "\u{F0100}", keys: "screenshot screen capture print annotate satty record recording video audio folder delay" },
         { id: "weather",       name: "Weather",             glyph: "\u{F0595}", keys: "city forecast celsius fahrenheit" },
-        { id: "widgets",       name: "Widgets",             glyph: "\u{F056E}", keys: "widget panel side pin pinned desktop background sidebar notes to-do timer world clock time zone batteries storage dashboard" },
+        { id: "widgets",       name: "Widgets",             glyph: "\u{F056E}", keys: "widget panel side pin pinned desktop background sidebar notes to-do timer world clock time zone batteries storage dashboard photos habits countdown apps github resize arrange grid" },
         { id: "calendar",      name: "Calendar",            glyph: "\u{F00ED}", keys: "holidays week numbers moon first day" },
         { id: "missioncontrol", name: "Mission Control",     glyph: "\u{F0570}", keys: "overview expose windows workspaces screens monitors exposé new workspace click" },
         { id: "hotcorners",    name: "Hot Corners",         glyph: "\u{F0A1C}", keys: "corner action" },
@@ -269,6 +269,8 @@ Singleton {
         // open Settings with this in the search field: `qs ipc call settings search blink`
         function search(text: string): void { root.open = true; win.startSearch(); searchField.text = text }
     }
+    readonly property real scrolled: page.contentY       // for a page that keeps something in view
+    readonly property real pageHeight: page.height
     function scrollPage(where) {
         const max = Math.max(0, page.contentHeight - page.height)
         let y = where === "top" ? 0 : where === "bottom" ? max : /^[+-]\d+$/.test(where) ? page.contentY + Number(where) : -1
