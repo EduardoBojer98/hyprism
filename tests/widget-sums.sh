@@ -9,6 +9,8 @@ const s = new Function(require("fs").readFileSync(process.argv[1], "utf8").repla
 const eq = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) { console.log("xx " + what + ": " + JSON.stringify(got) + " != " + JSON.stringify(want)); process.exitCode = 1 } }
 eq(s.nearest(["1x1", "2x2", "4x2", "4x4"], 4, 3), "4x2", "a corner between two sizes: the first of them")
 eq(s.nearest(["1x1", "2x2", "4x2", "4x4"], 9, 9), "4x4", "past the largest")
+const c = ["2x2", "1x1", "4x2", "4x4"]
+eq([s.nearest(c, 2, 2, 2), s.nearest(c, 2.2, 2, 2), s.nearest(c, 2, 3.6, 2), s.nearest(c, 1.2, 1.1, 2)], ["2x2", "4x2", "4x4", "1x1"], "in the right half: wider by a pull past the end, or down")
 eq(["4x4", "1x1", "4x1", "2x2"].sort((a, b) => s.area(a) - s.area(b)), ["1x1", "2x2", "4x1", "4x4"], "smaller first")
 eq([s.day("2026-02-31"), s.day("31.12.2026"), s.day(undefined)], [null, null, null], "no such day")
 eq(s.key(s.day("2028-02-29")), "2028-02-29", "a leap day")

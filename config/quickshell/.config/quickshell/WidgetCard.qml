@@ -24,7 +24,7 @@ Item {
     readonly property real step: panel.unit + panel.gap
     property real dragX: 0
     property real dragY: 0
-    z: dragging ? 2 : 0
+    z: dragging ? 2 : sizing ? 1 : 0
     x: dragging ? dragX : cell.x * step
     y: dragging ? dragY : cell.y * step
     width: cell.w * step - panel.gap
@@ -51,6 +51,7 @@ Item {
     function press() { if (panel.editing) { panel.picked = id_; if (!panel.picks) Widgets.nextSize(id_) } else if (body?.opens) body.go() }
     Keys.onPressed: e => {
         if (!card.activeFocus) return
+        if (dragging || sizing) { if (e.key === Qt.Key_Escape) { quit = true; panel.forget() } e.accepted = true; return }
         if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) press()
         else if (!panel.editing) return
         else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) Widgets.nudge(id_, -1)
@@ -128,44 +129,79 @@ Item {
         cursorShape: card.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
         preventStealing: true
         Accessible.ignored: true
-        property point from
-        property string passed: ""
-        onPressed: mouse => { from = Qt.point(mouse.x, mouse.y); card.forceActiveFocus() }
-        onPositionChanged: mouse => {
-            if (!pressed) return
-            const p = mapToItem(card.parent, mouse.x, mouse.y)
-            if (!card.dragging) {
-                if (Math.abs(mouse.x - from.x) + Math.abs(mouse.y - from.y) < 8) return
-                card.dragX = card.x; card.dragY = card.y
-                panel.draft = Widgets.saved.slice()
-                panel.picked = card.id_
-                panel.dragged = card.id_
-            }
-            card.dragX = p.x - from.x; card.dragY = p.y - from.y
-            // over another tile: take its place
-            const cx = Math.floor(p.x / card.step), cy = Math.floor(p.y / card.step)
-            const over = Object.keys(panel.grid.cells).find(id => { const c = panel.grid.cells[id]; return cx >= c.x && cx < c.x + c.w && cy >= c.y && cy < c.y + c.h })
-            if (over && over !== card.id_ && over !== passed) panel.draft = Grid.move(panel.draft, card.id_, over)
-            passed = over ?? ""   // once per tile: it may still lie under the pointer after the move
+        onPressed: m => card.begin(grip, m)
+        onPositionChanged: m => { if (pressed) card.pull(grip, m, false) }
+        onReleased: if (card.dragging) panel.drop(); else if (!card.quit) panel.picked = panel.picked === card.id_ && !panel.picks ? "" : card.id_
+        onCanceled: panel.forget()
+    }
+    // dragging: the whole tile moves it, its lower right corner resizes it. Escape lets go and changes nothing
+    property point from                 // where it was taken, on the board
+    property rect start                 // its cells then
+    property bool quit: false
+    function begin(area, m) { quit = false; from = area.mapToItem(card.parent, m.x, m.y); start = Qt.rect(cell.x, cell.y, cell.w, cell.h); forceActiveFocus() }
+    function pull(area, m, resize) {
+        if (quit) return
+        if (!dragging && !sizing) {
+            const p = area.mapToItem(card.parent, m.x, m.y)
+            if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 8) return
+            dragX = x; dragY = y
+            panel.grab(card)
+            panel.picked = id_
+            if (resize) panel.sized = id_; else panel.dragged = id_
         }
-        onReleased: if (card.dragging) panel.drop(); else panel.picked = panel.picked === card.id_ && !panel.picks ? "" : card.id_
-        onCanceled: if (card.dragging) panel.drop()
+        panel.point(area, m.x, m.y)
+    }
+    function follow(px, py) {   // the pointer on the board
+        const dx = (px - from.x) / step, dy = (py - from.y) / step
+        let to
+        if (dragging) {
+            dragX = (start.x + dx) * step; dragY = (start.y + dy) * step
+            to = Grid.place(panel.draft, id_, start.x + dx, start.y + dy, Widgets.columns)
+        } else {
+            const s = Sums.nearest(info.sizes, start.width + dx, start.height + dy, Widgets.columns - start.x)
+            const left = Math.min(start.x, Widgets.columns - Grid.span(s)[0])   // wider than its place: it grows to the left
+            const w = (start.x + start.width + dx - left) * step - panel.gap, h = (start.height + dy) * step - panel.gap
+            panel.frame = Qt.rect(left * step, start.y * step, Math.max(panel.unit / 2, Math.min(w, panel.width - left * step)), Math.max(panel.unit / 2, h))
+            to = Grid.place(panel.draft.map(k => Grid.idOf(k) === id_ ? id_ + ":" + s : k), id_, left, start.y, Widgets.columns)
+        }
+        if (to.join() !== panel.draft.join()) panel.draft = to
     }
     component Corner: Rectangle {   // a round button on the tile's corner, on its own ground
         id: corner
         property string glyph
         property string label
+        property int cursor: Qt.PointingHandCursor
+        property alias area: hit
+        property bool wasHeld: false       // the drag that ends is not a click
+        signal pressed(var m)
+        signal moved(var m)
+        signal released()
+        signal canceled()
         signal clicked()
         visible: panel.editing
-        width: Math.max(28, Theme.hit); height: width; radius: width / 2
-        color: hit.containsMouse ? Theme.text : Theme.surfaceColor
+        width: Math.max(32, Theme.hit); height: width; radius: width / 2
+        scale: 1 / panel.scale             // full size on the smaller board in Settings too
+        color: hit.containsMouse || hit.pressed ? Theme.accent : Theme.surfaceColor
         border { width: 1; color: Theme.strokeStrong }
-        Text { anchors.centerIn: parent; text: corner.glyph; color: hit.containsMouse ? Theme.surfaceColor : Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
-        MouseArea { id: hit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: corner.clicked(); Accessible.role: Accessible.Button; Accessible.name: corner.label }
-        ToolTipText { shown: hit.containsMouse; text: corner.label }
+        Text { anchors.centerIn: parent; text: corner.glyph; color: hit.containsMouse || hit.pressed ? Theme.accentText : Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
+        MouseArea {
+            id: hit
+            anchors { fill: parent; margins: -Theme.spaceXs }
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: corner.cursor
+            onPressed: m => { corner.wasHeld = false; corner.pressed(m) }
+            onPositionChanged: m => { if (pressed) corner.moved(m) }
+            onReleased: { corner.wasHeld = card.sizing; corner.released() }
+            onCanceled: corner.canceled()
+            onClicked: if (!corner.wasHeld) corner.clicked()
+            Accessible.role: Accessible.Button
+            Accessible.name: corner.label
+        }
+        ToolTipText { shown: hit.containsMouse && !hit.pressed; text: corner.label }
     }
     Corner {
-        anchors { left: parent.left; top: parent.top; margins: -Theme.spaceXs }
+        anchors { left: parent.left; top: parent.top; margins: -Theme.spaceS }
         glyph: "\u{F0374}"; label: "Remove " + card.info.name
         onClicked: Widgets.remove(card.id_)
     }
@@ -177,27 +213,15 @@ Item {
         WidgetLabel { id: said; anchors.centerIn: parent; look: "title"; text: Widgets.sizeName(card.size); color: Theme.accentText }
     }
     Corner {   // drag it to a size, or click it for the next one
-        id: pull
         visible: panel.editing && card.info.sizes.length > 1
-        anchors { right: parent.right; bottom: parent.bottom; margins: -Theme.spaceXs }
-        glyph: "\u{F0A68}"; label: Widgets.sizeName(card.size) + ": drag to change the size"
-        color: card.sizing ? Theme.accent : Theme.surfaceColor
-        MouseArea {
-            property bool moved: false
-            anchors { fill: parent; margins: -Theme.spaceXs }
-            cursorShape: Qt.SizeFDiagCursor
-            preventStealing: true
-            Accessible.ignored: true
-            onPressed: { moved = false; panel.picked = card.id_ }
-            onPositionChanged: m => {
-                const p = mapToItem(card.parent, m.x, m.y), w = (p.x - card.x) / card.step, h = (p.y - card.y) / card.step
-                const to = Sums.nearest(card.info.sizes, w, h)
-                if (!moved && to === card.size) return
-                if (!moved) { moved = true; panel.draft = Widgets.saved.slice(); panel.sized = card.id_ }
-                if (to !== card.size) panel.draft = panel.draft.map(k => Grid.idOf(k) === card.id_ ? card.id_ + ":" + to : k)
-            }
-            onReleased: if (moved) panel.drop(); else Widgets.nextSize(card.id_)
-            onCanceled: if (moved) panel.drop()
-        }
+        opacity: card.sizing ? 0 : 1   // the outline carries it then
+        anchors { right: parent.right; bottom: parent.bottom; margins: -Theme.spaceS }
+        glyph: "\u{F0E75}"; label: Widgets.sizeName(card.size) + ": drag to resize, click for the next size"
+        cursor: Qt.SizeFDiagCursor
+        onPressed: m => card.begin(area, m)
+        onMoved: m => card.pull(area, m, true)
+        onReleased: if (card.sizing) panel.drop()
+        onCanceled: panel.forget()
+        onClicked: if (!card.quit) Widgets.nextSize(card.id_)
     }
 }

@@ -13,6 +13,7 @@ PanelWindow {
     property bool pinned: false
     property bool raised: false                  // in front, with the keyboard
     readonly property bool editing: raised && Widgets.editing
+    onEditingChanged: root.forceActiveFocus()   // off the tile that had it: outside editing it may not take part
     // something of it can be seen: what its widgets read runs only then. On the desktop a tiled window covers it
     readonly property var workspace: Hyprland.monitors.values.find(m => m.name === screen?.name)?.activeWorkspace ?? null
     readonly property bool covered: (workspace?.hasFullscreen ?? false)
@@ -66,6 +67,7 @@ PanelWindow {
                 interactive: tiles.draft === null
                 ScrollBar.vertical: GlassScrollBar {}
                 clip: true
+                NumberAnimation { id: toEnd; target: flick; property: "contentY"; to: Math.max(0, flick.contentHeight - flick.height); duration: Theme.anim; easing.type: Theme.easing }
                 WidgetBoard {
                     id: tiles
                     x: win.margin; y: win.margin
@@ -105,6 +107,8 @@ PanelWindow {
             y: strip.y + win.margin
             height: Math.min(implicitHeight, strip.height - win.margin * 2)
             shown: win.editing
+            board: tiles
+            onAdded: toEnd.restart()
             fromRight: win.atRight
         }
     }

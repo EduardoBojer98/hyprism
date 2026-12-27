@@ -18,10 +18,14 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 - Six widgets: Countdown, Habits, Apps, Quick controls, Photos and GitHub activity (it needs the `gh` command, signed in).
 - Right-click a widget to edit the panel.
+- Editing the panel: click a widget for its sizes and to remove it, as in Settings.
 
 ### Fixed (widgets)
 
 - Widgets on the desktop no longer show "Edit widgets" when you scroll to the end.
+- Resizing a widget by its lower right corner: an outline follows the pointer and the widget takes the nearest size as you
+  go. A widget in the right half can grow too, a short drag no longer jumps to another size, and the button keeps its icon.
+- Moving a widget: it can be dropped on free cells, the panel scrolls along at its top and bottom, and Escape puts it back.
 
 ### Changed (Control Center)
 

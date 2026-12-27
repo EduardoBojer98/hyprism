@@ -10,7 +10,7 @@ command -v node >/dev/null || {
 }
 node -e '
 const src = require("fs").readFileSync(process.argv[1], "utf8").replace(/^\.pragma.*$/m, "")
-const { clean, pack, move } = new Function(src + "; return { clean, pack, move }")()
+const { clean, pack, move, place } = new Function(src + "; return { clean, pack, move, place }")()
 const eq = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) { console.error("xx " + what + ": " + JSON.stringify(got) + " != " + JSON.stringify(want)); process.exitCode = 1 } }
 const at = list => { const g = pack(list); return [Object.keys(g.cells).map(k => k + g.cells[k].x + g.cells[k].y).join(" "), g.rows] }
 eq(at([]), ["", 0], "nothing on it")
@@ -22,6 +22,12 @@ eq(clean(null, {}), [], "no list")
 eq(move(["a:s", "b:s", "c:s"], "a", "c"), ["b:s", "c:s", "a:s"], "down")
 eq(move(["a:s", "b:s", "c:s"], "c", "a"), ["c:s", "a:s", "b:s"], "up")
 eq(move(["a:s"], "a", "x"), ["a:s"], "no such place")
+const four = ["a:2x2", "b:2x2", "c:4x2", "d:1x1"]
+eq(place(four, "a", 0.3, 0.2, 4), four, "dropped where it was: nothing changes")
+eq(place(four, "a", 1.8, 0.1, 4), ["b:2x2", "a:2x2", "c:4x2", "d:1x1"], "to the right half")
+eq(place(four, "a", 1, 9, 4), ["b:2x2", "c:4x2", "d:1x1", "a:2x2"], "on free cells: the end")
+eq(place(["a:2x2", "b:4x2", "c:4x1"], "b", 0, 0, 4), ["b:4x2", "a:2x2", "c:4x1"], "grown wider than its place: it keeps its row")
+eq(place(four, "x", 0, 0, 4), four, "not on the panel")
 // the Control Center: more columns, sizes as WxH, ids with a colon
 const cc = pack(["wifi:2x1", "sound:1x2", "screen:1x2", "action:shot:1x1", "bt:2x1"], 4)
 eq([cc.cells.sound, cc.cells["action:shot"], cc.cells.bt, cc.rows], [{ x: 2, y: 0, w: 1, h: 2 }, { x: 0, y: 1, w: 1, h: 1 }, { x: 0, y: 2, w: 2, h: 1 }, 3], "four columns")

@@ -64,7 +64,7 @@ ColumnLayout {
                 editing: true
                 picks: true
                 live: SettingsApp.open
-                onPickedChanged: if (picked !== "" && page.wide && SettingsApp.scrolled > chosen.height) SettingsApp.scrollPage("top")   // its sizes are up there
+                onPickedChanged: if (picked !== "" && held === null && page.wide && SettingsApp.scrolled > chosen.height) SettingsApp.scrollPage("top")   // its sizes are up there
             }
         }
 

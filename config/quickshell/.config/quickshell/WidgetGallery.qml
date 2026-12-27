@@ -1,9 +1,13 @@
 import QtQuick
 
-// Editing the widget panel: the widgets that are not on it, beside the column. A click adds one at the end.
+// Editing the widget panel, beside the column: the sizes of the tile you clicked, then the widgets that are not on it. A
+// click adds one at the end.
 Glass {
     id: gallery
     property bool shown: false
+    property var board: null                      // the WidgetBoard it edits
+    readonly property string pick: board?.picked ?? ""
+    signal added()
     property bool fromRight: true
     readonly property int pad: Theme.spaceM
     strong: true
@@ -24,8 +28,17 @@ Glass {
             id: list
             width: parent.width
             spacing: 2
+            Column {
+                visible: gallery.pick !== ""
+                width: parent.width
+                spacing: Theme.spaceS
+                bottomPadding: Theme.spaceM
+                WidgetLabel { look: "title"; text: Widgets.all[gallery.pick]?.name ?? ""; leftPadding: Theme.spaceS; topPadding: Theme.spaceXs }
+                WidgetSizes { x: Theme.spaceS; width: parent.width - x; widget: gallery.pick || "weather" }
+                PillButton { x: Theme.spaceS; text: "Remove"; onClicked: { const id = gallery.pick; gallery.board.picked = ""; Widgets.remove(id) } }
+            }
             WidgetLabel { look: "title"; text: Widgets.unused.length ? "Add a widget" : "Every widget is in use"; leftPadding: Theme.spaceS; topPadding: Theme.spaceXs }
-            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a widget to move it, and its corner to resize it."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
+            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a widget to move it, or its lower right corner to resize it. Click it for its sizes."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
             Repeater {
                 model: Widgets.unused
                 WidgetRow {
@@ -35,7 +48,7 @@ Glass {
                     width: list.width; height: words.implicitHeight + Theme.spaceS * 2
                     label: "Add " + info.name
                     enabled: gallery.shown
-                    onClicked: Widgets.add(modelData)
+                    onClicked: { Widgets.add(modelData); gallery.added() }
                     Text { id: mark; x: Theme.spaceS; anchors.verticalCenter: parent.verticalCenter; width: Theme.iconMedium; horizontalAlignment: Text.AlignHCenter; text: row.info.glyph; color: row.info.tone; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
                     Column {
                         id: words

@@ -47,3 +47,17 @@ function move(list, id, target) {
     out.splice(to, 0, out.splice(from, 1)[0])
     return out
 }
+
+// the list with widget `id` where it lands nearest to cell `x`, `y` (parts of a cell too); as near where it is: it stays
+function place(list, id, x, y, columns) {
+    const now = list.findIndex(k => idOf(k) === id)
+    if (now < 0) return list
+    const rest = list.filter((k, i) => i !== now)
+    let best = list, least = Infinity
+    for (let i = 0; i <= rest.length; i++) {
+        const l = rest.slice(0, i).concat([list[now]], rest.slice(i)), c = pack(l, columns).cells[id]
+        const off = Math.abs(c.x - x) + Math.abs(c.y - y) + Math.abs(i - now) * 0.001
+        if (off < least) { least = off; best = l }
+    }
+    return best
+}

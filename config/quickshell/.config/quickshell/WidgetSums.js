@@ -3,9 +3,11 @@
 
 function area(size) { const s = size.split("x"); return s[0] * 10 * s[1] + Number(s[0]) }   // smaller first, narrower before wider
 
-// the size nearest to `w` by `h` cells, for a tile whose corner is dragged
-function nearest(sizes, w, h) {
-    const off = s => { const p = s.split("x"); return Math.abs(p[0] - w) + Math.abs(p[1] - h) }
+// the size nearest to `w` by `h` cells, for a tile whose corner is dragged. `room`: the columns from its left edge to the
+// end of the grid. A wider size than that needs a pull past the end, or down: the pointer may not get further right
+function nearest(sizes, w, h, room) {
+    const r = room ?? 4, past = w > r + 0.12
+    const off = s => { const p = s.split("x").map(Number); return Math.abs(Math.min(p[0], r) - Math.min(w, r)) + Math.abs(p[1] - h) + (p[0] > r === past ? 0 : 0.5) }
     return sizes.slice().sort((a, b) => off(a) - off(b))[0]
 }
 
