@@ -29,6 +29,17 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   go. A widget in the right half can grow too, a short drag no longer jumps to another size, and the button keeps its icon.
 - Moving a widget: it can be dropped on free cells, the panel scrolls along at its top and bottom, and Escape puts it back.
 
+### Fixed (menu bar)
+
+- The clock in the middle follows its own settings: date, seconds, order, separator, formats and 12 or 24 hours. It shows the
+  date unless you turn it off or the Date item is beside it.
+- Weather, date, media and notifications in the middle follow their settings too: click, right-click, scroll, tooltip and,
+  for the weather, its label, icon and levels. A second clock in the middle shows as well.
+- Tooltips show again on every item in the bar.
+- "Update every" on the processor, graphics and memory items works at once, a label of your own shows on every item that
+  offers one, and items no longer offer settings that do nothing for them.
+- A bar with the Battery item shows the battery once, and the Widgets button opens the panel on its own screen.
+
 ### Changed (Control Center)
 
 - The Control Center is one grid of blocks, as on a phone. Any block goes anywhere and comes in up to five sizes: small,

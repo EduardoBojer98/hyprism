@@ -11,8 +11,7 @@ ColumnLayout {
     required property var item
     spacing: 0
     readonly property var c: item.merged
-    // the same defaults the bar uses: the large display face shows the time alone unless asked
-    readonly property var defaults: ({ h24: Config.bar.clock24, seconds: Config.bar.seconds, date: Theme.barStyle.clock !== "display" || item.merged.time === false })
+    readonly property var defaults: BarItems.clockDefaults(item.cur, item.editor.layout)   // the same the bar uses
     readonly property bool typing: customField.children[0].activeFocus === true
     // while the pattern is being typed the preview follows the field; otherwise what is saved
     readonly property var fmt: Format.patterns(typing ? Object.assign({}, c, { custom: customField.text }) : c, defaults)

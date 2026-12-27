@@ -28,7 +28,8 @@ BarItem {
     readonly property int alarm: level < 0 ? 0 : (typeof criticalAt === "number" && level >= criticalAt) ? 2
                                                 : (typeof warnAt === "number" && level >= warnAt) ? 1 : 0
     readonly property string shownGlyph: typeof icon === "string" && icon !== "" ? icon : glyph
-    readonly property string shownValue: (typeof format === "string" && format !== ""
+    readonly property bool labelled: typeof format === "string" && format !== ""   // your label shows wherever a value could
+    readonly property string shownValue: (labelled
                                           ? format.replace("{value}", value).replace("{word}", word) : value)
                                          + (alarm === 2 ? " !!" : alarm === 1 ? " !" : "")
     property bool asWords: bar.words || (bar.mixed && textual && !bar.vertical)
@@ -64,7 +65,7 @@ BarItem {
     }
     Text {
         id: valueText
-        visible: ind.asWords || ((ind.showValue || ind.bar.mixed || ind.alarm > 0) && ind.shownValue !== "" && !(ind.bar.mixed && ind.bar.vertical))
+        visible: ind.asWords || ((ind.showValue || ind.labelled || ind.bar.mixed || ind.alarm > 0) && ind.shownValue !== "" && !(ind.bar.mixed && ind.bar.vertical))
         text: !ind.asWords ? ind.shownValue
               : ind.dimLabel && ind.word !== "" ? ind.bar.say(ind.shownValue)
               : ind.bar.say(ind.word + (ind.shownValue !== "" ? (ind.bar.vertical ? "\n" : " ") + ind.shownValue : ""))

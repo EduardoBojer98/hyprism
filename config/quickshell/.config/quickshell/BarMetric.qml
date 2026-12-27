@@ -20,6 +20,7 @@ BarIndicator {
     }
     Component.onCompleted: { built = true; ask() }
     onMetricChanged: ask()
+    onCfgChanged: if ((Number(cfg.interval) || 2) !== askedSecs) ask()
     Component.onDestruction: if (asked !== "") Metrics.unwant([asked], askedSecs)
 
     shown: entry !== null && Metrics.has(metric)     // a computer without this reading shows nothing

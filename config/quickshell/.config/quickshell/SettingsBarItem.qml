@@ -30,9 +30,11 @@ SettingGroup {
         network: ["icon", "label", "mouse"], volume: ["icon", "label", "mouse"], brightness: ["icon", "label", "mouse"],
         media: ["icon", "label", "mouse"],
         cpu: ["levels", "icon", "label", "mouse"], gpu: ["levels", "icon", "label", "mouse"], memory: ["levels", "icon", "label", "mouse"],
-        weather: ["levels", "icon", "label", "mouse"], updates: ["icon", "mouse"]
+        weather: ["levels", "icon", "label", "mouse"], updates: ["icon", "mouse"],
+        floating: ["icon", "label", "mouse"], osk: ["icon", "label", "mouse"], locks: ["icon", "mouse"], widgets: ["mouse"]
     })
-    readonly property var has: kinds[kind] ?? ["levels", "icon", "label", "mouse"]
+    readonly property bool cover: kind === "media" && (editor.layout ?? Theme.barLayout).center.includes(cur)   // in the middle it is the cover and its waves
+    readonly property var has: cover ? ["mouse"] : kinds[kind] ?? ["levels", "icon", "label", "mouse"]
     // the reading a metric item shows (Metrics.registry), for its own warn / critical levels
     readonly property var metric: Metrics.registry[({ cpu: "cpu", gpu: "gpu", memory: "ram" })[kind] ?? ""] ?? null
     // where the rest of an item's options live
@@ -121,7 +123,7 @@ SettingGroup {
         NumRow { visible: g.has.includes("levels"); label: "Warn at"; hint: g.kind === "weather" ? "Amber and a ! from this temperature" : "Amber and a ! from here"; key: "warn"; own: g.metric?.warn }
         NumRow { visible: g.has.includes("levels"); label: "Critical at"; hint: g.kind === "weather" ? "Red and !! from this temperature" : "Red and !! from here"; key: "critical"; own: g.metric?.critical }
         TextRow { visible: g.has.includes("icon"); label: "Icon"; hint: "One glyph in place of its own"; key: "icon"; fieldWidth: 70 }
-        TextRow { visible: g.has.includes("label"); label: "Label"; hint: "Your text around {value}. Enter applies"; key: "format"; placeholder: "{value}" }
+        TextRow { visible: g.has.includes("label"); label: "Label"; hint: ["floating", "osk"].includes(g.kind) ? "Your text beside it; {word} is its state. Enter applies" : "Your text around {value}. Enter applies"; key: "format"; placeholder: "{value}" }
 
         SettingRow {
             visible: g.kind === "workspaces"; label: "Numbers"; hint: "The workspace number in each cell"

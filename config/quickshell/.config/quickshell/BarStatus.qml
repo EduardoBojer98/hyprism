@@ -9,6 +9,7 @@ import QtQuick
 BarItem {
     id: st
     property string mode: "icons"
+    property bool battery: Sys.hasBattery
     property color tone: Theme.text
     property int glyphSize: Theme.glyph + 1
     property string family: Theme.font
@@ -30,7 +31,7 @@ BarItem {
     readonly property string volText: Sys.muted ? say("muted") : say("vol ") + Math.round(Sys.volume * 100)
     readonly property string batText: say("bat ") + Sys.batteryPct + "%" + (Sys.charging ? "+" : Sys.holding ? "=" : "")
     readonly property var wordList: [["network", netText], ["bluetooth", Sys.btOn ? (Sys.btLinked ? say("bt on") : say("bt")) : ""], ["volume", volText],
-                                     ["battery", Sys.hasBattery && Config.bar.batteryPercent !== "off" ? batText : ""]].filter(w => w[1])
+                                     ["battery", battery && Config.bar.batteryPercent !== "off" ? batText : ""]].filter(w => w[1])
 
     // ---- modes that are on: recording (click the dot to stop), Do Not Disturb, Caffeine ----
     Rectangle {
@@ -62,7 +63,7 @@ BarItem {
     Pair { visible: !st.words; leftPadding: st.pairGap; BarIcon { kind: "volume"; level: Sys.volume; on: !Sys.muted; size: st.glyphSize; tone: Sys.muted ? Theme.barDim : st.labelTone } }
     Num { visible: st.mixed && !st.vertical && !Sys.muted; text: Math.round(Sys.volume * 100) }
     BarBattery {   // a gap before it in mixed mode, like the other glyph + value pairs
-        visible: !st.words && Sys.hasBattery
+        visible: !st.words && st.battery
         leftPadding: st.pairGap
         tone: st.tone; family: st.family; vertical: st.vertical
     }

@@ -12,8 +12,7 @@ BarItem {
     readonly property string style: Theme.barStyle.clock      // plain | accent | display | block | split
     readonly property bool split: style === "split" && !bar.vertical
     readonly property bool block: style === "block" || style === "split" && bar.vertical
-    // the large display face shows the time alone unless this clock asks for its date (or shows no time)
-    readonly property var fmt: Format.patterns(bar.cfg, { h24: Config.bar.clock24, seconds: Config.bar.seconds, date: style !== "display" || bar.cfg.time === false })
+    readonly property var fmt: Format.patterns(bar.cfg, BarItems.clockDefaults(bar.kind, Theme.barLayoutFor(bar.monitor?.name ?? "")))
     // split: the date on the step and the time in the block; your own pattern (or one part alone) goes in the block
     readonly property string step: split && !fmt.custom && fmt.time !== "" ? fmt.date : ""
     readonly property string main: step !== "" ? fmt.time : fmt.all

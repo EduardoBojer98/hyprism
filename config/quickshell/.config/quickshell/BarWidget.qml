@@ -53,6 +53,7 @@ Loader {
     }
     // an item with nothing to show takes no space (e.g. media with no player). Items say so with
     // `shown` (not `visible`, which follows this Loader and would never come back)
-    visible: item ? (item.shown ?? true) && cfg.enabled !== false : false
+    readonly property bool present: item ? (item.shown ?? true) && cfg.enabled !== false : false
+    visible: present
 
 }

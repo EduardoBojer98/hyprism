@@ -16,7 +16,7 @@ Rectangle {
     property int pad: vertical ? 6 : 8
     property color hover: Qt.alpha(Theme.barInk, Theme.light ? 0.10 : 0.11)
     property color pressedColor: Qt.alpha(Theme.barInk, Theme.light ? 0.16 : 0.17)
-    property alias acceptedButtons: area.acceptedButtons
+    property int acceptedButtons: Qt.LeftButton   // the ones it has a use for itself; a right-click of your own comes on top
     property string edge: Theme.barEdge     // the screen edge this item sits on (the dock sets its own)
     property var origin: undefined          // its window's top-left on the screen, when not at the edge (Anchor)
     property string opens: ""               // the panel it opens (CursorPopup name): from a shortcut it opens here too
@@ -35,7 +35,7 @@ Rectangle {
     function activate(button) {
         Anchor.take(item, item.edge, item.origin)
         if (opens !== "") Anchor.by = Object.assign({}, Anchor.by, { [opens]: item })
-        const mine = button === Qt.RightButton ? item.actions?.rightClick : item.actions?.click
+        const mine = button === Qt.RightButton ? item.actions?.rightClick : button === Qt.LeftButton ? item.actions?.click : undefined
         if (!BarActions.run(mine)) item.pressed(button)
     }
 
@@ -85,7 +85,7 @@ Rectangle {
         enabled: item.interactive
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        acceptedButtons: typeof item.actions?.rightClick === "string" ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+        acceptedButtons: item.acceptedButtons | (typeof item.actions?.rightClick === "string" ? Qt.RightButton : 0)
         // your own action for this item wins (BarActions); otherwise the item does its own thing
         onClicked: mouse => item.activate(mouse.button)
         onWheel: wheel => {
@@ -95,8 +95,10 @@ Rectangle {
     }
     // the hint exists only while the pointer rests on the item (no window per item otherwise)
     Loader {
+        id: hint
+        readonly property string says: item.tip ?? ""   // read here: inside the component `item` is the Loader's own, the tooltip
         anchors.fill: parent
-        active: item.hovered && item.tip !== "" && (item.actions?.tooltip ?? true) !== false
-        sourceComponent: ToolTipText { shown: true; text: item.tip ?? "" }   // undefined while the item is torn down
+        active: item.hovered && says !== "" && (item.actions?.tooltip ?? true) !== false
+        sourceComponent: ToolTipText { shown: true; text: hint.says }
     }
 }

@@ -9,7 +9,7 @@ BarItem {
     vertical: bar.vertical
     active: Widgets.open
     tip: "Widgets"
-    onPressed: Widgets.toggle(bar.screen?.name ?? "")
+    onPressed: Widgets.toggle(bar.monitor?.name ?? "")
     Text {
         text: "\u{F056E}"
         color: Theme.text

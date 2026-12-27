@@ -50,6 +50,14 @@ Singleton {
         return Object.assign({}, defs[base(id)]?.settings ?? {}, (mine && typeof mine === "object") ? mine : {})
     }
 
+    // what clock `id` shows where its own settings say nothing (bar/items/clock/format.js). The large display face shows
+    // the time alone, and so does a clock in the middle with the Date item beside it (in `layout`, that screen's bar)
+    function clockDefaults(id, layout) {
+        const l = layout ?? Theme.barLayout, mid = l.center, inMiddle = !l.start.includes(id) && !l.end.includes(id)   // on no list: the island adds it
+        return { h24: Config.bar.clock24, seconds: Config.bar.seconds,
+                 date: settings(id).time === false || Theme.barStyle.clock !== "display" && !(inMiddle && mid.some(i => base(i) === "date")) }
+    }
+
     // One pass over the folders: "<id><TAB><defaults.json on one line>" each. Lua and QML can't list a folder.
     Process {
         running: true

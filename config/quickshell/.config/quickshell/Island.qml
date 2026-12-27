@@ -5,6 +5,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
+import "bar/items/clock/format.js" as Format
 
 // The Dynamic Island of one screen (redesign D1): one persistent layer surface along the top holding the island,
 // a smoked-glass object at the top centre, and its satellites, small pills with the bar items of your layout
@@ -249,20 +250,19 @@ Scope {
                 anchors.fill: bg
                 clip: true
 
-                // ---- collapsed: the middle list in order. media, clock, date, weather and notifications are the island's
-                // own parts (each only as wide as it needs); any other item is drawn as in a pill -----------------------
+                // ---- collapsed: the middle list in order. The first media, clock, date and notifications are the island's
+                // own parts (each only as wide as it needs); any other item or copy is drawn as in a pill ---------------
                 Item {
                     id: collapsed
                     readonly property string islandSide: "center"   // IslandState finds the pill a clicked item sits in by these
                     readonly property string islandScreen: root.name
-                    readonly property var natives: ["media", "clock", "date", "weather", "notifications"]
-                    // the list as drawn: a native part once, and the clock always (it is what morphs into the calendar)
+                    readonly property var natives: ["media", "clock", "date", "notifications"]
+                    // the list as drawn, and the clock always (it is what morphs into the calendar)
                     readonly property var parts: {
                         const out = []
                         for (const i of root.layout.center) {
                             if (BarItems.settings(i).enabled === false) continue   // hidden in Settings > Menu Bar
-                            const b = BarItems.base(i)
-                            if (!natives.includes(b) || !out.some(o => BarItems.base(o) === b)) out.push(i)
+                            out.push(i)
                         }
                         if (!out.some(o => BarItems.base(o) === "clock") && !clockHidden) out.unshift("clock")
                         return out
@@ -272,6 +272,13 @@ Scope {
                         const c = root.layout.center.filter(i => BarItems.base(i) === "clock")
                         return c.length > 0 && c.every(i => BarItems.settings(i).enabled === false)
                     }
+                    function first(kind) { return parts.find(o => BarItems.base(o) === kind) ?? kind }
+                    // what the clock shows, from its own settings. The time travels into the panels, so it stands apart from
+                    // the date; a format of your own, or a clock without the time, is one text here and the time stays out
+                    readonly property var clockFmt: Format.patterns(BarItems.settings(first("clock")), BarItems.clockDefaults(first("clock"), root.layout))
+                    readonly property bool clockWhole: clockFmt.custom || clockFmt.time === ""
+                    readonly property date now: tick.date
+                    SystemClock { id: tick; precision: Format.ticksSeconds(collapsed.clockFmt.all) ? SystemClock.Seconds : SystemClock.Minutes }
                     readonly property bool hasMedia: IslandState.media && parts.some(o => BarItems.base(o) === "media")
                     readonly property bool playing: Sys.player?.isPlaying ?? false
                     readonly property bool shown: !pill.open
@@ -281,8 +288,9 @@ Scope {
                         clockPart = null; mediaPart = null
                         for (let n = 0; n < rep.count; n++) {
                             const it = rep.itemAt(n)
-                            if (it?.kind === "clock") clockPart = it
-                            else if (it?.kind === "media") mediaPart = it
+                            if (!it?.own) continue
+                            if (it.kind === "clock") clockPart = it
+                            else if (it.kind === "media") mediaPart = it
                         }
                     }
                     // with a player the time sits on the screen's centre line: the shorter side of the clock is padded;
@@ -295,7 +303,7 @@ Scope {
                     readonly property real trail: natives.includes(BarItems.base(parts[parts.length - 1])) ? 0 : Theme.islandWingPad
                     // where the shared elements sit while collapsed, from this box's left edge
                     readonly property real artX: row.x + (mediaPart?.x ?? 0) + 12 + 11
-                    readonly property real timeX: row.x + (clockPart ? clockPart.x + clockPart.width / 2 : 0)
+                    readonly property real timeX: row.x + (clockPart ? clockPart.x + clockPart.timeX : 0)
                     implicitWidth: lead + padL + row.implicitWidth + padR + trail
                     width: implicitWidth
                     height: Theme.islandNotch
@@ -316,7 +324,15 @@ Scope {
                     component Indicator: Item {
                         id: ind
                         property string label
-                        signal activated()
+                        property string kind              // its item: your click, right-click, scroll and tooltip apply here too
+                        property string tip: label
+                        readonly property var cfg: BarItems.settings(collapsed.first(kind))
+                        signal activated(int button)
+                        signal scrolled(int delta)
+                        function act(button) {
+                            Anchor.take(ind, Theme.barEdge, undefined)
+                            if (!BarActions.run(button === Qt.RightButton ? cfg.rightClick : cfg.click)) activated(button)
+                        }
                         default property alias content: inner.data
                         height: collapsed.height
                         Rectangle {
@@ -332,11 +348,18 @@ Scope {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             enabled: collapsed.shown
-                            onClicked: ind.activated()
+                            acceptedButtons: (typeof ind.cfg.rightClick === "string" ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton) | (ind.kind === "media" ? Qt.MiddleButton : 0)
+                            onClicked: m => { if (m.button === Qt.MiddleButton) ind.activated(m.button); else ind.act(m.button) }
+                            onWheel: w => { const d = w.angleDelta.y > 0 ? 1 : -1; if (!BarActions.run(ind.cfg.scroll, d)) ind.scrolled(d) }
+                        }
+                        Loader {   // the hint exists only while the pointer rests on it
+                            anchors.fill: parent
+                            active: area.containsMouse && collapsed.shown && ind.cfg.tooltip !== false
+                            sourceComponent: ToolTipText { shown: true; text: ind.tip }
                         }
                         Accessible.role: Accessible.Button
                         Accessible.name: ind.label
-                        Accessible.onPressAction: ind.activated()
+                        Accessible.onPressAction: ind.act(Qt.LeftButton)
                     }
                     Row {
                         id: row
@@ -349,13 +372,15 @@ Scope {
                             Item {
                                 id: part
                                 required property string modelData
+                                required property int index
                                 readonly property string kind: BarItems.base(modelData)
-                                width: ld.item ? ld.item.width : 0
+                                readonly property bool own: collapsed.parts.findIndex(o => BarItems.base(o) === kind) === index
+                                readonly property real timeX: ld.item?.timeX ?? width / 2   // a clock: the middle of its time
+                                width: ld.item && ld.item.present !== false ? ld.item.width : 0   // not `visible`: hidden, an item measures as empty
                                 height: collapsed.height
-                                visible: width > 0
                                 Loader {
                                     id: ld
-                                    sourceComponent: ({ media: mediaWing, clock: clockPlate, date: datePlate, weather: weatherChip, notifications: bell })[part.kind] ?? other
+                                    sourceComponent: (part.own ? ({ media: mediaWing, clock: clockPlate, date: datePlate, notifications: bell })[part.kind] : null) ?? other
                                     Component {
                                         id: other
                                         BarWidget {
@@ -377,9 +402,12 @@ Scope {
                         id: mediaWing
                         Indicator {
                             label: "Media player"
+                            kind: "media"
+                            tip: (collapsed.playing ? "Playing: " : "Paused: ") + Sys.track
+                            onScrolled: d => d > 0 ? Sys.player?.previous() : Sys.player?.next()
                             implicitWidth: collapsed.hasMedia ? 12 + 22 + 10 + wave.width + 12 : 0
                             width: implicitWidth
-                            onActivated: IslandState.toggle("media", root.name)
+                            onActivated: b => b === Qt.MiddleButton ? Sys.player?.togglePlaying() : IslandState.toggle("media", root.name)
                             // audio activity: four bars in the accent, moving only while it plays (flat and dim when paused)
                             Item {
                                 id: wave
@@ -405,13 +433,40 @@ Scope {
                             }
                         }
                     }
-                    // the time (drawn by the shared timeEl); a plate here opens the calendar
+                    // the time (drawn by the shared timeEl) with the date before or after it; opens the calendar
                     Component {
                         id: clockPlate
                         Indicator {
+                            id: plate
                             label: "Calendar"
-                            width: time.implicitWidth + 2 * Theme.islandWingPad
+                            kind: "clock"
+                            tip: Qt.formatDateTime(collapsed.now, "dddd d MMMM yyyy")
+                            width: words.width + 2 * Theme.islandWingPad
                             onActivated: IslandState.toggle("calendar", root.name)
+                            readonly property var fmt: collapsed.clockFmt
+                            readonly property bool dated: !collapsed.clockWhole && fmt.date !== ""
+                            readonly property bool timeFirst: cfg.first === "time"
+                            readonly property string gap: (typeof cfg.separator === "string" ? cfg.separator : "  ").replace(/ /g, "\u00A0")   // plain spaces at an end have no width
+                            readonly property string date: dated ? Qt.formatDateTime(collapsed.now, fmt.date) : ""
+                            readonly property real timeX: words.x + slot.x + slot.width / 2
+                            component Words: Text {
+                                visible: text !== ""
+                                height: collapsed.height; verticalAlignment: Text.AlignVCenter
+                                color: Theme.islandDim
+                                font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium; features: { "tnum": 1 } }
+                            }
+                            Row {
+                                id: words
+                                x: Theme.islandWingPad
+                                Words { text: plate.dated && !plate.timeFirst ? plate.date + plate.gap : "" }
+                                Item { id: slot; width: collapsed.clockWhole ? 0 : time.implicitWidth; height: 1 }
+                                Words { text: plate.dated && plate.timeFirst ? plate.gap + plate.date : "" }
+                                Words {
+                                    text: collapsed.clockWhole && plate.fmt.all !== "" ? Qt.formatDateTime(collapsed.now, plate.fmt.all) : ""
+                                    color: Theme.islandInk
+                                    font { family: Theme.displayFont; pixelSize: Theme.islandTime }
+                                }
+                            }
                         }
                     }
                     // the date; it fades with the collapsed parts (the time itself travels) and opens the calendar too
@@ -419,6 +474,8 @@ Scope {
                         id: datePlate
                         Indicator {
                             label: "Calendar"
+                            kind: "date"
+                            tip: "Today: " + Qt.formatDate(Sys.now, "dddd d MMMM yyyy")
                             width: dateText.implicitWidth + 16
                             onActivated: IslandState.toggle("calendar", root.name)
                             Text {
@@ -430,40 +487,13 @@ Scope {
                             }
                         }
                     }
-                    // the weather: the sky and the temperature; opens the forecast below
-                    Component {
-                        id: weatherChip
-                        Indicator {
-                            id: weatherWing
-                            label: Weather.ready ? "Weather: " + Math.round(Weather.temperature) + "°" : "Weather: pick a place"
-                            implicitWidth: wx.implicitWidth + 20
-                            width: (Weather.ready || !Weather.hasPlace) ? implicitWidth : 0
-                            onActivated: Weather.toggle(weatherWing)
-                            Row {
-                                id: wx
-                                anchors.centerIn: parent
-                                spacing: 5
-                                BarIcon {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    kind: Weather.drawn; mark: Weather.mark
-                                    tone: Weather.open ? Theme.islandAccent : Theme.islandInk
-                                }
-                                Text {
-                                    visible: Weather.ready
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: Math.round(Weather.temperature) + "°"
-                                    color: Theme.islandInk
-                                    font { family: Theme.font; pixelSize: Theme.islandLabel; weight: Font.Medium; features: { "tnum": 1 } }
-                                }
-                            }
-                        }
-                    }
                     // notifications, the one bell of the top edge. Filled when there are some, crossed out in
                     // Do Not Disturb, a Focus mode's icon while one is on; the unread count beside it. Opens the centre
                     Component {
                         id: bell
                         Indicator {
                             label: Notifications.unread > 0 ? Notifications.unread + " unread notifications" : "Notifications"
+                            kind: "notifications"
                             width: Theme.islandWingPad + bells.implicitWidth + Theme.islandWingPad
                             onActivated: IslandState.toggle("notifications", root.name)
                             Row {
@@ -601,7 +631,7 @@ Scope {
                     cy: st === "hero" ? calendar.timeSlot.y + calendar.timeSlot.height / 2 : st === "chip" ? chipSlot.y + chipSlot.height / 2 : Theme.islandNotch / 2
                     size: st === "hero" ? big : 1
                     chip: st === "chip"
-                    opacity: chost.want || (st === "pill" && collapsed.clockHidden) ? 0 : 1   // a panel in the island has no clock
+                    opacity: chost.want || (st === "pill" && (collapsed.clockHidden || collapsed.clockWhole)) ? 0 : 1   // a panel in the island has no clock
                     width: time.implicitWidth; height: time.implicitHeight
                     x: stage.width / 2 + cx - width / 2
                     y: cy - height / 2
@@ -609,7 +639,7 @@ Scope {
                         id: time
                         anchors.centerIn: parent
                         scale: timeEl.size
-                        text: Sys.time()
+                        text: Qt.formatDateTime(collapsed.now, collapsed.clockFmt.time || (Config.bar.clock24 ? "HH:mm" : "h:mm"))
                         color: timeEl.st === "chip" ? Theme.islandDim : Theme.islandInk
                         font { family: Theme.displayFont; pixelSize: Theme.islandTime; weight: Font.Medium; letterSpacing: 0.2; features: { "tnum": 1 } }
                         Behavior on color { ColorAnimation { duration: Theme.islandTint } }
