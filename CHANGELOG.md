@@ -37,6 +37,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Your arrangement is carried over to Orbs, with a restore point from before (Settings → Updates & Backups). The buttons
   that stood at the bottom are blocks now; one that ran a command is in Settings → Actions.
 - Gone: the Borderless style, which only hid the panel's edge.
+- The panel is 300 px wide unless you set another width (Settings → Control Center → Width), and a wider one gets longer
+  blocks, not taller ones.
 - Escape closes an open list first, then editing, then the panel, also after Tab moved into it.
 
 ### Fixed (on-screen keyboard)

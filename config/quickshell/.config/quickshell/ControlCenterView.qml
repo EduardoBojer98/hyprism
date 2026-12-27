@@ -26,7 +26,7 @@ Item {
         if (Sys.plugged) return Sys.batteryPct >= 99 ? "Full" : "Plugged in"
         return b.timeToEmpty > 0 ? clock(b.timeToEmpty) + " left" : "On battery"
     }
-    readonly property string sub: [power, Config.controlCenter.showHardware && !isNaN(Sensors.cpu) ? "CPU " + Math.round(Sensors.cpu) + "\u00B0" : ""].filter(x => x).join(", ")
+    readonly property string cpu: Config.controlCenter.showHardware && !isNaN(Sensors.cpu) ? "CPU " + Math.round(Sensors.cpu) + "\u00B0" : ""
 
     // Escape goes back one step: the open list, then editing; the island closes the panel after that
     function key(event) {
@@ -53,19 +53,20 @@ Item {
     ColumnLayout {
         id: col
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: v.pad }
-        spacing: ControlCenter.groupGap
+        spacing: Theme.spaceM
 
         PanelPart {
             shown: v.shown; order: 0
             Item {
                 width: parent.width
                 height: Math.max(words.implicitHeight, buttons.implicitHeight)
+                FontMetrics { id: metrics; font { family: Theme.font; pixelSize: Theme.fontCaption } }
                 Column {
                     id: words
                     anchors { left: parent.left; leftMargin: Theme.spaceXs; right: buttons.left; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
                     Text {
                         width: parent.width
-                        text: v.editing ? "Edit blocks" : Sys.hasBattery ? "Battery " + Sys.batteryPct + "%" : "Controls"
+                        text: v.editing ? "Edit blocks" : Sys.hasBattery ? Sys.batteryPct + "%" : "Controls"
                         elide: Text.ElideRight
                         color: Sys.batteryLow && !v.editing ? Theme.error : Theme.text
                         font { family: Theme.font; pixelSize: Theme.fontTitle; weight: Font.DemiBold; features: { "tnum": 1 } }
@@ -73,9 +74,11 @@ Item {
                     Text {
                         visible: text !== ""
                         width: parent.width
-                        text: v.editing ? "Drag to move or resize" : v.sub
+                        readonly property bool hot: v.cpu !== "" && Sensors.cpu >= 90
+                        readonly property string both: [v.power, v.cpu].filter(x => x).join(", ")   // the temperature only where it fits
+                        text: v.editing ? "Drag to move or resize" : !v.power || metrics.advanceWidth(both) <= width ? both : hot ? v.cpu : v.power
                         elide: Text.ElideRight
-                        color: Sensors.cpu >= 90 && !v.editing ? Theme.warning : Theme.subtext
+                        color: hot && !v.editing ? Theme.warning : Theme.subtext
                         font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
                     }
                 }

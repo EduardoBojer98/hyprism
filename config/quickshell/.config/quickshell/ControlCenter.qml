@@ -24,7 +24,7 @@ Singleton {
     // opens: "grow" (out of its block, over the panel), "page" (slides in over it), "inline" (under its row), "side" (beside)
     readonly property var layouts: ({
         orbs: { name: "Orbs", about: "Circles, pills and upright sliders. A list grows out of its block.", opens: "grow",
-                blocks: ["wifi:2x1", "sound:1x2", "screen:1x2", "bt:2x1", "media:2x2", "focus:2x1", "nightlight:1x1", "darkmode:1x1", "power:4x1", "caffeine:1x1", "phone:1x1", "record:1x1", "screenshot:1x1"] },
+                blocks: ["wifi:2x1", "sound:1x2", "screen:1x2", "bt:2x1", "media:2x2", "focus:2x1", "nightlight:1x1", "darkmode:1x1", "power:2x1", "caffeine:1x1", "screenshot:1x1"] },
         tiles: { name: "Tiles", about: "The whole tile lights up when it is on. A list opens as its own page.", opens: "page",
                  blocks: ["screen:4x1", "sound:4x1", "wifi:2x1", "bt:2x1", "focus:2x1", "caffeine:2x1", "nightlight:1x1", "darkmode:1x1", "record:1x1", "screenshot:1x1", "media:4x1", "power:4x1"] },
         rows: { name: "Rows", about: "A plain list with names and states. A row unfolds in place.", opens: "inline",
@@ -36,7 +36,8 @@ Singleton {
     readonly property string opens: layouts[layout].opens
     readonly property int innerWidth: customWidth - pad * 2                          // four cells and their gaps
     readonly property real cell: (innerWidth - gap * 3) / 4
-    readonly property int rowHeight: Math.round(Math.max(Theme.hit, layout === "orbs" ? cell : layout === "rows" ? Theme.fontSize * 2 + 18 : Theme.ccTile + (layout === "shelf" ? 4 : 0)))
+    // Orbs: as tall as a cell is wide, so one cell is a circle, but no taller than 68: a wide panel gets pills, not huge circles
+    readonly property int rowHeight: Math.round(Math.max(Theme.hit, layout === "orbs" ? Math.min(cell, 68 * Theme.fontScale) : layout === "rows" ? Theme.fontSize * 2 + 12 : 52 * Math.max(1, Theme.fontScale)))
     // Shelf: eight cells wide where they fit beside the island, else four; the list has a column of its own where that fits
     // too, else it lies over the half its block isn't in
     readonly property var screen: Quickshell.screens.find(x => x.name === IslandState.screen) ?? Quickshell.screens[0] ?? null
@@ -203,7 +204,6 @@ Singleton {
     readonly property int customWidth: Config.controlCenter.width ? Math.round(Config.controlCenter.width * Math.max(1, Theme.fontScale)) : Theme.panelWidth   // larger text needs a wider panel
     readonly property int gap: style === "compact" ? Math.max(4, Theme.ccGap - 3) : Theme.ccGap   // between tiles
     readonly property int pad: style === "compact" ? Math.max(6, Theme.ccPad - 4) : Theme.ccPad   // panel padding
-    readonly property int groupGap: style === "compact" ? gap : Theme.ccGroupGap                 // between sections
 
     function toggle(from) { IslandState.toggle("controlcenter", from) }
     function showSection(name) { if (!open) IslandState.open("controlcenter"); view.expanded = name }   // a bar item opens its own part

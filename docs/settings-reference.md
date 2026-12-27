@@ -237,7 +237,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `blocks` | `var` | `{}` | { orbs: ["wifi:2x1", ...], ... } |
 | `showHardware` | `bool` | `true` | the processor's temperature in the head |
 | `style` | `string` | `"panel"` | panel (regular spacing), compact (tighter) |
-| `width` | `int` | `330` | panel width in px (280..460); Shelf is twice as wide |
+| `width` | `int` | `300` | panel width in px (280..460); Shelf is twice as wide |
 
 ## lockscreen
 
