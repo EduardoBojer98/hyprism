@@ -18,6 +18,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 - Six widgets: Countdown, Habits, Apps, Quick controls, Photos and GitHub activity (it needs the `gh` command, signed in).
 - Right-click a widget to edit the panel.
+- Settings → Widgets → Screen → All screens puts the desktop widgets on every screen, not just one.
 - Editing the panel: click a widget for its sizes and to remove it, as in Settings.
 
 ### Fixed (widgets)

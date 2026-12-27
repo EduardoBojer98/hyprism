@@ -79,12 +79,18 @@ Singleton {
     function close() { open = false; editing = false; Popups.release(claimer) }
     function toggle(screenName) { if (open) close(); else show(screenName) }
 
-    // on the desktop: a panel of its own that stays behind the windows; called on its screen, that one comes to the front
+    // on the desktop: a panel of its own on its screen, or on each, that stays behind the windows; called there, that one
+    // comes to the front
     readonly property bool pinned: Config.widgets.place === "desktop"
+    readonly property bool everywhere: Config.widgets.screen === "all"
     readonly property var home: Quickshell.screens.find(s => Config.widgets.screen !== "" && Displays.matches(Config.widgets.screen, s))
                                 ?? Quickshell.screens.find(s => Machine.realScreen(s.name)) ?? Quickshell.screens[0]
-    WidgetPanel { raised: root.open && !(root.pinned && root.screen === root.home) }
-    LazyLoader { active: root.pinned; WidgetPanel { pinned: true; raised: root.open && root.screen === root.home } }
+    readonly property var homes: !pinned ? [] : everywhere ? Quickshell.screens.filter(s => Machine.realScreen(s.name)) : [home]
+    WidgetPanel { raised: root.open && !root.homes.includes(root.screen) }
+    Variants {
+        model: root.homes
+        WidgetPanel { required property var modelData; pinned: true; home: modelData; raised: root.open && root.screen === modelData }
+    }
 
     GlobalShortcut { appid: "hyprism"; name: "widgets"; description: "Widgets"; onPressed: root.toggle() }
     IpcHandler {

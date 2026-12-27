@@ -182,13 +182,13 @@ ColumnLayout {
             saves: ["widgets.screen"]
             visible: Widgets.pinned && page.screens.length > 1
             label: "Screen"
-            hint: "Opened on another one, it slides in there as a side panel"
+            hint: Widgets.everywhere ? "The same widgets on every screen" : "Opened on another one, it slides in there as a side panel"
             Dropdown {
                 width: 220
                 accessibleName: "Screen with the widgets"
-                options: page.screens.map(s => s.name)
-                current: Widgets.home?.name ?? ""
-                onPicked: v => Config.set("widgets", "screen", Displays.keyForName(v))
+                options: ["All screens"].concat(page.screens.map(s => s.name))
+                current: Widgets.everywhere ? "All screens" : Widgets.home?.name ?? ""
+                onPicked: v => Config.set("widgets", "screen", v === "All screens" ? "all" : Displays.keyForName(v))
             }
         }
         SettingRow {

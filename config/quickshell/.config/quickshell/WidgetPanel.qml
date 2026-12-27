@@ -11,6 +11,7 @@ import QtQuick.Controls
 PanelWindow {
     id: win
     property bool pinned: false
+    property var home: null                      // pinned: its screen
     property bool raised: false                  // in front, with the keyboard
     readonly property bool editing: raised && Widgets.editing
     onEditingChanged: root.forceActiveFocus()   // off the tile that had it: outside editing it may not take part
@@ -27,7 +28,7 @@ PanelWindow {
     readonly property int column: tiles.width
     readonly property int margin: Theme.spaceM
 
-    screen: (pinned ? Widgets.home : Widgets.screen) ?? Quickshell.screens[0]
+    screen: (pinned ? home : Widgets.screen) ?? Quickshell.screens[0]
     visible: pinned || raised || reveal > 0
     anchors { top: true; bottom: true; right: atRight; left: !atRight }
     implicitWidth: column + margin * 3 + gallery.width + (atRight ? Theme.reserveRight : Theme.reserveLeft)

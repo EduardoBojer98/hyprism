@@ -58,7 +58,7 @@ JsonAdapter {
     property JsonObject widgets: JsonObject {   // the widget panel (Widgets.qml, Super+D)
         property string side: "right"           // the side of the screen it slides in from: right | left
         property string place: "panel"          // panel: slides in when called | desktop: always there, behind the windows, and called to the front
-        property string screen: ""              // place "desktop": the screen it is on (Displays.keyForName); "" = the first
+        property string screen: ""              // place "desktop": the screen it is on (Displays.keyForName); "" = the first, "all" = every screen
         property list<string> items: ["weather:4x2", "clock:2x2", "calendar:2x2", "media:4x2", "todo:4x2", "system:4x2", "apps:4x1"]   // the widgets on it, in order: "id:WxH" in cells of the four columns, ids and sizes of Widgets.all
         property int cell: 100                  // the side of one cell, px at the normal text size: 80 to 140
         property bool seconds: true             // Clock: a seconds hand

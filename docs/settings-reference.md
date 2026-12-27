@@ -80,7 +80,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | --- | --- | --- | --- |
 | `side` | `string` | `"right"` | the side of the screen it slides in from: right \| left |
 | `place` | `string` | `"panel"` | panel: slides in when called \| desktop: always there, behind the windows, and called to the front |
-| `screen` | `string` | `""` | place "desktop": the screen it is on (Displays.keyForName); "" = the first |
+| `screen` | `string` | `""` | place "desktop": the screen it is on (Displays.keyForName); "" = the first, "all" = every screen |
 | `items` | `list<string>` | `["weather:4x2", "clock:2x2", "calendar:2x2", "media:4x2",...` | the widgets on it, in order: "id:WxH" in cells of the four columns, ids and sizes of Widgets.all |
 | `cell` | `int` | `100` | the side of one cell, px at the normal text size: 80 to 140 |
 | `seconds` | `bool` | `true` | Clock: a seconds hand |
