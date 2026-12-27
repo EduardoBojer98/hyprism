@@ -41,11 +41,11 @@ every shortcut. The full key list is in the [README](../README.md#keys).
 - **Shortcuts from apps**: apps that ask for global shortcuts through the desktop portal (OBS, Discord, …) show
   in Settings → Keyboard Shortcuts → From apps once they have run. Give one keys there and it works while the app
   is in the background; a saved one stays listed ("not running now") when the app is closed.
-- **Control Center** (`Super+C`): up to four large tiles (Wi-Fi, Bluetooth and the like) beside upright sliders for the
-  volume and the brightness, round switches under them, and the power mode. Click a round icon to switch it; a name with
-  an arrow opens its list. Drag a slider up or down, click its icon to mute, or its number for the devices, the apps and
-  the microphone. Settings > Control Center shows the panel itself: click a piece for its options, drag it to move it,
-  and add or take off tiles, sliders and the buttons at the bottom.
+- **Control Center** (`Super+C`): a grid of blocks for Wi-Fi, Bluetooth, the volume, the brightness, media, the power mode
+  and more. Click an icon to switch it; a name with an arrow opens its list. Drag a slider, click its icon to mute, or its
+  arrow for the devices and each app's volume. The pencil edits it: drag blocks to move them, the corner to resize, "-" to
+  take one off. Settings > Control Center has four layouts (Orbs, Tiles, Rows, Shelf), each with its own arrangement, and
+  adds apps, actions and Settings pages as blocks. `qs ipc call controlcenter edit` opens it ready to edit.
 - **Notifications** have their own panel from the bell (`Super+N`): Do Not Disturb (`Super+Shift+N`), history by app.
   Click one to open the app that sent it; its own buttons (and a reply field, for chat apps that offer one) are on
   the card. Settings → Notifications picks one of six designs (Tile, Capsule, Feed, Cover,
@@ -263,7 +263,7 @@ inside the repo folder.
 - Settings → Displays → Advanced: adaptive sync (off, on, fullscreen only), start new screens at their highest
   refresh rate, sharp old X11 apps, automatic HDR colour, and telling the screen what is playing. They sit under
   `_options` in `~/.config/hypr/settings/displays.lua`.
-- The Control Center's Screen card shows how the screens are used (Extended, Mirrored, Only one) with more than
+- The Control Center's Brightness list shows how the screens are used (Extended, Mirrored, Only one) with more than
   one screen or a saved preset; a click opens the display switcher.
 - Old X11 apps look slightly smaller on scaled screens (`xwayland.force_zero_scaling`); that is on purpose.
 
@@ -328,7 +328,7 @@ Phone page or tile. Open the app on the phone on the same Wi-Fi, then **Pair** o
   switches below. The launcher has *Ring my phone* and *Send files to my phone*.
 - **Notifications**: the phone's appear as normal notifications here, so Do Not Disturb and Focus apply to them.
 - **Clipboard**: copy on one, paste on the other. **Remote**: the phone's KDE Connect app plays, pauses and skips
-  this computer's music and video. The phone's own player shows in the Control Center's media card.
+  this computer's music and video. The phone's own player shows in the Control Center's media block.
 - `qs ipc call phone status | ring | pick | send <file> | refresh`.
 - When the phone asks to pair, the Phone page shows **Accept** and a key: accept only if the phone shows the same one.
 - Phone not found with a firewall on? KDE Connect uses ports **1714-1764, TCP and UDP**. Hyprism doesn't change

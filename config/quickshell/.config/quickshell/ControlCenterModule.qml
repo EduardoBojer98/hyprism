@@ -19,7 +19,7 @@ ControlCenterTile {
 
     ColumnLayout {
         id: inner
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.ccInset; leftMargin: ControlCenter.inset; rightMargin: ControlCenter.inset }
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.ccInset }
         spacing: Theme.spaceS
         Item {
             id: header
@@ -29,21 +29,9 @@ ControlCenterTile {
             Text {
                 id: headerTitle
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                text: (ControlCenter.hud ? "// " : "") + mod.title
-                color: ControlCenter.hud ? Theme.accent2 : Theme.text
-                font { family: ControlCenter.bento ? Theme.displayFont : ControlCenter.hud ? Theme.monoFont : Theme.font
-                       pixelSize: ControlCenter.bento ? Theme.fontTitle : Theme.fontLabel; weight: ControlCenter.hud ? Font.Normal : Font.DemiBold
-                       capitalization: ControlCenter.bento ? Font.AllUppercase : ControlCenter.hud ? Font.AllLowercase : Font.MixedCase }
-            }
-            Text {   // hud: a dot leader from the title to its detail, `// sound ······ 100%`
-                visible: ControlCenter.hud
-                anchors { left: headerTitle.right; right: headerDetail.visible ? headerDetail.left : parent.right; leftMargin: Theme.spaceS; rightMargin: Theme.spaceS
-                          verticalCenter: headerTitle.verticalCenter }
-                text: "·".repeat(160)
-                clip: true
-                opacity: 0.4
-                color: Theme.muted
-                font { family: Theme.monoFont; pixelSize: Theme.fontCaption }
+                text: mod.title
+                color: Theme.text
+                font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
             }
             Row {
                 id: headerDetail
@@ -55,7 +43,7 @@ ControlCenterTile {
                     text: mod.detail
                     elide: Text.ElideRight
                     color: mod.warn ? Theme.warning : Theme.subtext
-                    font { family: ControlCenter.hud ? Theme.monoFont : Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
+                    font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
                 }
                 Chevron { visible: mod.expandable; open: mod.isExpanded; size: 13; anchors.verticalCenter: parent.verticalCenter }
             }

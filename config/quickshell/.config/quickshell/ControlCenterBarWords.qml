@@ -1,6 +1,6 @@
 import QtQuick
 
-// The words in a Control Center slider's track (cards): what it changes, and its value. ControlCenterBar draws them
+// The words in a slider's track: what it changes, and its value. ControlCenterBar draws them
 // twice, in the fill's ink and in the track's, each cut where the fill ends.
 Item {
     id: words

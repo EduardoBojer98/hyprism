@@ -35,7 +35,6 @@ This is a multi-session program. Nothing is marked done until it ran in `tests/n
   | Enum | Values | Read by |
   |---|---|---|
   | bar voice / ws / clock / decor / sep / segmented / fill | icons·mixed·words·caps, capsule…, plain·accent·display·block·split, brackets… | Bar, BarWs, BarWidget, clock item, Cheatsheet |
-  | popup.layout | cards · bento · hud | ControlCenter |
   | popup.depth / decor / tiles / segments | soft·hard·glow·none, brackets·topline, solid·wash | PopupDepth, Dropdown, TrayMenu, Theme |
   | osd.style | bar · numeral · ascii | Osd, OsdCard, Settings > Notifications |
   | launcher style / select / prompt / labels | spotlight…, wash·inverse | Launcher, Choice, Toggle, Segmented, Thumb |
@@ -59,7 +58,7 @@ This is a multi-session program. Nothing is marked done until it ran in `tests/n
   | Media | `Sys.player` (MPRIS), ControlCenterMedia | – |
   | Clock & calendar | Calendar.qml (month grid, holidays, observances, moon), Weather.qml | personal events: none (no CalDAV); show "not supported", never fake |
   | Sound | Sys sink/source/streams (Pipewire), ControlCenterSliders | per-app volume exists (`Sys.streams`) |
-  | Network / Bluetooth | Sys (Quickshell Networking, Bluetooth), ControlCenterConnections | – |
+  | Network / Bluetooth | Sys (Quickshell Networking, Bluetooth), ControlCenterList | – |
   | Battery / power profile | Sys, Metrics, ControlCenterBattery, PowerMode | hidden on desktops |
   | Notifications | Notifications.qml server + NotificationCenter, DND / Focus | – |
   | System monitor | Metrics (on-demand `metrics watch`), Sensors.qml | GPU/temps only where present |

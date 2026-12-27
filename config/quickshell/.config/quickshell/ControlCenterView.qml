@@ -2,110 +2,124 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 
-// The Control Center, host-agnostic (ControlCenter.qml puts it in a popup; a pill or the island can show it the
-// same way), built like IslandNotifications: the battery big (the Wi-Fi glyph without one), how long it lasts and what is
-// connected, Settings / Lock / Power as round buttons at its end, then the sections in the order Settings gives
-// them (ControlCenterBody), and a foot of the user's shortcuts (ControlCenterShortcuts).
-//
-//   Plugged in, 59%            settings lock power        (cards; the other layouts keep the battery as a big figure)
-//   large tiles | volume | brightness
-//   round switches · media · power mode
-//   shortcut · shortcut · …                   ✎
+// The Control Center as the island shows it (ControlCenter.view is its `host`): a head with how long the battery lasts and the
+// panel's own buttons, then the blocks (ControlCenterGrid.qml). Editing (the pencil) turns the head into Undo and Done and
+// adds the blocks that are not on it, and the layouts, under them.
 Item {
     id: v
     property var host: null             // the PanelState of the surface it sits in
     property bool shown: false          // the surface is open: its parts arrive in turn
-    signal close()                      // an action asks the surface to go (the foot, lock, power)
-
+    signal close()                      // an action asks the surface to go (lock, power, Settings)
     readonly property int pad: ControlCenter.pad
-    readonly property alias list: body
+    readonly property bool editing: host?.editing ?? false
+    readonly property var layoutIds: Object.keys(ControlCenter.layouts)
 
-    implicitWidth: ControlCenter.customWidth
+    implicitWidth: grid.implicitWidth + pad * 2
     implicitHeight: col.implicitHeight + pad * 2
 
     // "2:40": what is left of the battery, or until it is full (UPower needs a minute to know)
     function clock(s) { return Math.floor(s / 3600) + ":" + String(Math.floor(s / 60) % 60).padStart(2, "0") }
     readonly property string power: {
         const b = Sys.battery
-        if (!Sys.hasBattery) return "Controls"
+        if (!Sys.hasBattery) return ""
         if (Sys.charging) return b.timeToFull > 0 ? "Full in " + clock(b.timeToFull) : "Charging"
         if (Sys.plugged) return Sys.batteryPct >= 99 ? "Full" : "Plugged in"
         return b.timeToEmpty > 0 ? clock(b.timeToEmpty) + " left" : "On battery"
     }
+    readonly property string sub: [power, Config.controlCenter.showHardware && !isNaN(Sensors.cpu) ? "CPU " + Math.round(Sensors.cpu) + "\u00B0" : ""].filter(x => x).join(", ")
 
-    // cards: the line under it, only what the title leaves out
-    readonly property string sub: [Sys.hasBattery && Sys.plugged && !Sys.charging && Sys.batteryPct < 99 ? "Not charging" : "",
-                                   Config.controlCenter.showHardware && !isNaN(Sensors.cpu) ? "CPU " + Math.round(Sensors.cpu) + "\u00B0" : ""].filter(x => x).join(" \u00B7 ")
+    // Escape goes back one step: the open list, then editing; the island closes the panel after that
+    function key(event) {
+        if (event.key !== Qt.Key_Escape || !host) return false
+        if (host.expanded !== "") host.expanded = ""
+        else if (host.editing) host.editing = false
+        else return false
+        return true
+    }
 
-    function key(event) { return false }   // the tiles and sliders take Tab and their own keys
+    // the island only hears the keys while nothing in here has the focus
+    Keys.onEscapePressed: e => { if (!key(e)) close() }
+
+    component HeadButton: IslandButton {
+        plate: true
+        size: Theme.ccWell
+        glyphSize: Theme.glyph
+        activeFocusOnTab: visible
+        Keys.onSpacePressed: clicked()
+        Keys.onReturnPressed: clicked()
+        FocusRing { radius: width / 2 }
+    }
 
     ColumnLayout {
         id: col
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: v.pad }
         spacing: ControlCenter.groupGap
 
-        // ---- the battery, what is connected, and the panel's own buttons ---------------------------------------
         PanelPart {
             shown: v.shown; order: 0
             Item {
-                id: head
                 width: parent.width
-                height: ControlCenter.cards ? Math.max(words.implicitHeight, buttons.implicitHeight) : figure.implicitHeight
-                Column {   // cards: a quiet line, the block under it is the loud part
+                height: Math.max(words.implicitHeight, buttons.implicitHeight)
+                Column {
                     id: words
-                    visible: ControlCenter.cards
                     anchors { left: parent.left; leftMargin: Theme.spaceXs; right: buttons.left; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
                     Text {
                         width: parent.width
-                        text: v.power + (Sys.hasBattery ? ", " + Sys.batteryPct + "%" : "")
+                        text: v.editing ? "Edit blocks" : Sys.hasBattery ? "Battery " + Sys.batteryPct + "%" : "Controls"
                         elide: Text.ElideRight
-                        color: Sys.batteryLow ? Theme.error : Theme.text
+                        color: Sys.batteryLow && !v.editing ? Theme.error : Theme.text
                         font { family: Theme.font; pixelSize: Theme.fontTitle; weight: Font.DemiBold; features: { "tnum": 1 } }
                     }
                     Text {
                         visible: text !== ""
                         width: parent.width
-                        text: v.sub
+                        text: v.editing ? "Drag to move or resize" : v.sub
                         elide: Text.ElideRight
-                        color: Sensors.cpu >= 90 ? Theme.warning : Theme.subtext
+                        color: Sensors.cpu >= 90 && !v.editing ? Theme.warning : Theme.subtext
                         font { family: Theme.font; pixelSize: Theme.fontCaption; features: { "tnum": 1 } }
                     }
                 }
-                PanelHead {
-                    id: figure
-                    visible: !ControlCenter.cards
-                    width: parent.width
-                    big: Sys.hasBattery ? Sys.batteryPct + "%" : ""
-                    glyph: "\u{F05A9}"
-                    figureColor: Sys.hasBattery ? (Sys.batteryLow ? Theme.error : Sys.charging ? Theme.success : Theme.accent) : Theme.accent
-                    title: v.power
-                    sub: [ControlCenter.items.wifi.status, Sys.adapter?.enabled ? "Bluetooth" : ""].filter(x => x).join(" \u00B7 ")
-                    Item { width: buttons.implicitWidth; height: 1 }   // room for the buttons
-                }
-                Row {   // the panel's own actions, as round buttons at the head's end
+                Row {
                     id: buttons
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    spacing: ControlCenter.cards ? Theme.spaceXs : 2
-                    IslandButton { plate: ControlCenter.cards; size: Theme.ccWell; glyphSize: Theme.glyph; glyph: "\u{F0493}"; label: "Settings"; onClicked: { v.close(); SettingsApp.show("") } }
-                    IslandButton { plate: ControlCenter.cards; size: Theme.ccWell; glyphSize: Theme.glyph; glyph: "\u{F033E}"; label: "Lock"; onClicked: { v.close(); Quickshell.execDetached(["loginctl", "lock-session"]) } }
-                    IslandButton { plate: ControlCenter.cards; size: Theme.ccWell; glyphSize: Theme.glyph; glyph: "\u{F0425}"; label: "Power"; onClicked: { v.close(); PowerMenu.show() } }
+                    spacing: Theme.spaceXs
+                    HeadButton { visible: !v.editing; glyph: "\u{F03EB}"; label: "Edit blocks"; onClicked: ControlCenter.edit() }
+                    HeadButton { visible: !v.editing; glyph: "\u{F0493}"; label: "Settings"; onClicked: { v.close(); SettingsApp.show("") } }
+                    HeadButton { visible: !v.editing; glyph: "\u{F033E}"; label: "Lock"; onClicked: { v.close(); Quickshell.execDetached(["loginctl", "lock-session"]) } }
+                    HeadButton { visible: !v.editing; glyph: "\u{F0425}"; label: "Power"; onClicked: { v.close(); PowerMenu.show() } }
+                    HeadButton { visible: v.editing; enabled: ControlCenter.undos.length > 0; glyph: "\u{F054C}"; label: "Undo"; onClicked: ControlCenter.undo() }
+                    PillButton { visible: v.editing; anchors.verticalCenter: parent.verticalCenter; text: "Done"; primary: true; onClicked: v.host.editing = false }
                 }
             }
-            ControlCenterPiece { over: head; host: v.host; kind: "cc-head"; what: "head"; name: "Battery and temperature"; radius: Theme.radiusSmall }
-        }
-
-        ControlCenterBody {
-            id: body
-            Layout.fillWidth: true
-            host: v.host
-            shown: v.shown
-            orderBase: 0
-            footer: false
         }
 
         PanelPart {
-            shown: v.shown; order: 5
-            ControlCenterShortcuts { width: parent.width; host: v.host; onActivated: v.close() }
+            shown: v.shown; order: 1
+            ControlCenterGrid { id: grid; width: implicitWidth; height: implicitHeight; host: v.host }
+        }
+
+        PanelPart {
+            shown: v.shown; order: 2
+            visible: v.editing
+            ColumnLayout {
+                width: parent.width
+                spacing: Theme.spaceM
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Theme.spaceXs + 2
+                    Repeater {
+                        model: ScriptModel { values: ControlCenter.unused }
+                        ControlCenterChip { required property string modelData; blockId: modelData }
+                    }
+                    PillButton { text: "Apps and actions\u2026"; onClicked: { v.close(); SettingsApp.show("controlcenter") } }
+                }
+                ControlCenterSegmented {
+                    options: v.layoutIds.map(l => ControlCenter.layouts[l].name)
+                    current: v.layoutIds.indexOf(ControlCenter.layout)
+                    accessibleName: "Layout"
+                    onPicked: i => Config.set("controlCenter", "layout", v.layoutIds[i])
+                }
+            }
         }
     }
 }

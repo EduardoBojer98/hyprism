@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Layouts
 
 // The bar items' flyouts: each opens beside its item and shows that topic's Control Center section, so
 // there is one implementation per topic. Volume, network, Bluetooth, brightness, media, battery + power
@@ -50,20 +51,20 @@ Singleton {
         // look for networks only while a list of them is on screen
         onOpened: if (Sys.wifi) Sys.wifi.scannerEnabled = true
         onClosed: if (Sys.wifi && !ControlCenter.open) Sys.wifi.scannerEnabled = false
-        ControlCenterConnections { host: network.host; tiles: [] }
+        ControlCenterList { host: network.host; name: "wifi" }
     }
     Flyout {
         id: bluetooth
         name: "bluetooth"
         fixed: "bt"
-        ControlCenterConnections { host: bluetooth.host; tiles: [] }
+        ControlCenterList { host: bluetooth.host; name: "bt" }
     }
     Flyout {
         id: media
         name: "media"
         title: Sys.player === null ? "Nothing playing" : ""
         sub: "Start music or a video and its controls show up here"
-        ControlCenterMedia { host: media.host }
+        ControlCenterMedia { visible: !idle; Layout.fillWidth: true }
     }
     Flyout {
         id: battery

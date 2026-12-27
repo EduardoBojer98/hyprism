@@ -9,6 +9,7 @@ Rectangle {
     id: seg
     property var options: []
     property int current: -1
+    property var glyphs: []      // narrow: a glyph for each option in place of its name
     property string accessibleName: ""
     property bool quiet: false   // the picked one a soft step, not the bright thumb
     signal picked(int index)
@@ -35,7 +36,7 @@ Rectangle {
         height: parent.height - seg.inset * 2
         y: seg.inset
         x: seg.inset + Math.max(0, seg.current) * width
-        radius: Math.max(0, Theme.radiusSmall - seg.inset)
+        radius: Math.max(0, seg.radius - seg.inset)
         color: Theme.selectInverse ? Theme.segOn : seg.quiet ? Theme.fillActive : Theme.thumb
         Behavior on x { NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
     }
@@ -52,9 +53,9 @@ Rectangle {
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - 4)
                     elide: Text.ElideRight
-                    text: modelData
+                    text: seg.glyphs[index] ?? modelData
                     color: seg.current === index ? (Theme.selectInverse ? Theme.segOnText : seg.quiet ? Theme.text : Theme.thumbText) : segArea.containsMouse ? Theme.text : Theme.subtext
-                    font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption; weight: Font.DemiBold }
+                    font { family: seg.glyphs.length ? Theme.iconFont : Theme.font; pixelSize: seg.glyphs.length ? Theme.glyphL : Theme.fontCaption; weight: Font.DemiBold }
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }
                 }
                 MouseArea { id: segArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: seg.picked(index); Accessible.role: Accessible.RadioButton; Accessible.name: modelData; Accessible.checkable: true; Accessible.checked: seg.current === index; Accessible.onPressAction: seg.picked(index) }

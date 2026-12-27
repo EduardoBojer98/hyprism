@@ -67,7 +67,7 @@ Scope {
             focus: true
             // an open panel's body takes the keys first (Up / Down / Enter in its lists), then Escape and the arrows
             Keys.onPressed: e => { if ([chost, left.host, right.host].find(h => h.want)?.key(e)) e.accepted = true }
-            Keys.onEscapePressed: IslandState.close()
+            Keys.onEscapePressed: e => { if (![chost, left.host, right.host].find(h => h.want)?.key(e)) IslandState.close() }
             Keys.onLeftPressed: IslandState.step(-1)
             Keys.onRightPressed: IslandState.step(1)
             // the notification centre: Up / Down reach its cards

@@ -56,7 +56,7 @@ ColumnLayout {
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: reveal.active ? TextInput.Normal : TextInput.Password
                 color: Theme.text
-                font { family: ControlCenter.textFont; pixelSize: Theme.fontSize }
+                font { family: Theme.font; pixelSize: Theme.fontSize }
                 focus: parent.parent.visible
                 onAccepted: join()
                 Keys.onEscapePressed: wr.host.passwordFor = null

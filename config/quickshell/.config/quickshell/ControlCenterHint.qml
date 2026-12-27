@@ -38,6 +38,6 @@ Rectangle {   // the shared tooltip (ControlCenter.hint), kept inside the panel'
         text: ControlCenter.view.hintText
         elide: Text.ElideRight
         color: Theme.text
-        font { family: ControlCenter.textFont; pixelSize: Theme.fontCaption }
+        font { family: Theme.font; pixelSize: Theme.fontCaption }
     }
 }

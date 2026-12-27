@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import "ControlCenterConvert.js" as CcConvert
 
 // The one settings source for the desktop: ~/.config/quickshell/settings.json (yours, never in the
 // repo). Every component reads Config.<section>.<option>; the Settings app writes through
@@ -85,7 +86,7 @@ Singleton {
         focus: { modes: "focusModes", active: "string", last: "string", auto: "bool", restore: "object" },
         phone: { enabled: "bool", device: "string" },
         nightLight: { mode: ["off", "on", "sun", "schedule"], temperature: [2500, 6000], from: "time", to: "time" },
-        controlCenter: { showHardware: "bool", style: ["panel", "compact", "borderless"], width: [280, 460], sections: "list", tiles: "list", sliders: "list", toggles: "list", folded: "list", hidden: "list", shortcuts: "ccShortcuts" },
+        controlCenter: { layout: ["orbs", "tiles", "rows", "shelf"], blocks: "ccBlocks", showHardware: "bool", style: ["panel", "compact"], width: [280, 460] },
         keybinds: { overrides: "object", custom: "shortcuts", portal: "portalShortcuts" },
         actions: { list: "actions" },
         lockscreen: { style: ["theme", "horizon", "tiles", "column"],
@@ -174,12 +175,11 @@ Singleton {
         // keys and an action id go into hypr/settings/keybinds.lua: plain characters only (binds.lua checks again)
         if (rule === "shortcuts") return value && typeof value.length === "number" && value.length <= 100
             && Array.from(value).every(c => /^[A-Za-z0-9_+: ]{1,60}$/.test(c?.keys ?? "") && /^[a-z0-9][a-z0-9-]*$/.test(c?.action ?? "")) ? "" : "Shortcuts need keys and an action id"
-        // the Control Center's foot: ids are plain names, a command (run as sh's $1) and a label are single-line text
-        if (rule === "ccShortcuts") return value && typeof value.length === "number" && value.length <= 6
-            && Array.from(value).every(c => ["app", "action", "settings", "command"].includes(c?.kind) && /^[A-Za-z0-9._:+@-]{0,120}$/.test(c.id ?? "")
-                && (c.kind === "settings" || c.kind === "command" || (c.id ?? "") !== "")
-                && ["label", "icon", "command"].every(k => c[k] === undefined || (typeof c[k] === "string" && c[k].length <= 500 && !/[\x00-\x08\x0b-\x1f]/.test(c[k]))))
-            ? "" : "Up to 6 shortcuts, each an app, action, settings page or command"
+        // the Control Center's blocks: a list per layout, each "id:WxH"
+        if (rule === "ccBlocks") return value !== null && typeof value === "object" && !Array.isArray(value)
+            && Object.keys(value).every(k => ["orbs", "tiles", "rows", "shelf"].includes(k) && value[k] && typeof value[k].length === "number" && value[k].length <= 80
+                && Array.from(value[k]).every(b => typeof b === "string" && /^[A-Za-z0-9._:+@-]{1,130}:[124]x[12]$/.test(b)))
+            ? "" : "Each layout needs a list of blocks like wifi:2x1"
         if (rule === "focusModes") return value && typeof value.length === "number" && value.length <= 20
             && Array.from(value).every((m, i, all) => focusModeOk(m) && all.findIndex(o => o.id === m.id) === i) ? "" : "Up to 20 modes, each with an id and a name"
         // a portal shortcut's name ("appid:id", from hyprctl globalshortcuts) goes into keybinds.lua too: no quotes or backslashes
@@ -330,7 +330,7 @@ Singleton {
         adapter.workspaces.screens = ws
         adapter.bar.hiddenOn = Array.from(adapter.bar.hiddenOn).map(key)
         adapter.dock.hiddenOn = Array.from(adapter.dock.hiddenOn).map(key)
-        adapter.version = 9   // formats 8 and 9 (in repair()) need no screens, so they have run already
+        adapter.version = 10   // formats 8 to 10 (in repair()) need no screens, so they have run already
     }
     // ---- end format 7
     Connections { target: Hyprland.monitors; function onValuesChanged() { if (file.loaded) root.migrateDisplays() } }
@@ -491,6 +491,29 @@ Singleton {
         if (wi.some(k => /:[sml]$/.test(k))) {
             adapter.widgets.items = wi.map(k => k.replace(/:([sml])$/, (all, s) => ":" + ({ s: "2x2", m: "4x2", l: "4x4" })[s]))
             if (adapter.widgets.cell > 140) adapter.widgets.cell = Math.max(80, Math.min(140, Math.round(adapter.widgets.cell * 0.64)))
+        }
+        // format 10 (the Control Center): its sections, tiles, sliders and shortcuts became one list of blocks, kept per layout;
+        // yours go to Orbs, the layout closest to the old panel. A shortcut that ran a command becomes one of your actions
+        if ((raw?.version ?? 1) < 10) {
+            const cc = raw?.controlCenter ?? {}, old = CcConvert.blocks(cc)
+            if (cc.style === "borderless") adapter.controlCenter.style = "panel"
+            if (old && !adapter.controlCenter.blocks?.orbs) {
+                checkpoint("control-center")
+                const list = JSON.parse(JSON.stringify(adapter.actions.list ?? []))
+                old.commands.forEach((c, i) => {
+                    let id = "shortcut-" + (i + 1)
+                    while (list.some(a => a.id === id)) id += "-2"
+                    const act = { id: id, name: String(c.label || c.command).trim().slice(0, 60) || "Command", icon: String(c.icon || "\u{F018D}").slice(0, 8), kind: "button",
+                                  run: { type: "shell", value: c.command, detach: true }, showIn: ["controlcenter"] }
+                    const why = Actions.problem(act)
+                    if (why) return console.warn("settings.json: Control Center shortcut " + JSON.stringify(c.command) + " can't be an action: " + why)
+                    list.push(act)
+                    old.blocks.push("action:" + id + ":1x1")
+                })
+                if (old.commands.length) adapter.actions.list = list
+                adapter.controlCenter.blocks = { orbs: old.blocks }
+            }
+            if (adapter.version >= 7) adapter.version = 10   // else migrateDisplays() sets it once there are screens
         }
         // a bad action is dropped alone, so one typo in settings.json doesn't take the others with it
         const acts = Array.from(adapter.actions.list ?? [])
