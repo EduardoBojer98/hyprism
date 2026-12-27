@@ -40,6 +40,14 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   offers one, and items no longer offer settings that do nothing for them.
 - A bar with the Battery item shows the battery once, and the Widgets button opens the panel on its own screen.
 
+### Fixed (Settings)
+
+- In a narrow window every page fits again: a long row of tabs or choices wraps instead of pushing switches off the edge.
+- Search finds the settings inside a widget's popup and opens it, and a setting that is hidden until another one is on
+  takes you to its group instead of the top of the page.
+- Default Apps and Language no longer say something is missing while they are still looking, and the fan curves say so when
+  they can't be read.
+
 ### Changed (Control Center)
 
 - The Control Center is one grid of blocks, as on a phone. Any block goes anywhere and comes in up to five sizes: small,

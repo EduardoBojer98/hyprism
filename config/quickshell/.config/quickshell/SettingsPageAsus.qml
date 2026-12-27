@@ -64,7 +64,7 @@ ColumnLayout {
         id: reader
         running: true
         command: ["asusfan", "get"]
-        stdout: StdioCollector { onStreamFinished: { try { page.curves = JSON.parse(text); page.load() } catch (e) { page.message = "Couldn't read the fan curves (is asusd running?)"; page.messageIsError = true } } }
+        stdout: StdioCollector { onStreamFinished: { try { page.curves = JSON.parse(text); if (!page.current) throw "empty"; page.load() } catch (e) { page.message = "Couldn't read the fan curves (is asusd running?)"; page.messageIsError = true } } }
     }
     Process {
         id: runner

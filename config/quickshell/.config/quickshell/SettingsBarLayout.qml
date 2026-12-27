@@ -70,7 +70,7 @@ ColumnLayout {
         title: "Screens"
         SettingRow {
             label: "Editing"
-            hint: "Which bar the editor below changes"
+            hint: "Which bar the editor above changes"
             Dropdown {
                 Accessible.name: "Bar to edit"
                 options: ["Every screen"].concat(lay.ownScreens)

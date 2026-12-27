@@ -24,22 +24,26 @@ Rectangle {
     readonly property int current: extra ? options.length : index
     signal picked(int index)
 
-    implicitWidth: row.implicitWidth + 6
-    implicitHeight: Math.max(28, Theme.hit)
-    radius: Theme.radius === 0 ? 0 : height / 2
+    property real maxWidth: Infinity   // SettingRow: its own width; more options than fit wrap onto the next line
+    readonly property real line: Math.max(28, Theme.hit)
+    readonly property real natural: { let w = 0; for (const c of row.children) if (c.modelData !== undefined) w += c.width; return w + 6 }
+    implicitWidth: Math.min(natural, maxWidth)
+    implicitHeight: natural > maxWidth ? row.implicitHeight + 6 : line
+    radius: Theme.radius === 0 ? 0 : line / 2
     color: Theme.fill
     border { color: Theme.stroke; width: Theme.selectInverse ? Math.max(1, Theme.line) : 1 }
 
-    Row {
+    Flow {
         id: row
-        anchors.centerIn: parent
+        x: (parent.width - width) / 2; y: (parent.height - height) / 2
+        width: Math.min(choice.natural, choice.maxWidth) - 6
         Repeater {
             model: choice.shown
             Rectangle {
                 required property var modelData
                 required property int index
                 width: label.implicitWidth + (Theme.hit ? 32 : 22)
-                height: choice.height - 6
+                height: (choice.natural > choice.maxWidth ? choice.line : choice.height) - 6
                 radius: Theme.radius === 0 ? 0 : height / 2
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: String(modelData)

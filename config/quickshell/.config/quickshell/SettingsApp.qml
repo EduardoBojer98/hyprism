@@ -137,36 +137,40 @@ Singleton {
     // every row's label and hint, and the title of the group it is in, read once from the page files
     property var rowIndex: []
     property var pendingRow: null
+    signal editWidget(string id)   // a setting found in a widget's popup: the Widgets page opens it
     Process {
         running: root.open && root.rowIndex.length === 0
         workingDirectory: Quickshell.shellDir
-        command: ["sh", "-c", "grep -nE '(label|hint|title): \"' SettingsPage*.qml"]
+        command: ["sh", "-c", "grep -nE '(label|hint|title|visible: page.widget ===):? \"' SettingsPage*.qml WidgetOptions.qml"]
         stdout: StdioCollector { onStreamFinished: root.rowIndex = root.parseRows(text) }
     }
     function parseRows(text) {
         const rows = [], group = {}, field = /(label|hint|title): "((?:[^"\\]|\\.)*)"/g
-        let last = null
+        let last = null, widget = ""
         for (const line of text.split("\n")) {
-            const m = /^SettingsPage(\w+)\.qml:(\d+):(.*)$/.exec(line)
+            const m = /^(?:SettingsPage)?(\w+)\.qml:(\d+):(.*)$/.exec(line)
             if (!m) continue
             const file = m[1].charAt(0).toLowerCase() + m[1].slice(1)   // DisplaysPresets is part of Displays
             if (file === "home") continue   // its rows are doors to other pages
-            const page = (allSections.find(p => p.id === file) ?? allSections.find(p => file.startsWith(p.id)))?.id
+            const page = (allSections.find(p => p.id === file) ?? allSections.find(p => file.startsWith(p.id)) ?? (file === "widgetOptions" ? pageOf("widgets") : null))?.id
             if (!page) continue
             const n = Number(m[2])
+            const w = file === "widgetOptions" ? /visible: page\.widget === "(\w+)"/.exec(m[3]) : null   // a widget's popup: its rows are listed under its name
+            if (w) { widget = w[1]; group[page] = Widgets.all[widget]?.name ?? "" }
             let f
             field.lastIndex = 0
             while ((f = field.exec(m[3])) !== null) {
                 const value = f[2].replace(/\\"/g, '"')
-                if (f[1] === "title") group[page] = value
-                else if (f[1] === "label") { last = { page, label: value, hint: "", group: group[page] ?? "", line: n }; rows.push(last) }
+                if (f[1] === "title") { if (!widget) group[page] = value }
+                // a label that is a glyph or the first half of a name ("On " + screen) is no use in the list
+                else if (f[1] === "label" && !/^$|^\\u|\s$/.test(value)) { last = { page, label: value, hint: "", group: group[page] ?? "", line: n, widget }; rows.push(last) }
                 else if (last && last.page === page && n - last.line <= 2 && !last.hint) last.hint = value
             }
         }
         return rows
     }
     // after a row result opens its page: once laid out, scroll the row into view and flash it
-    Timer { id: jump; interval: 60; onTriggered: if (root.pendingRow) { root.scrollToRow(root.pendingRow); root.pendingRow = null } }
+    Timer { id: jump; interval: 60; onTriggered: if (root.pendingRow) { const r = root.pendingRow; root.pendingRow = null; if (r.widget) root.editWidget(r.widget); else root.scrollToRow(r) } }
 
     // s: a group id (its first page), a page id, or "" (where you left off)
     function show(s) {
@@ -295,7 +299,7 @@ Singleton {
     function scrollToRow(r) {
         const isRow = (item, g) => item.stacked !== undefined && item.visible && item.label === r.label
         const row = findOnPage((item, g) => isRow(item) && (!r.group || g === r.group)) ?? findOnPage(isRow)
-        if (!row) return
+        if (!row) { if (r.group) scrollPage(r.group); return }   // hidden until another option is on, or in a popup: its group
         const max = Math.max(0, page.contentHeight - page.height)
         page.contentY = Math.max(0, Math.min(row.mapToItem(page.contentItem, 0, 0).y - page.height / 3, max))
         row.flash()
@@ -616,11 +620,20 @@ Singleton {
                     spacing: 16
 
                     // narrow window: the sidebar shows icons only, so the group's pages become tabs
-                    Choice {
+                    // (they wrap: one long row made every page wider than the window)
+                    Flow {
                         visible: win.compact && root.currentGroup.pages.length > 1
-                        options: root.currentGroup.pages.map(p => root.pageName(p))
-                        index: root.currentGroup.pages.indexOf(root.pageId)
-                        onPicked: i => root.show(root.currentGroup.pages[i])
+                        Layout.fillWidth: true
+                        spacing: Theme.spaceXs
+                        Repeater {
+                            model: root.currentGroup.pages
+                            Chip {
+                                required property string modelData
+                                label: root.pageName(modelData)
+                                active: modelData === root.pageId
+                                onClicked: root.show(modelData)
+                            }
+                        }
                     }
 
                     Loader {

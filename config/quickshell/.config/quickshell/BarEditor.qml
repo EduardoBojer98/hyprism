@@ -150,7 +150,7 @@ ColumnLayout {
     }
     Text {
         Layout.fillWidth: true
-        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off. The island always keeps the time, which opens the calendar, and shows each of its own items once."
+        text: "Drag to arrange; the eye hides an item but keeps its place. Keyboard: Alt+arrows move, H hides, Delete takes it off. The island always keeps the time, which opens the calendar."
               + (ed.onScreen ? " Editing " + ed.screen + " only." : "")
         color: Theme.subtext
         wrapMode: Text.Wrap

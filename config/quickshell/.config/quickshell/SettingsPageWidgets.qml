@@ -195,6 +195,7 @@ ColumnLayout {
         }
     }
 
+    Connections { target: SettingsApp; function onEditWidget(id) { sheet.edit(id) } }
     SettingsSheet {   // one widget's settings; the board behind it shows each change
         id: sheet
         property string widget: ""

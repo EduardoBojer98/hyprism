@@ -19,8 +19,8 @@ ColumnLayout {
     property string status: ""
 
     function info(id) { return catalog.find(c => c.id === id) ?? { id: id, name: id, gen: id + ".UTF-8 UTF-8" } }
-    // "sr_RS@latin" -> "sr_rs.utf8@latin", the way `locale -a` lists it
-    function isInstalled(id) { const m = id.split("@"); return installed.includes((m[0] + ".utf8" + (m[1] ? "@" + m[1] : "")).toLowerCase()) }
+    // "sr_RS@latin" -> "sr_rs.utf8@latin", the way `locale -a` lists it. Until that is read nothing is called missing
+    function isInstalled(id) { const m = id.split("@"); return installed.length === 0 || installed.includes((m[0] + ".utf8" + (m[1] ? "@" + m[1] : "")).toLowerCase()) }
     // "sr_RS@latin" -> "sr_RS.UTF-8@latin", the form LANG takes
     function langValue(id) { const m = id.split("@"); return m[0] + ".UTF-8" + (m[1] ? "@" + m[1] : "") }
     readonly property var missing: chosen.concat(Config.language.formats ? [Config.language.formats] : []).filter(id => !isInstalled(id))

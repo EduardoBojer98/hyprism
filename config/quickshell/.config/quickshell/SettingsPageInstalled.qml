@@ -246,7 +246,7 @@ ColumnLayout {
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         spacing: 6
                         PillButton { text: "Open"; onClicked: row.modelData.execute() }
-                        PillButton { text: "Show in Files"; enabled: row.src !== ""; onClicked: Quickshell.execDetached(["installed-apps", "show", row.modelData.id]) }
+                        PillButton { text: "Show in Files"; visible: row.width > 420; enabled: row.src !== ""; onClicked: Quickshell.execDetached(["installed-apps", "show", row.modelData.id]) }
                         PillButton {
                             text: row.src === "user" ? "Remove" : "Uninstall"
                             enabled: row.src !== "" && row.src !== "other"

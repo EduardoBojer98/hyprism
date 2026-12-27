@@ -22,6 +22,7 @@ ColumnLayout {
     ]
     property var current: ({})   // mime -> desktop id
     property var able: ({})      // mime -> ids that say they open it
+    property bool read: false    // both are read
 
     Process {   // the system's own lists: mimeinfo.cache in every applications folder
         running: true
@@ -35,7 +36,7 @@ ColumnLayout {
                     if (!m) continue
                     c[m] = id(d ?? ""); a[m] = (l ?? "").split(";").filter(x => x).map(id)
                 }
-                page.current = c; page.able = a
+                page.current = c; page.able = a; page.read = true
             }
         }
     }
@@ -53,7 +54,7 @@ ColumnLayout {
                 required property var modelData
                 readonly property var apps: page.candidates(modelData)
                 label: modelData.name
-                hint: apps.length === 0 ? "No app for this is installed" : ""
+                hint: !page.read ? "Looking up…" : apps.length === 0 ? "No app for this is installed" : ""
                 Dropdown {
                     visible: apps.length > 0
                     width: 240
