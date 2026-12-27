@@ -4,6 +4,12 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Fixed (shell restart)
+
+- Restarting the shell after a reload no longer crashes it. Quickshell 0.3.2 crashes when it is told to quit after a
+  reload, and its crash window kept the bar away. The new `shell-stop` command stops it cleanly; updates and
+  `desktop-reset` use it, and it replaces `qs kill` in the guides.
+
 ### Fixed (first install)
 
 - A keyboard that isn't US starts with its own layout: the installer reads the system's (localectl) and gives it to

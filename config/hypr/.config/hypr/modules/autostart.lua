@@ -15,7 +15,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user start hyprpolkitagent || if [ -x /usr/lib/hyprpolkitagent/hyprpolkitagent ]; then /usr/lib/hyprpolkitagent/hyprpolkitagent;"
         .. " elif [ -x /usr/libexec/hyprpolkitagent ]; then /usr/libexec/hyprpolkitagent; fi")
     hl.exec_cmd("hypr-plugins")                            -- repo plugins (title-bar minimise), ~/.local/bin/hypr-plugins
-    -- Quickshell: bar, dock, OSD, notifications. Started again 3 s after it exits (a crash, `qs kill`); -n skips
+    -- Quickshell: bar, dock, OSD, notifications. Started again 3 s after it exits (a crash, `shell-stop`); -n skips
     -- a start while another instance runs, so a restart by hand (desktop-reset, `qs &`) never makes two
     hl.exec_cmd("while :; do qs -n; sleep 3; done")
     hl.exec_cmd("hyprpaper")                                -- wallpaper

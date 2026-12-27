@@ -32,7 +32,7 @@ while IFS= read -r f; do
     rm "$f"
     mv "$T/neutral.qml" "$f"
 done < <(grep -lE 'find\(n => n\.connected\)\?\.name|network\?\.name \?\?|/etc/hostname|uname -n;' "$shell"/*.qml)
-$n hypr dispatch 'hl.dsp.exec_cmd("qs kill; sleep 1; qs")' >/dev/null # with those files (a hot reload misses some)
+$n hypr dispatch 'hl.dsp.exec_cmd("shell-stop; qs")' >/dev/null # with those files (a hot reload misses some)
 sleep 6
 $n hypr reload >/dev/null
 sleep 4

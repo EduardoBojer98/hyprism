@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Stop the shell (bar, dock, panels); the login loop starts a fresh one within 3 seconds.
+#   shell-stop
+# Use it instead of `qs kill`: after a reload Quickshell 0.3.2 crashes while it quits that way, and its crash
+# window keeps the old process, so the new bar waits until you close it.
+set -euo pipefail
+# shellcheck source=config/scripts/.local/lib/hyprism/common.sh
+. "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
+case ${1:-} in -h | --help) usage ;; esac
+
+# every instance of ~/.config/quickshell on this display, so never a test desktop's
+mapfile -t shells < <(qs list --json 2>/dev/null | jq -r '.[].pid' 2>/dev/null)
+for pid in "${shells[@]}"; do
+    # its helpers too: a signal skips the shell's own clean-up, and a quiet one would never notice (apps you started are detached)
+    mapfile -t helpers < <(pgrep -P "$pid")
+    kill "$pid" "${helpers[@]}" 2>/dev/null || true # one may have ended by itself
+    for _ in {1..30}; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+done

@@ -51,9 +51,8 @@ pipefail) in 6 files this branch never touched (`hypr-plugins`, `tests/container
   written direction. Compare against the images at review.
 - The cover glow under the player's cover is barely visible (mostly hidden behind the cover); widen it
   (`Island.qml`, the MultiEffect in `cover`) if the owner wants it.
-- Quickshell on this machine was built against Qt 6.12.0 and runs on 6.12.1: it segfaults while shutting down
-  (`qs kill`), and each crash opens a crash-report window in the test desktop. Not caused by the island
-  (backtrace: QQuickRepeater teardown). Fix: rebuild quickshell for Qt 6.12.1.
+- Quickshell 0.3.2 crashes on `qs kill` once the shell has reloaded: any `Singleton` holding a `GlobalShortcut`,
+  `Repeater` or window does it, also in a ten-line config (2026-12-27). Not the Qt version. Stop it with `shell-stop`.
 - Volume in the player drives the real default sink (the test session shares the real PipeWire): don't test it
   by dragging in the nested desktop.
 - Spring values (`Theme.islandSpring` 3.6, damping 0.3; collapse +0.22 damping) are tuned from 30 fps frame

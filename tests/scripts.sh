@@ -34,6 +34,20 @@ check "desktop-reset keeps the old settings.json" '[[ -n $kept && $(cat "$kept")
 check "desktop-reset removes it from ~/.config" '[[ ! -e $t/home/quickshell/settings.json ]]'
 check "desktop-reset seeds hypridle.conf" '[[ -f $t/home/hypr/settings/hypridle.conf ]]'
 
+# shell-stop ends the shell and its quiet helpers, and never asks it to quit (`qs kill` crashes Quickshell after a reload)
+mkdir -p "$t/qsbin"
+bash -c 'sleep 60 & echo $! >"$1"; wait' _ "$t/helper" &
+shell=$!
+until [[ -s $t/helper ]]; do sleep 0.05; done
+printf '#!/bin/sh\necho "$*" >>"%s/qs.log"\n[ "$1" = list ] && echo "[{\\"pid\\": %s}]"\n' "$t" "$shell" >"$t/qsbin/qs"
+chmod +x "$t/qsbin/qs"
+PATH="$t/qsbin:$PATH" bash "$bin/shell-stop"
+check "shell-stop ends the shell" '! kill -0 "$shell" 2>/dev/null'
+check "shell-stop ends its helpers" '! kill -0 "$(<"$t/helper")" 2>/dev/null'
+check "shell-stop never uses qs kill" '[[ $(<"$t/qs.log") == "list --json" ]]'
+printf '#!/bin/sh\necho none; exit 255\n' >"$t/qsbin/qs"
+check "shell-stop is fine with no shell running" 'PATH="$t/qsbin:$PATH" bash "$bin/shell-stop"'
+
 # layout-keys reads a layout's own capitals from xkb, and an unknown layout is null, not an error
 if python3 -I -c 'import ctypes; ctypes.CDLL("libxkbcommon.so.0")' 2>/dev/null; then
     # shellcheck disable=SC2034  # read inside check's condition
