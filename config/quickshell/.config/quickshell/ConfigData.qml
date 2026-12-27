@@ -410,9 +410,9 @@ JsonAdapter {
         property string output: ""               // the screen the touchscreen and pen belong to; empty = the laptop's own panel
         property bool swipe: false               // three fingers sideways on the screen switch workspaces
         property bool autoRotate: true           // tablet mode turns the screen with the device (~/.local/bin/panel)
-        property bool oskInTablet: false         // tablet mode shows the on-screen keyboard
-        property bool oskAutoTablet: true        // in tablet mode the on-screen keyboard pops up when a text field is focused
-        property bool oskAuto: false             // it pops up outside tablet mode too
+        property bool oskInTablet: false         // tablet mode shows the on-screen keyboard (not with an external keyboard connected)
+        property bool oskAutoTablet: true        // in tablet mode the on-screen keyboard pops up when a text field is focused (not with an external keyboard connected)
+        property bool oskAuto: false             // it pops up outside tablet mode too, and with an external keyboard connected
         property bool oskLayouts: true           // the on-screen keyboard offers your keyboard layouts
     }
     property JsonObject displays: JsonObject {

@@ -15,6 +15,7 @@ rotate() { hyprctl eval "laptop_panel($1)" >/dev/null; }      # function from hy
 # Settings > Touch & Tablet (settings.json touch): the value, or the default when unset or unreadable
 touch_setting() { jq -r --arg k "$1" --arg d "$2" 'if (.touch // {}) | has($k) then .touch[$k] | tostring else $d end' "$HOME/.config/quickshell/settings.json" 2>/dev/null || echo "$2"; }
 osk() { busctl --user call sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 SetVisible b "$1" >/dev/null 2>&1 || true; }
+external_keyboard() { keyboards | jq -e 'any(.[]; .where == "usb" or .where == "bluetooth")' >/dev/null; }
 # the laptop's own panel (eDP-1, eDP-2…) and whether another screen is showing this desktop
 internal() { hyprctl -j monitors all | jq -r '[.[] | select(.name | startswith("eDP"))][0].name // empty'; }
 other_active() { hyprctl -j monitors | jq -e --arg i "$1" 'any(.[]; .name != $i)' >/dev/null; }
@@ -25,7 +26,7 @@ case "${1:-} ${2:-}" in
         [[ $(touch_setting autoRotate true) == true ]] && setsid -f "$0" rotate
         touch "$tablet_file"
         qs ipc call tablet set true >/dev/null 2>&1 || true # finger-sized controls in the shell
-        [[ $(touch_setting oskInTablet false) == true ]] && osk true
+        if [[ $(touch_setting oskInTablet false) == true ]] && ! external_keyboard; then osk true; fi
         ;;
     "tablet off")
         rm -f "$tablet_file"

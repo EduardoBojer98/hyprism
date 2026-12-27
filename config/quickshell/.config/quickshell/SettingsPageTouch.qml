@@ -50,13 +50,13 @@ ColumnLayout {
         SettingRow {
             visible: Osk.installed
             label: "Show the keyboard right away"
-            hint: "Opens when the screen folds back, before you tap a field"
+            hint: "Opens when the screen folds back, before you tap a field. Not with an external keyboard connected"
             ConfigToggle { section: "touch"; key: "oskInTablet" }
         }
         SettingRow {
             visible: Osk.installed
             label: "Pop up the keyboard for text fields"
-            hint: "Opens when you tap a field, closes when you leave it. The menu bar gets a button to open or hide it yourself"
+            hint: "Opens when you tap a field, closes when you leave it. Not with an external keyboard connected. The menu bar gets a button to open or hide it yourself"
             ConfigToggle { section: "touch"; key: "oskAutoTablet" }
         }
     }
@@ -71,7 +71,7 @@ ColumnLayout {
         SettingRow {
             visible: Osk.installed
             label: "Pop up outside tablet mode too"
-            hint: "For every text field, also one you click or reach with the keys"
+            hint: "For every text field, also one you click or reach with the keys, and with an external keyboard connected"
             ConfigToggle { section: "touch"; key: "oskAuto" }
         }
         SettingRow {

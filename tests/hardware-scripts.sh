@@ -14,6 +14,21 @@ check() { if eval "$2"; then echo "ok: $1"; else
     fail=1
 fi; }
 
+# folding opens the on-screen keyboard right away when set to, unless an external keyboard is connected
+mkdir -p "$t/fold/bin" "$t/fold/home/.config/quickshell"
+echo '{"touch":{"oskInTablet":true,"autoRotate":false}}' >"$t/fold/home/.config/quickshell/settings.json"
+for c in pkill qs hyprctl; do printf '#!/bin/sh\n' >"$t/fold/bin/$c"; done
+printf '#!/bin/sh\necho "$*" >>"%s/fold/log"\n' "$t" >"$t/fold/bin/busctl"
+printf '#!/bin/sh\necho "[{\\"where\\":\\"builtin\\"},{\\"where\\":\\"$KB\\"}]"\n' >"$t/fold/bin/keyboards"
+chmod +x "$t/fold/bin/"*
+# shellcheck disable=SC2329  # called inside check's condition
+fold() {
+    rm -f "$t/fold/log"
+    KB=$1 HOME=$t/fold/home XDG_RUNTIME_DIR=$t/fold PATH=$t/fold/bin:$PATH bash "$bin/panel" tablet on
+}
+check "folding with a cable keyboard leaves the on-screen one closed" 'fold usb && [[ ! -e $t/fold/log ]]'
+check "folding with only a receiver opens it" 'fold receiver && grep -q "SetVisible b true" "$t/fold/log"'
+
 # hw reads a hardware.toml that detect wrote for a made-up laptop with an NVIDIA card
 bash tests/detect.sh make "$t/fx" >/dev/null
 export HYPRISM_HARDWARE=$t/hw.toml

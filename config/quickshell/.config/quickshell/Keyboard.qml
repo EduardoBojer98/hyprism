@@ -91,10 +91,12 @@ Singleton {
         }
     }
 
-    // The keyboards connected now (`keyboards`). Hyprland reports a layout for each one plugged in, so that is when it
-    // is read again, and when a picture opens. The one drawn: your pick, else a keyboard you plugged in, else the
+    // The keyboards connected now (`keyboards`), read again when an input device comes or goes, when Hyprland reports a
+    // layout, and when a picture opens. The one drawn: your pick, else a keyboard you plugged in, else the
     // built-in one; a receiver comes last, as it may only serve a mouse.
     property var boards: []           // [{ id, name, slug, where, hotkeys, size, form }]
+    // one besides the laptop's own; a receiver doesn't count, as it may only serve a mouse
+    readonly property bool external: boards.some(b => b.where === "usb" || b.where === "bluetooth")
     property var devices: []          // [{ name, layout, variant }], each keyboard as Hyprland has it
     property string pickedBoard: ""   // an id, until the shell restarts
     readonly property var board: boards.find(b => b.id === pickedBoard) ?? boards.find(b => b.where === "usb" || b.where === "bluetooth")
@@ -122,6 +124,12 @@ Singleton {
         running: true
         command: ["keyboards"]
         stdout: StdioCollector { onStreamFinished: { try { root.boards = JSON.parse(text) } catch (e) { console.warn("keyboards: " + e) } } }
+    }
+
+    Process {   // Hyprland says nothing when one is unplugged
+        running: true
+        command: ["udevadm", "monitor", "--udev", "--subsystem-match=input"]
+        stdout: SplitParser { onRead: line => { if (/ (add|remove) /.test(line)) boardsLater.restart() } }
     }
 
     // each layout's [row, row, row, numbers] in the order of `layouts`; null while unknown (the dropdown then has no picture).

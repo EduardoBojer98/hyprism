@@ -471,9 +471,9 @@ Every setting, with its type, default and meaning. This file is generated from `
 | `output` | `string` | `""` | the screen the touchscreen and pen belong to; empty = the laptop's own panel |
 | `swipe` | `bool` | `false` | three fingers sideways on the screen switch workspaces |
 | `autoRotate` | `bool` | `true` | tablet mode turns the screen with the device (~/.local/bin/panel) |
-| `oskInTablet` | `bool` | `false` | tablet mode shows the on-screen keyboard |
-| `oskAutoTablet` | `bool` | `true` | in tablet mode the on-screen keyboard pops up when a text field is focused |
-| `oskAuto` | `bool` | `false` | it pops up outside tablet mode too |
+| `oskInTablet` | `bool` | `false` | tablet mode shows the on-screen keyboard (not with an external keyboard connected) |
+| `oskAutoTablet` | `bool` | `true` | in tablet mode the on-screen keyboard pops up when a text field is focused (not with an external keyboard connected) |
+| `oskAuto` | `bool` | `false` | it pops up outside tablet mode too, and with an external keyboard connected |
 | `oskLayouts` | `bool` | `true` | the on-screen keyboard offers your keyboard layouts |
 
 ## displays

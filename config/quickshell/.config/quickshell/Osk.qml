@@ -12,8 +12,8 @@ Singleton {
     property bool visible: false
     property bool installed: false   // squeekboard on the PATH: the tile is offered only then
 
-    // it pops up by itself now
-    readonly property bool auto: installed && (Config.touch.oskAuto || (Config.touch.oskAutoTablet && Inputs.tablet))
+    // it pops up by itself now: folded, only without an external keyboard. Shown by hand it always comes
+    readonly property bool auto: installed && (Config.touch.oskAuto || (Config.touch.oskAutoTablet && Inputs.tablet && !Keyboard.external))
     property string screenName: ""   // the screen it is on, and its upper edge there
     property int top: 0
     // how much of a screen's lower side it takes: a full-screen panel ends above it, or its keys couldn't be tapped

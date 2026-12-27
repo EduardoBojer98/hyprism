@@ -4,6 +4,11 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Fixed (on-screen keyboard)
+
+- With an external keyboard connected, a folded laptop no longer opens the on-screen keyboard by itself; the Control
+  Center and the menu bar's button still show it. A wireless receiver doesn't count, as it may only serve a mouse.
+
 ### Fixed (shell restart)
 
 - Restarting the shell after a reload no longer crashes it. Quickshell 0.3.2 crashes when it is told to quit after a
