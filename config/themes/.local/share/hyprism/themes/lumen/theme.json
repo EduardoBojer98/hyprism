@@ -118,7 +118,6 @@
     "fill": "glass"
   },
   "popup": {
-    "layout": "cards",
     "depth": "soft",
     "decor": "",
     "tiles": "wash"

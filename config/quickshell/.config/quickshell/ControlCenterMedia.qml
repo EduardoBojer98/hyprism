@@ -1,3 +1,4 @@
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Effects
 
@@ -32,14 +33,13 @@ Rectangle {
         opacity: Theme.light ? 0.45 : 0.4
         maskEnabled: true; maskSource: tintMask
     }
-    Rectangle {
+    ClippingRectangle {
         id: cover
         x: card.inset
         y: card.square ? card.inset : (parent.height - height) / 2
-        width: Math.min(Theme.ccWell + 12, card.height - Theme.spaceS * 2); height: width
+        width: Math.min(Theme.ccWell + 12, card.square ? card.height - card.inset - words.height - controls.height - Theme.spaceS : card.height - Theme.spaceS * 2); height: width
         radius: Theme.radiusSmall
         color: Theme.fillHover
-        clip: true
         Image {
             anchors.fill: parent
             source: Sys.player?.trackArtUrl ?? ""

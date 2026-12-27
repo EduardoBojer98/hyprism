@@ -13,6 +13,7 @@ Rectangle {
     property string settingsPage
     property bool back: false
     property bool plain: false
+    property bool bare: false    // the block it opened from says its name and has its switch
     default property alias body: dropBody.data
     signal switched()
     signal closed()
@@ -27,6 +28,7 @@ Rectangle {
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
         spacing: 4
         RowLayout {
+            visible: !drop.bare
             Layout.fillWidth: true
             Layout.leftMargin: drop.back ? 0 : 6
             Layout.rightMargin: 4

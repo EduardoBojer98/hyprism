@@ -109,7 +109,7 @@ ColumnLayout {
     function snapshot(args, done) { backup.done = done; backup.command = ["settings-snapshot"].concat(args); backup.running = true }
     readonly property string exportPath: Quickshell.env("HOME") + "/hyprism-settings.json"
     readonly property var reasons: ({ start: "Desktop start", manual: "Made by you", "before-restore": "Before a restore",
-                                      "before-import": "Before an import", displays: "Before a display change", keybinds: "Before a shortcut change",
+                                      "before-import": "Before an import", displays: "Before a display change", "control-center": "Before the new Control Center", keybinds: "Before a shortcut change",
                                       actions: "Before an action change" })
 
     SettingGroup {

@@ -10,15 +10,29 @@ Loader {
     property var host: null       // the panel it sits in (PanelState): ControlCenter.view or a Flyout's
     property string name
     property bool back: false     // it covers the panel: a button leads back
+    property bool bare: false     // without its title: the row it unfolds from has it
     property bool plain: false    // it stands on a ground of its own: no frame
     signal closed()
     readonly property var lists: ({ wifi: wifiList, bt: btList, focus: focusList, caffeine: caffeineList, phone: phoneList, out: outList, in: micList, screen: screenList })
     Layout.fillWidth: true
     sourceComponent: lists[name] ?? null
     Binding { target: drops.item; property: "back"; value: drops.back }
+    Binding { target: drops.item; property: "bare"; value: drops.bare }
     Binding { target: drops.item; property: "plain"; value: drops.plain }
     Connections { target: drops.item; function onClosed() { drops.closed() } }
 
+    // the block's own slider, in a list that covers it
+    component Level: ControlCenterBar {
+        required property string of
+        visible: drops.back && (of !== "screen" || Sys.brightness >= 0)
+        host: drops.host
+        label: ControlCenter.items[of].label
+        icon: ControlCenter.items[of].glyph
+        hint: of === "screen" ? "" : ControlCenter.levelOf(of) === 0 ? "Unmute" : "Mute"
+        value: ControlCenter.levelOf(of)
+        onMoved: v => ControlCenter.setLevel(of, v)
+        onIconClicked: ControlCenter.mute(of)
+    }
     Component {
         id: outList
         ControlCenterDrop {
@@ -28,6 +42,7 @@ Loader {
             onSwitched: ControlCenter.mute("sound")
             settingsLabel: "Sound Settings…"
             settingsPage: "sound"
+            Level { of: "sound" }
             ControlCenterOutputs { host: drops.host }
         }
     }
@@ -40,6 +55,7 @@ Loader {
             onSwitched: ControlCenter.mute("mic")
             settingsLabel: "Sound Settings…"
             settingsPage: "sound"
+            Level { of: "mic" }
             ControlCenterInputs {}
         }
     }
@@ -50,6 +66,7 @@ Loader {
             hasSwitch: false
             settingsLabel: "Display Settings…"
             settingsPage: "displays"
+            Level { of: "screen" }
             ControlCenterScreens { visible: hasAny; Layout.leftMargin: 6; Layout.rightMargin: 6; Layout.bottomMargin: 4; host: drops.host }
             Repeater {
                 model: ["nightlight", "darkmode"]

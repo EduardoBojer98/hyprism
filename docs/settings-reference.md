@@ -13,7 +13,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `version` | `int` | `9` | settings format; Config.repair() upgrades older files |
+| `version` | `int` | `10` | settings format; Config.repair() upgrades older files |
 
 ## appearance
 
@@ -231,16 +231,11 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `showHardware` | `bool` | `true` |  |
-| `style` | `string` | `"panel"` | panel (current), compact (denser), borderless (flat tiles, no outlines) |
-| `width` | `int` | `330` | panel width in px (280..460) |
-| `sections` | `list<string>` | `[]` |  |
-| `tiles` | `list<string>` | `[]` |  |
-| `sliders` | `list<string>` | `[]` |  |
-| `toggles` | `list<string>` | `[]` |  |
-| `folded` | `list<string>` | `["sound", "screen", "power"]` | folded to one line (Poster, Monolith); in the other themes "sound" keeps the microphone behind the volume's arrow |
-| `hidden` | `list<string>` | `["colorpicker", "mission", "airplane", "clipboard", "ocr"...` |  |
-| `shortcuts` | `var` | `[{ kind: "action", id: "shot" }, { kind: "action", id: "p...` |  |
+| `layout` | `string` | `"orbs"` | orbs \| tiles \| rows \| shelf |
+| `blocks` | `var` | `{}` | { orbs: ["wifi:2x1", ...], ... } |
+| `showHardware` | `bool` | `true` | the processor's temperature in the head |
+| `style` | `string` | `"panel"` | panel (regular spacing), compact (tighter) |
+| `width` | `int` | `330` | panel width in px (280..460); Shelf is twice as wide |
 
 ## lockscreen
 

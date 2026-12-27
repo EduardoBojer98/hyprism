@@ -4,6 +4,22 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Changed (Control Center)
+
+- The Control Center is one grid of blocks, as on a phone. Any block goes anywhere and comes in up to five sizes: small,
+  wide, full row, upright and square. The pencil at its top edits it in place: drag a block to move it, its corner to
+  resize it, "-" to take it off, or add one from the list below; Undo and Done are at the top. By keyboard: the arrows
+  move a block, + and - resize it, Delete takes it off.
+- Four layouts, each with its own arrangement: Orbs (circles, pills and upright sliders, the standard one), Tiles (the
+  whole tile lights up), Rows (a list with names and states) and Shelf (wide and low). Their lists of networks, devices
+  and modes open differently: out of the block, as a page, under the row, or beside the blocks.
+- Settings → Control Center shows the layouts, the blocks to arrange, the sizes of the one you pick, and a search that
+  adds apps, your actions and Settings pages as blocks.
+- Your arrangement is carried over to Orbs, with a restore point from before (Settings → Updates & Backups). The buttons
+  that stood at the bottom are blocks now; one that ran a command is in Settings → Actions.
+- Gone: the Borderless style, which only hid the panel's edge.
+- Escape closes an open list first, then editing, then the panel, also after Tab moved into it.
+
 ### Fixed (on-screen keyboard)
 
 - With an external keyboard connected, a folded laptop no longer opens the on-screen keyboard by itself; the Control

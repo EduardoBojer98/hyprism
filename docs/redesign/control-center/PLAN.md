@@ -1,6 +1,9 @@
 # Modular Control Center: plan
 
-Status: waiting for the owner to pick the layouts. `index.html` beside this file shows six working ones.
+Status: built on 2026-12-27. The owner picked four of the six layouts in `index.html`: Orbs (the standard one), Tiles, Rows
+and Shelf. Bento and Rail were not built. What differs from the plan below: the conversion is settings format 10 in
+`Config.qml` (`ControlCenterConvert.js`), not a migration script, and where Shelf has no room for its list beside the
+blocks, the list lies over the half its block isn't in.
 
 ## What phones do, and what we take
 

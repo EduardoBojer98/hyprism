@@ -19,7 +19,6 @@ Singleton {
     id: cc
 
     readonly property bool open: IslandState.view === "controlcenter"
-    property bool edited: false   // its Settings page is open and draws the panel
 
     // ---- layouts ----
     // opens: "grow" (out of its block, over the panel), "page" (slides in over it), "inline" (under its row), "side" (beside)
@@ -31,23 +30,26 @@ Singleton {
         rows: { name: "Rows", about: "A plain list with names and states. A row unfolds in place.", opens: "inline",
                 blocks: ["wifi:4x1", "bt:4x1", "focus:4x1", "sound:4x1", "screen:4x1", "nightlight:2x1", "darkmode:2x1", "caffeine:2x1", "phone:2x1", "record:2x1", "screenshot:2x1", "media:4x1", "power:4x1"] },
         shelf: { name: "Shelf", about: "Wide and low. A list opens beside the blocks, so nothing moves.", opens: "side",
-                 blocks: ["wifi:2x1", "focus:2x1", "media:2x2", "sound:1x2", "screen:1x2", "bt:2x1", "caffeine:2x1", "power:4x1", "nightlight:1x1", "darkmode:1x1", "record:1x1", "screenshot:1x1"] }
+                 blocks: ["wifi:2x1", "focus:2x1", "media:2x2", "sound:1x2", "screen:1x2", "bt:2x1", "caffeine:2x1", "nightlight:1x1", "darkmode:1x1", "record:1x1", "screenshot:1x1", "power:4x1", "colorpicker:1x1", "ocr:1x1", "clipboard:1x1", "emoji:1x1"] }
     })
     readonly property string layout: layouts[Config.controlCenter.layout] ? Config.controlCenter.layout : "orbs"
     readonly property string opens: layouts[layout].opens
     readonly property int innerWidth: customWidth - pad * 2                          // four cells and their gaps
     readonly property real cell: (innerWidth - gap * 3) / 4
     readonly property int rowHeight: Math.round(Math.max(Theme.hit, layout === "orbs" ? cell : layout === "rows" ? Theme.fontSize * 2 + 18 : Theme.ccTile + (layout === "shelf" ? 4 : 0)))
-    readonly property int listWidth: Math.round(290 * Math.max(1, Theme.fontScale))   // Shelf: the list beside the blocks
-    // Shelf stands eight cells wide where it and its list fit on the screen, else four
+    // Shelf: eight cells wide where they fit beside the island, else four; the list has a column of its own where that fits
+    // too, else it lies over the half its block isn't in
     readonly property var screen: Quickshell.screens.find(x => x.name === IslandState.screen) ?? Quickshell.screens[0] ?? null
-    readonly property int columns: layout === "shelf" && (screen?.width ?? 0) >= innerWidth * 2 + listWidth + gap * 3 + pad * 2 + Theme.barMargin * 2 ? 8 : 4
+    readonly property int room: (screen?.width ?? 0) * (IslandState.side === "center" ? 1 : 0.5) - 100 - pad * 2 - Theme.barMargin
+    readonly property int columns: layout === "shelf" && room >= innerWidth * 2 + gap ? 8 : 4
+    readonly property bool listBeside: columns === 4 || room >= innerWidth * 3 + gap * 2
 
     // ---- what is on the panel ----
+    readonly property var sizeNames: ({ "1x1": "Small", "2x1": "Wide", "4x1": "Full row", "1x2": "Upright", "2x2": "Square" })
     readonly property var tileSizes: ["1x1", "2x1", "4x1"]
-    // the sizes a block comes in here; Rows has one-row blocks wide enough for a name
+    // the sizes a block comes in here (the brightness keeps its own while the backlight isn't read yet); Rows has one-row blocks wide enough for a name
     function sizesOf(id) {
-        const k = info(id).kind, s = k === "slider" ? ["1x2", "2x1", "4x1"] : k === "media" ? ["2x2", "4x1"] : k === "power" ? ["4x1", "2x1"] : tileSizes
+        const k = info(id).kind, s = k === "slider" || id === "screen" ? ["1x2", "2x1", "4x1"] : k === "media" ? ["2x2", "4x1"] : k === "power" ? ["4x1", "2x1"] : tileSizes
         return layout === "rows" ? s.filter(x => x.endsWith("x1") && x !== "1x1") : s
     }
     // the size it is added in: a slider, the media and the power mode take a whole row where there are no tall blocks
@@ -61,7 +63,7 @@ Singleton {
     }
     // the ones drawn: what this computer lacks is left out, and media while nothing plays; the editor shows media always,
     // and an app or action that is gone, so it can be taken off
-    function shown(editing) { return saved.filter(k => { const id = Grid.idOf(k); return available(id) || editing && (id === "media" || info(id).gone === true) }) }
+    function shown(editing, list) { return (list ?? saved).filter(k => { const id = Grid.idOf(k); return available(id) || editing && (id === "media" || info(id).gone === true) }) }
     // built-in blocks that could be added
     readonly property var unused: Object.keys(items).filter(id => !id.startsWith("action:") && available(id, true) && !saved.some(k => Grid.idOf(k) === id))
 
@@ -94,7 +96,7 @@ Singleton {
         const l = shown(true).map(k => Grid.idOf(k)), other = l[l.indexOf(id) + by]
         if (other) save(Grid.move(saved, id, other))
     }
-    function resetLayout() { save(layouts[layout].blocks.slice()) }
+    function edit() { view.expanded = ""; view.picked = ""; undos = []; view.editing = true }   // on the panel itself
 
     // your actions shown here (Settings > Actions, "Control Center"): small tiles after the built-in ones, "action:<id>"
     readonly property var userTiles: Actions.user.filter(a => (a.showIn ?? []).includes("controlcenter") && !Actions.builtinIds.includes(a.id))
@@ -198,12 +200,10 @@ Singleton {
     property date now: new Date()
 
     readonly property string style: Config.controlCenter.style || "panel"
-    readonly property int inset: Theme.ccInset
     readonly property int customWidth: Config.controlCenter.width ? Math.round(Config.controlCenter.width * Math.max(1, Theme.fontScale)) : Theme.panelWidth   // larger text needs a wider panel
     readonly property int gap: style === "compact" ? Math.max(4, Theme.ccGap - 3) : Theme.ccGap   // between tiles
     readonly property int pad: style === "compact" ? Math.max(6, Theme.ccPad - 4) : Theme.ccPad   // panel padding
     readonly property int groupGap: style === "compact" ? gap : Theme.ccGroupGap                 // between sections
-
 
     function toggle(from) { IslandState.toggle("controlcenter", from) }
     function showSection(name) { if (!open) IslandState.open("controlcenter"); view.expanded = name }   // a bar item opens its own part
@@ -220,7 +220,7 @@ Singleton {
         target: "controlcenter"
         function toggle(): void { cc.toggle() }
         function close(): void { if (cc.open) IslandState.close() }
-        function edit(): void { if (!cc.open) cc.toggle(); cc.view.expanded = ""; cc.view.editing = true }   // open, ready to be arranged
+        function edit(): void { if (!cc.open) cc.toggle(); cc.edit() }   // open, ready to be arranged
         // open with a list showing: wifi, bt, focus, caffeine, phone, out (sound), in (microphone), screen
         function expand(name: string): void { cc.showSection(name) }
     }
@@ -249,5 +249,4 @@ Singleton {
         Quickshell.execDetached(["brightnessctl", "-q", "-d", Machine.kbdDevice, "set", String(level)])
     }
 
-    readonly property int panelRadius: style === "compact" ? Theme.radiusLarge : Theme.radiusPanel
 }

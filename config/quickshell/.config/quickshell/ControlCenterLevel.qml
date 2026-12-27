@@ -24,9 +24,9 @@ ClippingRectangle {
     readonly property string said: v === 0 && hint !== "" ? "Muted" : Math.round(v * 100)
     // where 0 and 100 % are, along it
     readonly property real from: look === "track" ? zone : look === "line" ? zone + Theme.spaceXs : 0
-    readonly property real to: upright ? height : look === "track" ? width - (expandable ? zone : 0) : look === "line" ? width - zone - Theme.spaceXl - Theme.spaceS : width
+    readonly property real to: upright ? height : look === "track" ? width - (expandable ? zone : 0) : look === "line" ? width - zone - Theme.spaceXl - Theme.spaceM : width
 
-    color: look !== "fill" ? "transparent" : area.containsMouse ? Theme.fillActive : Theme.fillHover
+    color: look === "track" ? "transparent" : look === "line" ? (area.containsMouse ? Theme.fillHover : Theme.fill) : area.containsMouse ? Theme.fillActive : Theme.fillHover
 
     function step(d) { moved(Math.max(0, Math.min(1, v + d))) }
     activeFocusOnTab: true

@@ -72,11 +72,11 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/features/launcher.webp" alt="Launcher with every app in a grid and category filters"></td>
-    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with large tiles beside tall volume and brightness sliders, round switches and the power mode"></td>
+    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with round blocks and pills beside upright volume and brightness sliders, and the power mode"></td>
   </tr>
   <tr>
     <td><b>Spotlight</b> (tap <code>Super</code>): apps, files, settings, actions, a calculator with unit, money and time zone conversion, and web search. It opens on your most used apps and recent items, each a press of <code>Alt</code> and its number away. Three styles: Spotlight, Panel and Launchpad. Space previews a file; right-click an app to pin it, see its info or uninstall it.</td>
-    <td><b>Control Center</b> (<code>Super+C</code>): up to four large tiles beside tall sliders for the volume and the brightness, round switches (Focus, Night Light, Caffeine, Phone and more) and the power mode. Settings shows the panel itself: drag its pieces where you want them.</td>
+    <td><b>Control Center</b> (<code>Super+C</code>): a grid of blocks you arrange like on a phone. Drag them, resize them, add apps and actions, and pick one of four layouts: Orbs, Tiles, Rows or Shelf.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/settings-home.webp" alt="Settings app, Home page: what needs attention, the state of the computer and quick switches"></td>

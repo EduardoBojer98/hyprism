@@ -492,7 +492,7 @@ Singleton {
             const cc = raw?.controlCenter ?? {}, old = CcConvert.blocks(cc)
             if (cc.style === "borderless") adapter.controlCenter.style = "panel"
             if (old && !adapter.controlCenter.blocks?.orbs) {
-                checkpoint("controlCenter")
+                checkpoint("control-center")
                 const list = JSON.parse(JSON.stringify(adapter.actions.list ?? []))
                 old.commands.forEach((c, i) => {
                     let id = "shortcut-" + (i + 1)

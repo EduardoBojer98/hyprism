@@ -18,12 +18,13 @@ Rectangle {
     readonly property bool isExpanded: expandable && host?.expanded === it.list
     readonly property bool lit: active && (!wide || layout === "tiles") && layout !== "rows"   // the whole block shows that it is on
     readonly property bool disc: wide && (layout === "orbs" || layout === "shelf")            // the icon has a ground of its own
-    readonly property color ink: lit ? Theme.ccOnText : Theme.text
+    readonly property color ink: lit ? Theme.accentText : Theme.text
+    readonly property bool tight: wide && !full && layout !== "rows"   // two cells: the arrow goes on the second line, the name needs the width
 
     function toggle() { if (it.kind === "tile" && blockId === "screen") expand(); else ControlCenter.activate(blockId) }
     function expand() { if (expandable) host?.toggleExpanded(it.list); else toggle() }
 
-    color: lit ? (bodyArea.containsMouse || iconArea.containsMouse ? Theme.ccTileOnHover : Theme.ccTileOn)
+    color: lit ? (bodyArea.containsMouse || iconArea.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent)
          : bodyArea.containsMouse || isExpanded || !wide && iconArea.containsMouse ? Theme.fillHover : Theme.fill
     Behavior on color { ColorAnimation { duration: Theme.anim; easing.type: Theme.easing } }
     scale: (bodyArea.pressed || !wide && iconArea.pressed) && Theme.moves ? 0.97 : 1
@@ -64,7 +65,7 @@ Rectangle {
             visible: !tile.it.icon
             anchors.centerIn: parent
             text: tile.it.glyph
-            color: tile.disc && tile.active ? Theme.accentText : tile.lit ? Theme.ccIconOn : tile.active ? Theme.accent : Theme.text
+            color: tile.disc && tile.active ? Theme.accentText : tile.lit ? Theme.accentText : tile.active ? Theme.accent : Theme.text
             font { family: Theme.iconFont; pixelSize: tile.wide ? Theme.glyphL : Theme.glyphL + 2 }
             Behavior on color { ColorAnimation { duration: Theme.anim } }
         }
@@ -90,8 +91,8 @@ Rectangle {
         id: words
         visible: tile.wide
         readonly property bool inline: tile.layout === "rows"   // the state beside the name, not under it
-        anchors { left: well.right; leftMargin: tile.disc ? Theme.spaceS : 0; right: tail.left; rightMargin: Theme.spaceXs; verticalCenter: parent.verticalCenter }
-        height: inline ? name.implicitHeight : name.implicitHeight + (state_.visible ? state_.implicitHeight : 0)
+        anchors { left: well.right; leftMargin: tile.disc ? Theme.spaceS : 0; right: parent.right; rightMargin: tail.room; verticalCenter: parent.verticalCenter }
+        height: inline ? name.implicitHeight : name.implicitHeight + (state_.visible || more.visible ? state_.implicitHeight : 0)
         Text {
             id: name
             width: words.inline && tile.full ? Math.min(implicitWidth, parent.width * 0.6) : parent.width
@@ -105,21 +106,36 @@ Rectangle {
             visible: text !== "" && (!words.inline || tile.full)
             x: words.inline ? name.width + Theme.spaceS : 0
             y: words.inline ? (parent.height - height) / 2 : name.implicitHeight
-            width: parent.width - x
+            width: parent.width - x - (more.visible ? more.width + 3 : 0)
             horizontalAlignment: words.inline ? Text.AlignRight : Text.AlignLeft
             text: tile.it.status ?? ""
             elide: Text.ElideRight
-            color: tile.lit ? Theme.ccOnSubtext : Theme.subtext
+            color: tile.lit ? Qt.alpha(Theme.accentText, 0.82) : Theme.subtext
             font { family: Theme.font; pixelSize: Theme.fontCaption }
+        }
+        Chevron {
+            id: more
+            visible: tile.tight && tile.expandable
+            size: 14
+            x: Math.min(state_.visible ? state_.implicitWidth + 3 : 0, parent.width - width)
+            y: state_.y + (state_.implicitHeight - height) / 2
+            open: tile.isExpanded
+            rotation: ControlCenter.opens === "side" ? -90 : open ? 180 : 0
+            color: tile.lit ? Theme.accentText : open ? Theme.accent : Theme.subtext
         }
     }
     Row {
         id: tail
+        // counted, not read from its width: a Row keeps its old width when its last part goes while the panel is closed
+        readonly property bool hasSwitch: tile.layout === "rows" && tile.full && !tile.it.action
+        readonly property bool hasArrow: tile.expandable && !tile.tight
+        readonly property real room: Theme.spaceM + (hasSwitch ? toggle.width + Theme.spaceS : 0) + (hasArrow ? arrowEnd.width + Theme.spaceS : 0)
         anchors { right: parent.right; rightMargin: tile.wide ? Theme.spaceS + 2 : 0; verticalCenter: parent.verticalCenter }
         spacing: Theme.spaceS
         visible: tile.wide
         Toggle {
-            visible: tile.layout === "rows" && tile.full && !tile.it.action
+            id: toggle
+            visible: tail.hasSwitch
             anchors.verticalCenter: parent.verticalCenter
             activeFocusOnTab: false   // the row itself takes Space
             checked: tile.active
@@ -127,15 +143,16 @@ Rectangle {
             onToggled: tile.toggle()
         }
         Chevron {
-            visible: tile.expandable
+            id: arrowEnd
+            visible: tail.hasArrow
             anchors.verticalCenter: parent.verticalCenter
             open: tile.isExpanded
             rotation: ControlCenter.opens === "side" ? -90 : open ? 180 : 0
-            color: tile.lit ? Theme.ccOnText : open ? Theme.accent : Theme.subtext
+            color: tile.lit ? Theme.accentText : open ? Theme.accent : Theme.subtext
         }
     }
     Rectangle {   // one cell with a list: a small arrow in its corner opens it
-        visible: !tile.wide && tile.expandable
+        visible: !tile.wide && tile.expandable && tile.enabled
         anchors { right: parent.right; bottom: parent.bottom; margins: -2 }
         width: 22; height: 22; radius: 11
         color: arrow.containsMouse ? Theme.raised : Theme.islandGround
