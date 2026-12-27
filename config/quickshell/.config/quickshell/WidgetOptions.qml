@@ -3,10 +3,13 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
-// Settings > Widgets, the lower part: what single widgets show. Habits and countdowns are kept with your notes (WidgetData),
-// the rest in Config.widgets.
+// Everything one widget can be set to: its size, then its own settings. The popup behind a widget's pencil shows it, in
+// Settings > Widgets (SettingsSheet) and beside the panel (WidgetEditor). Habits and countdowns are kept with your notes
+// (WidgetData), the rest in Config.widgets.
 ColumnLayout {
     id: page
+    property string widget
+    signal leave(string to)      // a button here opens another Settings page
     spacing: 20
     Layout.fillWidth: true
 
@@ -19,7 +22,7 @@ ColumnLayout {
     }
     function placeName(zone) { return zone.split("/").pop().replace(/_/g, " ") }
     Process {
-        running: true
+        running: page.widget === "worldclock" && page.zones.length === 0
         command: ["timedatectl", "list-timezones"]
         stdout: StdioCollector { onStreamFinished: page.zones = text.trim().split("\n") }
     }
@@ -31,7 +34,10 @@ ColumnLayout {
         return q ? DesktopEntries.applications.values.filter(e => !e.noDisplay && e.name.toLowerCase().includes(q) && !apps.includes(e.id)).slice(0, 6) : []
     }
 
+    WidgetSizes { Layout.fillWidth: true; visible: Widgets.all[page.widget]?.sizes.length > 1; widget: page.widget || "weather" }
+
     SettingGroup {
+        visible: page.widget === "apps"
         title: "Apps"
         Repeater {
             model: page.apps
@@ -39,8 +45,9 @@ ColumnLayout {
                 id: app
                 required property string modelData
                 required property int index
-                label: DesktopEntries.byId(modelData)?.name ?? modelData
-                hint: DesktopEntries.byId(modelData) ? "" : "Not installed"
+                readonly property var entry: DesktopEntries.applications.values, DesktopEntries.byId(modelData)   // again once the list is read
+                label: entry?.name ?? modelData
+                hint: entry ? "" : "Not installed"
                 PillButton { visible: app.index > 0; text: "Move up"; onClicked: { const l = page.apps.slice(); l.splice(app.index - 1, 0, l.splice(app.index, 1)[0]); Config.set("widgets", "apps", l) } }
                 PillButton { visible: page.apps.length > 1; text: "Remove"; onClicked: Config.set("widgets", "apps", page.apps.filter(a => a !== app.modelData)) }
             }
@@ -63,6 +70,7 @@ ColumnLayout {
     }
 
     SettingGroup {
+        visible: page.widget === "habits"
         title: "Habits"
         Repeater {
             model: WidgetData.habits
@@ -82,6 +90,7 @@ ColumnLayout {
     }
 
     SettingGroup {
+        visible: page.widget === "countdown"
         title: "Countdown"
         Repeater {
             model: WidgetData.countdowns
@@ -108,6 +117,7 @@ ColumnLayout {
     }
 
     SettingGroup {
+        visible: page.widget === "worldclock"
         title: "World clock"
         Repeater {
             model: page.clocks
@@ -137,46 +147,53 @@ ColumnLayout {
     }
 
     SettingGroup {
-        title: "Folders"
+        visible: page.widget === "photos"
         SettingRow {
             saves: ["widgets.photos"]
-            label: "Photos"
+            label: "Folder"
             hint: "Such as ~/Pictures/Family, Enter to save. Empty: Pictures"
             TextField { accessibleName: "Folder for Photos"; placeholder: "Pictures"; text: Config.widgets.photos; onAccepted: Config.set("widgets", "photos", text.trim()) }
         }
+    }
+
+    SettingGroup {
+        visible: page.widget === "files"
         SettingRow {
             saves: ["widgets.folder"]
-            label: "Recent files"
+            label: "Folder"
             hint: "Such as ~/Documents, Enter to save. Empty: Downloads"
             TextField { accessibleName: "Folder for Recent files"; placeholder: "Downloads"; text: Config.widgets.folder; onAccepted: Config.set("widgets", "folder", text.trim()) }
         }
     }
 
     SettingGroup {
-        title: "Clock and timer"
+        visible: page.widget === "clock"
         SettingRow {
-            label: "Clock: seconds hand"
+            label: "Seconds hand"
             ConfigToggle { section: "widgets"; key: "seconds" }
         }
+    }
+
+    SettingGroup {
+        visible: page.widget === "timer"
         SettingRow {
-            label: "Timer: ring"
+            label: "Ring"
             hint: "A sound with the notification when the time is up"
             ConfigToggle { section: "widgets"; key: "ring" }
         }
         SettingRow {
-            label: "Timer: minutes"
+            label: "Minutes"
             hint: "1 to 600, Enter to save. Quick lengths are on the widget itself"
             TextField { width: 96; accessibleName: "Timer length in minutes"; text: WidgetData.length; onAccepted: { const m = Math.round(Number(text)); if (m > 0) WidgetData.setLength(m); text = Qt.binding(() => WidgetData.length) } }
         }
     }
 
     SettingGroup {
-        title: "Weather and calendar"
+        visible: page.widget === "weather" || page.widget === "calendar"
         SettingRow {
-            label: "Places, units and holidays"
-            hint: "Shared with the Weather and Calendar panels"
-            PillButton { text: "Weather"; onClicked: SettingsApp.show("weather") }
-            PillButton { text: "Calendar"; onClicked: SettingsApp.show("calendar") }
+            label: page.widget === "calendar" ? "Holidays and week" : "Place and units"
+            hint: page.widget === "calendar" ? "Shared with the Calendar panel" : "Shared with the Weather panel"
+            PillButton { text: page.widget === "calendar" ? "Calendar" : "Weather"; onClicked: page.leave(page.widget) }
         }
     }
 }

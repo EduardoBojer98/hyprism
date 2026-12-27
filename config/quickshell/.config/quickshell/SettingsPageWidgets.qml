@@ -3,18 +3,15 @@ import QtQuick
 import QtQuick.Layouts
 import "WidgetGrid.js" as Grid
 
-// Widgets: the panel itself (Config.widgets.items), live, is the editor. Drag a widget to move it, drag its corner to resize it, click it to see its
-// sizes beside it; under that every other widget, to search and add. Then ready-made panels, where the panel is and what
-// opens it, and each widget's own settings (SettingsPageWidgetsOptions).
+// Widgets: the panel itself (Config.widgets.items), live, is the editor. Drag a widget to move it, drag its corner to
+// resize it, its pencil opens its settings (WidgetOptions) in a popup. Beside it every other widget, to search and add.
+// Then ready-made panels, where the panel is and what opens it.
 ColumnLayout {
     id: page
     spacing: 20
 
     readonly property bool wide: width >= 620
     readonly property var screens: Quickshell.screens.filter(s => Machine.realScreen(s.name))
-    // groups with settings of their own further down, by widget
-    readonly property var ownGroup: ({ apps: "Apps", habits: "Habits", countdown: "Countdown", worldclock: "World clock", photos: "Folders", files: "Folders", clock: "Clock and timer", timer: "Clock and timer", weather: "Weather and calendar", calendar: "Weather and calendar" })
-    readonly property string pick: board.picked !== "" && Widgets.saved.some(k => Grid.idOf(k) === board.picked) ? board.picked : ""
     property string query: ""
     readonly property var found: Widgets.unused.filter(id => { const w = Widgets.all[id]; return query.trim().toLowerCase().split(/\s+/).every(q => (w.name + " " + w.about + " " + w.group).toLowerCase().includes(q)) })
     // the panel's button on the bar (the shared layout) and on the dock
@@ -48,12 +45,11 @@ ColumnLayout {
             color: Theme.fill
             border { color: Theme.stroke; width: 1 }
             Behavior on implicitHeight { enabled: Theme.moves; NumberAnimation { duration: Theme.anim; easing.type: Theme.easing } }
-            MouseArea { anchors.fill: parent; onClicked: board.picked = ""; Accessible.ignored: true }
             WidgetLabel {
                 id: lead
                 x: stage.pad; y: Theme.spaceM; width: stage.width - stage.pad * 2
                 look: "caption"; wrapMode: Text.Wrap
-                text: Widgets.saved.length ? "Drag to move. Drag a corner to resize. Click for more." : "Nothing here yet. Add a widget, or start from a ready-made panel."
+                text: Widgets.saved.length ? "Drag to move. Drag a corner to resize. The pencil opens its settings." : "Nothing here yet. Add a widget, or start from a ready-made panel."
             }
             WidgetBoard {
                 id: board
@@ -62,9 +58,8 @@ ColumnLayout {
                 scale: stage.shrink
                 transformOrigin: Item.TopLeft
                 editing: true
-                picks: true
                 live: SettingsApp.open
-                onPickedChanged: if (picked !== "" && held === null && page.wide && SettingsApp.scrolled > chosen.height) SettingsApp.scrollPage("top")   // its sizes are up there
+                onPickedChanged: if (picked !== "") sheet.edit(picked)
             }
         }
 
@@ -72,41 +67,6 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
             spacing: 20
-
-            // ---- the picked one
-            Rectangle {
-                Layout.fillWidth: true
-                visible: page.pick !== ""
-                readonly property var info: Widgets.all[page.pick] ?? ({ name: "", about: "", glyph: "", tone: Theme.accent, sizes: [] })
-                id: chosen
-                implicitHeight: about.implicitHeight + Theme.spaceL * 2
-                radius: Theme.radius
-                color: Qt.alpha(info.tone, 0.12)
-                border { color: Qt.alpha(info.tone, 0.5); width: 1 }
-                ColumnLayout {
-                    id: about
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: Theme.spaceL }
-                    spacing: Theme.spaceM
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: Theme.spaceM
-                        Sign { glyph: chosen.info.glyph; tone: chosen.info.tone }
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-                            WidgetLabel { Layout.fillWidth: true; look: "title"; text: chosen.info.name }
-                            WidgetLabel { Layout.fillWidth: true; look: "caption"; text: chosen.info.about; wrapMode: Text.Wrap }
-                        }
-                    }
-                    WidgetSizes { Layout.fillWidth: true; visible: chosen.info.sizes.length > 1; widget: page.pick || "weather" }
-                    Flow {
-                        Layout.fillWidth: true
-                        spacing: Theme.spaceS
-                        PillButton { visible: page.ownGroup[page.pick] !== undefined; text: "Its settings"; onClicked: SettingsApp.scrollPage(page.ownGroup[page.pick]) }
-                        PillButton { text: "Remove"; onClicked: { const id = page.pick; board.picked = ""; Widgets.remove(id) } }
-                    }
-                }
-            }
 
             // ---- the others
             ColumnLayout {
@@ -235,7 +195,21 @@ ColumnLayout {
         }
     }
 
-    SettingsPageWidgetsOptions {}
+    SettingsSheet {   // one widget's settings; the board behind it shows each change
+        id: sheet
+        property string widget: ""
+        property var mine: ({})   // habits and days live in WidgetData, not in Config: Cancel puts them back here
+        function edit(id) { widget = id; mine = { habits: WidgetData.habits, countdowns: WidgetData.countdowns, length: WidgetData.length }; show() }
+        section: "widgets"; key: "items"; keys: ["apps", "clocks", "photos", "folder", "seconds", "ring"]
+        title: Widgets.all[widget]?.name ?? ""
+        glyph: Widgets.all[widget]?.glyph ?? ""
+        saveText: "Done"
+        onShownChanged: if (!shown) board.picked = ""
+        onCancelled: { for (const k of Object.keys(mine)) if (WidgetData[k] !== mine[k]) WidgetData[k] = mine[k] }
+        WidgetLabel { Layout.fillWidth: true; look: "caption"; wrapMode: Text.Wrap; text: Widgets.all[sheet.widget]?.about ?? "" }
+        WidgetOptions { widget: sheet.widget; onLeave: to => { sheet.save(); SettingsApp.show(to) } }
+        PillButton { text: "Remove from the panel"; onClicked: { Widgets.remove(sheet.widget); sheet.save() } }
+    }
 
     ResetGroup { sections: ["widgets"] }
 }

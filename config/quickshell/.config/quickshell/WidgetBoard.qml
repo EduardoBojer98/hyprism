@@ -3,7 +3,7 @@ import QtQuick
 import "WidgetGrid.js" as Grid
 
 // The widgets on their grid of four columns, and how they are arranged: the panel (WidgetPanel.qml) and Settings > Widgets
-// both show one. Editing: drag a tile to move it, drag its corner to resize it, "-" takes it off.
+// both show one. Editing: drag a tile to move it, drag its corner to resize it, the pencil or a click opens its settings, "-" takes it off.
 // Keys on a tile: arrows move it, plus and minus change its size, Delete removes it.
 Item {
     id: board
@@ -13,8 +13,7 @@ Item {
     property bool live: true
     property bool atRight: true
     property real reveal: 1                       // 0 to 1: the tiles slide in one after another
-    property bool picks: false                    // a click only picks a tile: something beside the board shows its options
-    property string picked: ""
+    property string picked: ""                    // the tile whose settings are open, in a popup beside or over the board
     signal edit()                                 // a right-click on a tile
     // the list while a tile is dragged or resized; saved when it is let go
     property var draft: null

@@ -1,12 +1,9 @@
 import QtQuick
 
-// Editing the widget panel, beside the column: the sizes of the tile you clicked, then the widgets that are not on it. A
-// click adds one at the end.
+// Editing the widget panel, beside the column: the widgets that are not on it. A click adds one at the end.
 Glass {
     id: gallery
     property bool shown: false
-    property var board: null                      // the WidgetBoard it edits
-    readonly property string pick: board?.picked ?? ""
     signal added()
     property bool fromRight: true
     readonly property int pad: Theme.spaceM
@@ -28,17 +25,8 @@ Glass {
             id: list
             width: parent.width
             spacing: 2
-            Column {
-                visible: gallery.pick !== ""
-                width: parent.width
-                spacing: Theme.spaceS
-                bottomPadding: Theme.spaceM
-                WidgetLabel { look: "title"; text: Widgets.all[gallery.pick]?.name ?? ""; leftPadding: Theme.spaceS; topPadding: Theme.spaceXs }
-                WidgetSizes { x: Theme.spaceS; width: parent.width - x; widget: gallery.pick || "weather" }
-                PillButton { x: Theme.spaceS; text: "Remove"; onClicked: { const id = gallery.pick; gallery.board.picked = ""; Widgets.remove(id) } }
-            }
             WidgetLabel { look: "title"; text: Widgets.unused.length ? "Add a widget" : "Every widget is in use"; leftPadding: Theme.spaceS; topPadding: Theme.spaceXs }
-            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a widget to move it, or its lower right corner to resize it. Click it for its sizes."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
+            WidgetLabel { look: "caption"; width: parent.width; wrapMode: Text.Wrap; text: "Drag a widget to move it, or its lower right corner to resize it. The pencil opens its settings."; leftPadding: Theme.spaceS; bottomPadding: Theme.spaceS }
             Repeater {
                 model: Widgets.unused
                 WidgetRow {

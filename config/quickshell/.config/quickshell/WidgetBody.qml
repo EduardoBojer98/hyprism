@@ -26,6 +26,7 @@ Item {
     Behavior on wake { enabled: Theme.moves && body.live; NumberAnimation { duration: Theme.pulse; easing.type: Theme.easing } }
     property string opens: ""
     function go() {}
+    function settings() { card.panel.edit(); card.panel.picked = card.id_ }   // its own popup, where it stands
     property var readings: []
     property bool asking: false
     function ask(on) {

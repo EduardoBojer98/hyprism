@@ -13,7 +13,7 @@ WidgetBody {
     readonly property int fits: Math.max(1, Math.floor((body.height + body.spacing) / (Theme.controlHeight + Theme.spaceS + body.spacing)))
     function toneOf(i) { return Theme.hue(28 + i * 67) }
     opens: list.length === 0 && !tall ? "Add a habit" : ""
-    function go() { Widgets.close(); SettingsApp.show("widgets"); SettingsApp.landOn("Habits") }
+    function go() { settings() }
     WidgetHead { id: head; anchors { left: parent.left; right: parent.right; top: parent.top; margins: b.pad } glyph: "\u{F0238}"; title: "Habits"; note: b.wide && b.list.length ? b.done + " of " + b.list.length + " today" : ""; tone: b.tone }
     WidgetLabel { visible: b.list.length === 0; anchors { left: head.left; right: head.right; top: head.bottom; topMargin: Theme.spaceS } look: "caption"; wrapMode: Text.Wrap; text: b.tall ? "Add something you want to do every day." : "Click to add something you want to do every day." }
 

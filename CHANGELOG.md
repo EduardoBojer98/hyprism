@@ -18,8 +18,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 - Six widgets: Countdown, Habits, Apps, Quick controls, Photos and GitHub activity (it needs the `gh` command, signed in).
 - Right-click a widget to edit the panel.
+- Every widget has a pencil while you edit the panel or in Settings → Widgets: it opens a popup with that widget's size and all its
+  settings, instead of a long list at the end of the page. Clicking the widget does the same.
 - Settings → Widgets → Screen → All screens puts the desktop widgets on every screen, not just one.
-- Editing the panel: click a widget for its sizes and to remove it, as in Settings.
 
 ### Fixed (widgets)
 
@@ -45,6 +46,7 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - The panel is 300 px wide unless you set another width (Settings → Control Center → Width), and a wider one gets longer
   blocks, not taller ones.
 - Escape closes an open list first, then editing, then the panel, also after Tab moved into it.
+- The icons in the round buttons stand in the exact middle; some were up to a pixel to one side.
 
 ### Fixed (on-screen keyboard)
 

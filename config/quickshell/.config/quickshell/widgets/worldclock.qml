@@ -25,7 +25,7 @@ WidgetBody {
         }
     }
     opens: "Choose the places"
-    function go() { Widgets.close(); SettingsApp.show("widgets"); SettingsApp.landOn("World clock") }
+    function go() { settings() }
     function timeAt(zone) { return new Date(Sys.now.getTime() + ((offsets[zone] ?? here) - here) * 60000) }   // their time on this clock
     function apart(zone) {
         if (offsets[zone] === undefined) return "Unknown place"

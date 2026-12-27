@@ -6,7 +6,7 @@ import QtQuick.Controls
 
 // The widget panel's window: the board at the side of the screen, straight on the desktop, between the bar and the dock.
 // Escape or a click beside it closes. A right-click on a tile (or "Edit widgets") arranges it; the widgets not in use then
-// stand in a list beside it.
+// stand in a list beside it, and in its place the settings of the widget whose pencil you press (WidgetEditor).
 // `pinned`: the one that is part of the desktop. It stays, under the windows, and `raised` only brings it to the front.
 PanelWindow {
     id: win
@@ -31,13 +31,13 @@ PanelWindow {
     screen: (pinned ? home : Widgets.screen) ?? Quickshell.screens[0]
     visible: pinned || raised || reveal > 0
     anchors { top: true; bottom: true; right: atRight; left: !atRight }
-    implicitWidth: column + margin * 3 + gallery.width + (atRight ? Theme.reserveRight : Theme.reserveLeft)
+    implicitWidth: column + margin * 3 + editor.width + (atRight ? Theme.reserveRight : Theme.reserveLeft)
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.namespace: "qs-widgets"
     WlrLayershell.layer: raised || !pinned ? WlrLayer.Top : WlrLayer.Bottom
     WlrLayershell.keyboardFocus: raised ? WlrKeyboardFocus.Exclusive : pinned ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    mask: Region { item: win.raised ? strip : win.pinned ? tiles : null; Region { item: win.editing ? gallery : null } }
+    mask: Region { item: win.raised ? strip : win.pinned ? tiles : null; Region { item: win.editing ? tiles.picked !== "" ? editor : gallery : null } }
     // armed a beat after opening: Hyprland clears a grab that starts in the same commit as the panel's new mask
     HyprlandFocusGrab { id: grab; property bool armed: false; active: armed && !Osk.visible; windows: [win]; onCleared: Widgets.close() }
     Timer { id: arm; interval: Theme.menuArm; onTriggered: grab.armed = win.raised }
@@ -51,14 +51,14 @@ PanelWindow {
         id: root
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: if (Widgets.editing) Widgets.editing = false; else if (win.raised) Widgets.close(); else root.forceActiveFocus()
+        Keys.onEscapePressed: if (tiles.picked !== "") tiles.picked = ""; else if (Widgets.editing) Widgets.editing = false; else if (win.raised) Widgets.close(); else root.forceActiveFocus()
 
         Item {
             id: strip
             anchors { top: parent.top; bottom: parent.bottom; topMargin: Theme.reserveTop; bottomMargin: Theme.reserveBottom }
             x: win.atRight ? parent.width - width - Theme.reserveRight : Theme.reserveLeft
             width: win.column + win.margin * 2
-            MouseArea { anchors.fill: parent; enabled: win.raised; onClicked: if (Widgets.editing) Widgets.editing = false; else Widgets.close(); Accessible.ignored: true }
+            MouseArea { anchors.fill: parent; enabled: win.raised; onClicked: if (tiles.picked !== "") tiles.picked = ""; else if (Widgets.editing) Widgets.editing = false; else Widgets.close(); Accessible.ignored: true }
 
             Flickable {
                 id: flick
@@ -107,10 +107,18 @@ PanelWindow {
             x: win.atRight ? strip.x - width : strip.x + strip.width
             y: strip.y + win.margin
             height: Math.min(implicitHeight, strip.height - win.margin * 2)
-            shown: win.editing
-            board: tiles
+            shown: win.editing && tiles.picked === ""
             onAdded: toEnd.restart()
             fromRight: win.atRight
+        }
+        WidgetEditor {
+            id: editor
+            width: Math.round(460 * Math.max(1, Theme.fontScale))
+            x: win.atRight ? strip.x - width : strip.x + strip.width
+            y: gallery.y
+            height: Math.min(implicitHeight, strip.height - win.margin * 2)
+            board: tiles
+            onLeave: to => { Widgets.close(); SettingsApp.show(to) }
         }
     }
 }

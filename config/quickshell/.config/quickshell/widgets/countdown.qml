@@ -14,7 +14,7 @@ WidgetBody {
     readonly property color ink: Theme.onImage
     full: true
     opens: "Choose the days"
-    function go() { Widgets.close(); SettingsApp.show("widgets"); SettingsApp.landOn("Countdown") }
+    function go() { settings() }
     Rectangle {
         anchors.fill: parent
         gradient: Gradient { GradientStop { position: 0; color: Qt.darker(b.tone, 1.35) } GradientStop { position: 1; color: Qt.darker(Theme.hue(262), 2.1) } }

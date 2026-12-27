@@ -45,10 +45,10 @@ Item {
 
     activeFocusOnTab: panel.editing || opens
     Accessible.role: Accessible.Button
-    Accessible.name: panel.editing ? info.name + ", " + Widgets.sizeName(size) + ". Arrows move it, plus and minus change its size, Delete removes it" : body?.opens || info.name
+    Accessible.name: panel.editing ? info.name + ", " + Widgets.sizeName(size) + ". Enter opens its settings, arrows move it, plus and minus change its size, Delete removes it" : body?.opens || info.name
     Accessible.focusable: true
     Accessible.onPressAction: press()
-    function press() { if (panel.editing) { panel.picked = id_; if (!panel.picks) Widgets.nextSize(id_) } else if (body?.opens) body.go() }
+    function press() { if (panel.editing) panel.picked = id_; else if (body?.opens) body.go() }
     Keys.onPressed: e => {
         if (!card.activeFocus) return
         if (dragging || sizing) { if (e.key === Qt.Key_Escape) { quit = true; panel.forget() } e.accepted = true; return }
@@ -131,7 +131,7 @@ Item {
         Accessible.ignored: true
         onPressed: m => card.begin(grip, m)
         onPositionChanged: m => { if (pressed) card.pull(grip, m, false) }
-        onReleased: if (card.dragging) panel.drop(); else if (!card.quit) panel.picked = panel.picked === card.id_ && !panel.picks ? "" : card.id_
+        onReleased: if (card.dragging) panel.drop(); else if (!card.quit) panel.picked = card.id_
         onCanceled: panel.forget()
     }
     // dragging: the whole tile moves it, its lower right corner resizes it. Escape lets go and changes nothing
@@ -146,7 +146,6 @@ Item {
             if (Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 8) return
             dragX = x; dragY = y
             panel.grab(card)
-            panel.picked = id_
             if (resize) panel.sized = id_; else panel.dragged = id_
         }
         panel.point(area, m.x, m.y)
@@ -180,10 +179,10 @@ Item {
         signal clicked()
         visible: panel.editing
         width: Math.max(32, Theme.hit); height: width; radius: width / 2
-        scale: 1 / panel.scale             // full size on the smaller board in Settings too
+        scale: Math.min(1 / panel.scale, (card.width + Theme.spaceS * 2) / 2 / width)   // full size on the smaller board in Settings too, as long as two fit side by side
         color: hit.containsMouse || hit.pressed ? Theme.accent : Theme.surfaceColor
         border { width: 1; color: Theme.strokeStrong }
-        Text { anchors.centerIn: parent; text: corner.glyph; color: hit.containsMouse || hit.pressed ? Theme.accentText : Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
+        CenteredGlyph { text: corner.glyph; color: hit.containsMouse || hit.pressed ? Theme.accentText : Theme.text }
         MouseArea {
             id: hit
             anchors { fill: parent; margins: -Theme.spaceXs }
@@ -204,6 +203,11 @@ Item {
         anchors { left: parent.left; top: parent.top; margins: -Theme.spaceS }
         glyph: "\u{F0374}"; label: "Remove " + card.info.name
         onClicked: Widgets.remove(card.id_)
+    }
+    Corner {
+        anchors { right: parent.right; top: parent.top; margins: Theme.spaceS }   // inside: clear of the corner of the tile above
+        glyph: "\u{F03EB}"; label: "Edit " + card.info.name
+        onClicked: panel.picked = card.id_
     }
     Rectangle {   // while its corner is dragged: the size it will be
         visible: card.sizing

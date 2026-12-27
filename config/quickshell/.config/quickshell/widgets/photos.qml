@@ -11,7 +11,7 @@ WidgetBody {
     property bool second: false            // which of the two pictures is in front
     full: list.length > 0
     opens: list.length > 1 ? "Show another picture" : list.length === 0 && read ? "Choose a folder" : ""
-    function go() { if (list.length) next(); else { Widgets.close(); SettingsApp.show("widgets"); SettingsApp.landOn("Folders") } }
+    function go() { if (list.length) next(); else settings() }
     function next() { if (list.length) { at = (at + 1) % list.length; put() } }
     function put() { const back = second ? one : two; back.source = "file://" + list[at].split("/").map(encodeURIComponent).join("/") }
     onLiveChanged: if (live && !list.length) reader.running = true
