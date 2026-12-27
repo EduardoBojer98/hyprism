@@ -28,11 +28,10 @@ Item {
         color: b.filled ? Theme.islandInk : area.pressed ? Theme.islandFillStrong : area.containsMouse ? (b.plate ? Theme.islandFillStrong : Theme.islandFill) : b.plate ? Theme.islandFill : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
     }
-    Text {
-        anchors.centerIn: parent
+    CenteredGlyph {
         text: b.glyph
         color: b.filled ? Theme.islandGround : Theme.islandInk
-        font { family: Theme.iconFont; pixelSize: b.glyphSize }
+        size: b.glyphSize
     }
     MouseArea {
         id: area

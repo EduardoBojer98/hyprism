@@ -157,7 +157,7 @@ Item {
         width: Theme.hit ? 32 : 22; height: width; radius: width / 2
         color: Theme.surfaceColor
         border { width: 1; color: Theme.strokeStrong }
-        Text { anchors.centerIn: parent; text: parent.glyph; color: Theme.text; font { family: Theme.iconFont; pixelSize: Theme.glyphS } }
+        CenteredGlyph { text: parent.glyph; color: Theme.text; size: Theme.glyphS }
     }
     Corner {
         x: -5; y: -5

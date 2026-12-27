@@ -61,12 +61,11 @@ Rectangle {
         radius: tile.layout === "orbs" ? (Theme.radius > 0 ? height / 2 : 0) : Theme.radiusSmall
         color: !tile.disc ? "transparent" : tile.active ? (iconArea.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : iconArea.containsMouse ? Theme.fillActive : Theme.fillHover
         Behavior on color { ColorAnimation { duration: Theme.anim; easing.type: Theme.easing } }
-        Text {
+        CenteredGlyph {
             visible: !tile.it.icon
-            anchors.centerIn: parent
             text: tile.it.glyph
             color: tile.disc && tile.active ? Theme.accentText : tile.lit ? Theme.accentText : tile.active ? Theme.accent : Theme.text
-            font { family: Theme.iconFont; pixelSize: tile.wide ? Theme.glyphL : Theme.glyphL + 2 }
+            size: tile.wide ? Theme.glyphL : Theme.glyphL + 2
             Behavior on color { ColorAnimation { duration: Theme.anim } }
         }
         IconImage {

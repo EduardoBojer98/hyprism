@@ -65,13 +65,10 @@ ClippingRectangle {
             Item {
                 x: -layer.x; y: -layer.y
                 width: lvl.width; height: lvl.height
-                Text {
+                Item {
                     x: lvl.upright ? 0 : Theme.spaceXs; y: lvl.upright ? lvl.height - lvl.zone : 0
                     width: lvl.upright ? parent.width : lvl.zone; height: lvl.upright ? lvl.zone : parent.height
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                    text: lvl.icon
-                    color: layer.ink
-                    font { family: Theme.iconFont; pixelSize: Theme.glyphL + 2 }
+                    CenteredGlyph { text: lvl.icon; color: layer.ink; size: Theme.glyphL + 2 }
                 }
                 Row {
                     x: lvl.upright ? (parent.width - width) / 2 : parent.width - width - Theme.spaceM
