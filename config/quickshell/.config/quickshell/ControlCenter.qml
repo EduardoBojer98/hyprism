@@ -46,15 +46,16 @@ Singleton {
     readonly property bool listBeside: columns === 4 || room >= innerWidth * 3 + gap * 2
 
     // ---- what is on the panel ----
-    readonly property var sizeNames: ({ "1x1": "Small", "2x1": "Wide", "4x1": "Full row", "1x2": "Upright", "2x2": "Square" })
-    readonly property var tileSizes: ["1x1", "2x1", "4x1"]
-    // the sizes a block comes in here (the brightness keeps its own while the backlight isn't read yet); Rows has one-row blocks wide enough for a name
-    function sizesOf(id) {
-        const k = info(id).kind, s = k === "slider" || id === "screen" ? ["1x2", "2x1", "4x1"] : k === "media" ? ["2x2", "4x1"] : k === "power" ? ["4x1", "2x1"] : tileSizes
+    function sizeName(size) { return size.replace("x", " \u00D7 ") }   // "2 × 1": cells wide by cells high
+    // the sizes a block comes in, smallest first (the brightness keeps its own while the backlight isn't read yet)
+    readonly property var sizes: ({ tile: ["1x1", "1x2", "2x1", "3x1", "4x1", "2x2"], slider: ["1x2", "2x1", "1x3", "3x1", "1x4", "4x1", "2x2", "4x2"],
+                                    media: ["2x2", "4x1", "3x2", "4x2"], power: ["2x1", "3x1", "4x1"] })
+    function sizesOf(id) {   // Rows has one-row blocks wide enough for a name
+        const s = sizes[id === "screen" ? "slider" : info(id).kind] ?? sizes.tile
         return layout === "rows" ? s.filter(x => x.endsWith("x1") && x !== "1x1") : s
     }
     // the size it is added in: a slider, the media and the power mode take a whole row where there are no tall blocks
-    function firstSize(id) { return ["tiles", "rows"].includes(layout) && info(id).kind !== "tile" ? "4x1" : sizesOf(id)[0] }
+    function firstSize(id) { const k = info(id).kind; return k === "power" || ["tiles", "rows"].includes(layout) && k !== "tile" ? "4x1" : sizesOf(id)[0] }
     // the list of this layout: yours or the standard one, then your actions that ask to be shown here (Settings > Actions)
     readonly property var saved: {
         const list = Array.from(Config.controlCenter.blocks?.[layout] ?? layouts[layout].blocks), sizes = {}
@@ -92,6 +93,14 @@ Singleton {
     }
     function resize(id, size) { if (sizesOf(id).includes(size)) save(saved.map(k => Grid.idOf(k) === id ? id + ":" + size : k)) }
     function stepSize(id, by) { const s = sizesOf(id), to = s[s.indexOf(sizeOf(id)) + by]; if (to) resize(id, to) }
+    function nextSize(id) { const s = sizesOf(id); resize(id, s[(s.indexOf(sizeOf(id)) + 1) % s.length]) }
+    // `list` with block `id` in size `size`, where it lands nearest to cell `x`, `y`; the ones that don't show keep their turn
+    function placed(list, id, size, x, y) {
+        const to = list.map(k => Grid.idOf(k) === id ? id + ":" + size : k), seen = shown(true, to)
+        const moved = Grid.place(seen, id, x, y, columns)
+        let i = 0
+        return to.map(k => seen.includes(k) ? moved[i++] : k)
+    }
     // past the ones that don't show, so every press moves it
     function nudge(id, by) {
         const l = shown(true).map(k => Grid.idOf(k)), other = l[l.indexOf(id) + by]

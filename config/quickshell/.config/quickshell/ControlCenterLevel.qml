@@ -96,10 +96,10 @@ ClippingRectangle {
         Rectangle { x: lvl.level - 3; width: 4; height: parent.height; radius: 2; color: Theme.text }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            x: lvl.to - width - Theme.spaceS
-            visible: x > lvl.level + Theme.spaceS   // steps aside for the handle
+            readonly property bool beyond: lvl.to - width - Theme.spaceS > lvl.level + Theme.spaceS   // else it stands on the bar, before the handle
+            x: beyond ? lvl.to - width - Theme.spaceS : lvl.level - 7 - width - Theme.spaceS
             text: lvl.said
-            color: Theme.subtext
+            color: beyond ? Theme.subtext : Theme.accentText
             font { family: Theme.font; pixelSize: Theme.fontCaption; weight: Font.DemiBold; features: { "tnum": 1 } }
         }
     }

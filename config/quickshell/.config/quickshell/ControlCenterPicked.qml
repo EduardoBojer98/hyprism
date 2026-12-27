@@ -29,7 +29,7 @@ ColumnLayout {
     }
     ControlCenterSegmented {
         visible: sel.sizes.length > 1
-        options: sel.sizes.map(s => ControlCenter.sizeNames[s])
+        options: sel.sizes.map(s => ControlCenter.sizeName(s))
         current: sel.sizes.indexOf(ControlCenter.sizeOf(sel.blockId))
         accessibleName: "Size of " + sel.it.label
         onPicked: i => ControlCenter.resize(sel.blockId, sel.sizes[i])
