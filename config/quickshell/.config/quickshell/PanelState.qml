@@ -7,11 +7,12 @@ QtObject {
     id: state
     property var popup: null                // the CursorPopup it lives in (hide, open)
     readonly property bool open: popup?.open ?? false
-    property string expanded: ""            // "", "wifi", "bt", "caffeine", "out", "in"
+    property string expanded: ""            // "", or a ControlCenterList name: "wifi", "bt", "out", ...
     property string fixed: ""               // a flyout's one list: always folded out
     property var passwordFor: null          // Wi-Fi network waiting for a password
     property string wifiFailed: ""          // name of the network that just failed to connect
-    property var editor: null               // Settings > Control Center: the page that edits the panel in place (ControlCenterPiece)
+    property bool editing: false            // the Control Center is being arranged: its blocks move instead of working
+    property string picked: ""              // editing: the block that is selected
     property Item hintItem: null
     property string hintText: ""
 

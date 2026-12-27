@@ -6,149 +6,187 @@ import Quickshell.Networking
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "WidgetGrid.js" as Grid
 
-// Control Center, opened beside its bar item (the quick-settings item, Super+C,
-// `qs ipc call controlcenter toggle`): one panel, most used first.
-//   large tiles (Wi-Fi, Bluetooth) · a Screen card (brightness, DDC monitors) · a Sound card (output, microphone) · small buttons (Focus, Night Light,
-//   Caffeine, Record, Screenshot ...) · media (while something plays) · power mode · a footer with the battery,
-//   Arrange, Settings, Lock and Power. Notifications have their own panel (NotificationCenter.qml).
-// Any tile can be large or small (Settings > Control Center drags it between the two): `items` describes each
-// one once and both shapes draw from it. A tile's icon (or a click on a small one) toggles it; a large tile's
-// body or a small one's chevron (right-click) opens its list underneath.
-// The layout lives in ControlCenterBody.qml, so Settings shows the same body as a live preview. Each section is
-// a ControlCenter<Section>.qml (Connections, Toggles, Media, Sliders, Power); tiles and rows are ControlCenter<Block>.qml.
-// Sections read the system from services (Sys, PowerMode, Sensors) and their panel's state from `host`
-// (a PanelState), so the same section also works in a bar item's flyout (Flyouts.qml).
+// Control Center, opened beside its bar item (the quick-settings item, Super+C, `qs ipc call controlcenter toggle`):
+// a head (battery, Edit, Settings, Lock, Power) over one grid of blocks. This is what the blocks are, what is on the panel
+// and how it changes; ControlCenterView.qml draws it, for the panel and for its editor in Settings alike.
+//   a block    "wifi:2x1": an id and its size in cells. `items` lists the built-in ones; "action:<id>", "app:<id>" and
+//              "settings:<page>" are blocks too. Each layout keeps its own list (Config.controlCenter.blocks)
+//   a layout   `layouts`: columns, row height, corners, and how a block's list (Wi-Fi networks, devices) opens
+// Lists are ControlCenterList.qml; the same ones open in the bar items' flyouts (Flyouts.qml).
 Singleton {
     id: cc
 
     readonly property bool open: IslandState.view === "controlcenter"
     property bool edited: false   // its Settings page is open and draws the panel
-    // ---- layout (Settings > Control Center): order of sections and tiles, and what's hidden ----
-    // `tiles` (large) and `toggles` (small) share their ids: an id sits in one of the two
-    readonly property var defaults: ({
-        sections: ["connections", "screen", "audio", "toggles", "media", "power"],
-        tiles: cards ? ["wifi", "bt", "focus", "caffeine"] : ["wifi", "bt"],   // cards: four on the top block
-        sliders: ["sound", "mic"],   // the Sound card's rows
-        toggles: (cards ? ["nightlight"] : ["focus", "nightlight", "caffeine"]).concat(["phone", "darkmode", "floatall", "micmute", "airplane", "monitor", "keylight", "keyboard", "touchpad", "touchscreen", "record", "screenshot", "clipboard", "ocr", "emoji", "colorpicker", "mission"]
-                 .concat(userTiles.map(a => "action:" + a.id)))
+
+    // ---- layouts ----
+    // opens: "grow" (out of its block, over the panel), "page" (slides in over it), "inline" (under its row), "side" (beside)
+    readonly property var layouts: ({
+        orbs: { name: "Orbs", about: "Circles, pills and upright sliders. A list grows out of its block.", opens: "grow",
+                blocks: ["wifi:2x1", "sound:1x2", "screen:1x2", "bt:2x1", "media:2x2", "focus:2x1", "nightlight:1x1", "darkmode:1x1", "power:4x1", "caffeine:1x1", "phone:1x1", "record:1x1", "screenshot:1x1"] },
+        tiles: { name: "Tiles", about: "The whole tile lights up when it is on. A list opens as its own page.", opens: "page",
+                 blocks: ["screen:4x1", "sound:4x1", "wifi:2x1", "bt:2x1", "focus:2x1", "caffeine:2x1", "nightlight:1x1", "darkmode:1x1", "record:1x1", "screenshot:1x1", "media:4x1", "power:4x1"] },
+        rows: { name: "Rows", about: "A plain list with names and states. A row unfolds in place.", opens: "inline",
+                blocks: ["wifi:4x1", "bt:4x1", "focus:4x1", "sound:4x1", "screen:4x1", "nightlight:2x1", "darkmode:2x1", "caffeine:2x1", "phone:2x1", "record:2x1", "screenshot:2x1", "media:4x1", "power:4x1"] },
+        shelf: { name: "Shelf", about: "Wide and low. A list opens beside the blocks, so nothing moves.", opens: "side",
+                 blocks: ["wifi:2x1", "focus:2x1", "media:2x2", "sound:1x2", "screen:1x2", "bt:2x1", "caffeine:2x1", "power:4x1", "nightlight:1x1", "darkmode:1x1", "record:1x1", "screenshot:1x1"] }
     })
+    readonly property string layout: layouts[Config.controlCenter.layout] ? Config.controlCenter.layout : "orbs"
+    readonly property string opens: layouts[layout].opens
+    readonly property int innerWidth: customWidth - pad * 2                          // four cells and their gaps
+    readonly property real cell: (innerWidth - gap * 3) / 4
+    readonly property int rowHeight: Math.round(Math.max(Theme.hit, layout === "orbs" ? cell : layout === "rows" ? Theme.fontSize * 2 + 18 : Theme.ccTile + (layout === "shelf" ? 4 : 0)))
+    readonly property int listWidth: Math.round(290 * Math.max(1, Theme.fontScale))   // Shelf: the list beside the blocks
+    // Shelf stands eight cells wide where it and its list fit on the screen, else four
+    readonly property var screen: Quickshell.screens.find(x => x.name === IslandState.screen) ?? Quickshell.screens[0] ?? null
+    readonly property int columns: layout === "shelf" && (screen?.width ?? 0) >= innerWidth * 2 + listWidth + gap * 3 + pad * 2 + Theme.barMargin * 2 ? 8 : 4
+
+    // ---- what is on the panel ----
+    readonly property var tileSizes: ["1x1", "2x1", "4x1"]
+    // the sizes a block comes in here; Rows has one-row blocks wide enough for a name
+    function sizesOf(id) {
+        const k = info(id).kind, s = k === "slider" ? ["1x2", "2x1", "4x1"] : k === "media" ? ["2x2", "4x1"] : k === "power" ? ["4x1", "2x1"] : tileSizes
+        return layout === "rows" ? s.filter(x => x.endsWith("x1") && x !== "1x1") : s
+    }
+    // the size it is added in: a slider, the media and the power mode take a whole row where there are no tall blocks
+    function firstSize(id) { return ["tiles", "rows"].includes(layout) && info(id).kind !== "tile" ? "4x1" : sizesOf(id)[0] }
+    // the list of this layout: yours or the standard one, then your actions that ask to be shown here (Settings > Actions)
+    readonly property var saved: {
+        const list = Array.from(Config.controlCenter.blocks?.[layout] ?? layouts[layout].blocks), sizes = {}
+        for (const k of list) if (known(Grid.idOf(k))) sizes[Grid.idOf(k)] = sizesOf(Grid.idOf(k))
+        const out = Grid.clean(list, sizes)
+        return out.concat(userTiles.map(a => "action:" + a.id).filter(id => !sizes[id]).map(id => id + ":" + firstSize(id)))
+    }
+    // the ones drawn: what this computer lacks is left out, and media while nothing plays; the editor shows media always,
+    // and an app or action that is gone, so it can be taken off
+    function shown(editing) { return saved.filter(k => { const id = Grid.idOf(k); return available(id) || editing && (id === "media" || info(id).gone === true) }) }
+    // built-in blocks that could be added
+    readonly property var unused: Object.keys(items).filter(id => !id.startsWith("action:") && available(id, true) && !saved.some(k => Grid.idOf(k) === id))
+
+    // ---- changing it (the panel's own editing and Settings > Control Center) ----
+    property var undos: []   // earlier lists of this layout, while the panel is being edited
+    onLayoutChanged: undos = []
+    function write(list) {
+        const all = Config.plain(Config.controlCenter.blocks) ?? {}
+        all[layout] = list
+        return Config.set("controlCenter", "blocks", all)
+    }
+    function save(list) {
+        if (JSON.stringify(list) === JSON.stringify(saved)) return
+        const old = saved.slice()
+        if (write(list) === "") undos = undos.concat([old]).slice(-40)
+    }
+    function undo() { if (undos.length) { write(undos[undos.length - 1]); undos = undos.slice(0, -1) } }
+    function has(id) { return saved.some(k => Grid.idOf(k) === id) }
+    function sizeOf(id) { return Grid.sizeOf(saved.find(k => Grid.idOf(k) === id) ?? ":" + firstSize(id)) }
+    function add(id) { if (!has(id)) save(saved.concat([id + ":" + firstSize(id)])) }
+    function remove(id) {
+        const own = userTiles.find(a => "action:" + a.id === id)   // it would come back by itself: it stops asking for a place here
+        if (own) Config.set("actions", "list", Config.plain(Config.actions.list).map(a => a.id === own.id ? Object.assign(a, { showIn: (a.showIn ?? []).filter(x => x !== "controlcenter") }) : a))
+        save(saved.filter(k => Grid.idOf(k) !== id))
+    }
+    function resize(id, size) { if (sizesOf(id).includes(size)) save(saved.map(k => Grid.idOf(k) === id ? id + ":" + size : k)) }
+    function stepSize(id, by) { const s = sizesOf(id), to = s[s.indexOf(sizeOf(id)) + by]; if (to) resize(id, to) }
+    // past the ones that don't show, so every press moves it
+    function nudge(id, by) {
+        const l = shown(true).map(k => Grid.idOf(k)), other = l[l.indexOf(id) + by]
+        if (other) save(Grid.move(saved, id, other))
+    }
+    function resetLayout() { save(layouts[layout].blocks.slice()) }
+
     // your actions shown here (Settings > Actions, "Control Center"): small tiles after the built-in ones, "action:<id>"
     readonly property var userTiles: Actions.user.filter(a => (a.showIn ?? []).includes("controlcenter") && !Actions.builtinIds.includes(a.id))
-    // the saved order (of `cfg`: the settings); anything never saved goes to its default
-    // group, at its default place
-    function order(group, cfg) {
-        cfg = cfg ?? Config.controlCenter
-        const shared = group === "tiles" || group === "toggles"
-        const known = shared ? defaults.tiles.concat(defaults.toggles) : defaults[group]
-        const out = Array.from(cfg[group] ?? []).filter((id, i, all) => known.includes(id) && all.indexOf(id) === i)
-        const elsewhere = shared ? Array.from(cfg[group === "tiles" ? "toggles" : "tiles"] ?? []) : []
-        defaults[group].forEach((id, i) => { if (!out.includes(id) && !elsewhere.includes(id)) out.splice(Math.min(i, out.length), 0, id) })
-        return out
-    }
     // A tile runs a registry action (Actions.qml): its id, or the one named here where they differ
     readonly property var actionIds: ({ wifi: "wifi-toggle", record: "record-toggle", monitor: "monswitch", mission: "overview",
                                         screenshot: "shot", colorpicker: "picker" })
     function actionOf(id) { return Actions.get(id.startsWith("action:") ? id.slice(7) : (actionIds[id] ?? id)) }
-    // a section shows when it has something to show; a tile when its action is offered here (its `when`)
-    function available(id) { return id === "media" ? Sys.player !== null : !items[id] || Actions.available(actionOf(id)) }
-    function isOn(id) { return Actions.isOn(actionOf(id)) }
+    function known(id) { return items[id] !== undefined || /^(action|app|settings):/.test(id) }
+    // a block shows when it has something to show; a tile when its action is offered here (its `when`)
+    function available(id, ever) {
+        if (id === "media") return ever === true || Sys.player !== null
+        if (["sound", "mic", "screen", "power"].includes(id)) return true
+        if (/^(app|settings):/.test(id)) return info(id).gone !== true
+        return Actions.available(actionOf(id))
+    }
+    function isOn(id) { return /^(app|settings):/.test(id) ? false : Actions.isOn(actionOf(id)) }
     // a button closes the panel first (it opens a picker or another panel); a toggle leaves it open
     function activate(id) {
+        if (id.startsWith("app:")) { hide(); DesktopEntries.byId(id.slice(4))?.execute(); return }
+        if (id.startsWith("settings:")) { hide(); SettingsApp.show(id.slice(9)); return }
         const a = actionOf(id)
         if (a?.kind !== "toggle") hide()
         if (a) Actions.run(a.id)
     }
-    function shown(group) { return order(group).filter(id => !Config.controlCenter.hidden.includes(id) && available(id)) }
-    readonly property var shownSections: shown("sections")
-    function shows(id) { return shownSections.includes(id) }
-    readonly property var shownTiles: shown("tiles")
-    readonly property var shownToggles: shown("toggles")
-    readonly property var shownSliders: shown("sliders")
-
-    // ---- cards: the large tiles, the volume and the brightness share one block (ControlCenterBlock) ----
-    readonly property var blockSections: ["connections", "audio", "screen"]
-    // the large tiles were switched off (or never arranged since they moved into the block): the first four tiles with a
-    // list stand in for them, block first. Any move in Settings writes this down as it is drawn
-    readonly property bool unarranged: cards && Config.controlCenter.hidden.includes("connections")
-    readonly property int blockMax: 4   // more large tiles than this join the round ones
-    readonly property var split: {
-        if (!cards) return { tiles: shownTiles, toggles: shownToggles }
-        if (!unarranged) return { tiles: shownTiles.slice(0, blockMax), toggles: shownTiles.slice(blockMax).concat(shownToggles) }
-        const large = shownToggles.filter(id => items[id]?.list !== undefined).slice(0, blockMax)
-        return { tiles: large, toggles: shownToggles.filter(id => !large.includes(id)) }
-    }
-    // the microphone has its own upright slider; else it waits behind the volume's arrow
-    readonly property bool micBeside: cards && shows("audio") && shownSliders.includes("mic") && !(shownSliders.includes("sound") && Array.from(Config.controlCenter.folded ?? []).includes("sound"))
-    // the block from left to right: "connections" (the large tiles), "sound", "mic", "screen"
-    readonly property var blockParts: {
-        const l = order("sections").filter(x => blockSections.includes(x))
-        if (unarranged) l.sort((a, b) => (b === "connections") - (a === "connections"))
-        return l.reduce((out, x) => out.concat(x === "connections" ? (split.tiles.length > 0 ? [x] : [])
-                                             : x === "screen" ? (shows(x) && Sys.brightness >= 0 ? [x] : [])
-                                             : shows(x) ? shownSliders.filter(p => p === "sound" || micBeside) : []), [])
-    }
-    // the panel's rows from top to bottom, hidden ones too (cards: "block" stands for its three sections)
-    readonly property var allRows: {
-        const l = order("sections").map(x => cards && blockSections.includes(x) ? "block" : x).filter((x, i, all) => all.indexOf(x) === i)
-        return unarranged ? ["block"].concat(l.filter(x => x !== "block")) : l
-    }
-    // the editor in Settings also shows Media while nothing plays
-    function rowShown(id, editing) {
-        return id === "block" ? blockParts.length > 0 || shows("screen") : editing && id === "media" ? !Config.controlCenter.hidden.includes(id) : shows(id)
+    // what a block is: { label, glyph, icon (an app's), status, hint, list, kind: tile | slider | media | power, group, gone }
+    function info(id) {
+        if (items[id]) return Object.assign({ kind: "tile" }, items[id])
+        const what = id.slice(id.indexOf(":") + 1), base = { kind: "tile", action: true, status: "" }
+        if (id.startsWith("app:")) {
+            const e = DesktopEntries.byId(what)
+            return Object.assign(base, { label: e?.name ?? what, glyph: "\u{F003B}", icon: e?.icon ?? "", hint: "Opens the app", gone: !e })
+        }
+        if (id.startsWith("settings:")) {
+            const p = SettingsApp.pageOf(what)
+            return Object.assign(base, { label: p?.name ?? "Settings", glyph: p?.glyph ?? "\u{F0493}", hint: "Opens its Settings page", gone: false })
+        }
+        const a = id.startsWith("action:") ? Actions.get(what) : null
+        return Object.assign(base, { label: a?.name ?? what, glyph: a?.icon || "\u{F140B}", action: a?.kind !== "toggle", hint: a?.description || (a ? Actions.summary(a) : ""),
+                                     status: a?.kind === "toggle" ? (Actions.isOn(a) ? "On" : "Off") : "", gone: !a })
     }
 
-    // sections and sliders, for the editor in Settings > Control Center (tiles describe themselves in `items`)
-    readonly property var itemInfo: ({
-        connections: { label: "Large tiles", glyph: "\u{F0570}", group: "tiles", about: "Each with what it is doing" },
-        screen: { label: "Screen", glyph: "\u{F00DF}", about: "Brightness, and other screens when there are any" },
-        audio: { label: "Sound", glyph: "\u{F057E}", group: "sliders", about: "The volume and the microphone, each with its devices" },
-        toggles: { label: cards ? "Round buttons" : "Buttons", glyph: "\u{F0176}", group: "toggles", about: "Click one to switch it" },
-        media: { label: "Media", glyph: "\u{F075A}", about: "Only while something plays" },
-        power: { label: "Power mode", glyph: "\u{F0079}", about: "Silent, Balanced or Performance" },
-        block: { label: "Tiles and sliders", glyph: "\u{F0570}", about: "The large tiles beside the volume and the brightness" },
-        sound: { label: cards ? "Volume" : "Output", glyph: "\u{F057E}" },
-        mic: { label: "Microphone", glyph: "\u{F036C}" }
-    })
-    function info(id) { return itemInfo[id] ?? items[id] ?? { label: id, glyph: "" } }
+    // ---- the sliders: "sound", "mic" and "screen", 0 to 1 (muted reads as nothing) ----
+    function nodeOf(id) { return id === "mic" ? Sys.source : Sys.sink }
+    function levelOf(id) { return id === "screen" ? Math.max(0, Sys.brightness) / 100 : nodeOf(id)?.audio?.muted ? 0 : (nodeOf(id)?.audio?.volume ?? 0) }
+    function setLevel(id, v) {
+        if (id === "screen") return Sys.setBrightness(v * 100)
+        const a = nodeOf(id)?.audio
+        if (a) { a.muted = false; a.volume = v }
+    }
+    function mute(id) { const a = id === "screen" ? null : nodeOf(id)?.audio; if (a) a.muted = !a.muted }
 
-    // Every tile, once: what it shows (glyph, label, status) and which list it opens (`list`: a ControlCenterDrops
+    // Every built-in block, once: what it shows (glyph, label, status) and which list it opens (`list`: a ControlCenterList
     // name). Whether it's on and what a click does come from its action (actionOf); `action` tiles are never "on".
-    readonly property var items: Object.assign({
-        wifi: { label: "Wi-Fi", glyph: Networking.wifiEnabled ? "\u{F05A9}" : "\u{F05AA}", list: "wifi",
+    readonly property var items: ({
+        sound: { label: "Volume", glyph: Sys.sink?.audio?.muted ? "\u{F075F}" : "\u{F057E}", kind: "slider", list: "out", group: "Sound", hint: "The volume, its devices and each app's own" },
+        mic: { label: "Microphone level", glyph: Sys.source?.audio?.muted ? "\u{F036D}" : "\u{F036C}", kind: "slider", list: "in", group: "Sound", hint: "How loud the microphone records, and its devices" },
+        // without a backlight there is no level to set here: a tile that opens the other screens
+        screen: { label: Sys.brightness >= 0 ? "Brightness" : "Screens", glyph: "\u{F00DF}", kind: Sys.brightness >= 0 ? "slider" : "tile", list: "screen", group: "Screen", action: true, status: "", hint: "Brightness, and other screens when there are any" },
+        media: { label: "Media", glyph: "\u{F075A}", kind: "media", group: "Sound", hint: "Only while something plays" },
+        power: { label: "Power mode", glyph: "\u{F0079}", kind: "power", group: "System", hint: "Silent, Balanced or Performance" },
+        wifi: { group: "Connections", label: "Wi-Fi", glyph: Networking.wifiEnabled ? "\u{F05A9}" : "\u{F05AA}", list: "wifi",
                 status: !Networking.wifiEnabled ? "Off" : (Sys.wifi?.networks.values.find(n => n.connected)?.name ?? "Not connected") },
-        bt: { label: "Bluetooth", glyph: Sys.adapter?.enabled ? "\u{F00AF}" : "\u{F00B2}", list: "bt",
+        bt: { group: "Connections", label: "Bluetooth", glyph: Sys.adapter?.enabled ? "\u{F00AF}" : "\u{F00B2}", list: "bt",
               status: !Sys.adapter ? "Unavailable" : !Sys.adapter.enabled ? "Off"
                     : (Sys.adapter.devices.values.filter(d => d.connected).map(d => d.name).join(", ") || "On") },
-        focus: { label: Focus.mode?.name ?? "Focus", glyph: Focus.mode?.icon || "\u{F0594}", status: Focus.status, list: "focus",
+        focus: { group: "System", label: Focus.mode?.name ?? "Focus", glyph: Focus.mode?.icon || "\u{F0594}", status: Focus.status, list: "focus",
                  hint: "Focus modes and Do Not Disturb: click to switch, the arrow for the modes" },
-        nightlight: { label: "Night Light", glyph: "\u{F0599}",
+        nightlight: { group: "Screen", label: "Night Light", glyph: "\u{F0599}",
                       status: ({ off: "Off", on: "On", sun: "Sunset to sunrise", schedule: `${Config.nightLight.from}–${Config.nightLight.to}` })[Config.nightLight.mode] },
-        phone: { label: "Phone", glyph: Phone.glyph, list: "phone", status: Phone.status, hint: "Your phone through KDE Connect: battery, ring, send files" },
-        caffeine: { label: "Caffeine", glyph: "\u{F0176}", list: "caffeine", status: Caffeine.remaining(cc.now.getTime()), hint: "Keeps the screen awake" },
-        monitor: { label: "Monitor", glyph: "\u{F0379}", status: cc.monitorHere ? "Here" : "Other PC",
+        phone: { group: "Connections", label: "Phone", glyph: Phone.glyph, list: "phone", status: Phone.status, hint: "Your phone through KDE Connect: battery, ring, send files" },
+        caffeine: { group: "Screen", label: "Caffeine", glyph: "\u{F0176}", list: "caffeine", status: Caffeine.remaining(cc.now.getTime()), hint: "Keeps the screen awake" },
+        monitor: { group: "Screen", label: "Monitor", glyph: "\u{F0379}", status: cc.monitorHere ? "Here" : "Other PC",
                    hint: cc.monitorHere ? "Shared monitor shows this computer: click to hand it over" : "Shared monitor shows the other computer: click to take it back" },
-        keylight: { label: "Key light", glyph: cc.kbdLight > 0 ? "\u{F0E5B}" : "\u{F0E5A}",
+        keylight: { group: "System", label: "Key light", glyph: cc.kbdLight > 0 ? "\u{F0E5B}" : "\u{F0E5A}",
                     status: ["Off", "Low", "Medium", "High"][cc.kbdLight], hint: "Keyboard backlight: click for the next level" },
-        keyboard: { label: "Keyboard", glyph: "\u{F030C}", status: Osk.visible ? "Shown" : "Hidden", hint: "On-screen keyboard" },
-        touchpad: { label: "Touchpad", glyph: Inputs.touchpad ? "\u{F0E40}" : "\u{F0E41}", status: Inputs.touchpad ? "On" : "Off", hint: "Back on at the next login" },
-        touchscreen: { label: "Touch", glyph: "\u{F0741}", status: Inputs.touchscreen ? "On" : "Off", hint: "Touchscreen and pen; back on at the next login" },
-        record: { label: "Record", glyph: "\u{F044A}", status: Sys.recording ? "Recording" : "Off", hint: "The screen under the mouse (Super+Alt+R)" },
-        screenshot: { label: "Screenshot", glyph: "\u{F0100}", action: true, status: "", hint: "Opens the screenshot tool" },
-        colorpicker: { label: "Colour", glyph: "\u{F020A}", action: true, status: "", hint: "Pick a colour on screen and copy it" },
-        mission: { label: "Windows", glyph: "\u{F0570}", action: true, status: "", hint: "Every window at a glance" },
-        darkmode: { label: "Dark mode", glyph: "\u{F050E}", status: Theme.light ? "Light" : "Dark", hint: "Every theme in its light or dark version" },
-        floatall: { label: "Floating", glyph: Config.windows.floatAll ? "\u{F05B2}" : "\u{F056E}", status: Config.windows.floatAll ? "On" : "Tiling",
+        keyboard: { group: "System", label: "Keyboard", glyph: "\u{F030C}", status: Osk.visible ? "Shown" : "Hidden", hint: "On-screen keyboard" },
+        touchpad: { group: "System", label: "Touchpad", glyph: Inputs.touchpad ? "\u{F0E40}" : "\u{F0E41}", status: Inputs.touchpad ? "On" : "Off", hint: "Back on at the next login" },
+        touchscreen: { group: "System", label: "Touch", glyph: "\u{F0741}", status: Inputs.touchscreen ? "On" : "Off", hint: "Touchscreen and pen; back on at the next login" },
+        record: { group: "Tools", label: "Record", glyph: "\u{F044A}", status: Sys.recording ? "Recording" : "Off", hint: "The screen under the mouse (Super+Alt+R)" },
+        screenshot: { group: "Tools", label: "Screenshot", glyph: "\u{F0100}", action: true, status: "", hint: "Opens the screenshot tool" },
+        colorpicker: { group: "Tools", label: "Colour", glyph: "\u{F020A}", action: true, status: "", hint: "Pick a colour on screen and copy it" },
+        mission: { group: "Tools", label: "Windows", glyph: "\u{F0570}", action: true, status: "", hint: "Every window at a glance" },
+        darkmode: { group: "Screen", label: "Dark mode", glyph: "\u{F050E}", status: Theme.light ? "Light" : "Dark", hint: "Every theme in its light or dark version" },
+        floatall: { group: "System", label: "Floating", glyph: Config.windows.floatAll ? "\u{F05B2}" : "\u{F056E}", status: Config.windows.floatAll ? "On" : "Tiling",
                     hint: "New windows open floating instead of tiled" },
-        micmute: { label: "Microphone", glyph: Sys.source?.audio?.muted ? "\u{F036D}" : "\u{F036C}",
+        micmute: { group: "Sound", label: "Microphone", glyph: Sys.source?.audio?.muted ? "\u{F036D}" : "\u{F036C}",
                    status: !Sys.source ? "None" : Sys.source.audio?.muted ? "Muted" : "On", hint: "Mute or unmute the microphone" },
-        airplane: { label: "Airplane", glyph: "\u{F001D}", status: cc.airplane ? "On" : "Off", hint: "Wi-Fi and Bluetooth off together (on again together)" },
-        clipboard: { label: "Clipboard", glyph: "\u{F014C}", action: true, status: "", hint: "What you copied (Super+V)" },
-        ocr: { label: "Text", glyph: "\u{F0A3B}", action: true, status: "", hint: "Copy text from the screen: drag over it" },
-        emoji: { label: "Emoji", glyph: "\u{F0785}", action: true, status: "", hint: "Pick an emoji to paste" }
-    }, userTiles.reduce((m, a) => { m["action:" + a.id] = {
-        label: a.name, glyph: a.icon || "\u{F0E7}", action: a.kind !== "toggle",
-        status: a.kind === "toggle" ? (Actions.isOn(a) ? "On" : "Off") : "", hint: a.description || Actions.summary(a) }; return m }, {}))
+        airplane: { group: "Connections", label: "Airplane", glyph: "\u{F001D}", status: cc.airplane ? "On" : "Off", hint: "Wi-Fi and Bluetooth off together (on again together)" },
+        clipboard: { group: "Tools", label: "Clipboard", glyph: "\u{F014C}", action: true, status: "", hint: "What you copied (Super+V)" },
+        ocr: { group: "Tools", label: "Text", glyph: "\u{F0A3B}", action: true, status: "", hint: "Copy text from the screen: drag over it" },
+        emoji: { group: "Tools", label: "Emoji", glyph: "\u{F0785}", action: true, status: "", hint: "Pick an emoji to paste" }
+    })
     // airplane: both radios off (one without an adapter counts as off)
     readonly property bool airplane: !Networking.wifiEnabled && !(Sys.adapter?.enabled ?? false)
     readonly property bool monitorHere: Hyprland.monitors.values.some(m => m.name === Machine.switchOutput)
@@ -160,14 +198,7 @@ Singleton {
     property date now: new Date()
 
     readonly property string style: Config.controlCenter.style || "panel"
-    // the theme's structure (theme.json popup.layout): cards (Lumen: soft cards, pill sliders), bento (Poster: tiles of
-    // different sizes with hard shadows), hud (Monolith: `// sound` headers, ascii meters, `[x] wifi` lines)
-    readonly property string layout: Theme.current.popup?.layout ?? "cards"
-    readonly property bool cards: layout === "cards"
-    readonly property bool bento: layout === "bento"
-    readonly property bool hud: layout === "hud"
-    readonly property int inset: hud ? 0 : Theme.ccInset   // a tile's sides to its content; the hud has no tile, so none
-    readonly property string textFont: hud ? Theme.monoFont : Theme.font   // body text: the hud reads in mono
+    readonly property int inset: Theme.ccInset
     readonly property int customWidth: Config.controlCenter.width ? Math.round(Config.controlCenter.width * Math.max(1, Theme.fontScale)) : Theme.panelWidth   // larger text needs a wider panel
     readonly property int gap: style === "compact" ? Math.max(4, Theme.ccGap - 3) : Theme.ccGap   // between tiles
     readonly property int pad: style === "compact" ? Math.max(6, Theme.ccPad - 4) : Theme.ccPad   // panel padding
@@ -189,7 +220,8 @@ Singleton {
         target: "controlcenter"
         function toggle(): void { cc.toggle() }
         function close(): void { if (cc.open) IslandState.close() }
-        // open with a dropdown showing: wifi, bt, caffeine, out (sound), in (microphone)
+        function edit(): void { if (!cc.open) cc.toggle(); cc.view.expanded = ""; cc.view.editing = true }   // open, ready to be arranged
+        // open with a list showing: wifi, bt, focus, caffeine, phone, out (sound), in (microphone), screen
         function expand(name: string): void { cc.showSection(name) }
     }
 
@@ -200,7 +232,7 @@ Singleton {
             Sys.readBrightness(); Hyprland.refreshMonitors(); kbdRead.running = Machine.kbdDevice !== ""; now = new Date()
             Notifications.now = new Date()
         }
-        else view.reset()
+        else { view.reset(); view.editing = false; undos = [] }
         Actions.watch("controlcenter", visible)
         Phone.watch(visible)
     }
@@ -217,5 +249,5 @@ Singleton {
         Quickshell.execDetached(["brightnessctl", "-q", "-d", Machine.kbdDevice, "set", String(level)])
     }
 
-    readonly property int panelRadius: style === "compact" ? Theme.radiusLarge : style === "borderless" ? Theme.radius : Theme.radiusPanel
+    readonly property int panelRadius: style === "compact" ? Theme.radiusLarge : Theme.radiusPanel
 }

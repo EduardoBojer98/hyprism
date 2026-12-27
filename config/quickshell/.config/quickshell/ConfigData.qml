@@ -3,7 +3,7 @@ import Quickshell.Io
 // Defaults for every desktop option (Config.qml). A key missing from settings.json takes the
 // value here; Reset in the Settings app copies these back.
 JsonAdapter {
-    property int version: 9                     // settings format; Config.repair() upgrades older files
+    property int version: 10                    // settings format; Config.repair() upgrades older files
     property JsonObject appearance: JsonObject {
         property string theme: "lumen"         // the whole desktop design (Themes.qml): layout, type, shape, colour, motion
         property string mode: "theme"           // theme (each theme's own) | light | dark | wallpaper | mixed: every theme has both halves (Themes.qml alt)
@@ -188,20 +188,14 @@ JsonAdapter {
         property string from: "21:00"
         property string to: "07:00"
     }
-    // order of the Control Center's sections and tiles (ControlCenter.defaults lists them; missing ones
-    // go at the end) and what's hidden; edited in Settings > Control Center
+    // the Control Center: its layout and, for each layout, the blocks on it in reading order ("wifi:2x1", width x height);
+    // a layout that isn't listed has its standard ones (ControlCenter.layouts). Edited on the panel or in Settings
     property JsonObject controlCenter: JsonObject {
-        property bool showHardware: true
-        property string style: "panel"          // panel (current), compact (denser), borderless (flat tiles, no outlines)
-        property int width: 330                 // panel width in px (280..460)
-        property list<string> sections: []
-        property list<string> tiles: []
-        property list<string> sliders: []
-        property list<string> toggles: []
-        property list<string> folded: ["sound", "screen", "power"]   // folded to one line (Poster, Monolith); in the other themes "sound" keeps the microphone behind the volume's arrow
-        property list<string> hidden: ["colorpicker", "mission", "airplane", "clipboard", "ocr", "emoji"]
-        // the round buttons in its foot, up to 6: { kind: app | action | settings | command, id, label?, icon?, command? }
-        property var shortcuts: [{ kind: "action", id: "shot" }, { kind: "action", id: "picker" }]
+        property string layout: "orbs"          // orbs | tiles | rows | shelf
+        property var blocks: ({})               // { orbs: ["wifi:2x1", ...], ... }
+        property bool showHardware: true        // the processor's temperature in the head
+        property string style: "panel"          // panel (regular spacing), compact (tighter)
+        property int width: 330                 // panel width in px (280..460); Shelf is twice as wide
     }
     // Lock screen: LockScreen.qml lays it out, ThemeSync writes it to hypr/settings/hyprlock-theme.conf
     property JsonObject lockscreen: JsonObject {
