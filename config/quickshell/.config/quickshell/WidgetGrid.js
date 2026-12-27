@@ -1,10 +1,11 @@
 .pragma library
-// Where the widgets of the panel go (WidgetPanel.qml): two columns, each widget in the first gap it fits, in list order.
-// A widget is "id:size", with size s (1 × 1), m (2 × 1) or l (2 × 2). Tested by tests/widget-grid.sh.
+// Where the tiles of a panel go: each in the first gap it fits, in list order. The widget panel (WidgetPanel.qml) has two
+// columns, the Control Center (ControlCenterGrid.qml) four or eight. A tile is "id:size", with size s (1 × 1), m (2 × 1),
+// l (2 × 2) or "4x1" (width x height); an id may hold colons itself. Tested by tests/widget-grid.sh.
 
-function idOf(key) { return key.split(":")[0] }
-function sizeOf(key) { return key.split(":")[1] }
-function span(size) { return size === "s" ? [1, 1] : size === "l" ? [2, 2] : [2, 1] }
+function idOf(key) { const i = key.lastIndexOf(":"); return i < 0 ? key : key.slice(0, i) }
+function sizeOf(key) { const i = key.lastIndexOf(":"); return i < 0 ? undefined : key.slice(i + 1) }
+function span(size) { return /^\dx\d$/.test(size) ? size.split("x").map(Number) : size === "s" ? [1, 1] : size === "l" ? [2, 2] : [2, 1] }
 
 // the saved list without unknown widgets, repeats and sizes a widget doesn't come in; sizes: { id: ["s", "m"] }
 function clean(list, sizes) {
@@ -18,13 +19,14 @@ function clean(list, sizes) {
 }
 
 // { cells: { id: { x, y, w, h } }, rows }, in cells
-function pack(list) {
+function pack(list, columns) {
+    const cols = columns ?? 2
     const taken = {}, cells = {}
     let rows = 0
     for (const key of list) {
-        const s = span(sizeOf(key)), w = s[0], h = s[1]
+        const s = span(sizeOf(key)), w = Math.min(s[0], cols), h = s[1]
         for (let y = 0, placed = false; !placed; y++)
-            for (let x = 0; x + w <= 2 && !placed; x++) {
+            for (let x = 0; x + w <= cols && !placed; x++) {
                 const spots = []
                 for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) spots.push((x + i) + "," + (y + j))
                 if (spots.some(p => taken[p])) continue
