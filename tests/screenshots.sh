@@ -165,7 +165,7 @@ pictures() {
     panel control-center "controlcenter toggle" "controlcenter toggle" "${right[@]}"
     ! want system || sleep 12 # the pictures before this one keep the processor busy
     local -n crop=top
-    $n ipc config get bar layout | grep -q '"sysinfo"' && local -n crop=right # without the item it opens in the middle
+    [[ $($n ipc config get bar layout) == *'"sysinfo"'* ]] && local -n crop=right # without the item it opens in the middle
     panel system "system toggle" "system toggle" "${crop[@]}"
     panel calendar "calendar toggle" "calendar toggle" "${top[@]}"
     where=$(at weather)
