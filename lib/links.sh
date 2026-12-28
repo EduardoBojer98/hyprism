@@ -2,12 +2,27 @@
 # Links: config/<app>/ and each active module's home/ are linked into ~ with GNU Stow, file by file, so files
 # that apps write themselves stay out of the repo. Files in the way are moved to a backup first.
 
-# Each folder that mirrors ~
+# Each folder that mirrors ~ (config/fonts is copied instead: fonts_copy)
 link_sources() {
     local d m
-    for d in "$REPO"/config/*/; do echo "${d%/}"; done
+    for d in "$REPO"/config/*/; do [[ $d == */fonts/ ]] || echo "${d%/}"; done
     for m in $(modules_on); do [[ -d $REPO/modules/$m/home ]] && echo "$REPO/modules/$m/home"; done
     return 0
+}
+
+# Fonts are copied, not linked: a Flatpak app sees ~/.local/share/fonts but not this repo, so there a linked font is
+# listed and can't be opened, and every letter is an empty box.
+FONTS=.local/share/fonts/hyprism
+fonts_copy() {
+    local f to changed=false
+    for f in "$REPO/config/fonts/$FONTS"/*; do
+        to=$HOME/$FONTS/${f##*/}
+        [[ ! -L $to ]] && cmp -s "$f" "$to" && continue
+        $changed || say "Copying the fonts to ~/$FONTS"
+        changed=true
+        run mkdir -p "$HOME/$FONTS"
+        run cp --remove-destination "$f" "$to"
+    done
 }
 
 # Files in the way: they exist in ~ and aren't already this repo's file
@@ -64,6 +79,7 @@ links() {
             stow --no-folding -R -d "$(dirname "$src")" -t "$HOME" "$(basename "$src")"
         fi
     done < <(link_sources)
+    fonts_copy
 
     # Hyprland's Lua can't list a folder, so the modules' Lua files are named in an index it reads
     local index=$HOME/.config/hypr/hardware/index list
@@ -131,6 +147,10 @@ unlink_all() {
     say "Removing the links"
     while read -r src; do run stow -D -d "$(dirname "$src")" -t "$HOME" "$(basename "$src")"; done < <(link_sources)
     unlink_off_modules
+    for src in "$REPO/config/fonts/$FONTS"/*; do # the copied fonts: only files that are still ours
+        if cmp -s "$src" "$HOME/$FONTS/${src##*/}"; then run rm "$HOME/$FONTS/${src##*/}"; fi
+    done
+    if [[ -d $HOME/$FONTS ]]; then run rmdir --ignore-fail-on-non-empty "$HOME/$FONTS"; fi
     # every backup, newest first, so the oldest copy of a file (yours, from before Hyprism) is the one that stays
     local sets=() d
     if [[ -n $BACKUP ]]; then
@@ -154,7 +174,7 @@ unlink_all() {
 generated_aside() {
     local aside f
     aside=$STATE/removed-$(date +%Y%m%d-%H%M%S)
-    for f in .config/hypr/settings .config/hypr/hardware/index .config/quickshell/settings.json .config/ghostty/theme.conf .config/fuzzel/theme.ini .config/hyprism; do
+    for f in .config/hypr/settings .config/hypr/hardware/index .config/quickshell/settings.json .config/ghostty/theme.conf .config/fuzzel/theme.ini .config/fontconfig/conf.d/50-hyprism.conf .config/hyprism; do
         [[ -e $HOME/$f ]] || continue
         run mkdir -p "$aside/$(dirname "$f")"
         run mv "$HOME/$f" "$aside/$f"

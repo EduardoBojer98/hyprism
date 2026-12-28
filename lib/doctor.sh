@@ -85,6 +85,12 @@ doctor() {
             fi
         done < <(find "$srcdir" -type f)
     done < <(link_sources)
+    for f in "$REPO/config/fonts/$FONTS"/*; do
+        target=$HOME/$FONTS/${f##*/}
+        if [[ -L $target ]] || ! cmp -s "$f" "$target"; then
+            bad "font missing, outdated or a link (Flatpak apps can't open those): ~/$FONTS/${f##*/}" "./install.sh --only links"
+        fi
+    done
 
     # files in the managed folders that nothing in the repo provides (besides the ones Settings writes)
     local d l

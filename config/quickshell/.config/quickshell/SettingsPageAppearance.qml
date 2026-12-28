@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Appearance: the desktop's one look (Lumen, Themes.qml) and your changes to it: light or dark, colours, shape,
-// text and window motion. Changes are saved in Config.appearance.custom and apply everywhere at once; Reset is
+// Appearance: the desktop's one look (Lumen, Themes.qml) and your changes to it: light or dark, colours, shape
+// and window motion (the font has its own page). Changes are saved in Config.appearance.custom and apply everywhere at once; Reset is
 // at the end.
 ColumnLayout {
     id: page
@@ -12,11 +12,6 @@ ColumnLayout {
     readonly property var base: Themes.get(a.theme)          // the theme as shipped
     readonly property var r: Theme.current                     // with your adjustments
     readonly property var mine: (a.custom ?? {})[a.theme] ?? {}
-    // bundled fonts first, then every other installed family
-    readonly property var fonts: {
-        const own = ["Outfit", "IBM Plex Sans", "Archivo", "Martian Mono", "Cantarell", "JetBrainsMono Nerd Font", "Inter"]
-        return own.concat(Qt.fontFamilies().filter(f => !own.includes(f) && !/Nerd Font|Emoji|Symbols/.test(f)))
-    }
     // the colours offered as accents
     readonly property var swatches: [
         "#ff9e7a", "#ffb000", "#b6ff3b", "#9fd18b", "#5ad1c2", "#5b9cff", "#3584e4", "#8ab4ff", "#c7a3ff", "#ff6b8a", "#ff3b1f", "#e30613", "#f2d48a", "#e8e8ea", "#1a1a1a"]   // palette
@@ -201,24 +196,14 @@ ColumnLayout {
             hint: "How windows look is on its own page"
             PillButton { text: "Window Look"; onClicked: SettingsApp.show("windowlook") }
         }
-    }
-
-    SettingGroup {
-        title: "Text"
         SettingRow {
-            label: "Font"
-            saves: ["theme.font"]
-            Dropdown { width: 200; options: page.fonts; current: page.r.font.ui; onPicked: v => page.adjust("font", v === page.base.font.ui ? undefined : v) }
-        }
-        AdjustSlider { label: "Text size"; hint: "Body text in the shell; the rest scales from it"; key: "size"; value: page.r.font.size; from: 11; to: 18; unit: " px" }
-        SettingRow {
-            label: "Scale all text"
-            hint: "On top of the text size, on every screen"
-            ConfigSlider { section: "appearance"; key: "fontScale"; from: 0.85; to: 1.25; step: 0.05; format: v => Math.round(v * 100) + "%" }
+            label: "Font and text size"
+            hint: Theme.font + ", " + page.r.font.size + " px. Choose one, or add your own"
+            PillButton { text: "Fonts"; onClicked: SettingsApp.show("fonts") }
         }
     }
 
-    readonly property var lookKeys: ["accent", "accent2", "radius", "font", "size", "motion"]
+    readonly property var lookKeys: ["accent", "accent2", "radius", "motion"]
     // ---- motion: one look for panels and windows ---------------------------------------------------
     SettingGroup {
         title: "Motion"
@@ -273,7 +258,7 @@ ColumnLayout {
 
     ResetGroup {   // the bar's and dock's places are kept with the adjustments, so only this page's go
         sections: ["appearance"]
-        keys: ["mode", "desktopMode", "appMode", "wallpaper", "wallpaperColours", "fontScale", "motion", "motionStyle"]
+        keys: ["mode", "desktopMode", "appMode", "wallpaper", "wallpaperColours", "motion", "motionStyle"]
         adjustments: page.lookKeys
     }
 }

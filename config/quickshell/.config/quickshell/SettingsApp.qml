@@ -28,7 +28,7 @@ Singleton {
     readonly property var allGroups: [
         { id: "home",       name: "Home",                  glyph: "\u{F02DC}", pages: ["home"] },
         { id: "network",    name: "Network",               glyph: "\u{F05A9}", pages: ["network", "vpn", "bluetooth", "phone"] },
-        { id: "appearance", name: "Appearance",            glyph: "\u{F03D8}", pages: ["appearance", "wallpaper", "icons", "windowlook"] },
+        { id: "appearance", name: "Appearance",            glyph: "\u{F03D8}", pages: ["appearance", "fonts", "wallpaper", "icons", "windowlook"] },
         { id: "desktop",    name: "Desktop",               glyph: "\u{F10A9}", pages: ["bar", "dock", "widgets", "controlcenter", "weather", "calendar"] },
         { id: "windows",    name: "Windows & Workspaces",  glyph: "\u{F05AF}", pages: ["windows", "workspaces", "missioncontrol", "hotcorners", "apprules"] },
         { id: "notify",     name: "Notifications & Focus", glyph: "\u{F009A}", pages: ["notifications", "focus", "osd"] },
@@ -54,7 +54,8 @@ Singleton {
     // Pages: what each SettingsPage<Id>.qml is called, and the words search finds it by (Spotlight searches these too)
     readonly property var allSections: [
         { id: "home",          name: "Home",                glyph: "\u{F02DC}", keys: "overview status start recent attention" },
-        { id: "appearance",    name: "Theme",             glyph: "\u{F03D8}", keys: "theme look colour accent font text size corners animations motion reduce dark light mode night day window rounding color colors gray grey" },
+        { id: "appearance",    name: "Theme",             glyph: "\u{F03D8}", keys: "theme look colour accent corners animations motion reduce dark light mode night day window rounding color colors gray grey" },
+        { id: "fonts",         name: "Fonts",               glyph: "\u{F0284}", keys: "font fonts text size typeface letters custom install add ttf otf download google unreadable boxes scale bigger" },
         { id: "wallpaper",     name: "Wallpaper",           glyph: "\u{F02E9}", keys: "background picture slideshow blur folder colours accent follow wallpaper" },
         { id: "icons",         name: "Icons & Cursor",      glyph: "\u{F0BC1}", keys: "icon theme papirus tray cursor pointer mouse size" },
         { id: "terminal",      name: "Terminal",            glyph: "\u{F018D}", keys: "terminal ghostty shell fish cursor blink animation trail pulse opacity padding prompt transient greeting fastfetch pokemon" },
@@ -79,7 +80,7 @@ Singleton {
         { id: "apprules",      name: "App Rules",           glyph: "\u{F0493}", keys: "float pin workspace rule open app always on top" },
         { id: "displays",      name: "Displays",             glyph: "\u{F0379}", keys: "preset presets identify main screen switch monitor resolution scale rotation refresh arrangement display screen hdmi external projector brightness vrr adaptive sync freesync gsync hdr highest refresh rate xwayland" },
         { id: "nightlight",    name: "Night Light",         glyph: "\u{F0594}", keys: "warm blue light filter evening sunset sunrise temperature eyes schedule redshift" },
-        { id: "workspaces",    name: "Workspaces",          glyph: "\u{F0570}", keys: "workspace workspaces dynamic fixed persistent assign name rename follow screen monitor display virtual desktop" },
+        { id: "workspaces",    name: "Workspaces",          glyph: "\u{F0570}", keys: "workspace workspaces dynamic fixed persistent start starter starts on login default per assign name rename follow screen monitor display virtual desktop" },
         { id: "monitor",       name: "Shared Monitor",      glyph: "\u{F0E58}", keys: "ddc input switch kvm mirror" },
         { id: "input",         name: "Keyboard",            glyph: "\u{F030C}", keys: "layout serbian latin repeat keyboard layout language caps lock escape num lock numlock typing" },
         { id: "mouse",         name: "Mouse & Touchpad",    glyph: "\u{F037D}", keys: "mouse touchpad trackpad pointer sensitivity speed acceleration flat left-handed left handed natural scroll wheel tap gestures swipe fingers logitech solaar" },

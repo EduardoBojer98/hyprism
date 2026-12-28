@@ -133,7 +133,7 @@ Singleton {
         displays: { layout: "displays", autoHdr: "bool", sendContentType: "bool", xwaylandNativeScale: "bool",
                     vrr: ["off", "on", "fullscreen"], preferHighRefresh: "bool", presets: "presets", defaultPreset: "string",
                     newScreen: ["right", "left", "above", "below", "mirror"], main: "string", barOnMainOnly: "bool", imported: "bool" },
-        workspaces: { mode: ["dynamic", "fixed"], count: [1, 10], screens: "workspaceScreens", names: "workspaceNames", newButton: "bool" },
+        workspaces: { mode: ["dynamic", "fixed"], count: [1, 10], screens: "workspaceScreens", starts: "workspaceStarts", names: "workspaceNames", newButton: "bool" },
         apps: { terminal: "command" },
         monitorShare: { enabled: "bool", output: "name", thisInput: "ddc", otherInput: "ddc", mirror: "name", mirrorMode: "mode", more: "sharedMonitors", imported: "bool" }
     })
@@ -188,6 +188,8 @@ Singleton {
         if (rule === "displays") return value !== null && typeof value === "object" && Object.keys(value).every(displayKeyOk) ? (Object.values(value).every(v => v !== null && typeof v === "object" && !Array.isArray(v)) ? "" : "Each display needs its own settings") : "Unknown display names"
         if (rule === "workspaceScreens") return value !== null && typeof value === "object" && Object.keys(value).every(k => /^([1-9]|10)$/.test(k))
                 && Object.values(value).every(v => typeof v === "string" && displayKeyOk(v)) ? "" : "Each workspace needs a screen's name"
+        if (rule === "workspaceStarts") return value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).every(displayKeyOk)
+                && Object.values(value).every((n, i, all) => Number.isInteger(n) && n >= 1 && n <= 10 && all.indexOf(n) === i) ? "" : "Each screen needs a workspace of its own, 1 to 10"
         if (rule === "workspaceNames") return value !== null && typeof value === "object" && Object.keys(value).every(k => /^[1-9]\d{0,3}$/.test(k))
                 && Object.values(value).every(v => typeof v === "string" && v.trim().length > 0 && v.length <= 24 && !/[\x00-\x1f]/.test(v)) ? "" : "Names of up to 24 characters"
         if (rule === "screenWallpapers") return value !== null && typeof value === "object" && !Array.isArray(value)

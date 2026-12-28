@@ -73,7 +73,7 @@ Scope {
     readonly property string inputLua: inputTable(Config.input, Config.touch)
     readonly property string displaysLua: displaysTable(Config.displays)
     readonly property string appsLua: SettingsApp.lua({ terminal: Config.apps.terminal })   // read by modules/binds.lua at load
-    readonly property string workspacesLua: SettingsApp.lua({ mode: Config.workspaces.mode, count: Config.workspaces.count, screens: Config.workspaces.screens })
+    readonly property string workspacesLua: SettingsApp.lua({ mode: Config.workspaces.mode, count: Config.workspaces.count, screens: Config.workspaces.screens, starts: Config.workspaces.starts })
     readonly property string accessLua: SettingsApp.lua({ filter: Config.access.filter })
     readonly property string share: shareText(Config.monitorShare) + (Config.monitorShare.enabled ? "" : "#off\n")
 
@@ -103,7 +103,7 @@ Scope {
         put("hypr/settings/apps.lua", "-- Written by Quickshell from settings.json (apps). The terminal key uses it after the next Hyprland reload.\nreturn " + appsLua)
     }
     function writeWorkspaces() {   // a reload drops the old rules (dynamic after fixed) and makes the fixed ones
-        put("hypr/settings/workspaces.lua", "-- Written by Quickshell from Settings > Displays > Workspaces (settings.json workspaces).\nreturn " + workspacesLua, ["hyprctl", "reload"])
+        put("hypr/settings/workspaces.lua", "-- Written by Quickshell from Settings > Workspaces (settings.json workspaces).\nreturn " + workspacesLua, ["hyprctl", "reload"])
     }
     function writeAccess() {
         put("hypr/settings/access.lua", "-- Written by Quickshell from Settings > Accessibility (settings.json access).\nreturn " + accessLua,

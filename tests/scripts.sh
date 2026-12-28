@@ -379,6 +379,22 @@ check "clipstore saves no images when that is off" '[[ $(clip list | jq "map(sel
 copied secret text/plain x-kde-passwordManagerHint
 check "clipstore skips passwords unless told not to" '[[ $(kept) == "[\"one\",\"two\"]" ]]'
 
+# fonts: only real fonts out of an archive, as files (a link can't be opened by a Flatpak app), and a name that is safe as a folder
+if command -v fc-scan >/dev/null && command -v bsdtar >/dev/null; then
+    mkdir -p "$t/zip/Outfit_Dir"
+    cp config/fonts/.local/share/fonts/hyprism/Outfit-Variable.ttf "$t/zip/Outfit_Dir/"
+    echo junk >"$t/zip/Outfit_Dir/broken.ttf"
+    ln -s /etc/passwd "$t/zip/Outfit_Dir/link.ttf"
+    bsdtar -a -cf "$t/font.zip" -C "$t/zip" Outfit_Dir
+    fonts() { XDG_DATA_HOME=$t/data bash "$bin/fonts" "$@" 2>&1; }
+    # shellcheck disable=SC2034  # read inside check's condition
+    out=$(fonts add "$t/font.zip")
+    check "fonts add takes the font from a zip, and nothing else" '[[ $out == "Outfit	$t/data/fonts/custom/Outfit/Outfit-Variable.ttf" && $(find "$t/data/fonts/custom" ! -type d | wc -l) == 1 && ! -L ${out#*	} ]]'
+    check "fonts list shows it as yours" '[[ $(XDG_CONFIG_HOME=$t/none fonts list) == *"Outfit	own	1	"* ]]'
+    check "fonts add refuses a file that is no font" '! fonts add "$t/zip/Outfit_Dir/broken.ttf" >/dev/null'
+    check "fonts remove takes no path" '! fonts remove ../custom >/dev/null && [[ -d $t/data/fonts/custom/Outfit ]]'
+else echo "skipped: fonts (no fontconfig or bsdtar)"; fi
+
 # the Hyprland Lua the installer seeds parses
 luac=$(command -v luac || command -v luac5.4 || true)
 [[ -n $luac ]] && for f in config/hypr/.config/hypr/defaults/*.lua; do [[ -f $f ]] && check "parses: $f" "\"$luac\" -p \"$f\""; done

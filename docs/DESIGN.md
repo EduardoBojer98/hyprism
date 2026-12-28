@@ -112,4 +112,6 @@ are not part of it: they are one layout (`bar.layout`, see [bar.md](bar.md)). Th
 | Lock screen | `LockScreen.qml` layout → `hypr/settings/hyprlock-theme.conf`; Settings preview draws the same list |
 | Terminal | `ghostty/theme.conf` → `themes/<Theme>` |
 | GTK apps | gsettings: light/dark, accent, icons, font, cursor |
+| Qt apps | `qt6ct/qt6ct.conf`: icons, fonts |
+| Any other app, Flatpak too | `fontconfig/conf.d/50-hyprism.conf`: a font you chose stands for `sans-serif` and `system-ui` |
 | Wallpaper | `theme-wallpaper <design>` (ImageMagick, drawn once) → hyprpaper |

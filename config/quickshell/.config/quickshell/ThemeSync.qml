@@ -11,7 +11,8 @@ import "WindowFrames.js" as Frames
 //   GTK        gsettings: light/dark, accent, icons, cursor, UI and mono fonts
 //   Ghostty    ghostty/theme.conf: the theme's terminal palette and font, reloaded live
 //   fuzzel     fuzzel/theme.ini (emoji picker)
-//   Qt apps    qt6ct/colors/hyprism.conf, and qt6ct/qt6ct.conf unless it is yours (env.lua points Qt at qt6ct)
+//   any app    fontconfig/conf.d/50-hyprism.conf: a font you chose is what "sans-serif" and "system-ui" mean, in Flatpak apps too
+//   Qt apps    qt6ct/colors/hyprism.conf, and qt6ct/qt6ct.conf (icons, fonts) unless it is yours (env.lua points Qt at qt6ct)
 //   KDE apps   ~/.local/share/color-schemes/Hyprism.colors, picked by hyprism/kde/kdeglobals (env.lua, with qt6ct)
 //   btop       btop/themes/hyprism.theme (btop.conf only if there is none: it is yours)
 //   fish       hyprism/fish.fish: transient prompt and greeting (Config.terminal), sourced by fish/conf.d/tools.fish
@@ -207,6 +208,16 @@ Scope {
             ["ok", app.success], ["warn", app.warning], ["err", app.error], ["faint", app.muted]].map(([k, c]) => `${k} = "#${hx(c)}"`).join("\n") + "\n"
         return src.replace(/\[palettes\.hyprism\][\s\S]*$/, () => block)
     }
+    // The font you chose, for everything that asks for no font by name (Electron, web pages, Flatpak apps). An app that names
+    // one keeps it, letters the font lacks come from the next one, and with no choice the system's own default stays.
+    readonly property string fontRules: {
+        const f = safeFont(Theme.font), chosen = SettingsApp.optionChanged("theme.font") && f !== "sans-serif"
+        return '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<!-- Written by Quickshell ThemeSync from Settings > Fonts -->\n<fontconfig>\n'
+            + (chosen ? ["sans-serif", "system-ui"].map(g => `  <alias binding="same"><family>${g}</family><prefer><family>${f}</family></prefer></alias>\n`).join("") : "") + "</fontconfig>"
+    }
+    onFontRulesChanged: debounce.restart()
+    // qt6ct reads a font as QFont's own text: family, size, -1, sans, weight, then styles that are off
+    function qtFont(f) { return `"${safeFont(f)},11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"` }
     property var written: ({})
     // write only when the text differs from what was last written (once per start at least)
     function put(rel, text, then) {
@@ -226,7 +237,9 @@ Scope {
         // GTK: one gsettings call per key, each value its own argument (no shell, nothing to quote)
         const gtk = [["color-scheme", "prefer-" + (light ? "light" : "dark")], ["gtk-theme", "adw-gtk3" + (light ? "" : "-dark")],
                      ["accent-color", gtkAccent], ["icon-theme", /^[A-Za-z0-9._+ -]+$/.test(iconTheme) ? iconTheme : "Papirus-Dark"],
-                     ["font-name", safeFont(Theme.font) + " 11"], ["monospace-font-name", safeFont(Theme.monoFont) + " 11"]]
+                     // the comma ends the family: else Pango reads "Archivo Black" as Archivo in black
+                     ["font-name", safeFont(Theme.font) + ", 11"], ["document-font-name", safeFont(Theme.font) + ", 11"],
+                     ["monospace-font-name", safeFont(Theme.monoFont) + ", 11"]]
             .concat(cursorTheme ? [["cursor-theme", cursorTheme], ["cursor-size", String(cursorSize)]] : [])
         Quickshell.execDetached(["sh", "-c", 'while [ $# -gt 1 ]; do gsettings set org.gnome.desktop.interface "$1" "$2"; shift 2; done', "sh"]
                                 .concat(...gtk))
@@ -256,8 +269,16 @@ Scope {
         SettingsApp.writeConfigFile("ghostty/theme.conf", "# Written by Quickshell ThemeSync from the active theme (empty: the config's own theme)\n" + terminal + "\n" + termLook,
                                     ["pkill", "-USR2", "-x", "ghostty"])   // SIGUSR2 = reload config
         // qt6ct.conf is ours only if absent or marked by .hyprism; a user's own file is never touched
-        put("qt6ct/colors/hyprism.conf", qtColors, ["sh", "-c", 'd="$HOME/.config/qt6ct"; if [ ! -e "$d/qt6ct.conf" ] || [ -e "$d/.hyprism" ]; then printf "[Appearance]\\ncolor_scheme_path=%s/colors/hyprism.conf\\ncustom_palette=true\\nicon_theme=%s\\nstandard_dialogs=default\\nstyle=Fusion\\n" "$d" "$1" > "$d/qt6ct.conf" && : > "$d/.hyprism"; fi',
-                                                     "sh", /^[A-Za-z0-9._+ -]+$/.test(iconTheme) ? iconTheme : "Papirus-Dark"])
+        put("qt6ct/colors/hyprism.conf", qtColors)
+        const qtConf = [/^[A-Za-z0-9._+ -]+$/.test(iconTheme) ? iconTheme : "Papirus-Dark", qtFont(Theme.font), qtFont(Theme.monoFont)]
+        if (written.qt6ct !== qtConf.join("\n")) {
+            written.qt6ct = qtConf.join("\n")
+            Quickshell.execDetached(["sh", "-c", 'd="$HOME/.config/qt6ct"; mkdir -p "$d"; if [ ! -e "$d/qt6ct.conf" ] || [ -e "$d/.hyprism" ]; then printf "[Appearance]\\ncolor_scheme_path=%s/colors/hyprism.conf\\ncustom_palette=true\\nicon_theme=%s\\nstandard_dialogs=default\\nstyle=Fusion\\n\\n[Fonts]\\ngeneral=%s\\nfixed=%s\\n" "$d" "$1" "$2" "$3" > "$d/qt6ct.conf" && : > "$d/.hyprism"; fi',
+                                     "sh"].concat(qtConf))
+        }
+        // a Flatpak app reads these rules only if it may see the folder (read only, no other access)
+        put("fontconfig/conf.d/50-hyprism.conf", fontRules, !fontRules.includes("<alias") ? undefined
+            : ["sh", "-c", "command -v flatpak >/dev/null && flatpak override --user --filesystem=xdg-config/fontconfig:ro"])
         // ~/.config-relative, like every write here; KDE looks for schemes in ~/.local/share/color-schemes
         put("../.local/share/color-schemes/Hyprism.colors", kdeColors)
         put("hyprism/kde/kdeglobals", "# Written by Quickshell ThemeSync: KDE apps in Hyprland use the Hyprism scheme\n[UiSettings]\nColorScheme=Hyprism")

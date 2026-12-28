@@ -21,8 +21,12 @@ See [THEMES.md](THEMES.md).
 (list of folders), `wallpaper.current` (one picture), `wallpaper.slideshow`, `wallpaper.interval` (minutes).
 `appearance.wallpaper` = `false` keeps your wallpaper instead of the theme's own.
 
-**Font and text size.** Settings → Theme → Text. File:
+**Font and text size.** Settings → Fonts. It is used by the desktop, GTK, Qt and Flatpak apps and everything else that asks for no
+font by name. Add your own there (.ttf, .otf, .ttc, a .zip or a folder), or with `fonts add FILE`. File:
 `appearance.custom.lumen.font`, `appearance.custom.lumen.size` (px), and `appearance.fontScale` (1 = normal).
+
+**The workspace a screen starts on.** Settings → Workspaces → Your screens. It counts while that screen is connected, with
+dynamic and fixed workspaces. File: `workspaces.starts` = `{ "SCREEN": 2 }`, the screen by its description or port.
 
 **The cursor.** Settings → Icons & Cursor (theme, size, add a theme). File: `appearance.cursorTheme`,
 `appearance.cursorSize`.

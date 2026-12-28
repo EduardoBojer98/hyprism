@@ -430,6 +430,7 @@ JsonAdapter {
         property string mode: "dynamic"          // dynamic: made when needed on the screen you're on | fixed: always there, each on its screen
         property int count: 10                   // fixed: how many (Super+1..0 reach the first ten)
         property var screens: ({})               // fixed: workspace number -> output name; missing = the screen you're on
+        property var starts: ({})                // screen -> the workspace it shows at login and when plugged in; missing = automatic
         property var names: ({})                 // workspace number -> your name for it (bar tooltip, Mission Control, App Rules)
         property bool newButton: true            // dynamic: a + after the bar's workspaces opens a new one
     }

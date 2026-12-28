@@ -118,6 +118,9 @@ echo "===== DOCTOR"
 as desktop-amd './install.sh doctor'
 echo "===== LINKS, LOG, HARDWARE FILE"
 as desktop-amd "test \"\$(readlink -f ~/.config/hypr/hyprland.lua)\" = $repo/config/hypr/.config/hypr/hyprland.lua"
+# fonts are files, also where an older version linked them: Flatpak apps can't follow a link into the repo
+font=.local/share/fonts/hyprism/Archivo-Variable.ttf
+as desktop-amd "test -f ~/$font && test ! -L ~/$font && ln -sf $repo/config/fonts/$font ~/$font && ./install.sh --yes --only links >/dev/null && test ! -L ~/$font && cmp ~/$font $repo/config/fonts/$font"
 as desktop-amd 'ls ~/.local/state/hyprism/logs/install-*.log >/dev/null && grep -q "form = \"desktop\"" ~/.config/hyprism/hardware.toml'
 as desktop-amd './install.sh modules'
 # the list Settings reads: every module, with on/off and why

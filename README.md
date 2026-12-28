@@ -190,7 +190,7 @@ What each one changes: [docs/modules.md](docs/modules.md).
 |---|---|
 | **Home** | what needs attention, quick switches, what you changed last |
 | **Network** | Wi-Fi & Network, VPN & Connection, Bluetooth, Phone |
-| **Appearance** | Theme, Wallpaper, Icons & Cursor, Window Look |
+| **Appearance** | Theme, Fonts, Wallpaper, Icons & Cursor, Window Look |
 | **Desktop** | Menu Bar, Dock, Widgets, Control Center, Weather, Calendar |
 | **Windows & Workspaces** | Window Behaviour, Workspaces, Mission Control, Hot Corners, App Rules |
 | **Notifications & Focus** | Notifications, Focus, On-Screen Display |

@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Fonts for this user (Settings > Appearance > Fonts).
+#
+#   fonts list                  every family with Latin letters and every one you added: name, own|system, files, latin|other (tabs between)
+#   fonts add FILE-OR-FOLDER... .ttf, .otf, .ttc, an archive (.zip, .tar.gz) or a folder; prints family and file of each (a tab between)
+#   fonts remove FAMILY         a family you added goes to the Trash
+#
+# Added fonts are copied to ~/.local/share/fonts/custom/<family>/: real files, so Flatpak apps can open them too.
+set -euo pipefail
+# shellcheck source=config/scripts/.local/lib/hyprism/common.sh
+. "${HYPRISM_LIB:-$HOME/.local/lib/hyprism}/common.sh"
+dest=${XDG_DATA_HOME:-$HOME/.local/share}/fonts/custom
+plain='^[A-Za-z0-9][A-Za-z0-9._+ -]*$' # a name every program's config takes, and safe as a folder
+
+# family_of FILE: the first of its names that is plain; nothing when it isn't a font
+family_of() {
+    local names n
+    names=$(fc-scan -f '%{family}\n' "$1" 2>/dev/null | head -1) || true # not a font = no name
+    while IFS= read -r n; do
+        [[ $n =~ $plain ]] && {
+            printf '%s\n' "$n"
+            return 0
+        }
+    done < <(tr ',' '\n' <<<"$names")
+    return 0
+}
+
+list() {
+    local d
+    {
+        for d in "$dest"/*/; do
+            [[ -d $d ]] && printf 'own\t%s\t%s\n' "$(basename "$d")" "$(find "$d" -type f | wc -l)"
+        done
+        fc-list -f 'system\t%{family[0]}\t0\n' ':charset=41 61 7a' | sort -u
+    } | awk -F'\t' '
+        $1 == "own" { own[$2] = $3; next }
+        $2 ~ /^[A-Za-z0-9][A-Za-z0-9._+ -]*$/ { latin[$2] = 1 }
+        END {
+            for (f in own) printf "%s\town\t%s\t%s\n", f, own[f], (f in latin ? "latin" : "other")
+            for (f in latin) if (!(f in own)) printf "%s\tsystem\t0\tlatin\n", f
+        }' | sort -f
+}
+
+add() {
+    local src file family tmp found n=0 added=0
+    tmp=$(mktemp -d)
+    # shellcheck disable=SC2064 # the folder as it is now
+    trap "rm -rf '$tmp'" EXIT
+    for src; do
+        [[ -e $src ]] || die "not found: $src"
+        found=$tmp/$((++n))
+        mkdir "$found"
+        if [[ -d $src ]]; then
+            find -L "$src" -maxdepth 4 -type f -print0 >"$found.list"
+        else
+            case ${src,,} in
+                *.ttf | *.otf | *.ttc | *.otc) printf '%s\0' "$src" >"$found.list" ;;
+                *.woff | *.woff2) die "that is a web font: get the .ttf or .otf of it" ;;
+                *)
+                    # bsdtar drops absolute paths and ".."; links inside are not followed (-type f)
+                    bsdtar -xf "$src" -C "$found" --no-same-owner 2>/dev/null || die "can't unpack ${src##*/}"
+                    find "$found" -type f -print0 >"$found.list"
+                    ;;
+            esac
+        fi
+        while IFS= read -r -d '' file; do
+            case ${file,,} in *.ttf | *.otf | *.ttc | *.otc) ;; *) continue ;; esac
+            family=$(family_of "$file")
+            [[ -n $family ]] || continue
+            mkdir -p "$dest/$family"
+            cp -L --remove-destination -- "$file" "$dest/$family/"
+            chmod 644 "$dest/$family/${file##*/}"
+            printf '%s\t%s\n' "$family" "$dest/$family/${file##*/}"
+            added=$((added + 1))
+        done <"$found.list"
+    done
+    ((added)) || die "no usable font in there"
+    fc-cache "$dest"
+}
+
+remove() {
+    [[ $1 =~ $plain && -d $dest/$1 ]] || die "not a font you added: $1"
+    gio trash -- "$dest/$1" || die "couldn't move $1 to the Trash"
+    fc-cache "$dest"
+}
+
+need fc-scan fc-list fc-cache
+case ${1:-} in
+    list) list ;;
+    add)
+        (($# > 1)) || usage 2 >&2
+        shift
+        add "$@"
+        ;;
+    remove)
+        [[ -n ${2:-} ]] || usage 2 >&2
+        remove "$2"
+        ;;
+    -h | --help) usage ;;
+    *) usage 2 >&2 ;;
+esac

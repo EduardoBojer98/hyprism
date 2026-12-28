@@ -118,7 +118,7 @@ Singleton {
         accent:   "colour.accent (and the window border)",   accent2: "colour.accent2",
         radius:   "shape.radius, radiusSmall and window rounding",
         gapsIn:   "hypr.gapsIn",   gapsOut: "hypr.gapsOut",   border: "hypr.border (window frame px)",
-        font: "font.ui",          size: "font.size (body px)",
+        font: "font.ui (and font.display)",          size: "font.size (body px)",
         motion:   "hypr.motion",   shadow: "hypr.shadow",     blur: "hypr.blur",
         // Settings > Menu Bar and Dock: where this theme's bar and dock go and what the bar holds
         barEdge:  "bar.edge",      barSize: "bar.size (px)",   barFloating: "bar.floating",
@@ -205,7 +205,7 @@ Singleton {
         if (ok(o.gapsIn)) r.hypr.gapsIn = o.gapsIn
         if (ok(o.gapsOut)) r.hypr.gapsOut = o.gapsOut
         if (ok(o.border)) r.hypr.border = o.border
-        if (ok(o.font)) r.font.ui = o.font
+        if (ok(o.font)) { if (r.font.display === r.font.ui) r.font.display = o.font; r.font.ui = o.font }   // big numbers too, unless the theme gives them a face of their own
         if (ok(o.size)) r.font.size = o.size
         if (ok(o.motion)) r.hypr.motion = o.motion
         if (ok(o.shadow)) r.hypr.shadow = o.shadow

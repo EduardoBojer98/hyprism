@@ -145,23 +145,72 @@ apply_displays()
 -- Workspaces (Settings > Displays > Workspaces writes settings/workspaces.lua):
 --   dynamic  made when needed on the screen you're working on, gone when empty
 --   fixed    1..count always there, each on the screen it was given (none given = the screen you're on)
+--   starts   in both: the workspace a screen shows at login and when it is plugged in
+-- What you gave a screen counts only while it is connected: unplugged, its workspaces are ordinary ones.
 local wok, wsaved = pcall(require, "settings.workspaces")
 WORKSPACES = wok and type(wsaved) == "table" and wsaved or { mode = "dynamic" }
-if WORKSPACES.mode == "fixed" then
-    local first = {} -- the lowest workspace on each screen is the one it shows at start
-    for i = 1, math.min(tonumber(WORKSPACES.count) or 10, 10) do
-        local screen = type(WORKSPACES.screens) == "table" and WORKSPACES.screens[tostring(i)] or nil
-        local rule = { workspace = tostring(i), persistent = true }
-        if type(screen) == "string" and screen ~= "" then
-            screen = resolve(screen)
-            rule.monitor = screen
-            if not first[screen] then rule.default, first[screen] = true, true end
+local function selector(key) return key:find("[^%w%-_.]") and ("desc:" .. key) or key end -- a description follows the screen to any port
+local starts, claimed = {}, {} -- screen -> the workspace it starts on, and the other way round
+for key, n in pairs(type(WORKSPACES.starts) == "table" and WORKSPACES.starts or {}) do
+    n = tonumber(n)
+    if n and key ~= "" then starts[key], claimed[n] = n, key end
+end
+local shows = starts -- what each screen really starts on
+-- Send connected screens to the workspace they start on, and stay on the screen you were on: all of them
+-- (Settings > Workspaces > Show them now), or those in `only`
+function show_starts(only)
+    local here = hl.get_active_monitor()
+    for _, m in ipairs(hl.get_monitors()) do
+        local key = shows[m.description] and m.description or m.name
+        if shows[key] and (not only or only[key]) then
+            hl.dispatch(hl.dsp.focus({ monitor = m.name }))
+            hl.dispatch(hl.dsp.focus({ workspace = tostring(shows[key]), on_current_monitor = true }))
         end
-        hl.workspace_rule(rule)
     end
+    if here then hl.dispatch(hl.dsp.focus({ monitor = here.name })) end
+end
+if WORKSPACES.mode == "fixed" then
+    shows = {}
+    local count, given = math.min(tonumber(WORKSPACES.count) or 10, 10), type(WORKSPACES.screens) == "table" and WORKSPACES.screens or {}
+    local home, lowest, rules = {}, {}, {}
+    for i = 1, count do
+        local key = given[tostring(i)] or claimed[i]
+        if type(key) == "string" and key ~= "" then home[i], lowest[key] = key, lowest[key] or i end
+    end
+    for i = 1, count do
+        local key, rule = home[i], { workspace = tostring(i), persistent = true }
+        if key then
+            local start = starts[key]
+            rule.monitor = selector(key)
+            if i == (home[start or 0] == key and start or lowest[key]) then rule.default, shows[key] = true, i end -- none chosen: its lowest
+        end
+        local made = hl.workspace_rule(rule)
+        if key then rules[#rules + 1] = { key = key, rule = made } end
+    end
+    -- Hyprland would keep an unplugged screen's workspaces on another one for good: let them go until it is back
+    local function follow()
+        hl.timer(function()
+            local there, back = {}, {}
+            for _, m in ipairs(hl.get_monitors()) do there[m.name], there[m.description] = true, true end
+            for _, r in ipairs(rules) do
+                local on = there[r.key] == true
+                if on and r.away then back[r.key] = true end
+                r.away = not on
+                r.rule:set_enabled(on)
+            end
+            if next(back) then show_starts(back) end -- its rules were off when it came back, so Hyprland picked one itself
+        end, { timeout = 200, type = "oneshot" })
+    end
+    hl.on("monitor.added", follow)
+    hl.on("monitor.removed", follow)
 else
-    -- The main screen (Settings > Displays) starts on workspace 1 and the first other screen on 2; with none
-    -- chosen, a laptop with another screen: the laptop. (Screens plugged in later take the next free workspace.)
+    local started = {}
+    for key, n in pairs(starts) do
+        hl.workspace_rule({ workspace = tostring(n), monitor = selector(key), default = true })
+        started[resolve(key)] = true
+    end
+    -- Not chosen: the main screen (Settings > Displays) starts on workspace 1 and the first other screen on 2; with no
+    -- main one, a laptop with another screen: the laptop. (Screens plugged in later take the next free workspace.)
     local panel, others = HW.display.internal, HW.display.external or {}
     local main = option("main", "")
     if main ~= "" then
@@ -171,7 +220,7 @@ else
         end
     end
     if panel and panel ~= "" and others[1] then
-        hl.workspace_rule({ workspace = "1", monitor = panel, default = true })
-        hl.workspace_rule({ workspace = "2", monitor = others[1], default = true })
+        if not claimed[1] and not started[panel] then hl.workspace_rule({ workspace = "1", monitor = panel, default = true }) end
+        if not claimed[2] and not started[others[1]] then hl.workspace_rule({ workspace = "2", monitor = others[1], default = true }) end
     end
 end

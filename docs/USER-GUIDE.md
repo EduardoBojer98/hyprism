@@ -76,6 +76,8 @@ and drag to move a window, or right-drag to resize it.
 - **Snap:** drag a floating window to the left or right edge to tile it there, or to the top to maximise it. `Super+Z` has halves,
   thirds and quarters.
 - **`Alt+Tab`:** hold Alt, press Tab to move on, let go to switch.
+- **Workspaces per screen:** Settings → Workspaces picks the one each screen starts on, and can keep fixed ones on a screen. Unplug the
+  screen and they work like any other; plug it back in and your choice returns.
 - **Mission Control** (`Super+W`, three fingers up): type to find a window, drag it onto a workspace, or press `Ctrl+1` to `9`.
 - **All windows floating:** Settings → Window Behaviour, or the Control Center's Floating block.
 - **Borders, title bars, gaps and shadow:** Settings → Window Look.

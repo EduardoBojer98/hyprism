@@ -6,6 +6,9 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- Settings → Fonts: every installed font shown as it looks, with a search, and your own fonts from a file, a .zip or a folder.
+- Settings → Workspaces: choose the workspace each screen starts on, with dynamic workspaces too. It counts while the screen is
+  connected; unplug it and its workspaces work like any other, also the fixed ones, which used to stay behind.
 - Your own events in the calendar: Settings → Calendar → Your calendars takes a Google, Nextcloud or other iCal address, or an
   .ics file. They show in the calendar, the Calendar widget and "Coming up". Read only; the addresses stay in a private file.
 - Settings → Updates & Backups says which program backs up your files and when it last did, and Settings → Home warns when there
@@ -16,6 +19,10 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- The font you choose reaches every app that follows the system font: Qt, Electron and Flatpak apps as well as GTK, and the
+  desktop's big numbers. Flatpak apps get read access to `~/.config/fontconfig` for it.
+- Settings → Workspaces is redrawn: a card per screen with what it starts on and the workspaces it keeps, and one switch for fixed
+  workspaces. The font and text size moved from Settings → Theme to Settings → Fonts.
 - Much less work for the graphics card while something moves on screen: the island, the dock and the widgets are blurred only
   when they are see-through (light mode, or the frosted dock), instead of all the time.
 - Caffeine turns off after two hours, unless you chose another time in Settings → Lock & Sleep;
@@ -165,6 +172,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- Flatpak apps showed empty boxes instead of letters with one of Hyprism's own fonts.
+- A font called Black or Light (Archivo Black) was drawn by apps as the plain family in that weight.
 - On-screen keyboard: with the screen folded back it opens when you tap a text field and closes when you leave it, in
   apps and in the launcher (Settings → Touch & Tablet; on by default, was off). The menu bar gets a button to hide or open
   it while folded. It no longer stays on the screen, or stays away for good, after an app quits with a field in use, and
