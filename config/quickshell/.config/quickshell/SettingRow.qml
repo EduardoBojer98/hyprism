@@ -25,6 +25,7 @@ Item {
         const found = []
         for (const c of slot.children) {
             if (c.accessibleName === "") c.accessibleName = row.label
+            c.y = Qt.binding(() => (slot.height - c.height) / 2)   // a field beside a taller button stays level with it
             if (c.maxWidth !== undefined) c.maxWidth = Qt.binding(() => row.width > 0 ? Array.from(slot.children).reduce((w, o) => o === c || !o.visible ? w : w - o.width - slot.spacing, row.width - 32) : Infinity)
             if (c.key && (c.section || c.adjusts)) found.push((c.adjusts ? "theme" : c.section) + "." + c.key)
         }

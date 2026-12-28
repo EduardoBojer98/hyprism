@@ -198,7 +198,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `defaultMinutes` | `int` | `0` | 0 = until turned off |
+| `defaultMinutes` | `int` | `120` | 0 = until turned off |
 | `on` | `bool` | `false` |  |
 | `minutes` | `int` | `0` | length of the current run, 0 = until turned off |
 | `endsAt` | `real` | `0` | ms since epoch, 0 = until turned off |

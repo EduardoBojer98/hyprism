@@ -33,8 +33,8 @@ ColumnLayout {
             }
         }
     }
-    Component.onCompleted: Updates.refresh(false)
-    Connections { target: SettingsApp; function onOpenChanged() { if (SettingsApp.open) look.running = true } }
+    Component.onCompleted: { Updates.refresh(false); Backup.refresh() }
+    Connections { target: SettingsApp; function onOpenChanged() { if (SettingsApp.open) { look.running = true; Backup.refresh() } } }
 
     readonly property var bat: UPower.displayDevice
     readonly property bool hasBattery: UPower.devices.values.some(d => d.isLaptopBattery)
@@ -49,6 +49,7 @@ ColumnLayout {
         if (info.restart) out.push(["Restart to finish an update", "The system core was updated; some hardware may not work until then", "Restart…", () => PowerMenu.show()])
         if (Number(info.disk) >= 90) out.push(["The disk is " + info.disk + "% full", info.free + " left", "Installed Apps", () => SettingsApp.show("installed")])
         if (qt.length === 2) out.push(["The desktop needs a newer Quickshell", "Yours was made for Qt " + qt[0] + " and the system has " + qt[1] + ", which can make the desktop restart by itself", "Updates", () => SettingsApp.show("updates")])
+        if (Backup.warning) out.push([Backup.warning[0], Backup.warning[1], "Backups", () => { SettingsApp.show("updates"); SettingsApp.landOn("Backups") }])
         if (Updates.total > 0) out.push([Updates.total + (Updates.total === 1 ? " update" : " updates") + " waiting", Updates.summary, "Updates", () => SettingsApp.show("updates")])
         return out
     }

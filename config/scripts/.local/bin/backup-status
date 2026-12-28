@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# Is there a backup program, and when did it last finish? For Settings (Home, Updates & Backups) and the doctor.
+#   backup-status      one JSON line: {"tool": "Pika Backup", "last": 1766900000}; "tool" is "" when none is installed,
+#                      "last" is 0 for never and null when the program doesn't say (kopia, duplicity)
+# Reads only what the programs keep in your home folder; the backups themselves are never opened.
+import glob, json, os, shutil, subprocess, sys
+from datetime import datetime
+
+HOME = os.path.expanduser("~")
+CONFIG = os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config"
+CACHE = os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache"
+FLAT = HOME + "/.var/app/"
+
+
+def stamp(text):
+    try:
+        return int(datetime.fromisoformat(text.strip().replace("Z", "+00:00")).timestamp())
+    except (ValueError, OSError):
+        return 0
+
+
+def pika():   # history.json: per backup, its runs with their end and outcome ({"Completed": …} when it worked)
+    best = 0
+    for f in (CONFIG + "/pika-backup/history.json", FLAT + "org.gnome.World.PikaBackup/config/pika-backup/history.json"):
+        try:
+            with open(f) as h:
+                todo = [json.load(h)]
+        except (OSError, ValueError):
+            continue
+        while todo:
+            x = todo.pop()
+            if isinstance(x, dict):
+                if isinstance(x.get("end"), str) and isinstance(x.get("outcome"), dict) and "Completed" in x["outcome"]:
+                    best = max(best, stamp(x["end"][:19] + x["end"][-6:] if "." in x["end"] and x["end"][-6] in "+-" else x["end"]))
+                else:
+                    todo += x.values()
+            elif isinstance(x, list):
+                todo += x
+    return best
+
+
+def dejadup():
+    for cmd in (["gsettings", "get", "org.gnome.DejaDup", "last-backup"], ["flatpak", "run", "--command=gsettings", "org.gnome.DejaDup", "get", "org.gnome.DejaDup", "last-backup"]):
+        if shutil.which(cmd[0]):
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+            if p.returncode == 0 and stamp(p.stdout.strip().strip("'")):
+                return stamp(p.stdout.strip().strip("'"))
+    return 0
+
+
+def touched(*patterns):   # borg and restic note each backup in their cache: the newest of those files
+    return int(max([os.path.getmtime(f) for p in patterns for f in glob.glob(p)] or [0]))
+
+
+def flat(name):
+    return any(os.path.isdir(d + name) for d in ("/var/lib/flatpak/app/", HOME + "/.local/share/flatpak/app/"))
+
+
+TOOLS = [
+    ("Pika Backup", lambda: shutil.which("pika-backup") or flat("org.gnome.World.PikaBackup"), pika),
+    ("Déjà Dup", lambda: shutil.which("deja-dup") or flat("org.gnome.DejaDup"), dejadup),
+    ("Vorta", lambda: shutil.which("vorta") or flat("com.borgbase.Vorta"), lambda: touched(CACHE + "/borg/*/chunks*", FLAT + "com.borgbase.Vorta/cache/borg/*/chunks*")),
+    ("Borg", lambda: shutil.which("borg"), lambda: touched(CACHE + "/borg/*/chunks*")),
+    ("restic", lambda: shutil.which("restic"), lambda: touched(CACHE + "/restic/*/snapshots/*", CACHE + "/restic/*/snapshots/*/*")),
+    ("Back In Time", lambda: shutil.which("backintime"), lambda: touched(HOME + "/.local/share/backintime/takesnapshot_*.log")),
+    ("Kopia", lambda: shutil.which("kopia"), lambda: None),
+    ("Duplicity", lambda: shutil.which("duplicity"), lambda: None),
+]
+
+if len(sys.argv) > 1:
+    with open(__file__) as f:
+        print("\n".join(l[2:].rstrip() for l in f.read().split("\nimport")[0].splitlines()[1:]))
+    sys.exit(0 if sys.argv[1] in ("-h", "--help") else 2)
+found = []
+for name, here, last in TOOLS:
+    if here():
+        try:
+            found.append((name, last()))
+        except (OSError, subprocess.SubprocessError):
+            found.append((name, None))
+# the one that finished last; Borg alone is often only what Pika or Vorta work with
+name, last = max(found, key=lambda f: (f[1] or 0, f[1] is None), default=("", 0))
+print(json.dumps({"tool": name, "last": last}, ensure_ascii=False))

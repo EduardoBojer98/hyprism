@@ -4,6 +4,18 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ## Unreleased
 
+### Added
+
+- Your own events in the calendar: Settings → Calendar → Your calendars takes a Google, Nextcloud or other iCal address, or an
+  .ics file. They show in the calendar, the Calendar widget and "Coming up". Read only; the addresses stay in a private file.
+- Settings → Updates & Backups says which program backs up your files and when it last did, and Settings → Home warns when there
+  is none or the last backup is more than two weeks old.
+- Searching in Settings finds what is inside a bar item's own settings, such as the clock's weekday, and opens them.
+
+### Changed
+
+- Caffeine turns off after two hours, unless you chose another time in Settings → Lock & Sleep; it used to stay on until turned off.
+
 ### Changed (widgets)
 
 - The widgets are redrawn, each in a colour of its own: the weather is the sky outside, now playing takes the colours of the

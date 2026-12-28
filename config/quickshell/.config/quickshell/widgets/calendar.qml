@@ -11,7 +11,7 @@ WidgetBody {
     function go() { Widgets.close(); Calendar.toggle() }
     function away(d) {
         const n = Calendar.daysBetween(today, d)
-        return n === 1 ? "Tomorrow" : n < 7 ? "In " + n + " days" : Calendar.locale.toString(d, "ddd d MMM")
+        return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : n < 7 ? "In " + n + " days" : Calendar.locale.toString(d, "ddd d MMM")
     }
 
     Column {
@@ -93,7 +93,7 @@ WidgetBody {
                     id: event
                     required property var modelData
                     width: words.width; height: what.height
-                    Rectangle { id: bar; width: 4; height: parent.height; radius: 2; color: event.modelData.kind === "holiday" ? b.tone : Theme.muted }
+                    Rectangle { id: bar; width: 4; height: parent.height; radius: 2; color: event.modelData.kind === "own" ? Theme.accent2 : event.modelData.kind === "holiday" ? b.tone : Theme.muted }
                     Column {
                         id: what
                         anchors { left: bar.right; leftMargin: Theme.spaceS; right: parent.right }

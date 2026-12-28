@@ -115,6 +115,24 @@ ColumnLayout {
     SettingGroup {
         title: "Backups"
         SettingRow {
+            label: "Your files"
+            hint: !Backup.known ? "Looking for a backup program…"
+                : Backup.tool === "" ? "No backup program was found. Restore points and snapshots are on this same disk and are lost with it. Pika Backup makes encrypted copies on an external disk or a server"
+                : Backup.last === null ? Backup.tool + " is installed; it doesn't say when it last ran"
+                : Backup.last === 0 ? Backup.tool + " is installed but hasn't finished a backup yet"
+                : Backup.tool + " finished the last backup " + Backup.when
+            Component.onCompleted: Backup.refresh()
+            Text {
+                visible: Backup.warning !== null
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                text: "\u{F0026}"
+                color: Theme.warning
+                Accessible.role: Accessible.StaticText; Accessible.name: "Needs attention"
+                font { family: Theme.iconFont; pixelSize: Theme.glyph }
+            }
+            PillButton { visible: Backup.known && Backup.tool === ""; text: "Get Pika Backup"; onClicked: Quickshell.execDetached(["xdg-open", "https://apps.gnome.org/PikaBackup/"]) }
+        }
+        SettingRow {
             label: "Restore points"
             hint: page.backupNote !== "" ? page.backupNote
                 : "Your settings are copied when the desktop starts and before big changes; the newest 10 are kept"

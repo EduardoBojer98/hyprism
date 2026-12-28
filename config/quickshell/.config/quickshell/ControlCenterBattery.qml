@@ -81,7 +81,7 @@ ColumnLayout {
             Toggle {
                 checked: Caffeine.active
                 accessibleName: "Caffeine"
-                onToggled: on => on ? Caffeine.start(0) : Caffeine.stop()
+                onToggled: Caffeine.toggle()
             }
         }
     }

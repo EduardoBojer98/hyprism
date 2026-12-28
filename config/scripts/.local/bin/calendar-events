@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+# Your own calendars under the clock, read only: Google, Nextcloud, Outlook, iCloud or any other that gives an iCal
+# address, or an .ics file. Nothing is sent anywhere but to that address.
+#   calendar-events list             the calendars as JSON, without their addresses
+#   calendar-events add NAME         adds one; its address or file is read from standard input (it works like a password,
+#                                    so it never shows in the process list) and checked first
+#   calendar-events remove ID        forgets it and what was fetched from it
+#   calendar-events events [now]     JSON: day -> [{"title", "time"}], last month to a year ahead; fetched again after
+#                                    half an hour, or at once with "now"; offline: what was fetched last
+# Kept in ~/.config/hyprism/calendars.json, readable by you only and not in settings.json, which you may export.
+import calendar, hashlib, json, os, re, sys, tempfile, time, urllib.request
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+HOME = os.path.expanduser("~")
+FILE = os.path.join(os.environ.get("XDG_CONFIG_HOME") or HOME + "/.config", "hyprism", "calendars.json")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or HOME + "/.cache", "hyprism", "calendars")
+FRESH = 30 * 60           # seconds a fetched calendar is good for
+LIMIT = 30 * 1024 * 1024  # bytes: more than this is no calendar
+DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+
+
+def die(text):
+    sys.exit("calendar-events: " + text)
+
+
+def saved():
+    try:
+        with open(FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def private(path, data):
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))   # 0600 from the start
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def fetch(where):
+    if where.startswith("https://"):
+        with urllib.request.urlopen(urllib.request.Request(where, headers={"User-Agent": "calendar-events"}), timeout=15) as r:
+            data = r.read(LIMIT + 1)
+    else:
+        with open(where, "rb") as f:
+            data = f.read(LIMIT + 1)
+    if len(data) > LIMIT or b"BEGIN:VCALENDAR" not in data[:4096]:
+        raise ValueError("that is not a calendar (an iCal address or an .ics file)")
+    return data
+
+
+def text_of(c, now=False):   # the calendar's text, fetched when it is old, and what went wrong
+    path, error = os.path.join(CACHE, c["id"] + ".ics"), ""
+    try:
+        old = time.time() - os.path.getmtime(path)
+    except OSError:
+        old = None
+    if now or old is None or old > FRESH or not c["where"].startswith("https://"):
+        try:
+            private(path, fetch(c["where"]))
+        except (OSError, ValueError) as e:
+            error = "Couldn't be read: " + (str(getattr(e, "reason", "") or e.__class__.__name__) if isinstance(e, OSError) else str(e))
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read(), error
+    except OSError:
+        return "", error
+
+
+# ---- reading iCalendar (RFC 5545), as much as calendars really use ----
+def zone(name):
+    try:
+        return ZoneInfo(name.strip('"').lstrip("/")) if name else None
+    except (ValueError, OSError):   # ZoneInfoNotFoundError too is a KeyError
+        return None
+    except KeyError:
+        return None                 # a Windows name: taken as this computer's own time
+
+
+def moment(value, params):   # -> date, or a datetime with its zone (None: this computer's time)
+    v = value.strip()
+    if len(v) == 8:
+        return date(int(v[:4]), int(v[4:6]), int(v[6:8]))
+    d = datetime.strptime(v[:15], "%Y%m%dT%H%M%S")
+    return d.replace(tzinfo=timezone.utc if v.endswith("Z") else zone(params.get("TZID", "")))
+
+
+def events(text):
+    out, now, depth = [], None, 0
+    for line in re.sub(r"\r?\n[ \t]", "", text).splitlines():
+        head, _, value = line.partition(":")
+        while head.count('"') % 2 and ":" in value:   # a colon inside a quoted parameter
+            more, _, value = value.partition(":")
+            head += ":" + more
+        name, *rest = head.split(";")
+        name = name.upper()
+        if name == "BEGIN":
+            if value.strip().upper() == "VEVENT":
+                now, depth = {"EXDATE": []}, 0
+            elif now is not None:
+                depth += 1   # an alarm inside the event has a description of its own
+        elif name == "END":
+            if now is not None and depth == 0:
+                out.append(now)
+                now = None
+            elif now is not None:
+                depth -= 1
+        elif now is not None and depth == 0:
+            params = dict(p.split("=", 1) for p in rest if "=" in p)
+            try:
+                if name in ("DTSTART", "DTEND", "RECURRENCE-ID"):
+                    now[name] = moment(value, params)
+                elif name == "EXDATE":
+                    now[name] += [moment(v, params) for v in value.split(",")]
+                elif name in ("SUMMARY", "RRULE", "UID", "STATUS", "DURATION"):
+                    now[name] = value
+            except ValueError:
+                pass
+    return [e for e in out if "DTSTART" in e]
+
+
+def month_days(y, m, rule):   # the days of one month a MONTHLY or YEARLY rule picks
+    last = calendar.monthrange(y, m)[1]
+    if rule.get("BYMONTHDAY"):
+        days = [int(n) for n in rule["BYMONTHDAY"].split(",")]
+        days = sorted({n if n > 0 else last + 1 + n for n in days if 1 <= (n if n > 0 else last + 1 + n) <= last})
+        by = [b[-2:] for b in rule.get("BYDAY", "").split(",") if b]
+        return [n for n in days if not by or DAYS[date(y, m, n).weekday()] in by]
+    if rule.get("BYDAY"):
+        days = []
+        for b in rule["BYDAY"].split(","):
+            on = [n for n in range(1, last + 1) if DAYS[date(y, m, n).weekday()] == b[-2:]]
+            nth = int(b[:-2] or 0)
+            days += on if nth == 0 else on[nth - 1:nth] if nth > 0 else on[nth:][:1]
+        return sorted(set(days))
+    return None
+
+
+def steps(first, rule):   # the days a rule gives, in order, from its first on
+    every, freq = max(1, int(rule.get("INTERVAL", 1))), rule.get("FREQ")
+    by = [b[-2:] for b in rule.get("BYDAY", "").split(",") if b]
+    months = [int(m) for m in rule["BYMONTH"].split(",")] if rule.get("BYMONTH") else None
+    n = 0
+    while True:
+        if freq == "DAILY":
+            days = [first + timedelta(n * every)]
+            days = [d for d in days if (not by or DAYS[d.weekday()] in by) and (not months or d.month in months)]
+        elif freq == "WEEKLY":
+            monday = first - timedelta(first.weekday()) + timedelta(7 * n * every)
+            days = [monday + timedelta(i) for i in range(7) if DAYS[i] in (by or [DAYS[first.weekday()]])]
+            days = [d for d in days if not months or d.month in months]
+        elif freq in ("MONTHLY", "YEARLY"):
+            at = first.year * 12 + first.month - 1 + (n * every if freq == "MONTHLY" else 12 * n * every)
+            y, days = at // 12, []
+            for m in [at % 12 + 1] if freq == "MONTHLY" else months or [first.month]:
+                if freq == "MONTHLY" and months and m not in months:
+                    continue
+                some = month_days(y, m, rule)
+                some = [first.day] if some is None and first.day <= calendar.monthrange(y, m)[1] else some or []
+                if rule.get("BYSETPOS"):
+                    some = [some[p - 1 if p > 0 else p] for p in map(int, rule["BYSETPOS"].split(",")) if abs(p) <= len(some)]
+                days += [date(y, m, d) for d in some]
+        else:
+            days = [first] if n == 0 else []
+            if n:
+                return
+        yield sorted(days)
+        n += 1
+
+
+def local(t):   # as this computer's clock shows it
+    return t if not isinstance(t, datetime) else (t.astimezone() if t.tzinfo else t).replace(tzinfo=None)
+
+
+def day_of(t):
+    return t.date() if isinstance(t, datetime) else t
+
+
+def length(e):   # how long it lasts
+    if "DTEND" in e:
+        return local(e["DTEND"]) - local(e["DTSTART"]) if type(e["DTEND"]) is type(e["DTSTART"]) else timedelta(0)
+    m = re.fullmatch(r"P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", e.get("DURATION", ""))
+    if m and any(m.groups()):
+        w, d, h, i, s = (int(x or 0) for x in m.groups())
+        return timedelta(w * 7 + d, hours=h, minutes=i, seconds=s)
+    return timedelta(0) if isinstance(e["DTSTART"], datetime) else timedelta(1)
+
+
+def starts(e, until):   # every start of one event, up to a day
+    first = e["DTSTART"]
+    rule = dict(p.split("=", 1) for p in e.get("RRULE", "").strip().split(";") if "=" in p)
+    if not rule:
+        yield first
+        return
+    end = moment(rule["UNTIL"], {}) if rule.get("UNTIL") else None
+    count, seen, empty = int(rule.get("COUNT", 0)), 0, 0
+    for days in steps(day_of(first), rule):
+        empty = 0 if days else empty + 1
+        if empty > 400:   # a rule that never comes (30 February)
+            return
+        for d in days:
+            if d < day_of(first):
+                continue
+            t = datetime.combine(d, first.timetz()) if isinstance(first, datetime) else d
+            if d > until or (end and (local(t) > local(end) if isinstance(t, datetime) and isinstance(end, datetime) else d > day_of(end))):
+                return
+            seen += 1
+            yield t
+            if count and seen >= count:
+                return
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", re.sub(r"\\(.)", lambda m: " " if m[1] in "nN" else m[1], s)).strip()[:200] or "Busy"
+
+
+def expand(text, since, until):   # -> [(day, time or "", title)]
+    all_, out = events(text), []
+    moved = {(e.get("UID"), local(e["RECURRENCE-ID"])) for e in all_ if "RECURRENCE-ID" in e}
+    for e in all_:
+        if e.get("STATUS", "").strip().upper() == "CANCELLED":
+            continue
+        title, last = clean(e.get("SUMMARY", "")), length(e)
+        without = {local(x) for x in e["EXDATE"]}
+        try:
+            for t in [e["DTSTART"]] if "RECURRENCE-ID" in e else starts(e, until + timedelta(1)):
+                at = local(t)
+                if at in without or ("RECURRENCE-ID" not in e and (e.get("UID"), at) in moved):
+                    continue
+                first = day_of(at)
+                over = at + last
+                end = day_of(over)
+                if end > first and (not isinstance(over, datetime) or over.time() == datetime.min.time()):
+                    end -= timedelta(1)   # the end is not part of it
+                d = max(first, since)
+                while d <= min(end, until):
+                    out.append((d, at.strftime("%H:%M") if isinstance(at, datetime) and d == first else "", title))
+                    d += timedelta(1)
+        except (ValueError, OverflowError, KeyError):   # one broken event never hides the others
+            continue
+    return out
+
+
+def main(a):
+    what = a[0] if a else ""
+    if what in ("-h", "--help"):
+        with open(__file__) as f:
+            print("\n".join(l[2:].rstrip() for l in f.read().split("\nimport")[0].splitlines()[1:]))
+    elif what == "list":
+        print(json.dumps([{"id": c["id"], "name": c["name"], "from": re.sub(r"^https://([^/:?]+).*", r"\1", c["where"]) if c["where"].startswith("https://") else "a file"} for c in saved()]))
+    elif what == "add":
+        where = re.sub(r"^webcals?://", "https://", sys.stdin.readline().strip())
+        if not where.startswith("https://"):
+            where = os.path.abspath(os.path.expanduser(where.removeprefix("file://"))) if where and "://" not in where.removeprefix("file://") else die("the address has to start with https:// or webcal://")
+        try:
+            data = fetch(where)
+        except ValueError as e:
+            die(str(e))
+        except OSError as e:
+            die("it couldn't be read: " + str(getattr(e, "reason", "") or e.strerror or e))
+        key = hashlib.sha256(where.encode()).hexdigest()[:12]
+        found = re.search(r"^X-WR-CALNAME[^:]*:(.+)$", data.decode("utf-8", "replace"), re.M)
+        name = clean(" ".join(a[1:])) if " ".join(a[1:]).strip() else clean(found[1]) if found else "Calendar"
+        private(os.path.join(CACHE, key + ".ics"), data)
+        private(FILE, json.dumps([c for c in saved() if c["id"] != key] + [{"id": key, "name": name, "where": where}], indent=1).encode())
+    elif what == "remove" and len(a) == 2:
+        left = [c for c in saved() if c["id"] != a[1]]
+        if len(left) == len(saved()):
+            die("no calendar " + a[1])
+        private(FILE, json.dumps(left, indent=1).encode())
+        try:
+            os.remove(os.path.join(CACHE, a[1] + ".ics"))
+        except OSError:
+            pass
+    elif what == "events":
+        today, days, errors = date.today(), {}, {}
+        for c in saved():
+            text, error = text_of(c, "now" in a[1:])
+            if error:
+                errors[c["id"]] = error
+            for d, at, title in expand(text, today - timedelta(31), today + timedelta(366)):
+                if (at, title) not in days.setdefault(d, []):
+                    days[d].append((at, title))
+        print(json.dumps({"days": {str(d): [{"title": t, "time": at} for at, t in sorted(days[d])] for d in sorted(days)}, "errors": errors}))
+    else:
+        die("list, add NAME, remove ID or events (--help)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

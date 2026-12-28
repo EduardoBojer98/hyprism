@@ -158,7 +158,7 @@ JsonAdapter {
         property string size: "regular"         // compact | regular | large
     }
     property JsonObject caffeine: JsonObject {
-        property int defaultMinutes: 0          // 0 = until turned off
+        property int defaultMinutes: 120        // 0 = until turned off
         // the current state, so Caffeine stays on (or off) across shell reloads, logouts and reboots
         property bool on: false
         property int minutes: 0                 // length of the current run, 0 = until turned off

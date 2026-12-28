@@ -78,7 +78,7 @@ ColumnLayout {
         SettingRow {
             label: "Readings in the bar"
             hint: "Processor, graphics, memory, disk, network and battery figures, in the System info item"
-            PillButton { text: "Choose"; onClicked: readings.show() }
+            PillButton { text: "Choose"; onClicked: readings.edit("sysinfo") }
         }
         SettingRow {
             label: "Task manager"
@@ -95,13 +95,16 @@ ColumnLayout {
             }
         }
     }
-    SettingsSheet {
+    SettingsSheet {   // one item's settings without picking it in the editor: Readings above, and what Settings' search found
         id: readings
-        section: "bar"; key: "items"
-        title: BarItems.info("sysinfo").name
-        glyph: BarItems.info("sysinfo").glyph
-        SettingsBarItem { title: ""; editor: QtObject { readonly property string current: "sysinfo" } }
+        property string item: "sysinfo"
+        function edit(kind) { const l = barEditor.layout; item = [].concat(Array.from(l.start), Array.from(l.center), Array.from(l.end)).find(i => BarItems.base(i) === kind) ?? kind; show() }
+        section: "bar"; key: "items"; keys: ["windowTitle", "batteryPercent"]
+        title: BarItems.info(item).name
+        glyph: BarItems.info(item).glyph
+        SettingsBarItem { title: ""; editor: QtObject { readonly property string current: readings.item } }
     }
+    Connections { target: SettingsApp; function onEditBarItem(kind) { readings.edit(kind) } }
 
     // Reset: the clock's and the bar's defaults; the layout goes back to the theme's own
     ResetGroup { sections: ["bar"] }

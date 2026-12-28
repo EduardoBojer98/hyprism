@@ -63,11 +63,12 @@ ColumnLayout {
         title: "Caffeine"
         SettingRow {
             label: "Keep awake for"
-            hint: "Used by the Caffeine button and Spotlight. Stays on across restarts until you turn it off or the time runs out."
+            hint: "Then the screen locks and the computer sleeps as usual again. While it is on, a cup shows in the bar's Quick settings"
             ConfigChoice { section: "caffeine"; key: "defaultMinutes"; values: Caffeine.choices; labels: Caffeine.choices.map(Caffeine.label) }
         }
         SettingRow {
             label: Caffeine.active ? "Caffeine is on" : "Caffeine is off"
+            hint: !Caffeine.active ? "" : Caffeine.endsAt === 0 ? "Until you turn it off: the screen doesn't lock by itself" : "Until " + Qt.formatTime(new Date(Caffeine.endsAt), "HH:mm")
             PillButton { text: Caffeine.active ? "Turn off" : "Turn on"; onClicked: Caffeine.toggle() }
         }
     }

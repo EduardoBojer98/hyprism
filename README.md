@@ -100,7 +100,7 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
   </tr>
   <tr>
     <td><b>Notifications</b> (<code>Super+N</code>): grouped by app, with progress and buttons, and a history that survives a restart. Six designs (Tile, Capsule, Feed, Cover, Dial, Bubble), six places, time and sound per priority, Do Not Disturb on a schedule.</td>
-    <td><b>Calendar</b> (click the time): public holidays for your country, observances, moon phases, week numbers and what is coming up.</td>
+    <td><b>Calendar</b> (click the time): your own events (Google, Nextcloud, any iCal address), public holidays for your country, observances, moon phases, week numbers and what is coming up.</td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/features/system.webp" alt="System panel with processor, memory, graphics, storage and the busiest apps"></td>
@@ -162,7 +162,7 @@ It reaches your apps too: GTK, Qt and KDE apps, Ghostty, btop and the prompt. Mo
   dock and Settings from the keyboard.
 - **Small tools:** `record` (screen recording), `dropterm` (drop-down terminal), `webapp add "Name" URL` (a site as
   its own app), `remind 20m "Stand up"` (a reminder notification), `nv app` (run one app on the NVIDIA card),
-  `powermode`, `monswitch` (the shared monitor), `settings-snapshot` (restore points).
+  `powermode`, `monswitch` (the shared monitor), `settings-snapshot` (restore points), `calendar-events` (your calendars), `backup-status`.
 
 </details>
 

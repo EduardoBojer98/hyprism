@@ -5,7 +5,7 @@ import QtQuick
 
 // Calendar under the clock (click the date and time in the bar, `qs ipc call calendar toggle`):
 // today in large type, the month grid with dots on days that have events, and the selected day's
-// events plus what's coming up. Events come from Settings > Calendar: public holidays for a country
+// events plus what's coming up. Events come from Settings > Calendar: your own calendars (OwnCalendars), public holidays for a country
 // (date.nager.at, cached in ~/.cache/quickshell per year), worldwide observances and moon phases.
 // Scroll or the arrows change month; Today jumps back.
 Singleton {
@@ -20,6 +20,9 @@ Singleton {
     property var holidays: ({})            // "2026-01-07" -> ["Christmas Day"]
     property var loadedYears: ({})         // "RS-2026" -> true
     property var countries: []             // [{ countryCode, name }] for Settings
+    readonly property var own: OwnCalendars.days   // "2026-01-07" -> [{ title, time }]
+    readonly property string today: key(Sys.now)
+    onTodayChanged: now = new Date()       // what is coming up moves on at midnight
 
     function toggle() { popup.toggle() }
     function shift(n) { month = new Date(month.getFullYear(), month.getMonth() + n, 1) }
@@ -56,9 +59,9 @@ Singleton {
         return null
     }
 
-    // [{ title, kind: "holiday" | "day" | "moon", glyph? }] for one date
+    // [{ title, kind: "own" | "holiday" | "day" | "moon", glyph? }] for one date
     function eventsOn(d) {
-        const out = []
+        const out = (own[key(d)] ?? []).map(e => ({ title: (e.time ? e.time + "  " : "") + e.title, time: e.time, kind: "own" }))
         if (c.holidays) for (const t of holidays[key(d)] ?? []) out.push({ title: t, kind: "holiday" })
         if (c.observances) {
             const t = observances[key(d).slice(5)]
@@ -67,7 +70,7 @@ Singleton {
         if (c.moon) { const m = moonOn(d); if (m) out.push({ title: m.title, kind: "moon", glyph: m.glyph }) }
         return out
     }
-    function tone(kind) { return kind === "holiday" ? Theme.accent : Theme.subtext }   // a day off in the accent; observances and the moon quiet (red is not an error here)
+    function tone(kind) { return kind === "own" ? Theme.accent2 : kind === "holiday" ? Theme.accent : Theme.subtext }   // yours in the second accent, a day off in the accent; observances and the moon quiet (red is not an error here)
 
     // the first event from today on, for Spotlight's home view
     readonly property var next: {
@@ -81,7 +84,10 @@ Singleton {
 
     // the next few days with events after the selected one (two months ahead at most)
     readonly property var upcoming: after(selected)
-    readonly property var soon: after(now)     // from today, whatever day is selected (Settings)
+    readonly property var soon: {              // from now on, whatever day is selected (Settings, the widget): what is left of your day too
+        const time = Qt.formatTime(new Date(), "HH:mm")
+        return eventsOn(now).filter(e => e.kind === "own" && (!e.time || e.time >= time)).map(e => Object.assign({ date: now }, e)).concat(after(now)).slice(0, 4)
+    }
     function after(day) {
         holidays; c.holidays; c.observances; c.moon   // re-run when sources change
         const out = []

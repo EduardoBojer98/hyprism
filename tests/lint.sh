@@ -56,6 +56,10 @@ bash tests/metrics.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/agent-sessions.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
+bash tests/calendar-events.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
+bash tests/backup-status.sh | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/capture.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/no-hardcode.sh | grep -v '^ok'

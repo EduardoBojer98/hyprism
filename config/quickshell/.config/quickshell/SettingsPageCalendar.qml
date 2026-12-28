@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 
 // Calendar: what the calendar under the clock marks. Public holidays come from date.nager.at
-// (free, no account) for the chosen country; observances and moon phases are computed locally.
+// (free, no account) for the chosen country; observances and moon phases are computed locally; your own calendars are
+// OwnCalendars'.
 // Saved in Config.calendar; applied live.
 ColumnLayout {
     id: page
@@ -25,6 +26,35 @@ ColumnLayout {
             }
         }
     }
+
+    SettingGroup {
+        title: "Your calendars"
+        Repeater {
+            model: OwnCalendars.list
+            SettingRow {
+                required property var modelData
+                label: modelData.name
+                hint: OwnCalendars.errors[modelData.id] ?? "From " + modelData.from
+                ConfirmButton { enabled: !OwnCalendars.busy; label: "Remove"; ask: "Remove it?"; Accessible.name: text + " " + modelData.name; onConfirmed: OwnCalendars.remove(modelData.id) }
+            }
+        }
+        SettingRow {
+            label: "Add a calendar"
+            hint: OwnCalendars.note !== "" ? "That didn't work: " + OwnCalendars.note
+                : "Its iCal address, or an .ics file. Google: the calendar's settings, \"Secret address in iCal format\". Nextcloud: the calendar's share menu, \"Copy subscription link\". Read only"
+            TextField { id: calName; width: 110; placeholder: "Name"; accessibleName: "Name of the calendar" }
+            TextField { id: calAddress; width: 210; placeholder: "https://…"; accessibleName: "iCal address or file"; invalid: OwnCalendars.note !== ""; onAccepted: page.addCalendar() }
+            PillButton { enabled: !OwnCalendars.busy && calAddress.text.trim() !== ""; text: OwnCalendars.busy ? "Checking…" : "Add"; onClicked: page.addCalendar() }
+        }
+        SettingRow {
+            visible: OwnCalendars.list.length > 0
+            label: "Fetch now"
+            hint: "Happens by itself every half hour. The addresses are kept on this computer in a private file, not in an export of your settings"
+            PillButton { text: "Fetch"; onClicked: OwnCalendars.refresh() }
+        }
+    }
+    function addCalendar() { if (calAddress.text.trim() !== "" && !OwnCalendars.busy) OwnCalendars.add(calName.text.trim(), calAddress.text.trim()) }
+    Connections { target: OwnCalendars; function onAdded() { calName.text = ""; calAddress.text = "" } }
 
     SettingGroup {
         title: "Events"
