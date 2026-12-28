@@ -164,7 +164,7 @@ Loader {
                 Layout.rightMargin: 6
                 Layout.bottomMargin: 2
                 wrapMode: Text.Wrap
-                text: !Caffeine.active ? "Keeps the screen on and stops sleep. Stays on after a restart until you turn it off."
+                text: !Caffeine.active ? "Keeps the screen on and stops sleep. Always lasts until you turn it off, also after a restart."
                     : Caffeine.endsAt === 0 ? "Keeping the screen on until you turn it off."
                     : "Keeping the screen on until " + Qt.formatTime(new Date(Caffeine.endsAt), "HH:mm") + "  ·  " + Caffeine.remaining(ControlCenter.now.getTime())
                 color: Theme.subtext
@@ -172,7 +172,7 @@ Loader {
             }
             ControlCenterSectionLabel { text: Caffeine.active ? "Change to" : "Turn on for" }
             ControlCenterSegmented {
-                options: Caffeine.choices.map(m => m === 0 ? "Always" : Caffeine.label(m))
+                options: Caffeine.choices.map(Caffeine.label)
                 current: Caffeine.active ? Caffeine.choices.indexOf(Caffeine.minutes) : -1
                 onPicked: i => { Caffeine.start(Caffeine.choices[i]); ControlCenter.now = new Date() }
             }

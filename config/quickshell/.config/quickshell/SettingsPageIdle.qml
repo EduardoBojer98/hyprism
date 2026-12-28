@@ -63,7 +63,7 @@ ColumnLayout {
         title: "Caffeine"
         SettingRow {
             label: "Keep awake for"
-            hint: "Then the screen locks and the computer sleeps as usual again. While it is on, a cup shows in the bar's Quick settings"
+            hint: "Then the screen locks and the computer sleeps as usual again. Always: until you turn it off, also after a restart. While it is on, a cup shows in the bar's Quick settings"
             ConfigChoice { section: "caffeine"; key: "defaultMinutes"; values: Caffeine.choices; labels: Caffeine.choices.map(Caffeine.label) }
         }
         SettingRow {

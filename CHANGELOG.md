@@ -16,7 +16,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- Caffeine turns off after two hours, unless you chose another time in Settings → Lock & Sleep; it used to stay on until turned off.
+- Caffeine turns off after two hours, unless you chose another time in Settings → Lock & Sleep;
+  it used to stay on until turned off, which is still there as Always.
 
 ### Changed (widgets)
 

@@ -45,7 +45,7 @@ Singleton {
     Component.onCompleted: if (Config.loaded) Qt.callLater(restore)
     Connections { target: Config; function onLoadedChanged() { if (Config.loaded) Qt.callLater(root.restore) } }
     function toggle() { active ? stop() : start(Config.caffeine.defaultMinutes) }
-    function label(min) { return min === 0 ? "Until turned off" : min < 60 ? `${min} min` : `${min / 60} h` }
+    function label(min) { return min === 0 ? "Always" : min < 60 ? `${min} min` : `${min / 60} h` }
     // "45 min left" style text for the Control Center
     function remaining(now) {
         if (!active) return "Off"
