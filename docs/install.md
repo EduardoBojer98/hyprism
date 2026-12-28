@@ -117,7 +117,7 @@ The installer prints a warning for each and carries on.
 ## After installing
 
 1. Log out. Pick **Hyprland** at the login screen (or run `start-hyprland` from a text console).
-2. The first time, a **Welcome** panel offers a theme, light or dark, a bar layout and your keyboard layouts, and
+2. The first time, a **Welcome** panel offers light or dark, a bar layout and your keyboard layouts, and
    lists the keys to know. Tap `Super` to search, `Super+I` for Settings, `Super+/` for every shortcut. The
    "Welcome" action in the launcher shows it again.
 3. The installer sets a default app for folders, links, text, images and PDFs, only where you have none yet
@@ -176,8 +176,8 @@ Details, and what each one changes and how to undo it: [modules.md](modules.md).
 
 It pulls Hyprism (only when the repo has no edited files), updates the whole system and Flatpak apps, runs new migrations, adds
 new packages, relinks, runs module steps that are new or changed (asked first), and ends with the doctor. The same
-thing is **Settings → About → Update**. Settings → About also says when there are new changes (it looks every
-6 hours and when the page opens; About gets a dot in the sidebar) and lists them. The menu bar's **Updates** item
+thing is **Settings → Updates & Backups → Update everything**. That page also says when there are new changes (it looks every
+6 hours and when the page opens) and lists them. The menu bar's **Updates** item
 counts everything waiting (system packages, AUR, Flatpak, Hyprism), hides when nothing is, and runs this update
 on a click. Where the system has its own update checker (CachyOS), the list is that checker's.
 
@@ -194,7 +194,7 @@ on a click. Where the system has its own update checker (CachyOS), the list is t
 | `dev` | `develop` | the newest work, days or weeks before stable; it can break |
 
 Switching asks first, needs a repo with no edited files, and runs a full update. The same switch is **Settings →
-About → Channel**. Going from dev back to stable leaves your settings as dev's migrations left them. `rollback`
+Updates & Backups → Channel**. Going from dev back to stable leaves your settings as dev's migrations left them. `rollback`
 undoes an update, not a switch: to undo a switch, switch back.
 
 A migration is a one-time change that moves your files to a newer layout. Each runs once and is listed before it runs.

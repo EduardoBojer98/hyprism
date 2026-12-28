@@ -1,7 +1,7 @@
 # The bar
 
-The bar is the Dynamic Island: a pill on the left, the island in the middle and a pill on the right, at the top of the screen. Weather, Control Center, system, keyboard and Coding agents grow out of their pill when opened. What sits in it is a list of **items**. Each item is
-its own small folder, and each has its own settings.
+The bar is an island at the top centre of the screen with a pill on each side. Panels open out of the item you click. What sits in
+it is a list of **items**, each a small folder with its own settings.
 
 ## Where things are
 
@@ -30,8 +30,8 @@ Nothing else lists the items: a folder with `Item.qml` and `defaults.json` is an
 
 Every item can sit in the bar as often as you like (only the dock, `apps`, is one of a kind). Each copy is an
 **instance** with settings of its own: the first is the plain id (`clock`), the next ones are `clock#2`, `clock#3`…
-In Settings → Menu Bar → "Add to the bar", an item already on the bar is added again as a new copy, and Selected item
-edits only the copy you picked. A copy's settings go when it leaves the last list it was on.
+In Settings → Menu Bar → "Add to the bar", an item already on the bar is added again as a new copy, and clicking a
+copy edits only that one. A copy's settings go when it leaves the last list it was on.
 
 ```json
 "bar": {
@@ -50,8 +50,8 @@ and only the one that opened it lights up.
 ## The clock
 
 What each clock shows: time on or off, 24-hour, seconds, date on or off, weekday / day / month / year, which comes
-first and what goes between, or a Qt date pattern of your own (`"ddd d MMM, HH:mm"`). Settings → Menu Bar → Selected
-item has the switches and a live preview; the keys are in
+first and what goes between, or a Qt date pattern of your own (`"ddd d MMM, HH:mm"`). Click the clock in Settings → Menu
+Bar for the switches and a live preview; the keys are in
 [the clock's README](../config/quickshell/.config/quickshell/bar/items/clock/README.md). `bar.clock24` and
 `bar.seconds` are what a clock uses until it has its own (`bar.clock24` is also the lock screen's).
 
@@ -121,11 +121,11 @@ Readings: per-core CPU, frequency, load, temperature, memory, swap, disk space a
 
 ## One layout, starting points and screens
 
-The bar is one layout for every screen and every theme: `bar.layout` holds its items and the
-dock's place. Until you change something it is empty and the bar follows the theme; your first edit in
+`bar.layout` holds the bar's items and the dock's place, for every screen. Until you change something it is empty and the
+bar shows its default items; your first edit in
 Settings → Menu Bar (or Settings → Dock → Position) copies what is on screen into it. "Standard" under the ready-made layouts empties it again.
-With the island (the top bar since the redesign) only `start`, `center` and `end` apply: the island fixes the edge
-(top), the size and the shape, so `edge`, `size` and `floating` are kept in old files but ignored. Settings → Menu Bar edits an item in a sheet (click an item, change it, close or cancel). Settings → Menu Bar → Island
+Only `start`, `center` and `end` apply to the bar; old files may still hold `edge`, `size` and `floating`, which do nothing.
+Settings → Menu Bar edits an item in a sheet (click an item, change it, close or cancel). Settings → Menu Bar → Island
 holds the island's own options (24-hour time, spacing).
 
 With the island, `start` is the left pill, `end` the right pill and `center` is the island itself, drawn in order
@@ -157,5 +157,5 @@ An id that isn't an item is skipped. Example, a laptop with an external monitor:
 }
 ```
 
-`DP-1` shows its own three lists; every other screen follows `layout`. Settings → Menu Bar → Item settings edits the settings
-above for any item in the layout.
+`DP-1` shows its own three lists; every other screen follows `layout`. Click an item in Settings → Menu Bar to edit the
+settings above.

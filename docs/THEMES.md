@@ -1,17 +1,11 @@
-# Themes
+# The look
 
-A theme is a whole desktop design: colours, fonts, corners, spacing, the bar and dock look, how panels open, the lock
-screen, the terminal colours and the wallpaper. Every theme has a dark and a light half.
+Hyprism has one look, **Lumen**: black and charcoal with one emerald accent, in a dark and a light half. It covers the shell, the
+windows, the lock screen, the terminal, your apps and the wallpaper.
 
-One ships: **Lumen**, black and charcoal with one emerald accent, the Dynamic Island's look (2026-12-10). Atlas,
-Console, Glass, Reactor, Pebble, Poster and Monolith were removed; if you used one, you are moved to Lumen with your
-adjustments kept (Config.qml `renamedThemes`, migrations 0006 and 0008).
-
-There is one look and no theme switching. Settings → **Appearance** changes it for the whole desktop: light or
-dark, the accent and second colour (or colours from your wallpaper), corners, gaps, window frame, font, text size and
-window motion. Your changes are kept in `settings.json` (`appearance.custom.lumen`); each control's first choice is
-the default. A custom accent is nudged lighter or darker until it reads on the panels of the half you're on, and
-without a second colour of your own the second one follows your accent.
+Settings → Appearance changes it: light or dark, the accent and second colour (or colours from your wallpaper), corners, gaps,
+window borders, font, text size and motion. Save the result under **My looks**. Your changes are in `settings.json` under
+`appearance.custom.lumen`. An accent that would be hard to read is nudged lighter or darker.
 
 `themes/lumen/` holds the design itself:
 
@@ -90,5 +84,5 @@ prompt (starship), the app picker (fuzzel), the cursor and icon theme, and the w
   the theme's colours in its `[palettes.hyprism]` block. New prompts pick it up at once.
 - Qt: `~/.config/qt6ct/qt6ct.conf` is written only if you have none; your own is never overwritten.
 
-Still to do: the login screen. It runs as another user before you log in and differs per distro's display
-manager, so there is no one place for the theme to write to.
+- Login screen: the `greeter` module copies the colours when it is set up. After a change, run
+  `./install.sh --step greeter/10-greetd.sh`.

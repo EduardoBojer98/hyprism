@@ -41,6 +41,9 @@ Login ─► Hyprland reads ~/.config/hypr/hyprland.lua
 | Capture | `CapturePanel.qml`, `config/scripts/.local/lib/hyprism/capture.sh`, `screenshot`, `record` | `Print` opens the capture bar; the scripts share `capture.sh` (grim + slurp + Satty, wf-recorder). |
 | Weather | `Weather.qml`, `WeatherView.qml`, `WeatherSky.qml`, `WeatherSums.js`, `SettingsPageWeather.qml` | Saved places, one cached request, Open-Meteo. |
 | Shell | `config/quickshell/.config/quickshell/` | One file per panel. `shell.qml` is the root. `ConfigData.qml` holds every user default, `Config.qml` loads, saves and validates `settings.json` and answers IPC (`qs ipc call config set …`). `SettingsApp.qml` and `SettingsPage*.qml` are the Settings app (`Super+I`). `Actions.qml` (with `BuiltinActions.qml` and `Conditions.qml`) is the one list of actions every surface runs; `Displays.qml` owns screen layouts and presets. |
+| Calendar | `Calendar.qml`, `OwnCalendars.qml`, `calendar-events` | Holidays, observances and your own iCal calendars. The script fetches them and works out what repeats; the addresses never reach `settings.json`. |
+| Backup status | `Backup.qml`, `backup-status` | Which backup program is there and when it last finished, for Settings. |
+| Languages | `Tr.qml`, `lang/<id>.json` | Shared components show their text through `Tr.t()`; what has no translation stays English. `tests/translations.py` checks the files. |
 | Scripts | `config/scripts/.local/bin/` | `theme-wallpaper`, `screenshot`, `keyboards` (the ones connected), `screentext` (OCR), `record`, `dropterm`, `webapp`, `remind`, `monswitch` (DDC/CI input switch), `panel` (lid, tablet mode), `powermode`, `nv` (run on NVIDIA), `clipstore`, `settings-snapshot` (restore points), `calendar-events` (your own calendars), `backup-status` (is there a backup, how old), `emojipick`, `startup-apps`, `installed-apps`, `layout-keys` (a keyboard layout's letters), `theme-add`, `hypr-plugins`, `hardware-check` (a notice at login when the hardware changed). |
 | Fonts | `config/fonts/.local/share/fonts/hyprism/` | OFL fonts the themes use that the distros don't package (licences beside them). |
 | Apps | `config/ghostty`, `config/fish`, `config/starship`, `config/fuzzel`, `config/fastfetch`, `config/satty`, `config/chrome`, `config/arch-update`, `config/wallpapers` | Each mirrors `~`. |
@@ -51,7 +54,7 @@ Login ─► Hyprland reads ~/.config/hypr/hyprland.lua
 
 | What | File |
 |---|---|
-| The whole look: colours, fonts, shapes, bar style and items, dock, motion | `themes/<id>/theme.json` (rules: `docs/DESIGN.md`); adjust per theme in Settings → Appearance → Themes |
+| The whole look: colours, fonts, shapes, bar style and items, dock, motion | `themes/<id>/theme.json` (rules: `docs/DESIGN.md`); adjust per theme in Settings → Theme |
 | Bar place, size and items; dock place | Settings → Menu Bar, Settings → Dock (`bar.layout`, `bar.monitors`; `Config.dock`) |
 | Defaults of every Settings option | `config/quickshell/.config/quickshell/ConfigData.qml` |
 | Keybinds | `config/hypr/.config/hypr/modules/binds.lua` (Super+/ shows them; Settings can override) |

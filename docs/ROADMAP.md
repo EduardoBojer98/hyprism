@@ -1,23 +1,19 @@
 # Roadmap
 
-What is left, newest decisions first. Done work moves to `CHANGELOG.md`; the reasons to `DECISIONS.md`.
+What is left. Done work is in `CHANGELOG.md`, the reasons in `DECISIONS.md`.
+
+## Next
+
+- Release 2.1.0.
+- Translations: most of the text is English only, and sentences with a value in them can't be translated yet.
+- Memory: the shell takes about 360 MB on a test desktop and 650 to 800 MB with three screens and widgets on each.
+- Split `SettingsApp.qml` and `Island.qml`, the two largest files.
 
 ## Open
 
-- Displays: the bar's per-screen settings (`bar.monitors`) still keyed by port name. The launcher still opens on
-  the focused screen; `Displays.popupScreen` (the main screen, else the focused one) is there for it.
-- Displays: matching by description is untested on real hardware (test desktops have no descriptions).
-- Actions: Control Center tiles are small only.
-- Memory: the shell is about 400 MB on a test desktop, mostly Qt and the theme's images; the surfaces are
-  measured, nothing big is left there.
-- Test desktops (`tests/nested.sh`) don't load `~/.config/hypr/settings/*.lua` (Hyprland follows the
-  `hyprland.lua` link into the repo), so binds and settings written there can't be tested there yet.
-- `qs ipc call config set … '[…]'`: the command line drops the outer brackets of a list; start the value with a
-  space (`' [ … ]'`).
-- Themes, look and feel pass (asked 2026-11-20; contrast and the system panel's overflow are done):
-  - Every popup in every theme, light and dark, side by side from `tests/nested.sh`: spacing, alignment and the
-    type scale the same across the system panel, Control Center, calendar, weather, power, launcher and
-    notifications; nothing clipped or elided at 12 px caption / 13 px label.
-  - Wide display fonts (custom themes): the system panel shrinks big numbers and halves stat grids; check
-    the other popups for the same squeeze (calendar header, weather, Control Center tile labels).
-  - Choose: one theme reworked in depth first, or a polish pass over all three. Not started; needs your pick.
+- Untested on real use: resizing blocks by dragging in the Tiles, Rows and Shelf layouts, the media controls with a real player,
+  unplugging a screen, matching monitors by description.
+- The bar's per-screen settings (`bar.monitors`) are still kept by port name.
+- Test desktops don't load `~/.config/hypr/settings/*.lua`, so shortcuts and settings written there can't be tested there.
+- `qs ipc call config set` drops the outer brackets of a list: start the value with a space (`' [ … ]'`).
+- Wide fonts of your own: check the calendar header, weather and Control Center labels for squeezed text.
