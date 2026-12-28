@@ -16,7 +16,7 @@ Item {
     Text {
         id: shTitle
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-        text: sh.title
+        text: Tr.t(sh.title)
         color: Theme.text
         font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
     }
@@ -39,7 +39,7 @@ Item {
         anchors.fill: parent
         enabled: sh.detail !== ""
         Accessible.role: Accessible.Button
-        Accessible.name: sh.title
+        Accessible.name: Tr.t(sh.title)
         Accessible.onPressAction: sh.clicked()
         cursorShape: Qt.PointingHandCursor
         onClicked: sh.clicked()

@@ -31,7 +31,7 @@ Rectangle {
         spacing: Theme.spaceXs + 2
         Text { visible: !chip.it.icon; anchors.verticalCenter: parent.verticalCenter; text: chip.it.glyph; color: Theme.accent; font { family: Theme.iconFont; pixelSize: Theme.glyph } }
         IconImage { visible: !!chip.it.icon; anchors.verticalCenter: parent.verticalCenter; implicitSize: Theme.glyph + 2; source: chip.it.icon ? Quickshell.iconPath(chip.it.icon, "application-x-executable") : "" }
-        Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 180); elide: Text.ElideRight; text: chip.it.label; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontLabel } }
+        Text { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 180); elide: Text.ElideRight; text: Tr.t(chip.it.label); color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontLabel } }
     }
     MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: chip.add(); Accessible.ignored: true }
 }

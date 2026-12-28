@@ -19,7 +19,7 @@ ColumnLayout {
         color: linkArea.containsMouse ? Theme.fillHover : "transparent"
         Text {
             anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
-            text: link.label
+            text: Tr.t(link.label)
             color: Theme.text
             font { family: Theme.font; pixelSize: Theme.fontLabel }
         }

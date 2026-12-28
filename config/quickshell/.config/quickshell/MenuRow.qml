@@ -33,7 +33,7 @@ Rectangle {
     Keys.onEnterPressed: row.clicked()
     Keys.onSpacePressed: row.clicked()
     Accessible.role: Accessible.MenuItem
-    Accessible.name: label
+    Accessible.name: Tr.t(label)
     Accessible.checkable: checked
     Accessible.checked: checked
     Accessible.focusable: true
@@ -63,7 +63,7 @@ Rectangle {
         }
         Text {
             Layout.fillWidth: true
-            text: row.label
+            text: Tr.t(row.label)
             elide: Text.ElideRight
             color: row.ink
             font { family: Theme.font; pixelSize: Theme.fontSize; weight: row.bold ? Font.DemiBold : Font.Normal }

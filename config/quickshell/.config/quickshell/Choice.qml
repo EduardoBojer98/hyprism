@@ -46,7 +46,7 @@ Rectangle {
                 height: (choice.natural > choice.maxWidth ? choice.line : choice.height) - 6
                 radius: Theme.radius === 0 ? 0 : height / 2
                 Accessible.role: Accessible.RadioButton
-                Accessible.name: String(modelData)
+                Accessible.name: Tr.t(String(modelData))
                 Accessible.checkable: true
                 Accessible.checked: index === choice.current
                 Accessible.focusable: true
@@ -56,7 +56,7 @@ Rectangle {
                 Text {
                     id: label
                     anchors.centerIn: parent
-                    text: modelData
+                    text: Tr.t(modelData)
                     color: index === choice.current ? (Theme.selectInverse ? Theme.segOnText : Theme.text) : Theme.subtext
                     font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium }
                 }

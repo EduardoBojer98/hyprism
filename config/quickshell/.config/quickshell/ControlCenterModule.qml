@@ -29,7 +29,7 @@ ControlCenterTile {
             Text {
                 id: headerTitle
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-                text: mod.title
+                text: Tr.t(mod.title)
                 color: Theme.text
                 font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
             }

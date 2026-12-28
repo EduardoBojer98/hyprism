@@ -24,7 +24,7 @@ Item {
     Component.onCompleted: {
         const found = []
         for (const c of slot.children) {
-            if (c.accessibleName === "") c.accessibleName = row.label
+            if (c.accessibleName === "") c.accessibleName = Tr.t(row.label)
             c.y = Qt.binding(() => (slot.height - c.height) / 2)   // a field beside a taller button stays level with it
             if (c.maxWidth !== undefined) c.maxWidth = Qt.binding(() => row.width > 0 ? Array.from(slot.children).reduce((w, o) => o === c || !o.visible ? w : w - o.width - slot.spacing, row.width - 32) : Infinity)
             if (c.key && (c.section || c.adjusts)) found.push((c.adjusts ? "theme" : c.section) + "." + c.key)
@@ -61,7 +61,7 @@ Item {
         Text {
             id: name
             width: parent.width - (row.changed ? 26 : 0)
-            text: row.label
+            text: Tr.t(row.label)
             color: Theme.text
             elide: Text.ElideRight
             font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.Medium }
@@ -98,7 +98,7 @@ Item {
         Text {
             visible: row.hint !== ""
             width: parent.width
-            text: row.hint
+            text: Tr.t(row.hint)
             color: Theme.subtext   // readable copy: secondary text (4.5:1+), not the faint tone
             wrapMode: Text.Wrap
             font { family: Theme.font; pixelSize: Theme.fontCaption }

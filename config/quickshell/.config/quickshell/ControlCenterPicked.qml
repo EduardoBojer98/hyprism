@@ -16,7 +16,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Theme.spaceS
         Text { text: sel.it.glyph; color: Theme.accent; font { family: Theme.iconFont; pixelSize: Theme.glyphL } }
-        Text { Layout.fillWidth: true; text: sel.it.label; elide: Text.ElideRight; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
+        Text { Layout.fillWidth: true; text: Tr.t(sel.it.label); elide: Text.ElideRight; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fontSize; weight: Font.DemiBold } }
         PillButton { text: "Remove"; onClicked: ControlCenter.remove(sel.blockId) }
     }
     Text {

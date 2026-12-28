@@ -10,7 +10,7 @@ Item {
     height: bar.trackH
     Text {
         anchors { left: parent.left; leftMargin: Theme.ccWell + Theme.spaceS; right: pct.left; rightMargin: Theme.spaceS; verticalCenter: parent.verticalCenter }
-        text: words.bar.label
+        text: Tr.t(words.bar.label)
         elide: Text.ElideRight
         color: words.ink
         font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }

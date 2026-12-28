@@ -109,4 +109,5 @@ A sub-agent's report is not proof. The lead reads the diff and runs the checks.
 | A hardware module | copy `modules/_template/`, write `detect` (exit 0 when the hardware is present), list packages, add a `doctor` |
 | A bar item | copy `bar/items/_template/`, edit the three files |
 | A metric | one entry in `services/Metrics.qml`'s registry and a line in `docs/bar.md` |
+| A language | `python3 tests/translations.py missing ID` lists the texts; save them as `lang/ID.json` with a `"_name"`. New shared components show text through `Tr.t()` |
 | A migration | next number in `migrations/`, safe to run twice, works under `--dry-run` |

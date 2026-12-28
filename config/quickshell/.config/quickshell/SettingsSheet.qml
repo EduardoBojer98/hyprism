@@ -72,7 +72,7 @@ Item {
         transform: Translate { y: sh.shown || !Theme.moves ? 0 : Theme.spaceS; Behavior on y { NumberAnimation { duration: Theme.enter; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve } } }
         Behavior on scale { NumberAnimation { duration: sh.shown ? Theme.enter : Theme.exit; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve } }
         Accessible.role: Accessible.Dialog
-        Accessible.name: sh.title
+        Accessible.name: Tr.t(sh.title)
 
         MouseArea { anchors.fill: parent }   // a click on the card isn't a click outside
         Keys.onEscapePressed: sh.cancel()
@@ -95,7 +95,7 @@ Item {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: sh.title
+                    text: Tr.t(sh.title)
                     elide: Text.ElideRight
                     color: Theme.text
                     font { family: Theme.displayFont; pixelSize: Theme.fontHeading; weight: Font.DemiBold }

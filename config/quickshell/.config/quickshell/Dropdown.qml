@@ -28,7 +28,7 @@ Item {
     FocusRing { radius: Theme.radiusSmall + 3 }
     property string accessibleName: ""
     Accessible.role: Accessible.ComboBox
-    Accessible.name: dd.accessibleName !== "" ? dd.accessibleName : dd.current
+    Accessible.name: dd.accessibleName !== "" ? dd.accessibleName : Tr.t(dd.current)
     Accessible.description: dd.accessibleName !== "" ? dd.current : ""
     Accessible.focusable: true
     Accessible.onPressAction: dd.open = !dd.open
@@ -40,7 +40,7 @@ Item {
         border { color: dd.open ? Theme.accent : Theme.stroke; width: 1 }
         Text {
             anchors { left: parent.left; leftMargin: 12; right: chevron.left; verticalCenter: parent.verticalCenter }
-            text: dd.isCustom ? dd.current + " (custom)" : dd.current
+            text: dd.isCustom ? dd.current + " (custom)" : Tr.t(dd.current)
             elide: Text.ElideRight
             color: Theme.text
             font { family: Theme.font; pixelSize: Theme.fontLabel }
@@ -122,7 +122,7 @@ Item {
                     height: Math.max(26, Theme.fontLabel + 14)   // grows with Settings > Text size
                     radius: Theme.radiusSmall
                     Accessible.role: Accessible.MenuItem
-                    Accessible.name: modelData
+                    Accessible.name: Tr.t(modelData)
                     Accessible.checkable: true
                     Accessible.checked: modelData === dd.current
                     Accessible.onPressAction: { dd.open = false; dd.picked(modelData) }
@@ -137,7 +137,7 @@ Item {
                     }
                     Text {
                         anchors { left: parent.left; leftMargin: 8 + Theme.fontLabel + 4; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                        text: dd.isCustom && index === 0 ? modelData + " (custom)" : modelData
+                        text: dd.isCustom && index === 0 ? modelData + " (custom)" : Tr.t(modelData)
                         elide: Text.ElideRight
                         color: lit ? Theme.accentText : Theme.text
                         font { family: Theme.font; pixelSize: Theme.fontLabel }

@@ -348,6 +348,7 @@ Every setting, with its type, default and meaning. This file is generated from `
 | Setting | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `languages` | `list<string>` | `["en_US"]` | glibc locale ids; the first is the apps' language, the rest fallbacks |
+| `shell` | `string` | `""` | Hyprism's own words: a file in lang/ ("sr@latin"), "" = English |
 | `formats` | `string` | `""` | locale id for dates, numbers, units; "" = the first language |
 
 ## startup

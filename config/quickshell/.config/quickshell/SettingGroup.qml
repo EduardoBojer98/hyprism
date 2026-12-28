@@ -13,7 +13,7 @@ ColumnLayout {
 
     Text {
         visible: group.title !== ""
-        text: group.title
+        text: Tr.t(group.title)
         leftPadding: 4
         color: Theme.subtext
         font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }

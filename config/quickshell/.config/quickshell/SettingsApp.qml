@@ -49,6 +49,7 @@ Singleton {
     readonly property var sections: allGroups.map(g => Object.assign({}, g, { pages: g.pages.filter(p => (p !== "asus" || Machine.asus) && (p !== "touch" || Inputs.hasTouchscreen || Osk.installed)) }))
     readonly property var currentGroup: sections.find(g => g.id === section) ?? sections[0]
     function pageName(id) { return allSections.find(p => p.id === id)?.name ?? "" }
+    function pageTitle(id) { return Tr.t(pageName(id)) }
 
     // Pages: what each SettingsPage<Id>.qml is called, and the words search finds it by (Spotlight searches these too)
     readonly property var allSections: [
@@ -114,7 +115,7 @@ Singleton {
         if (!words.length) return []
         const visible = [].concat(...sections.map(g => g.pages.map(p => ({ page: p, group: g.name }))))   // no flatMap in this JS engine
         return visible.map(v => Object.assign({ group: v.group }, allSections.find(x => x.id === v.page)))
-            .filter(p => p.id && words.every(w => (p.name + " " + p.group + " " + p.keys).toLowerCase().includes(w)))
+            .filter(p => p.id && words.every(w => (p.name + " " + p.group + " " + p.keys + " " + Tr.t(p.name)).toLowerCase().includes(w)))
             .sort((a, b) => words.every(w => b.name.toLowerCase().includes(w)) - words.every(w => a.name.toLowerCase().includes(w)))   // a page's own name first
     }
     readonly property var rowResults: {
@@ -122,7 +123,7 @@ Singleton {
         if (!words.length) return []
         const shown = [].concat(...sections.map(g => g.pages))
         const hit = (r, text) => words.every(w => text.toLowerCase().includes(w))
-        const found = rowIndex.filter(r => shown.includes(r.page) && hit(r, r.label + " " + r.hint + " " + r.group))
+        const found = rowIndex.filter(r => shown.includes(r.page) && hit(r, r.label + " " + r.hint + " " + r.group + " " + Tr.t(r.label)))
         // labels that match beat hints that match
         found.sort((a, b) => hit(b, b.label) - hit(a, a.label))
         return found.slice(0, 12)
@@ -440,7 +441,7 @@ Singleton {
                         }
                         Repeater {   // search results replace the groups while there is a query: pages first
                             model: root.results
-                            SettingsSearchResult { required property var modelData; glyph: modelData.glyph; title: modelData.name; place: modelData.group; onChosen: win.pick(modelData) }
+                            SettingsSearchResult { required property var modelData; glyph: modelData.glyph; title: Tr.t(modelData.name); place: Tr.t(modelData.group); onChosen: win.pick(modelData) }
                         }
                         Text {
                             visible: root.rowResults.length > 0
@@ -451,8 +452,8 @@ Singleton {
                         }
                         Repeater {   // then single settings
                             model: root.rowResults
-                            SettingsSearchResult { required property var modelData; onChosen: win.pick(modelData); glyph: root.allSections.find(p => p.id === modelData.page)?.glyph ?? ""; title: modelData.label
-                                           place: root.pageName(modelData.page) + (modelData.group ? " \u203A " + modelData.group : "") }
+                            SettingsSearchResult { required property var modelData; onChosen: win.pick(modelData); glyph: root.allSections.find(p => p.id === modelData.page)?.glyph ?? ""; title: Tr.t(modelData.label)
+                                           place: root.pageTitle(modelData.page) + (modelData.group ? " \u203A " + Tr.t(modelData.group) : "") }
                         }
 
                         Repeater {
@@ -504,12 +505,12 @@ Singleton {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: sidebar.width - 24 - 54
                                             elide: Text.ElideRight
-                                            text: modelData.name
+                                            text: Tr.t(modelData.name)
                                             color: Theme.text
                                             font { family: Theme.font; pixelSize: Theme.fontLabel; weight: current ? Font.DemiBold : Font.Normal }
                                         }
                                     }
-                                    MouseArea { id: navArea; Accessible.role: Accessible.Button; Accessible.name: modelData.name; Accessible.onPressAction: root.show(modelData.id); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.show(modelData.id) }
+                                    MouseArea { id: navArea; Accessible.role: Accessible.Button; Accessible.name: Tr.t(modelData.name); Accessible.onPressAction: root.show(modelData.id); anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.show(modelData.id) }
                                 }
                                 // submenu: the open group's pages
                                 Repeater {
@@ -537,7 +538,7 @@ Singleton {
                                         }
                                         Text {
                                             anchors { left: parent.left; leftMargin: 44; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                                            text: root.pageName(modelData)
+                                            text: root.pageTitle(modelData)
                                             elide: Text.ElideRight
                                             color: parent.current ? Theme.text : Theme.subtext
                                             font { family: Theme.font; pixelSize: Theme.fontLabel; weight: parent.current ? Font.DemiBold : Font.Normal }
@@ -587,7 +588,7 @@ Singleton {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: root.pageName(root.pageId)
+                    text: root.pageTitle(root.pageId)
                     elide: Text.ElideRight
                     color: Theme.text
                     font { family: Theme.displayFont; pixelSize: Theme.fontHeading + 1; weight: Theme.displayWeight > Font.Medium ? Theme.displayWeight : Font.Bold }

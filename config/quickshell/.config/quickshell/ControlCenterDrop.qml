@@ -50,7 +50,7 @@ Rectangle {
             }
             Text {
                 Layout.fillWidth: true
-                text: drop.title
+                text: Tr.t(drop.title)
                 elide: Text.ElideRight
                 color: Theme.text
                 font { family: Theme.font; pixelSize: Theme.fontTitle; weight: Font.DemiBold }

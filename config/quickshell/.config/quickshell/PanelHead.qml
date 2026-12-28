@@ -39,7 +39,7 @@ Item {
             Text {
                 width: parent.width
                 elide: Text.ElideRight
-                text: head.title
+                text: Tr.t(head.title)
                 color: Theme.text
                 font { family: Theme.font; pixelSize: Theme.fontTitle; weight: Font.DemiBold }
             }

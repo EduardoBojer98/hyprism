@@ -99,7 +99,7 @@ Rectangle {
         Text {
             id: name
             width: words.inline && tile.full ? Math.min(implicitWidth, parent.width * 0.6) : parent.width
-            text: tile.it.label
+            text: Tr.t(tile.it.label)
             elide: Text.ElideRight
             color: tile.ink
             font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
@@ -111,7 +111,7 @@ Rectangle {
             y: words.inline ? (parent.height - height) / 2 : name.implicitHeight
             width: parent.width - x - (more.visible ? more.width + 3 : 0)
             horizontalAlignment: words.inline ? Text.AlignRight : Text.AlignLeft
-            text: tile.it.status ?? ""
+            text: Tr.t(tile.it.status ?? "")
             elide: Text.ElideRight
             color: tile.lit ? Qt.alpha(Theme.accentText, 0.82) : Theme.subtext
             font { family: Theme.font; pixelSize: Theme.fontCaption }

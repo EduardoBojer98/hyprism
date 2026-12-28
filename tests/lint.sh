@@ -52,6 +52,8 @@ fi
 
 # --- themes, and the scripts with logic
 python3 tests/themes.py || fail=1
+python3 tests/translations.py | grep -v '^ok'
+((PIPESTATUS[0] == 0)) || fail=1
 bash tests/metrics.sh | grep -v '^ok'
 ((PIPESTATUS[0] == 0)) || fail=1
 bash tests/agent-sessions.sh | grep -v '^ok'

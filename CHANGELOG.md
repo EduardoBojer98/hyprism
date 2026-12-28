@@ -11,6 +11,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 - Settings → Updates & Backups says which program backs up your files and when it last did, and Settings → Home warns when there
   is none or the last backup is more than two weeks old.
 - Searching in Settings finds what is inside a bar item's own settings, such as the clock's weekday, and opens them.
+- The desktop's own words can be in another language: Settings → Language & Region → Language of the desktop. Serbian (Latin) is
+  started, with the page names, groups and buttons; the rest stays in English. A language is one file in `lang/`.
 
 ### Changed
 

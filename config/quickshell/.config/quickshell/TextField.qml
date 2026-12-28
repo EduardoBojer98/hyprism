@@ -9,7 +9,7 @@ Rectangle {
     signal accepted()
     property string accessibleName: ""
     Accessible.role: Accessible.EditableText
-    Accessible.name: accessibleName !== "" ? accessibleName : placeholder
+    Accessible.name: accessibleName !== "" ? accessibleName : Tr.t(placeholder)
     Accessible.focusable: true
     onActiveFocusChanged: if (activeFocus) input.forceActiveFocus()   // focus given to the field goes to its text
 
@@ -27,6 +27,6 @@ Rectangle {
         selectionColor: Theme.accent
         font { family: Theme.font; pixelSize: Theme.fontSize }
         onAccepted: parent.accepted()
-        Text { visible: !input.text; text: parent.parent.placeholder; color: Theme.muted; font: input.font; anchors.verticalCenter: parent.verticalCenter }
+        Text { visible: !input.text; text: Tr.t(parent.parent.placeholder); color: Theme.muted; font: input.font; anchors.verticalCenter: parent.verticalCenter }
     }
 }

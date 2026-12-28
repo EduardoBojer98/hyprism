@@ -102,7 +102,7 @@ Singleton {
                    borderColors: "list", borderAnimate: "bool", rainbowSpeed: [1, 10], rainbowOnBattery: "bool" },
         calendar: { holidays: "bool", country: "string", localNames: "bool", observances: "bool", moon: "bool",
                     weekNumbers: "bool", firstDay: ["monday", "sunday"] },
-        language: { languages: "list", formats: "string" },
+        language: { languages: "list", formats: "string", shell: "string" },
         startup: { apps: "list" },
         system: { taskManager: "string", welcomed: "bool", recentSettings: "list" },
         wallpaper: { folders: "list", current: "string", slideshow: "bool", interval: [1, 1440],

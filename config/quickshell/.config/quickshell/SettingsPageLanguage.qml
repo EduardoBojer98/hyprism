@@ -83,6 +83,20 @@ ColumnLayout {
     }
 
     SettingGroup {
+        title: "Hyprism"
+        SettingRow {
+            label: "Language of the desktop"
+            hint: "Settings, the Control Center and menus. What isn't translated yet stays in English; apps follow the list below"
+            saves: ["language.shell"]
+            Dropdown {
+                options: ["English"].concat(Tr.list.map(l => l.name))
+                current: Tr.list.find(l => l.id === Config.language.shell)?.name ?? "English"
+                onPicked: v => Config.set("language", "shell", Tr.list.find(l => l.name === v)?.id ?? "")
+            }
+        }
+    }
+
+    SettingGroup {
         title: "Preferred languages"
         Repeater {
             model: page.chosen
@@ -205,7 +219,7 @@ ColumnLayout {
 
     Text {
         Layout.fillWidth: true
-        text: (page.status ? page.status + "  " : "") + "Changes apply to apps after you log out and back in. The shell's own menus stay in English."
+        text: (page.status ? page.status + "  " : "") + "Changes apply to apps after you log out and back in."
         color: Theme.subtext
         wrapMode: Text.Wrap
         font { family: Theme.font; pixelSize: Theme.fontCaption }

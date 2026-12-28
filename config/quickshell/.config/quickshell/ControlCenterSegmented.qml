@@ -53,7 +53,7 @@ Rectangle {
                     anchors.centerIn: parent
                     width: Math.min(implicitWidth, parent.width - 4)
                     elide: Text.ElideRight
-                    text: seg.glyphs[index] ?? modelData
+                    text: seg.glyphs[index] ?? Tr.t(modelData)
                     color: seg.current === index ? (Theme.selectInverse ? Theme.segOnText : seg.quiet ? Theme.text : Theme.thumbText) : segArea.containsMouse ? Theme.text : Theme.subtext
                     font { family: seg.glyphs.length ? Theme.iconFont : Theme.font; pixelSize: seg.glyphs.length ? Theme.glyphL : Theme.fontCaption; weight: Font.DemiBold }
                     Behavior on color { ColorAnimation { duration: Theme.animFast } }

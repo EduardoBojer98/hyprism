@@ -13,7 +13,7 @@ Rectangle {
     Keys.onReturnPressed: btn.clicked()
     FocusRing {}
     Accessible.role: Accessible.Button
-    Accessible.name: btn.text
+    Accessible.name: Tr.t(btn.text)
     Accessible.focusable: true
     Accessible.onPressAction: btn.clicked()
 
@@ -33,7 +33,7 @@ Rectangle {
     Text {
         id: label
         anchors.centerIn: parent
-        text: btn.text
+        text: Tr.t(btn.text)
         color: btn.filled ? Theme.accentText : btn.enabled ? Theme.text : Theme.muted
         font { family: Theme.font; pixelSize: Theme.fontLabel; weight: Font.DemiBold }
     }

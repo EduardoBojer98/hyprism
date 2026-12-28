@@ -291,6 +291,7 @@ JsonAdapter {
     }
     property JsonObject language: JsonObject {
         property list<string> languages: ["en_US"]   // glibc locale ids; the first is the apps' language, the rest fallbacks
+        property string shell: ""                    // Hyprism's own words: a file in lang/ ("sr@latin"), "" = English
         property string formats: ""                  // locale id for dates, numbers, units; "" = the first language
     }
     property JsonObject startup: JsonObject {
