@@ -26,6 +26,10 @@ WidgetBody {
         WidgetLabel { visible: !b.tiny; width: parent.width; look: "title"; text: Weather.hasPlace ? "No forecast yet" : "Where are you?" }
         WidgetLabel { visible: b.rows > 1; width: parent.width; look: "caption"; text: Weather.hasPlace ? "It loads once there is internet." : "Click to choose your city."; wrapMode: Text.Wrap }
     }
+    // rain and snow fall for a while when the widget appears and under the pointer, then hang still: on the desktop it is
+    // always there, and falling flakes redraw every screen all day
+    HoverHandler { id: over }
+    Timer { id: shower; running: b.live; interval: Theme.pulse * 10 }
     WeatherSky {
         anchors.fill: parent
         visible: Weather.ready
@@ -36,7 +40,7 @@ WidgetBody {
         at: b.light.at
         phase: Sums.moonPhase(Date.now())
         south: (Weather.places[0]?.latitude ?? 0) < 0
-        run: b.live && Theme.moves
+        run: b.live && Theme.moves && (shower.running || over.hovered)
         bare: !b.wide
     }
     Item {

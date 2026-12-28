@@ -58,7 +58,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 - The shell draws about a third as much while nothing happens. The glint on a charging battery passes with every percent
   gained instead of every few seconds, and the coding agents' Clawd works in bursts and cheers now and then instead of
-  without a pause: both redrew the bar and the widgets on every screen all the time.
+  without a pause: both redrew the bar and the widgets on every screen all the time. Rain and snow in the Weather widget fall
+  when it appears and under the pointer, then rest.
 - If the shell crashes, no crash window opens over your work, and the bar comes back within seconds.
 
 ### Fixed (Settings)
