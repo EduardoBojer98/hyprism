@@ -11,6 +11,7 @@ local defaults = {
     -- title bars (plugins.lua): Lumen's surface, text, and secondary text; height from its density
     bar = "141416ff", bar_text = "f5f5f7ff", bar_text_dim = "aeaeb2ff",
     bar_font = "Inter", bar_height = 32,
+    see_through = false, dock_frosted = false,   -- which of the shell's layers need blur (rules.lua)
 }
 for k, v in pairs(defaults) do if THEME[k] == nil then THEME[k] = v end end
 
@@ -51,6 +52,7 @@ function apply_theme()
         },
     })
     apply_motion(THEME.motion)   -- modules/animations.lua
+    if apply_layer_blur then apply_layer_blur() end   -- rules.lua, loaded after this
     if setup_plugins then setup_plugins() end   -- title bars in the theme's colours (plugins.lua, loaded after this)
 end
 

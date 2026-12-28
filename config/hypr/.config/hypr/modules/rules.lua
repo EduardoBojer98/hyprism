@@ -36,6 +36,17 @@ hl.layer_rule({
     ignore_alpha = 0,
 })
 
+-- The layers that are always there cover much of the screen, and Hyprland blurs all of a layer's area again whenever anything
+-- under it changes, seen or not: up to six times the graphics work for a moving window. So they are blurred only while
+-- there is something to see through. The island is never (97% solid); the dock and widgets are in light mode.
+-- Called again by apply_theme (look.lua).
+function apply_layer_blur()
+    hl.layer_rule({ name = "blur-island", match = { namespace = "^qs-(island|hotcorner)$" }, blur = false })
+    hl.layer_rule({ name = "blur-dock-widgets", match = { namespace = "^qs-(dock|widgets)$" }, blur = THEME.see_through })
+    hl.layer_rule({ name = "blur-dock-frosted", match = { namespace = "^qs-dockblur$" }, blur = THEME.dock_frosted })
+end
+apply_layer_blur()
+
 -- the screenshot picker (ScreenPicker.qml; slurp's "selection" without the shell): no fade-out, so the dimmed veil and the accent
 -- selection are gone the moment grim captures (a fading layer showed up tinted in the screenshot)
 hl.layer_rule({

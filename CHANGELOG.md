@@ -16,6 +16,8 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- Much less work for the graphics card while something moves on screen: the island, the dock and the widgets are blurred only
+  when they are see-through (light mode, or the frosted dock), instead of all the time.
 - Caffeine turns off after two hours, unless you chose another time in Settings → Lock & Sleep;
   it used to stay on until turned off, which is still there as Always.
 

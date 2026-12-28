@@ -147,7 +147,7 @@ Scope {
     readonly property string hyprLua: `{ theme = ${q(current.id)}, gaps_in = ${n(h.gapsIn)}, gaps_out = ${n(h.gapsOut)}, border_size = ${n(h.border)}, `
         + `rounding = ${n(h.rounding)}, active = { ${borderActive.map(q).join(", ")} }, border_loop = ${borderLoops}, border_speed = ${n(Config.windows.rainbowSpeed)}, `
         + `border_angle = ${n(Config.windows.borderAngle)}, glow = ${q(glow)}, inactive = ${q(h.inactive)}, `
-        + `shadow = ${q(h.shadow)}, blur = ${h.blur === true || frostedBar}, blur_strength = ${q(Config.appearance.blurStrength)}, motion = ${q(Theme.hyprMotion)}, accent = ${q(hex(Theme.accent))}, `
+        + `see_through = ${Theme.glassy && !Theme.islandDark}, dock_frosted = ${Config.dock.look === "frosted"}, shadow = ${q(h.shadow)}, blur = ${h.blur === true || frostedBar}, blur_strength = ${q(Config.appearance.blurStrength)}, motion = ${q(Theme.hyprMotion)}, accent = ${q(hex(Theme.accent))}, `
         + `accent2 = ${q(hex(Theme.accent2))}, cursor = ${q(cursorTheme)}, cursor_size = ${n(cursorSize)}, `
         + `bar = ${q(hex(app.surfaceColor) + "ff")}, bar_text = ${q(hex(app.text) + "ff")}, `
         + `bar_text_dim = ${q(hex(app.subtext) + "ff")}, `
