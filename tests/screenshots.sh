@@ -7,11 +7,13 @@
 # Then docs/screenshots/demo.webp and demo.mp4: a short tour, recorded with wf-recorder (needs ffmpeg and wtype too).
 # Not part of tests/lint.sh: it opens a window. Run by hand: tests/screenshots.sh [pictures|demo] (both without a word).
 # Only some pictures: HYPRISM_SHOT_ONLY="launcher desktop" tests/screenshots.sh pictures
+# The look and layout of a real desktop in it: HYPRISM_SHOT_SETTINGS=~/.config/quickshell/settings.json (`looks` below: the
+# bar, Control Center, widgets, colours and font; no places, apps or names). Without it: the defaults.
 # Look at every picture before you commit it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 what=${1:-all}
-export HYPRISM_TEST_NAME=r$what HYPRISM_TEST_SIZE=1920x1200
+export HYPRISM_TEST_NAME=r$$ HYPRISM_TEST_SIZE=1920x1200
 n=tests/nested.sh
 out=$PWD/docs/screenshots
 run=${XDG_RUNTIME_DIR:?needs a graphical session}
@@ -38,6 +40,9 @@ done < <(grep -lE 'find\(n => n\.connected\)\?\.name|network\?\.name \?\?|/etc/h
 # and a plain set of modules
 printf '%s\n' '#!/bin/sh' "echo '[{\"name\":\"laptop\",\"on\":true},{\"name\":\"tablet\",\"on\":true}]'" >"$T/shims/hyprism"
 chmod +x "$T/shims/hyprism"
+# the graphics card's load is the whole computer's, your real desktop included: a calm sample
+sed 's/v=$(rd "$d\/gpu_busy_percent")/v=14/' "$T/.local/bin/metrics" >"$T/shims/metrics"
+chmod +x "$T/shims/metrics"
 git clone -q "$PWD" "$T/hyprism"                                # what Files and the terminal show, in a folder with a plain path
 $n hypr dispatch 'hl.dsp.exec_cmd("shell-stop; qs")' >/dev/null # with those files (a hot reload misses some)
 sleep 6
@@ -74,6 +79,26 @@ ICS
 echo "$T/work.ics" | HOME=$T XDG_CONFIG_HOME=$T/.config XDG_CACHE_HOME=$T/.cache "$T/.local/bin/calendar-events" add Work >/dev/null
 $n ipc config set weather locations ' [{"name":"Lisbon","region":"","country":"Portugal","latitude":38.72,"longitude":-9.14}]' >/dev/null
 $n ipc config set widgets items ' ["weather:4x2","clock:2x2","calendar:2x2","todo:4x2","system:4x2"]' >/dev/null
+# a coding agent at work, for its bar item and widget
+cat >"$T/shims/agent-sessions" <<AGENTS
+#!/bin/sh
+case "\$1" in
+    watch | once)
+        echo '{"sessions": [{"id": "1", "agent": "", "name": "Add a dark mode switch", "project": "website", "state": "busy", "need": "", "text": "Running the tests", "since": $(date -d '-4 min' +%s), "full": 0.35, "ask": null}], "models": [], "hook": true}'
+        [ "\$1" = once ] || exec sleep 900
+        ;;
+    usage) echo '[]' ;;
+    projects) echo '[]' ;;
+esac
+AGENTS
+chmod +x "$T/shims/agent-sessions"
+looks='{bar: ["batteryPercent", "clock24", "items", "layout", "margin", "pillsAtEdge", "seconds"], controlCenter: ["blocks", "layout", "style", "width"],
+    widgets: ["items", "cell", "ring", "seconds", "side"], dock: ["size", "iconSize", "launcherIcon", "widgets"], appearance: ["custom", "iconTheme"]}'
+if [[ -n ${HYPRISM_SHOT_SETTINGS:-} ]]; then
+    while IFS=$'\t' read -r section key value; do
+        $n ipc config set "$section" "$key" " $value" >/dev/null # the space: qs drops the outer brackets of a list without it
+    done < <(jq -r ". as \$s | $looks | to_entries[] | .key as \$k | .value[] | select(\$s[\$k][.] != null) | [\$k, ., (\$s[\$k][.] | tojson)] | join(\"\t\")" "$HYPRISM_SHOT_SETTINGS")
+fi
 $n hypr dispatch 'hl.dsp.exec_cmd("shell-stop; qs")' >/dev/null # reads them at its start
 sleep 7
 $n ipc welcome close >/dev/null
@@ -90,11 +115,16 @@ snap() {
 }
 top=(-gravity North -crop "1050x700+0+0" +repage)
 right=(-gravity NorthEast -crop "1050x700+0+0" +repage)
+# a panel opens at its bar item: where that is in the layout in use
+at() { # at ITEM -> top (in the island) or right
+    $n ipc config get bar layout | jq -r --arg i "$1" 'if (.center // []) | index($i) then "top" else "right" end'
+}
 left=(-gravity NorthWest -crop "1050x700+0+150" +repage)
 middle=(-gravity Center -crop "1200x800+0+0" +repage)
 small=(-gravity Center -crop "900x680+0-60" +repage) # Spotlight sits a little above the middle
 
 pictures() {
+    local where
     for mode in light dark; do
         want "lumen-$mode" || [[ $mode == dark ]] || continue
         $n ipc config set appearance mode "$mode" >/dev/null
@@ -134,9 +164,13 @@ pictures() {
     panel launcher "launcher apps" "launcher toggle" "${small[@]}"
     panel control-center "controlcenter toggle" "controlcenter toggle" "${right[@]}"
     ! want system || sleep 12 # the pictures before this one keep the processor busy
-    panel system "system toggle" "system toggle" "${top[@]}"
+    local -n crop=top
+    $n ipc config get bar layout | grep -q '"sysinfo"' && local -n crop=right # without the item it opens in the middle
+    panel system "system toggle" "system toggle" "${crop[@]}"
     panel calendar "calendar toggle" "calendar toggle" "${top[@]}"
-    panel weather "weather toggle" "weather toggle" "${right[@]}"
+    where=$(at weather)
+    local -n crop=$where
+    panel weather "weather toggle" "weather toggle" "${crop[@]}"
     panel widgets "widgets toggle" "widgets toggle" -gravity NorthEast -crop "1050x1000+0+0" +repage
     $n hypr dispatch 'hl.dsp.exec_cmd("wl-paste --watch clipstore store")' >/dev/null
     sleep 1
@@ -162,12 +196,14 @@ pictures() {
     panel lock-screen "settings open lockscreen" "settings close" "${middle[@]}"
 
     # the bar with the system-info item, its right end only
+    local items layout
+    items=$($n ipc config get bar items) layout=$($n ipc config get bar layout)
     $n ipc config set bar items '{"sysinfo":{"metrics":["cpu","cpu_temp","ram","net"]}}' >/dev/null
     $n ipc config set bar layout '{"start":["launcher","workspaces"],"center":["clock"],"end":["sysinfo","weather","status"]}' >/dev/null
     sleep 3
     snap bar-sysinfo features -gravity NorthEast -crop "900x60+0+0" +repage
-    $n ipc config set bar layout '{}' >/dev/null
-    $n ipc config set bar items '{}' >/dev/null
+    $n ipc config set bar layout " ${layout:-{\}}" >/dev/null
+    $n ipc config set bar items " ${items:-{\}}" >/dev/null
 
     in_use
     snap desktop features
@@ -188,7 +224,8 @@ LOG
 
 # the tour: what is on screen for how long, about half a minute
 demo() {
-    local raw=$T/demo.mp4 pid
+    local raw=$T/demo.mp4 pid custom
+    custom=$($n ipc config get appearance custom)
     write() { HOME=$T WAYLAND_DISPLAY=$SOCK wtype -d 90 "$1"; }
     show() { # show SECONDS ipc words...
         $n ipc "${@:2}" >/dev/null
@@ -208,6 +245,8 @@ demo() {
     show 0.5 controlcenter toggle
     show 2.2 calendar toggle
     show 0.5 calendar toggle
+    show 2.2 agents toggle
+    show 0.5 agents toggle
     show 2 weather toggle
     show 0.5 weather toggle
     show 2.4 widgets toggle
@@ -217,7 +256,7 @@ demo() {
     show 1.2 settings open appearance
     show 1.6 config set appearance custom '{"lumen":{"accent":"#60a5fa"}}'
     show 1.6 config set appearance custom '{"lumen":{"accent":"#f59e0b"}}'
-    show 1.2 config set appearance custom '{}'
+    show 1.2 config set appearance custom " ${custom:-{\}}"
     show 0.6 settings close
     show 2 overview toggle
     show 1.2 overview toggle

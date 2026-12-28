@@ -13,7 +13,7 @@ One command installs it. One Settings app changes everything.
 
 [Install](#install) · [Features](#features) · [Settings](#settings) · [Keys](#keys) · [Recovery](#recovery) · [Docs](docs/README.md)
 
-<img src="docs/screenshots/demo.webp" alt="A short tour: Spotlight, the Control Center, the calendar, Settings and Mission Control" width="100%">
+<img src="docs/screenshots/demo.webp" alt="A short tour: Spotlight, the Control Center, the calendar, a coding agent, the weather, widgets, Settings and Mission Control" width="100%">
 
 <sub>[The same tour as a video](docs/screenshots/demo.mp4)</sub>
 
@@ -30,7 +30,7 @@ notifications open out of the island, the other panels out of the pills.
 ## The look
 
 One look, Lumen: black and charcoal with an emerald accent, in a dark and a light half. GTK, Qt and KDE apps, the terminal,
-btop and the prompt follow it.
+btop and the prompt follow it. The pictures here have a lime accent, the Archivo font and a bar arranged in Settings.
 
 | Dark (default) | Light |
 |---|---|
@@ -45,8 +45,8 @@ wallpaper. Wallpapers can be pictures, videos or a slideshow, one per screen. Mo
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center with round blocks, upright volume and brightness sliders and the power mode"></td>
-    <td width="50%"><img src="docs/screenshots/features/widgets.webp" alt="Desktop widgets: weather, clock, calendar, to-do and system"></td>
+    <td width="50%"><img src="docs/screenshots/features/control-center.webp" alt="Control Center in the Tiles layout: screens, volume, Wi-Fi, Bluetooth, Caffeine and the power mode"></td>
+    <td width="50%"><img src="docs/screenshots/features/widgets.webp" alt="Widgets: weather, calendar, music, notes and to-do"></td>
   </tr>
   <tr>
     <td><b>Control Center</b> (<code>Super+C</code>): blocks you drag, resize and add like on a phone. Four layouts: Orbs, Tiles, Rows and Shelf.</td>
