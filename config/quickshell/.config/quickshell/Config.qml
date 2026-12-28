@@ -178,7 +178,7 @@ Singleton {
         // the Control Center's blocks: a list per layout, each "id:WxH"
         if (rule === "ccBlocks") return value !== null && typeof value === "object" && !Array.isArray(value)
             && Object.keys(value).every(k => ["orbs", "tiles", "rows", "shelf"].includes(k) && value[k] && typeof value[k].length === "number" && value[k].length <= 80
-                && Array.from(value[k]).every(b => typeof b === "string" && /^[A-Za-z0-9._:+@-]{1,130}:[124]x[12]$/.test(b)))
+                && Array.from(value[k]).every(b => typeof b === "string" && /^[A-Za-z0-9._:+@-]{1,130}:[1-4]x[1-4]$/.test(b)))
             ? "" : "Each layout needs a list of blocks like wifi:2x1"
         if (rule === "focusModes") return value && typeof value.length === "number" && value.length <= 20
             && Array.from(value).every((m, i, all) => focusModeOk(m) && all.findIndex(o => o.id === m.id) === i) ? "" : "Up to 20 modes, each with an id and a name"

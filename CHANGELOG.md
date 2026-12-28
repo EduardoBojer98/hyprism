@@ -50,15 +50,19 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
 
 ### Changed (Control Center)
 
-- The Control Center is one grid of blocks, as on a phone. Any block goes anywhere and comes in up to five sizes: small,
-  wide, full row, upright and square. The pencil at its top edits it in place: drag a block to move it, its corner to
-  resize it, "-" to take it off, or add one from the list below; Undo and Done are at the top. By keyboard: the arrows
-  move a block, + and - resize it, Delete takes it off.
+- The Control Center is one grid of blocks, as on a phone. Any block goes anywhere and comes in several sizes. The
+  pencil at its top edits it in place: drag a block to move it, its corner to resize it, "-" to take it off, or add one
+  from the list below; Undo and Done are at the top. By keyboard: the arrows move a block, + and - resize it, Delete
+  takes it off.
 - Four layouts, each with its own arrangement: Orbs (circles, pills and upright sliders, the standard one), Tiles (the
   whole tile lights up), Rows (a list with names and states) and Shelf (wide and low). Their lists of networks, devices
   and modes open differently: out of the block, as a page, under the row, or beside the blocks.
 - Settings → Control Center shows the layouts, the blocks to arrange, the sizes of the one you pick, and a search that
   adds apps, your actions and Settings pages as blocks.
+- Dragging a block's lower right corner resizes it as in the widget panel: an outline follows the pointer, the block takes the
+  nearest size, and Escape puts it back. A block can also be dropped on free cells, and most come in more sizes, such as
+  three cells wide, taller sliders and a large square with the name under the icon.
+- The number on a slider in Tiles stays in sight at 100 %.
 - Your arrangement is carried over to Orbs, with a restore point from before (Settings → Updates & Backups). The buttons
   that stood at the bottom are blocks now; one that ran a command is in Settings → Actions.
 - Gone: the Borderless style, which only hid the panel's edge.

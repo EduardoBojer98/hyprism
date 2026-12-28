@@ -22,15 +22,19 @@ Item {
     // the arrangement while a block is dragged or resized; saved when it is let go
     property var draft: null
     property string dragged: ""
+    property string sized: ""
+    property rect frame             // while a corner is pulled: the outline under the pointer
+    property real frameRadius: 0
     readonly property var list: ControlCenter.shown(editing, draft ?? ControlCenter.saved)
     readonly property var packed: Grid.pack(list, columns)
     readonly property real blocksWidth: columns * step - gap
     readonly property real blocksHeight: Math.max(0, packed.rows * (row + rowGap) - rowGap)
     function drop() {
         if (draft) ControlCenter.save(draft)
-        draft = null; dragged = ""
+        forget()
     }
-    onEditingChanged: if (!editing) { draft = null; dragged = "" }
+    function forget() { draft = null; dragged = ""; sized = "" }
+    onEditingChanged: if (!editing) forget()
     function block(id) {
         for (let i = 0; i < blocks.count; i++) if (blocks.itemAt(i)?.id_ === id) return blocks.itemAt(i)
         return null
@@ -85,6 +89,20 @@ Item {
             // plain ids, so a block stays the same item when it moves or changes size
             model: ScriptModel { values: board.list.map(k => Grid.idOf(k)) }
             ControlCenterCell { grid: board; host: board.host }
+        }
+        Rectangle {   // the block itself takes the nearest size it comes in
+            visible: board.sized !== ""
+            x: board.frame.x; y: board.frame.y; width: board.frame.width; height: board.frame.height
+            z: 4
+            radius: Math.min(board.frameRadius, width / 2, height / 2)
+            color: Theme.accentWash
+            border { width: 2; color: Theme.accent }
+            Rectangle {
+                anchors { right: parent.right; bottom: parent.bottom; margins: -5 }
+                width: Theme.hit ? 32 : 24; height: width; radius: width / 2
+                color: Theme.accent
+                CenteredGlyph { text: "\u{F0E75}"; color: Theme.accentText; size: Theme.glyphS }
+            }
         }
     }
 

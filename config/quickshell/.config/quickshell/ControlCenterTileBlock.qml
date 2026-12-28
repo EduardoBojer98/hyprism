@@ -12,6 +12,8 @@ Rectangle {
     required property var it     // ControlCenter.info(blockId)
     property bool wide: false    // two cells or more
     property bool full: false    // a whole row
+    property bool square: false  // two cells or more both ways: the icon on top, the name under it
+    readonly property int inset: Theme.spaceM
     readonly property string layout: ControlCenter.layout
     readonly property bool active: ControlCenter.isOn(blockId)
     readonly property bool expandable: (it.list ?? "") !== ""
@@ -54,9 +56,9 @@ Rectangle {
     }
     Rectangle {
         id: well
-        readonly property int size: tile.disc ? Math.min(tile.height - Theme.spaceS * 2, Theme.ccWell + (tile.tight ? 8 : 16)) : tile.height
-        x: tile.disc ? (tile.height - size) / 2 : 0
-        anchors.verticalCenter: parent.verticalCenter
+        readonly property int size: tile.disc ? Math.min(tile.height - Theme.spaceS * 2, Theme.ccWell + (tile.tight ? 8 : 16)) : tile.square ? Theme.ccWell : tile.height
+        x: tile.square ? (tile.disc ? tile.inset : Theme.spaceXs) : tile.disc ? (tile.height - size) / 2 : 0
+        y: tile.square ? x : (tile.height - height) / 2
         width: tile.wide ? size : tile.width; height: size
         radius: tile.layout === "orbs" ? (Theme.radius > 0 ? height / 2 : 0) : Theme.radiusSmall
         color: !tile.disc ? "transparent" : tile.active ? (iconArea.containsMouse ? Qt.lighter(Theme.accent, 1.08) : Theme.accent) : iconArea.containsMouse ? Theme.fillActive : Theme.fillHover
@@ -90,7 +92,9 @@ Rectangle {
         id: words
         visible: tile.wide
         readonly property bool inline: tile.layout === "rows"   // the state beside the name, not under it
-        anchors { left: well.right; leftMargin: tile.disc ? Theme.spaceXs + 2 : 0; right: parent.right; rightMargin: tail.room; verticalCenter: parent.verticalCenter }
+        x: tile.square ? tile.inset : well.x + well.width + (tile.disc ? Theme.spaceXs + 2 : 0)
+        y: tile.square ? tile.height - height - tile.inset : (tile.height - height) / 2
+        width: tile.width - x - (tile.square ? tile.inset : tail.room)
         height: inline ? name.implicitHeight : name.implicitHeight + (state_.visible || more.visible ? state_.implicitHeight : 0)
         Text {
             id: name
