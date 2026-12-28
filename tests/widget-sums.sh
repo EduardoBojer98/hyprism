@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # The sums behind the widgets (WidgetSums.js): dates, a habit's days in a row, the size nearest to a dragged corner.
+# Needs node; skips without it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 f=config/quickshell/.config/quickshell/WidgetSums.js
+command -v node >/dev/null || {
+    echo "skipped: widget sums (no node)"
+    exit 0
+}
 # shellcheck disable=SC2016  # JavaScript, not shell
 node -e '
 const s = new Function(require("fs").readFileSync(process.argv[1], "utf8").replace(/^\.pragma.*$/m, "") + "; return { nearest, day, key, streak, heat, area }")()
