@@ -16,8 +16,9 @@ hl.on("hyprland.start", function()
         .. " elif [ -x /usr/libexec/hyprpolkitagent ]; then /usr/libexec/hyprpolkitagent; fi")
     hl.exec_cmd("hypr-plugins")                            -- repo plugins (title-bar minimise), ~/.local/bin/hypr-plugins
     -- Quickshell: bar, dock, OSD, notifications. Started again 3 s after it exits (a crash, `shell-stop`); -n skips
-    -- a start while another instance runs, so a restart by hand (desktop-reset, `qs &`) never makes two
-    hl.exec_cmd("while :; do qs -n; sleep 3; done")
+    -- a start while another instance runs, so a restart by hand (desktop-reset, `qs &`) never makes two.
+    -- No crash window: after a crash while it quits, that kept the bar away until you closed it (coredumpctl has the crash)
+    hl.exec_cmd("while :; do QS_DISABLE_CRASH_HANDLER=1 qs -n; sleep 3; done")
     hl.exec_cmd("hyprpaper")                                -- wallpaper
     -- GTK look (light or dark, accent, icons, fonts): Quickshell's ThemeSync sets it from the theme once
     -- Settings have loaded. dconf is shared with KDE, and KDE re-applies Breeze at its own login.

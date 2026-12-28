@@ -3,7 +3,7 @@ import QtQuick.Shapes
 
 // The battery in the bar. Its fill is the charge; its frame says whether the charger is connected:
 //   on battery   plain frame with its nub, fill in the bar's ink (error when low, with a "!")
-//   charging     green frame and fill, a bolt, and a glint that passes now and then
+//   charging     green frame and fill, a bolt, and a glint that passes with every percent gained
 //   holding      green frame, fill in the ink, a plug: connected, but full or at the charge limit
 // The percentage goes where Settings > Menu Bar > Battery percentage puts it: inside the cell, beside it, or off.
 // Used by the quick-settings item (BarStatus) and the Battery item (BarWidget).
@@ -99,8 +99,9 @@ Grid {
         }
         Rectangle { anchors { left: cell.right; leftMargin: 1; verticalCenter: cell.verticalCenter } width: 2; height: 5; radius: 1; color: bat.frameTone }
     }
-    // a timer starts each pass: an animation that never stops would keep the whole bar redrawing
-    Timer { running: bat.charging && bat.visible && Theme.moves; interval: Theme.pulse * 6; repeat: true; triggeredOnStart: true; onTriggered: glide.restart() }
+    // one pass per percent gained and on plugging in: a glint every few seconds redrew the bar on every screen all along
+    onPctChanged: if (charging && visible && Theme.moves) glide.restart()
+    onChargingChanged: if (charging && visible && Theme.moves) glide.restart()
     NumberAnimation { id: glide; target: glint; property: "x"; from: -glint.width; to: charge.width; duration: Theme.pulse; easing.type: Easing.InOutQuad }
 
     Text {

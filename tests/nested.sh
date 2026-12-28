@@ -154,9 +154,12 @@ case ${1:-} in
             echo "linking failed: $T/install.log" >&2
             exit 1
         }
-        # the private bus must not start a document portal: it would unmount $run/doc and kill the real one
+        # the private bus must not start a document portal: it would unmount $run/doc and kill the real one. Nor the desktop
+        # portal: without the other it ends at once, and Qt asked for it again some 60 times a second (a busy "idle" shell)
         mkdir -p "$T/dbus-services"
-        printf '[D-BUS Service]\nName=org.freedesktop.portal.Documents\nExec=/bin/false\n' >"$T/dbus-services/org.freedesktop.portal.Documents.service"
+        for c in Documents Desktop; do
+            printf '[D-BUS Service]\nName=org.freedesktop.portal.%s\nExec=/bin/false\n' "$c" >"$T/dbus-services/org.freedesktop.portal.$c.service"
+        done
         printf '<busconfig>\n  <servicedir>%s/dbus-services</servicedir>\n  <include>/usr/share/dbus-1/session.conf</include>\n</busconfig>\n' "$T" >"$T/dbus.conf"
         # compositor sockets (wayland-N) and Hyprland instance folders that exist now; the new ones are ours
         seen() { find "$run" -maxdepth 2 \( -name 'wayland-[0-9]*' ! -name '*.lock' -o -path "$run/hypr/*" \) -prune -printf '%p\n' 2>/dev/null | sort; }

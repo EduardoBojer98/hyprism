@@ -58,8 +58,10 @@ Other test commands:
 
 There are no GitHub releases or tags to make: installs and updates follow the branch `main`.
 
-1. On `develop` with CI green: fast-forward `main` (see "Changes" above) and push both branches.
-2. For a new version number: set `VERSION` and rename "Unreleased" in [CHANGELOG.md](CHANGELOG.md) to it and the
+1. In a desktop session, on power or battery but with nothing heavy running: `tests/performance.sh`. It says when the idle
+   shell takes more processor or memory than its budget; CI has no screen, so it can't. Fix that first.
+2. On `develop` with CI green: fast-forward `main` (see "Changes" above) and push both branches.
+3. For a new version number: set `VERSION` and rename "Unreleased" in [CHANGELOG.md](CHANGELOG.md) to it and the
    date, in one `chore(release): X.Y.Z` commit, before the fast-forward; then set `VERSION` to the next `-dev` and add
    an empty "Unreleased" section.
 

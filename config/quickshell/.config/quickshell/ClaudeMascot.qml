@@ -23,10 +23,13 @@ Item {
     Accessible.ignored: true                 // what it says is said in words beside it
 
     property int f: 0
+    // work comes in bursts and a cheer now and then: without the rest each one on screen redraws its whole window 7 to 9 times a
+    // second, for hours. Large, in the open panel (props), it goes on without a rest
+    readonly property bool resting: !props && (mood === "work" ? f % 12 === 0 && f > 0 : mood === "happy" && f % 30 === 18)
     onMoodChanged: f = 0
     Timer {
         running: clawd.visible && Theme.moves
-        interval: clawd.angry ? 60 : ({ alert: 90, work: 140, happy: 110, sleep: 1500 })[clawd.mood]
+        interval: clawd.resting ? Theme.pulse * (clawd.mood === "happy" ? 12 : 5) : clawd.angry ? 60 : ({ alert: 90, work: 140, happy: 110, sleep: 1500 })[clawd.mood]
         repeat: true
         onTriggered: clawd.f = (clawd.f + 1) % 240   // every cycle below divides it
     }

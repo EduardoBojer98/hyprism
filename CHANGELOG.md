@@ -40,6 +40,13 @@ All notable changes to Hyprism. The format follows [Keep a Changelog](https://ke
   offers one, and items no longer offer settings that do nothing for them.
 - A bar with the Battery item shows the battery once, and the Widgets button opens the panel on its own screen.
 
+### Fixed (speed)
+
+- The shell draws about a third as much while nothing happens. The glint on a charging battery passes with every percent
+  gained instead of every few seconds, and the coding agents' Clawd works in bursts and cheers now and then instead of
+  without a pause: both redrew the bar and the widgets on every screen all the time.
+- If the shell crashes, no crash window opens over your work, and the bar comes back within seconds.
+
 ### Fixed (Settings)
 
 - In a narrow window every page fits again: a long row of tabs or choices wraps instead of pushing switches off the edge.
